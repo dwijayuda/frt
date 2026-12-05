@@ -1,0 +1,18 @@
+# Claim register
+
+The [theorem inventory](THEOREMS.md) provides exact declaration names, assumptions, proofs and provenance. [Assumptions](ASSUMPTIONS.md) and [preregistration](PREREGISTRATION.md) hold the remaining claim details.
+
+| ID | Type | Claim and check |
+|---|---|---|
+| D01–D02 | Definitions | Admissible histories, record equivalence and model-relative knowledge. Checked for internal mathematical consequences. |
+| D03 | Definition | A compatibility target is a declared state projection or construct with an observation law. Validation requires construct-specific measures. |
+| D04 | Definition | Policy-relative equality compares laws at fixed policies and declared conditioning information. It differs from population identification after marginalizing unobserved states. |
+| A01–A08 | Explicit assumptions | Actual-world admissibility, chosen target domains, evidence/record retention and calibrated measurement are stated where used. Each has a scope or failure condition. |
+| T01–T08, T11–T13, F01–F02 | Theorems and countermodels | Verified for the named conditions. The machine-checked countermodels are logical possibilities within the model class. |
+| S01 | Synthetic result | Seeded mechanisms have identical or distinguishable laws under the declared settings. Archived held-out likelihoods and score comparisons can be regenerated. |
+| S02 | Synthetic result | In the specified attrition scenario randomization does not prevent complete-case bias. It is tested by simulation with known truth and bounded outcomes. |
+| EH1 | Empirical hypothesis | Equalized information and invariant report calibration yield practical equivalence for the restricted discovery model. Requires a preregistered equivalence interval and credible manipulation and measurement checks. |
+| EH2 | Empirical hypothesis | A specified interaction causes a meaningful day-7 change in a narrow future-task choice report. Requires a randomized offer and robust missingness analysis. Evidence for latent change requires stronger measurement assumptions. |
+| EH3 | Empirical alternative | Assignment can change reporting with stable latent state. Evaluate separate calibration and invariant-measurement hypotheses. Equality of predictions can leave the mechanism unresolved. |
+| N01–N02 | Normative principles | Preserve specific, voluntary and revocable consent, privacy and the ability to decline. These guide enrollment and interpretation. |
+| Q01–Q03 | Open problems | Identification after integrating over unobserved seeds, adaptive policies, and target-specific empirical calibration remain open. Formal authorization and decision support are later milestones. |

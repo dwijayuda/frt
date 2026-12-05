@@ -32,3 +32,9 @@ A fresh Windows checkout of source tree `26ec777eeda92f1e8f8f664cc1d6bcc3a37bf07
 ## Noisy-trace continuation
 
 Lean built the extended import closure in 28 Lake jobs. Both executable Lean suites passed. The audit checked 101 theorem declarations, including generated and private helper theorems, and accepted only the documented Lean axioms. Five Python tests passed, including six Lean–Python fixtures. The two-round report weights were 9 and 81 with a common denominator of 100. The exact Python enumeration also checks normalization, equality cases and channel reversal for every binary trace through three rounds under four example channels. [Research-branch CI history](https://github.com/dwijayuda/frt/actions?query=branch%3Aresearch%2Ffrt-foundations-v0.1)
+
+## M5 release checks
+
+Lean builds the full root import closure in 32 Lake jobs. The audit checked 146 theorem declarations, including generated and private helpers, and found only the allowlisted standard Lean axioms. The verified nested evaluator's main correctness theorem uses `propext` and `Quot.sound`. The reporting-shift equality uses `propext`. The Lean suites execute the epistemic, dynamics and intervention cases. Nine Python tests include seven cross-language fixtures and explicit train/test leakage and action-dependent reporting checks.
+
+To reproduce the manuscript's simulation tables against the archived output, run `python -m simulations.m5 --check paper/results/m5-synthetic.json`. This verifies 36 recovery and 72 planning conditions. The workflow runs the same verification with the pinned Lean toolchain on Ubuntu and Python 3.12. [Branch CI history](https://github.com/dwijayuda/frt/actions?query=branch%3Aresearch%2Ffrt-foundations-v0.1)

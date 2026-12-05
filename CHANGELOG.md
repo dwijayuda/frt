@@ -8,4 +8,5 @@
 - Added a research protocol, annotated bibliography, related-work matrix and claim inventory.
 - Added seeded model-recovery simulations, a prospective empirical validation protocol and a working academic paper.
 - Proved exact finite noisy-trace identification under a fixed binary report channel, characterized restricted open-loop interventions, and verified an ambiguity when channel calibration can be reversed.
+- Completed M0–M5 with nested finite model checking, the reporting-shift countermodel, archived multi-round recovery and design sensitivity, a documented data-eligibility screen, a preregistration-ready plan and the completed M5 manuscript.
 - Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.

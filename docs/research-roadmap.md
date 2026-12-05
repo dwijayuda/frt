@@ -53,7 +53,9 @@ For every theorem: ID, precise statement, quantified domain, assumptions, proof/
 T11 characterizes exact report-law equality for finite open-loop schedules with a known symmetric binary channel. T12 gives a calibration-ambiguity countermodel. Adaptive policies, unobserved-seed mixtures and measurement misspecification remain open. See the [formal follow-up](../research/NOISY-IDENTIFICATION.md).
 
 ## Milestones (scope gates, not dates)
-M0 Research bootstrap: search protocol, annotated references, glossary, scope, comparison matrix, research questions, model specification, AGENTS.md, CHANGELOG.md, explicit license decision pending owner.
+
+See the [M0–M5 acceptance record](M5-ACCEPTANCE.md) and [status log](PROGRESS.md) for the completed artifacts, evidence and open empirical work.
+M0 Research bootstrap: search protocol, annotated references, glossary, scope, comparison matrix, research questions, model specification, AGENTS.md, CHANGELOG.md, maintainer-approved Apache 2.0 and CC BY 4.0 licensing.
 M1 Core Lean 4 library: pinned reproducible Lake setup and CI; minimal agents/histories/observation semantics; T01–T03 at minimum, T04–T07 when appropriately scoped. Finite models, tests, no sorry/admit or new axioms. All modules in public import and built. Include proof audit and docs.
 M2 Dynamics: transition semantics, choices and optional preference axioms; T04–T08, synthetic discovery vs co-evolution cases. Implement finite model checking with soundness/completeness for supported fragment. Compare against baseline fixed models.
 M3 Simulation: reproducible seeded synthetic dyads/networks, optional probabilistic layer, baseline comparisons, sensitivity and identifiability checks. If using Python for plotting/simulation, label outside Lean trust boundary and verify shared finite cases via tests; avoid unproved equivalence claims.

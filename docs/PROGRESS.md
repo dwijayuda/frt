@@ -8,10 +8,10 @@ Read all three tracked files at base `de478acbabf02866dcc360d5157bfc8bdd4ba7cb` 
 |---|---|
 | M0 · Research bootstrap | Research questions, scoping methodology, source annotations, comparator matrix, mathematical specification and ontology delivered. Several comparators were screened through abstracts or remain leads. Apache 2.0 and CC BY 4.0 are now selected and documented. |
 | M1 · Formal foundation | T01–T03 and finite checker built and exercised locally. |
-| M2 · Dynamics | T04–T08, preference and path examples, and the one-action policy comparison built. Verified finite checking covers a single decidable modality. |
-| M3 · Synthetic experiments | Independent Python runs, seeded model recovery and fixture agreement implemented. The feedback model remains synthetic. |
-| M4 · Empirical bridge | Protocol draft only. No datasets acquired or human studies performed. |
-| M5 · Academic paper | Working manuscript delivered, pending expert review. |
+| M2 · Dynamics | Complete. T04–T08, T11–T13, and verified finite checking for nested individual and mutual knowledge. |
+| M3 · Synthetic experiments | Complete. Discovery, transformation, and reporting-shift baselines evaluated in reproducible seeded simulations with held-out dyads and time windows. Planning simulations also check outcome-dependent loss. |
+| M4 · Empirical bridge | Complete under the roadmap's no-eligible-data path. Published dataset and licensing screen, preregistration-ready design, analysis rules and planning grid. Empirical validation unperformed. |
+| M5 · Academic paper | Complete manuscript draft and reproduction package, with internal critical review. External peer review and submission remain outside this milestone. |
 | M6 · Later | Decision support and a formal consent protocol remain open. |
 
 The epistemic, dynamic and intervention examples have separate roles. The research branch first checked the T01–T03 build, then added the remaining dynamics and reran Lake. All completed modules are included in `FRT.lean`. A clean Windows checkout passed the proof and fixture checks. The first GitHub Actions run passed on Ubuntu. See [verification](VERIFICATION.md) for commands and fixture scope.
@@ -20,4 +20,4 @@ The earlier [mutual-acquaintance branch](https://github.com/dwijayuda/pskernel/t
 
 The follow-up completed a finite multi-round discrimination theorem for conditionally independent symmetric reports, a restricted open-loop policy characterization, and a calibration-ambiguity countermodel. The exact two-round weights agree across Lean and Python. Source checks and proof scope are in the [noisy identification note](../research/NOISY-IDENTIFICATION.md).
 
-Next research priorities are adaptive and latent-seed policies with calibration uncertainty, source-depth improvements for attachment and adaptation comparators, and external scrutiny of empirical measurement and autonomy assumptions.
+The M5 [acceptance record](M5-ACCEPTANCE.md) links the finished artifacts and records their scope. Next research priorities are adaptive and latent-seed policies with calibration uncertainty and external scrutiny of measurement and autonomy assumptions.

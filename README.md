@@ -2,7 +2,7 @@
 
 FRT is an exploratory formal research project on interpersonal relationships as partially observable, multi-agent, co-evolving systems. It asks what agents can infer from incomplete information and how to distinguish discovery of a fixed property from change in the property through interaction.
 
-The v0.1 research branch contains a Lean 4 foundation, finite examples, synthetic simulations, an empirical study design and a working paper. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
+The v0.1 research branch completes the M0–M5 artifact milestones. It contains a Lean 4 foundation, a verified finite modal checker, synthetic evaluation, a preregistration-ready study design and a full academic manuscript draft. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
 
 ## Reproduce the checks
 
@@ -29,8 +29,8 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 ## Read the project
 
 - [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
-- [Research roadmap](docs/research-roadmap.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
+- [Research roadmap](docs/research-roadmap.md), [M0–M5 acceptance record](docs/M5-ACCEPTANCE.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
 - [Research and implementation brief](docs/codex-prompt.md), [progress](docs/PROGRESS.md) and [changelog](CHANGELOG.md)
-- [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [empirical protocol draft](docs/EMPIRICAL-PROTOCOL.md) and [academic draft](paper/manuscript.md)
+- [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [preregistration-ready plan](docs/PREREGISTRATION.md) and [M5 manuscript package](paper/README.md)
 
 Software is available under Apache 2.0. The original FRT documentation and paper are available under CC BY 4.0. See [licensing and attribution](LICENSING.md). The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.

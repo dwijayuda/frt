@@ -1,0 +1,17 @@
+# M5 manuscript package
+
+The [academic manuscript](manuscript.md) is the complete M5 draft. The accompanying [BibTeX](../research/references.bib), [proof inventory](../docs/THEOREMS.md), [preregistration-ready plan](../docs/PREREGISTRATION.md) and [data-source decisions](../docs/DATA-SOURCES.md) support review.
+
+## Reproduce the tables
+
+Run from the repository root with CPython 3.12.
+
+```sh
+python -m simulations.run --seed 20261206 --size 2000 --repeats 64
+python -m simulations.m5 --seed 20261206 --dyads 240 --recovery-reps 48 --planning-reps 240
+python -m simulations.m5 --check paper/results/m5-synthetic.json
+```
+
+The [archived JSON](results/m5-synthetic.json) contains aggregate synthetic outputs only. The recovery settings track generating mechanism, action overrides, error rate, best-or-tied counts, unique wins and held-out scores. The planning settings track positive intervals, coverage, and worst-case point-bound assessments. The repository CI regenerates the archived grids. The [verification guide](../docs/VERIFICATION.md) describes the proof and cross-language checks.
+
+The manuscript and original accompanying prose are licensed under CC BY 4.0. Simulation and Lean code are Apache 2.0. See [attribution guidance](../LICENSING.md). The completed draft is available for external review. It has not been submitted or empirically validated.
