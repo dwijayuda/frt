@@ -4,4 +4,4 @@ Read the research brief, roadmap, specification, and current progress before cha
 
 Record hypotheses beside proofs and source access beside scientific claims. Keep agent information, world truth, behavior, and normative permissions separate. Distinguish formal counterexamples, synthetic outcomes, and evidence about people. Preserve participant autonomy and avoid importing participant records or private material.
 
-Keep the progress log, assumptions, theorem inventory, and changelog current. Prefer a small tested module to an empty architectural placeholder. License selection requires a maintainer decision.
+Keep the progress log, assumptions, theorem inventory, and changelog current. Prefer a small tested module to an empty architectural placeholder. Follow the maintainer-approved split in LICENSING.md when adding or attributing material.

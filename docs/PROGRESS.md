@@ -6,7 +6,7 @@ Read all three tracked files at base `de478acbabf02866dcc360d5157bfc8bdd4ba7cb` 
 
 | Milestone | Status |
 |---|---|
-| M0 · Research bootstrap | Research questions, scoping methodology, source annotations, comparator matrix, mathematical specification and ontology delivered. Several comparators were screened through abstracts or remain leads. The maintainer's license decision remains open. |
+| M0 · Research bootstrap | Research questions, scoping methodology, source annotations, comparator matrix, mathematical specification and ontology delivered. Several comparators were screened through abstracts or remain leads. Apache 2.0 and CC BY 4.0 are now selected and documented. |
 | M1 · Formal foundation | T01–T03 and finite checker built and exercised locally. |
 | M2 · Dynamics | T04–T08, preference and path examples, and the one-action policy comparison built. Verified finite checking covers a single decidable modality. |
 | M3 · Synthetic experiments | Independent Python runs, seeded model recovery and fixture agreement implemented. The feedback model remains synthetic. |

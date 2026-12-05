@@ -7,4 +7,4 @@
 - Added a transitive axiom audit and least-privilege GitHub Actions workflow with pinned actions.
 - Added a research protocol, annotated bibliography, related-work matrix and claim inventory.
 - Added seeded model-recovery simulations, a prospective empirical validation protocol and a working academic paper.
-- Empirical validation and license selection remain pending.
+- Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.
