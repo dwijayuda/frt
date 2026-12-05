@@ -1,0 +1,7 @@
+# Architecture
+
+`FRT.lean` imports the library and checked examples. Epistemic semantics depend on typed histories and records. Identifiability works with ordinary functions and can be used independently. The finite layer represents a complete history enumeration with evidence and checks knowledge of decidable predicates. Its specification is the same `Knows` predicate used by unbounded proofs.
+
+The trajectory interface supplies admissibility to the epistemic layer when a dynamics model is needed. It does not pick an observation function. Relation and preference concepts are projections or predicates without universal psychological constraints. Examples supply concrete finite observations and explicit action policies.
+
+Use Lean's bundled libraries (`Std`) and Lake. Python simulations use only the standard library, outside the Lean trust boundary. Shared fixture values are checked in both environments. The root import and proof audit delimit the checked artifact.

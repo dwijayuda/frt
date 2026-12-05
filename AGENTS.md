@@ -1,0 +1,7 @@
+# Working on FRT
+
+Read the research brief, roadmap, specification, and current progress before changing the model. Keep each research branch reviewable. Use the pinned toolchain and run the commands in README from the root. Include new modules in the `FRT.lean` import graph. Audit exported theorems and make finite examples executable.
+
+Record hypotheses beside proofs and source access beside scientific claims. Keep agent information, world truth, behavior, and normative permissions separate. Distinguish formal counterexamples, synthetic outcomes, and evidence about people. Preserve participant autonomy and avoid importing participant records or private material.
+
+Keep the progress log, assumptions, theorem inventory, and changelog current. Prefer a small tested module to an empty architectural placeholder. License selection requires a maintainer decision.
