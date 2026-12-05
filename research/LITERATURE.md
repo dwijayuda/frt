@@ -52,19 +52,19 @@ Laurenceau, Jean-Philippe, Barrett, Lisa Feldman, Rovine, Michael J. (2005). *Th
 
 ### `hazan1987`
 
-Hazan, Cindy, Shaver, Phillip (1987). *Romantic Love Conceptualized as an Attachment Process*. **Access** — Lead, publisher access failed. Candidate attachment initial-state or responsiveness model. No detailed empirical inference drawn in this pass. [Source](https://doi.org/10.1037/0022-3514.52.3.511)
+Hazan, Cindy, Shaver, Phillip (1987). *Romantic Love Conceptualized as an Attachment Process*. **Access** — Original paper opening and methods excerpts. Two questionnaire studies report associations between attachment style and relationship experience. Self-report and design limit causal interpretation. Attachment is a structured alternative for heterogeneity in initial states and responses. [Source](https://doi.org/10.1037/0022-3514.52.3.511)
 
 ### `karney1995`
 
-Karney, Benjamin R., Bradbury, Thomas N. (1995). *The Longitudinal Course of Marital Quality and Stability: A Review of Theory, Methods, and Research*. **Access** — Lead, publisher access failed. Candidate vulnerability–stress–adaptation comparator linking vulnerabilities, external stress and adaptive processes. Detailed comparison remains open. [Source](https://doi.org/10.1037/0033-2909.118.1.3)
+Karney, Benjamin R., Bradbury, Thomas N. (1995). *The Longitudinal Course of Marital Quality and Stability: A Review of Theory, Methods, and Research*. **Access** — Indexed author abstract and original paper excerpts. The authors summarize 115 longitudinal studies and propose a model connecting enduring vulnerabilities, stress and adaptive processes. Context and adaptive processes are competing explanations for apparent interaction effects. [Source](https://doi.org/10.1037/0033-2909.118.1.3)
 
 ### `fletcher1999`
 
-Fletcher, Garth J. O., Simpson, Jeffry A., Thomas, Geoff, Giles, Louise (1999). *Ideals in Intimate Relationships*. **Access** — Lead, publisher access failed. Ideal standards are a comparator for alternative preference and measurement operationalizations. Do not collapse ideals into revealed choice. [Source](https://doi.org/10.1037/0022-3514.76.1.72)
+Fletcher, Garth J. O., Simpson, Jeffry A., Thomas, Geoff, Giles, Louise (1999). *Ideals in Intimate Relationships*. **Access** — Original factor-structure and discussion sections. The study identifies different dimensions for partner and relationship ideals. It motivates modeling reported ideals and expected relationships separately from choice. [Source](https://doi.org/10.1037/0022-3514.76.1.72)
 
 ### `knobloch2003`
 
-Knobloch, Leanne K., Solomon, Denise H. (2003). *A Model of Relational Turbulence: The Role of Intimacy, Relational Uncertainty, and Interference From Partners in Appraisals of Irritations*. **Access** — Author publication listing, lead. Candidate alternative linking uncertainty and interdependence to appraisals. FRT does not encode a universal stage or a specific turbulence law. [Source](https://doi.org/10.1111/j.1468-2958.2003.tb00853.x)
+Knobloch, Leanne K., Solomon, Denise H. (2003). *Manifestations of Relationship Conceptualizations in Conversation*. **Access** — Publisher abstract. In videotaped conversations of 120 dating couples, features of talking were more consistently associated with reported relational knowledge than with the other relational conceptualizations, including commitment. This motivates separating observed behavior from inferred constructs. [Source](https://doi.org/10.1111/j.1468-2958.2003.tb00853.x)
 
 ### `eastwick2008`
 
@@ -169,3 +169,7 @@ W. J. Rogan and B. Gladen (1978). *Estimating prevalence from the results of a s
 ### `stephens2000`
 
 Matthew Stephens (2000). *Dealing with label switching in mixture models*. **Access** — publisher abstract and author manuscript opening. Likelihood symmetries motivate a separate channel-calibration check. The FRT example uses exact equality under complemented states and exchanged channel weights. [Source](https://doi.org/10.1111/1467-9868.00265)
+
+### `solomon2004`
+
+Denise Haunani Solomon and Leanne K. Knobloch (2004). *A Model of Relational Turbulence: The Role of Intimacy, Relational Uncertainty, and Interference From Partners in Appraisals of Irritations*. **Access** — publisher author abstract. The cross-sectional study gives small curvature in appraisal of irritations and positive associations with uncertainty and partner interference. It did not support the proposed mediation of the intimacy–appraisal curve. The model supplies a competing mechanism with its own outcome and test conditions. [Source](https://doi.org/10.1177/0265407504047838)

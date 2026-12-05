@@ -1,4 +1,6 @@
-# Empirical validation protocol draft
+# Empirical validation protocol background
+
+See the [preregistration-ready plan](PREREGISTRATION.md) for the primary estimand, analysis rules, authorization gates, and planning results. Where earlier design options differ, the preregistration-ready plan takes precedence.
 
 **Status:** planning only. No human-subject approval, recruited participants, reused records or validation results. Design and analysis thresholds below are provisional and would be finalized before registration or access to outcome data.
 

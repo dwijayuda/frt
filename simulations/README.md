@@ -10,4 +10,10 @@ The feedback paths use arbitrary binary alternative rankings, contextual opportu
 
 An exact two-round fixture compares the report (0,1) under seed 0 and schedule (0,1). It has integer weight 9 under discovery and 81 under transformation, both over 100. Python tests exhaust same-length trace comparisons through three rounds for four selected channels, including fair and always-flip channels.
 
-Python is outside the Lean proof boundary. `tests/Fixtures.lean` emits six fixture pairs computed from Lean definitions. Passing its JSON as `FRT_LEAN_FIXTURES` to `python -m unittest discover -s tests -p 'test_*.py'` checks agreement on the included cases. FRT contains no person-level data.
+Python is outside the Lean proof boundary. `tests/Fixtures.lean` emits seven fixture pairs computed from Lean definitions. Passing its JSON as `FRT_LEAN_FIXTURES` to `python -m unittest discover -s tests -p 'test_*.py'` checks agreement on the included cases. FRT contains no person-level data.
+
+## M5 multi-round and study-design experiments
+
+Run `python -m simulations.m5 --seed 20261206 --dyads 240 --recovery-reps 48 --planning-reps 240`. The extension trains on early rounds of one set of simulated dyads and tests on later rounds of entirely held-out dyads. It compares discovery, transformation, action-dependent reporting and marginal prevalence at 36 combinations of truth, override and report error. A second grid has 72 combinations of sample size, effect, dyad dependence and attrition. It uses a bounded dyad outcome, reports interval coverage and positive interval rates, and contrasts those with point bounds for missing outcomes.
+
+Reproduce the full archived output with `python -m simulations.m5 --check paper/results/m5-synthetic.json`. Counts and settings are compared exactly. Scores are compared rounded to ten decimal places for platform-level floating-point differences. Paired seeds across settings are a variance-reduction device for comparing scenarios. They do not yield independent estimates across conditions.

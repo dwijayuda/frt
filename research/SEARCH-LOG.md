@@ -28,3 +28,7 @@ PsycINFO was not independently queried. Search logs do not claim comprehensive b
 ## Repeated-report follow-up
 
 Screened one-test misclassification and likelihood symmetry literature. Exact queries, access status and comparison are in the [noisy identification note](NOISY-IDENTIFICATION.md).
+
+## M5 targeted comparison and dataset screen
+
+The follow-up searched original reports for attachment, ideal standards, vulnerability–stress–adaptation and relational turbulence, then checked publisher metadata for the conversation and turbulence papers separately. Representative exact queries were `original Hazan Shaver 1987 romantic love conceptualized attachment process pdf author 10.1037/0022-3514.52.3.511`, `Fletcher Simpson Thomas Giles 1999 Ideals in Intimate Relationships article author pdf original`, and `A model of relational turbulence Knobloch Solomon 2003 482 515 abstract interference curvature intimacy primary Wiley`. The last query revealed that the 2003 conversation study and the 2004 turbulence appraisal study have distinct DOIs. The bibliography reflects the publisher records. Dataset screening used publisher statements, OSF, DataCite and the ICPSR catalog. No person-level files were inspected. See the [screening decisions](../docs/DATA-SOURCES.md).
