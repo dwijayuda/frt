@@ -37,11 +37,11 @@ def fixedChoice (top available : Bool) : Bool := if available then top else !top
 
 theorem fixed_choice_strict (top available : Bool) :
     StrictBest (ranked top).weak (menuFor top available) (fixedChoice top available) := by
-  cases top <;> cases available <;> constructor
-  all_goals try simp [menuFor, fixedChoice]
-  all_goals
-    intro y hy hne
-    cases y <;> simp_all [menuFor, fixedChoice, ranked, Strict]
+  cases top <;> cases available <;>
+    (constructor
+     · simp [menuFor, fixedChoice]
+     · intro y hy hne
+       cases y <;> simp_all [menuFor, fixedChoice, ranked, Strict])
 
 theorem changing_top_strict (top : Bool) :
     StrictBest (ranked top).weak (fun _ => True) top := by
@@ -86,11 +86,9 @@ theorem changes_plus_final_rank_le {X : Type u} {A : Type v} [DecidableEq X]
       rank (runActions step (step a x) tail) ≤ rank x
     have rest := ih (step a x)
     by_cases fixed : step a x = x
-    · simp only [if_pos fixed, Nat.zero_add, fixed]
-      simpa only [fixed] using rest
-    · simp only [if_neg fixed]
-      have drop := decreases a x fixed
-      omega
+    · simpa [fixed] using rest
+    · have drop := decreases a x fixed
+      simp [fixed] <;> omega
 
 /-- A joint plan must be acceptable to each required participant. No interpersonal utility
     aggregation or majority vote can stand in for this requirement. -/
