@@ -1,0 +1,7 @@
+name = "frt"
+version = "0.1.0"
+defaultTargets = ["FRT"]
+
+[[lean_lib]]
+name = "FRT"
+leanOptions = { warningAsError = true }

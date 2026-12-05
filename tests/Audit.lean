@@ -1,0 +1,35 @@
+import FRT
+import Lean.Util.CollectAxioms
+import Lean.Elab.Command
+
+set_option warningAsError true
+
+open Lean Elab Command
+
+-- Audit declarations from the imported FRT modules, including generated names.
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  let allowed := [`propext, `Classical.choice, `Quot.sound]
+  let declarations := env.constants.toList.filter fun (name, _) =>
+    match env.getModuleIdxFor? name with
+    | none => false
+    | some index => (`FRT).isPrefixOf (env.header.moduleNames[index.toNat]!)
+  for (name, info) in declarations.mergeSort (fun left right => left.1.toString ≤ right.1.toString) do
+    if info.isUnsafe then
+      throwError "Unsafe declaration in FRT: {name}"
+    if let .axiomInfo _ := info then
+      throwError "Custom axiom in FRT: {name}"
+    let dependencies ← collectAxioms name
+    for dependency in dependencies do
+      unless allowed.contains dependency do
+        throwError "{name} depends on unexpected axiom {dependency}"
+    if let .thmInfo _ := info then
+      logInfo m!"{name}: {dependencies.toList}"
+      count := count + 1
+  if count == 0 then
+    throwError "No FRT theorems found"
+  logInfo m!"Audited {count} FRT theorem declarations."
+
+#print axioms FRT.identifiable_iff_fiberConstant
+#print axioms FRT.Examples.mechanisms_not_interventionally_equivalent
