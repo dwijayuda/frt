@@ -161,3 +161,11 @@ Lean project (undated). *Lean Language Reference 4.36.0: Quotients*. **Access** 
 ### `reis2015`
 
 Reis, Harry T., Gable, Shelly L. (2015). *Responsiveness*. **Access** — Publisher description. Distinguishes how people respond to significant concerns and how that behavior is perceived. It supplies a comparator for sender behavior, receiver appraisals and subsequent transitions. [Source](https://www.sciencedirect.com/science/article/pii/S2352250X15000482)
+
+### `rogan1978`
+
+W. J. Rogan and B. Gladen (1978). *Estimating prevalence from the results of a screening test*. **Access** — indexed author abstract. Correction relates observed screening rates to true prevalence through sensitivity and specificity. It is a one-test methodological predecessor to separating a binary signal from its reporting channel. [Source](https://pubmed.ncbi.nlm.nih.gov/623091/)
+
+### `stephens2000`
+
+Matthew Stephens (2000). *Dealing with label switching in mixture models*. **Access** — publisher abstract and author manuscript opening. Likelihood symmetries motivate a separate channel-calibration check. The FRT example uses exact equality under complemented states and exchanged channel weights. [Source](https://doi.org/10.1111/1467-9868.00265)

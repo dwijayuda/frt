@@ -33,3 +33,7 @@ run_cmd do
 
 #print axioms FRT.identifiable_iff_fiberConstant
 #print axioms FRT.Examples.mechanisms_not_interventionally_equivalent
+
+#print axioms FRT.BinaryChannel.traceWeight_eq_iff
+#print axioms FRT.Examples.noisy_interventional_equivalence_iff
+#print axioms FRT.BinaryChannel.complemented_trace_swap_eq

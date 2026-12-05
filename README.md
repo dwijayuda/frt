@@ -31,6 +31,6 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 - [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
 - [Research roadmap](docs/research-roadmap.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
 - [Research and implementation brief](docs/codex-prompt.md), [progress](docs/PROGRESS.md) and [changelog](CHANGELOG.md)
-- [Synthetic experiments](simulations/README.md), [empirical protocol draft](docs/EMPIRICAL-PROTOCOL.md) and [academic draft](paper/manuscript.md)
+- [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [empirical protocol draft](docs/EMPIRICAL-PROTOCOL.md) and [academic draft](paper/manuscript.md)
 
 Software is available under Apache 2.0. The original FRT documentation and paper are available under CC BY 4.0. See [licensing and attribution](LICENSING.md). The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.

@@ -24,3 +24,7 @@ Representative literal queries and identifier routes from this pass are below. F
 | Earlier project | GitHub connector code searches for `Tractatus` and `MutualAcquaintance` in `dwijayuda/pskernel` | Default-branch code search returned no results. Branch comparison located the named Lean and tractatus files on research/mutual-acquaintance-dynamics-20261118. The checked license paths and READMEs provided no reuse terms, so no source import or detailed concept mapping was undertaken. |
 
 PsycINFO was not independently queried. Search logs do not claim comprehensive backward/forward coverage. Citation chains here are targeted. Attachment, vulnerability–stress–adaptation, and full ideal-standards comparison remain lower-depth. Further searches should add preregistered time windows, independent screening, structured quality appraisal, and deliberate searches for conflicting reports.
+
+## Repeated-report follow-up
+
+Screened one-test misclassification and likelihood symmetry literature. Exact queries, access status and comparison are in the [noisy identification note](NOISY-IDENTIFICATION.md).

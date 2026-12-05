@@ -18,4 +18,6 @@ The epistemic, dynamic and intervention examples have separate roles. The resear
 
 The earlier [mutual-acquaintance branch](https://github.com/dwijayuda/pskernel/tree/research/mutual-acquaintance-dynamics-20261118/research/mutual-acquaintance) was located through branch comparison. Standard root and subtree license paths were absent and the relevant READMEs provided no reuse terms. FRT did not incorporate material or derive a detailed concept mapping from it.
 
-Next research priorities are a multi-step discrimination theorem with noisy observations and explicitly restricted intervention policies, source-depth improvements for attachment and adaptation comparators, and external scrutiny of empirical measurement and autonomy assumptions.
+The follow-up completed a finite multi-round discrimination theorem for conditionally independent symmetric reports, a restricted open-loop policy characterization, and a calibration-ambiguity countermodel. The exact two-round weights agree across Lean and Python. Source checks and proof scope are in the [noisy identification note](../research/NOISY-IDENTIFICATION.md).
+
+Next research priorities are adaptive and latent-seed policies with calibration uncertainty, source-depth improvements for attachment and adaptation comparators, and external scrutiny of empirical measurement and autonomy assumptions.

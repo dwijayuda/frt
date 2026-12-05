@@ -48,6 +48,10 @@ T09 Mutual agreement and valid consent requirements in an explicit normative pro
 T10 Robust decision sets under a set of admissible models and objectives; characterize dominance and abstention, not universally optimal partners. Optional later.
 For every theorem: ID, precise statement, quantified domain, assumptions, proof/countermodel, source/novelty status, interpretation, limitations, axiom audit. Report negative results.
 
+## Multi-round follow-up
+
+T11 characterizes exact report-law equality for finite open-loop schedules with a known symmetric binary channel. T12 gives a calibration-ambiguity countermodel. Adaptive policies, unobserved-seed mixtures and measurement misspecification remain open. See the [formal follow-up](../research/NOISY-IDENTIFICATION.md).
+
 ## Milestones (scope gates, not dates)
 M0 Research bootstrap: search protocol, annotated references, glossary, scope, comparison matrix, research questions, model specification, AGENTS.md, CHANGELOG.md, explicit license decision pending owner.
 M1 Core Lean 4 library: pinned reproducible Lake setup and CI; minimal agents/histories/observation semantics; T01–T03 at minimum, T04–T07 when appropriately scoped. Finite models, tests, no sorry/admit or new axioms. All modules in public import and built. Include proof audit and docs.

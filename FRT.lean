@@ -8,3 +8,5 @@ import FRT.Dynamics.Path
 import FRT.Dynamics.Mechanism
 import FRT.Examples.Evidence
 import FRT.Examples.Dynamics
+import FRT.Dynamics.NoisyTrace
+import FRT.Examples.NoisyDiscovery

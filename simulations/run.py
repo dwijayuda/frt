@@ -15,6 +15,14 @@ def endpoint(mechanism, seed, action):
     raise ValueError(f"unknown mechanism: {mechanism}")
 
 
+def trace_weight(states, reports, match_weight, flip_weight):
+    """Integer numerator of the independent binary report law at a fixed horizon."""
+    if len(states) != len(reports):
+        return 0
+    return math.prod(match_weight if state == report else flip_weight
+                     for state, report in zip(states, reports, strict=True))
+
+
 def knows(records, truths, actual):
     return all(truth for record, truth in zip(records, truths, strict=True)
                if record == records[actual])
@@ -38,6 +46,10 @@ def finite_fixtures():
         "selective_disclosure": [knows(records, (True, False), 0)
                                  for records in ((True, False), (None, None))],
         "order": [run_actions((False, True)), run_actions((True, False))],
+        "noisy_trace_weights": [
+            trace_weight((False, False), (False, True), 9, 1),
+            trace_weight((False, True), (False, True), 9, 1),
+        ],
         "mechanisms": [endpoint("discovery", True, True) == endpoint("transformation", True, True),
                        endpoint("discovery", False, True) == endpoint("transformation", False, True)],
     }

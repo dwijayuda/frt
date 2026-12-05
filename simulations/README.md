@@ -8,4 +8,6 @@ Rates 0, 0.05 and 0.2 are design parameters, not estimates. The Wilson interval 
 
 The feedback paths use arbitrary binary alternative rankings, contextual opportunities and a directed partner-dependent update. Synthetic state and ranks can move together. The comparison fixes rankings and holds opportunities and initial ranks constant. The update is an illustration without a behavioral calibration or a proof that the Python dynamics matches Lean.
 
-Python is outside the Lean proof boundary. `tests/Fixtures.lean` emits five fixture pairs computed from Lean definitions. Passing its JSON as `FRT_LEAN_FIXTURES` to `python -m unittest discover -s tests -p 'test_*.py'` checks agreement on the included cases. FRT contains no person-level data.
+An exact two-round fixture compares the report (0,1) under seed 0 and schedule (0,1). It has integer weight 9 under discovery and 81 under transformation, both over 100. Python tests exhaust same-length trace comparisons through three rounds for four selected channels, including fair and always-flip channels.
+
+Python is outside the Lean proof boundary. `tests/Fixtures.lean` emits six fixture pairs computed from Lean definitions. Passing its JSON as `FRT_LEAN_FIXTURES` to `python -m unittest discover -s tests -p 'test_*.py'` checks agreement on the included cases. FRT contains no person-level data.

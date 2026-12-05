@@ -8,6 +8,8 @@
 | A03 | Optional premise | Refinement requires later equality to imply earlier equality on admissible histories. | Forgetting and shifting domains can violate it. |
 | A04 | Optional premise | Recorded disclosure carries asserted content with truthfulness at delivered histories. | Delivery, timing, credibility and content truth are separate. |
 | A05 | Optional premise | A compatibility target and intervention are declared for each compared mechanism. | Changing an action input in a toy model alone identifies no human effect. |
+| A06 | Optional premise | The repeated-report model conditions on the seed and a preselected finite schedule. Conditional reports are independent and use one shared symmetric channel with positive total weight. | At equal match and flip weights, no permitted schedule distinguishes the mechanisms through reports. |
+| A07 | Optional premise | Channel orientation is calibrated when comparing latent traces. | If a channel and its weight-swapped counterpart are both allowed, complementing the latent trace preserves the whole report law. |
 | N01 | Normative principle | Consent must be voluntary, specific and revocable. Prior agreement, conduct and attraction provide no authorization in this framework. | A protocol requires a separate normative specification. |
 | N02 | Normative principle | Protect privacy and allow withholding information. | Do not treat observation completeness as a research entitlement. |
 | E01 | Empirical hypothesis | Consented measurements could distinguish some explicitly restricted versions of fixed-state and interaction-dependent models. | Requires reliable measurements and pre-declared discrimination criteria. |
