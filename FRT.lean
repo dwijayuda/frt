@@ -12,3 +12,8 @@ import FRT.Dynamics.NoisyTrace
 import FRT.Examples.NoisyDiscovery
 import FRT.Finite.Formula
 import FRT.Examples.Modal
+
+import FRT.Stochastic.Controlled
+import FRT.Stochastic.TraceMixture
+import FRT.Measurement.Partial
+import FRT.Examples.Adaptive

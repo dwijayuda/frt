@@ -40,3 +40,11 @@ run_cmd do
 
 #print axioms FRT.Formula.evaluate_iff
 #print axioms FRT.Examples.reporting_shift_matches_transformation
+
+#print axioms FRT.Controlled.joint_total
+#print axioms FRT.adaptive_equivalence
+#print axioms FRT.fixed_of_all_causal
+#print axioms FRT.Examples.transformation_shift_adaptively_equivalent
+#print axioms FRT.BinaryChannel.reportMixture_injective
+#print axioms FRT.BinaryTable.prevalence_interval
+#print axioms FRT.BinaryMeasurement.joint_change_bound
