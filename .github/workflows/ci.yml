@@ -30,6 +30,11 @@ jobs:
         run: |
           FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
           export FRT_LEAN_FIXTURES
+          FRT_V02_FIXTURES="$(lake env lean --run tests/V02.lean)"
+          export FRT_V02_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
+
+      - name: Reproduce the v0.2 controlled-law and bounds grids
+        run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json

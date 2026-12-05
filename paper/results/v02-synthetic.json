@@ -1,0 +1,588 @@
+{
+  "classes": [
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ],
+        [
+          "reporting_shift"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "feedback"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 1,
+      "policy": "feedback"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ],
+        [
+          "reporting_shift"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "feedback"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 2,
+      "policy": "feedback"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ],
+        [
+          "reporting_shift"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation",
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        9,
+        1
+      ],
+      "classes": [
+        [
+          "discovery"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "reporting_shift"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "feedback"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "constant"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation",
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "constant"
+    },
+    {
+      "anchored": false,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "transformation",
+          "reporting_shift",
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "feedback"
+    },
+    {
+      "anchored": true,
+      "channel": [
+        1,
+        1
+      ],
+      "classes": [
+        [
+          "discovery",
+          "reporting_shift"
+        ],
+        [
+          "transformation"
+        ],
+        [
+          "hybrid"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "feedback"
+    }
+  ],
+  "exact_interval_cases": 908,
+  "lean_fixtures": {
+    "anchor": [
+      2,
+      1
+    ],
+    "feedback": [
+      36,
+      36
+    ],
+    "mix": [
+      21,
+      29
+    ],
+    "prevalence_endpoints": [
+      5,
+      7
+    ],
+    "seed_aware": [
+      1,
+      0
+    ]
+  },
+  "seed": 20261206,
+  "weak_signal": [
+    {
+      "correct": 272,
+      "flip": 0.1,
+      "n": 20,
+      "runs": 300,
+      "ties": 15
+    },
+    {
+      "correct": 300,
+      "flip": 0.1,
+      "n": 100,
+      "runs": 300,
+      "ties": 0
+    },
+    {
+      "correct": 300,
+      "flip": 0.1,
+      "n": 500,
+      "runs": 300,
+      "ties": 0
+    },
+    {
+      "correct": 172,
+      "flip": 0.4,
+      "n": 20,
+      "runs": 300,
+      "ties": 38
+    },
+    {
+      "correct": 223,
+      "flip": 0.4,
+      "n": 100,
+      "runs": 300,
+      "ties": 17
+    },
+    {
+      "correct": 289,
+      "flip": 0.4,
+      "n": 500,
+      "runs": 300,
+      "ties": 1
+    },
+    {
+      "correct": 139,
+      "flip": 0.49,
+      "n": 20,
+      "runs": 300,
+      "ties": 42
+    },
+    {
+      "correct": 129,
+      "flip": 0.49,
+      "n": 100,
+      "runs": 300,
+      "ties": 33
+    },
+    {
+      "correct": 164,
+      "flip": 0.49,
+      "n": 500,
+      "runs": 300,
+      "ties": 15
+    },
+    {
+      "correct": 0,
+      "flip": 0.5,
+      "n": 20,
+      "runs": 300,
+      "ties": 300
+    },
+    {
+      "correct": 0,
+      "flip": 0.5,
+      "n": 100,
+      "runs": 300,
+      "ties": 300
+    },
+    {
+      "correct": 0,
+      "flip": 0.5,
+      "n": 500,
+      "runs": 300,
+      "ties": 300
+    }
+  ]
+}
