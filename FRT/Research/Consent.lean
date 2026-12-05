@@ -60,6 +60,7 @@ theorem revoke_blocks (s : Authorization Agent Scope) {participants : Agent → 
   have denied : (s.revoke who scope).granted who scope = false := by simp [revoke]
   exact Bool.noConfusion (denied.symm.trans (permitted.2 who member).2)
 
+omit [DecidableEq Scope] in
 theorem exit_blocks (s : Authorization Agent Scope) {participants : Agent → Prop}
     {who : Agent} (member : participants who) (scope : Scope) :
     ¬ (s.exit who).Permits participants scope := by
@@ -67,6 +68,7 @@ theorem exit_blocks (s : Authorization Agent Scope) {participants : Agent → Pr
   have inactive : (s.exit who).active who = false := by simp [exit]
   exact Bool.noConfusion (inactive.symm.trans (permitted.2 who member).1)
 
+omit [DecidableEq Scope] in
 theorem rejoin_requires_fresh_grant (s : Authorization Agent Scope)
     {participants : Agent → Prop} {who : Agent} (member : participants who) (scope : Scope) :
     ¬ (s.rejoin who).Permits participants scope := by
