@@ -102,6 +102,8 @@ theorem refusal_blocks_joint_plan {Agent : Type u} {Plan : Type v}
     ¬ JointlyAcceptable required accepts p :=
   fun joint => refusal (joint.2 i member)
 
+-- Direct pattern matching avoids the optional unsafe runtime constructor-index helper.
+set_option genCtorIdx false in
 inductive ConsentEvent (Agent : Type u) (Scope : Type v) where
   | grant (who : Agent) (scope : Scope)
   | revoke (who : Agent) (scope : Scope)
