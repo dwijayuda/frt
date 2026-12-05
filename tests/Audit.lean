@@ -48,3 +48,9 @@ run_cmd do
 #print axioms FRT.BinaryChannel.reportMixture_injective
 #print axioms FRT.BinaryTable.prevalence_interval
 #print axioms FRT.BinaryMeasurement.joint_change_bound
+
+#print axioms FRT.Continuation.choice_reversal_excludes_invariant
+#print axioms FRT.Continuation.counterfactual_not_identified
+#print axioms FRT.Continuation.eventually_fixed_within
+#print axioms FRT.Continuation.common_source_consensus
+#print axioms FRT.Continuation.Authorization.revoke_blocks

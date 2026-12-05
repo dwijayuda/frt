@@ -36,3 +36,7 @@ The constructive forward obstruction in T02 uses no axioms. The image equivalenc
 | V02-T08 | [Partial](../FRT/Measurement/Partial.lean) `report_le`, `reporting_shift_bound`, `latent_change_bound`, `joint_change_bound`, `latent_change_needed`, `shift_bound_attainable`. | Same positive scales for contrasts interpreted as probabilities; independent stationarity is not imposed when drift is bounded. Drift-only bound sharp in the unrestricted class, joint bound outer. Distinct latent prevalence contrast follows only under the stated measurement budget. |
 
 Research notes provide proof explanations and unsuccessful broader conjectures. [Adaptive](../research/V02-ADAPTIVE.md) · [Mixtures](../research/V02-MIXTURES.md) · [Bounds](../research/V02-BOUNDS.md)
+
+## Relational dynamics continuation (candidate)
+
+See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, source modules, assumptions and limitations. Verification status at initial submission: pending CI; do not treat these as verified until the new branch build and audit pass.

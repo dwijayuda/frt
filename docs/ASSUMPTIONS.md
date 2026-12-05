@@ -29,3 +29,13 @@ Theorems and countermodels are indexed separately. Perfect recall, complete pref
 | A12 | Mathematical | Calibrated repeated report inversion assumes a known non-fair symmetric channel with conditionally independent emissions. Integer mixture weights are a linear representation for common-scale distributions. |
 | A13 | Mathematical | Partial prevalence uses a stated misclassification bound. Drift contrasts use bounded changes to both calibration coordinates and common scales. Mixed contrast bounds need not be sharp under additional constraints. |
 | A14 | Empirical design | Evidence for an auxiliary anchor or drift bound must support the target and arm/time comparison. An objective task report cannot by itself validate a subjective latent construct. |
+
+## Relational dynamics continuation
+
+| ID | Type | Premise |
+|---|---|---|
+| RD-A1 | Mathematical | Strict-best choice and cross-feasibility are needed to infer strict reversal from changed choices. Ties and menus may otherwise explain change. |
+| RD-A2 | Normative/model | A commitment is declared; evaluator/time and authorization are independent. No preference change authorizes coercion. |
+| RD-A3 | Mathematical | Counterfactual outcomes require a specified structural model and alternative action. Robust compatibility quantifies over a nonempty model class. |
+| RD-A4 | Mathematical | Every nonfixed step strictly decreases a natural rank for finite settling; synchronous directed copying uses one declared predecessor. |
+| RD-A5 | Normative | Grant events are assumed explicit and voluntary; scoped revocation and exit are always defined. Rejoining does not restore authorization. No legal or psychological inference is made. |

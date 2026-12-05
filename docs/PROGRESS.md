@@ -25,3 +25,7 @@ The M5 [acceptance record](M5-ACCEPTANCE.md) links the finished artifacts and re
 ## v0.2 continuation
 
 Branched from the latest verified v0.1 history at `18faae83cc6ffa2c43c5c520b7f3f4fc02a3fa6b`. Verified baseline CI, rebuilt and ran the Lean and Python checks, cross-checked fixtures, and reproduced the 108 archived settings. The v0.1 manuscript and results are unchanged. The [G0–G6 gate record](../research/V02-GATES.md) links adaptive equivalence, mixture injectivity, partial identification, simulations, the measurement addendum and the second manuscript. No human data were obtained. G6 remains optional and deferred.
+
+## Relational dynamics continuation
+
+Started independently from verified v0.2 on `research/frt-relational-dynamics-v0.3`, leaving the Playground branch unchanged. Added scoped candidate results RD01–RD06 for preferences, commitment, counterfactuals, stability, directed copying and revocable authorization. See [research note](../research/RELATIONAL-DYNAMICS.md). Local Lean is unavailable; CI verification is required before treating this continuation as checked. No empirical data or approval.

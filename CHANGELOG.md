@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · relational dynamics continuation
+
+- Added candidate finite preference, commitment, counterfactual, rank-descent, directed-copying and scoped authorization modules and executable examples. CI verification pending at initial submission; empirical validation remains open.
+
 ## Unreleased · FRT identifiability v0.2
 
 - Verified normalized finite controlled processes, public adaptive trajectory factorization and its converse under policy coverage.

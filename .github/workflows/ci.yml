@@ -38,3 +38,5 @@ jobs:
 
       - name: Reproduce the v0.2 controlled-law and bounds grids
         run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
+      - name: Verify relational dynamics continuation
+        run: lake env lean --run tests/RelationalDynamics.lean
