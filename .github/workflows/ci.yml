@@ -1,0 +1,33 @@
+name: FRT verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Check Lean examples and proof dependencies
+        run: |
+          lake env lean --run tests/Core.lean
+          lake env lean --run tests/Dynamics.lean
+          lake env lean tests/Audit.lean
+      - name: Cross-check the finite fixtures and run simulation tests
+        run: |
+          FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
+          export FRT_LEAN_FIXTURES
+          python3.12 -m unittest discover -s tests -p 'test_*.py'

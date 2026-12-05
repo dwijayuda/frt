@@ -1,20 +1,36 @@
 # Formal Relationship Theory (FRT)
 
-An exploratory open research project for formalizing interpersonal relationships as partially observable, multi-agent, co-evolving systems.
+FRT is an exploratory formal research project on interpersonal relationships as partially observable, multi-agent, co-evolving systems. It asks what agents can infer from incomplete information and how to distinguish discovery of a fixed property from change in the property through interaction.
 
-**Status:** research bootstrap; no formal results or empirical validation are claimed yet.
+The v0.1 research branch contains a Lean 4 foundation, finite examples, synthetic simulations, an empirical study design and a working paper. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
 
-## Research question
+## Reproduce the checks
 
-How do individual states, knowledge, beliefs, preferences, actions and relationship states change together over time, and what can agents infer or decide from incomplete information?
+Install Elan and open a shell at the repository root. Lake uses `lean-toolchain` to select Lean 4.36.0. The Lake manifest has no external package dependencies.
 
-The project distinguishes mathematical validity, empirical adequacy and normative commitments. It begins with romantic relationships as a motivating domain, without restricting the mathematical core to romantic, binary-gender or two-agent systems.
+```sh
+lake build
+lake env lean --run tests/Core.lean
+lake env lean --run tests/Dynamics.lean
+lake env lean tests/Audit.lean
+```
 
-## Start here
+With CPython 3.12, reproduce the cross-language fixtures, simulation tests and seeded report.
 
-- [Research roadmap](docs/research-roadmap.md)
-- [Codex research and implementation brief](docs/codex-prompt.md)
+```sh
+FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
+export FRT_LEAN_FIXTURES
+python -m unittest discover -s tests -p 'test_*.py'
+python simulations/run.py --seed 20261206 --size 2000 --repeats 64
+```
 
-The proposed first release is a small, reproducible Lean 4 library with explicit assumptions, proofs, countermodels and synthetic examples. Later research may add probabilistic models, simulations and empirical evaluation. The project is not a mind-reading, partner-ranking or persuasion system.
+See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scope of the checks.
 
-No license is selected yet; the maintainer should choose one before inviting external reuse. Do not import copyrighted texts, private conversations or other restricted data.
+## Read the project
+
+- [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
+- [Research roadmap](docs/research-roadmap.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
+- [Research and implementation brief](docs/codex-prompt.md), [progress](docs/PROGRESS.md) and [changelog](CHANGELOG.md)
+- [Synthetic experiments](simulations/README.md), [empirical protocol draft](docs/EMPIRICAL-PROTOCOL.md) and [academic draft](paper/manuscript.md)
+
+A repository license is pending maintainer selection. The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.
