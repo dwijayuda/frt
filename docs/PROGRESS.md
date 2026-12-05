@@ -14,7 +14,7 @@ Read all three tracked files at base `de478acbabf02866dcc360d5157bfc8bdd4ba7cb` 
 | M5 · Academic paper | Working manuscript delivered, pending expert review. |
 | M6 · Later | Decision support and a formal consent protocol remain open. |
 
-The epistemic, dynamic and intervention examples have separate roles. The research branch first checked the T01–T03 build, then added the remaining dynamics and reran Lake. All completed modules are included in `FRT.lean`. See [verification](VERIFICATION.md) for commands and fixture scope.
+The epistemic, dynamic and intervention examples have separate roles. The research branch first checked the T01–T03 build, then added the remaining dynamics and reran Lake. All completed modules are included in `FRT.lean`. A clean Windows checkout passed the proof and fixture checks. The first GitHub Actions run passed on Ubuntu. See [verification](VERIFICATION.md) for commands and fixture scope.
 
 The earlier [mutual-acquaintance branch](https://github.com/dwijayuda/pskernel/tree/research/mutual-acquaintance-dynamics-20261118/research/mutual-acquaintance) was located through branch comparison. Standard root and subtree license paths were absent and the relevant READMEs provided no reuse terms. FRT did not incorporate material or derive a detailed concept mapping from it.
 

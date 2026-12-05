@@ -16,7 +16,7 @@ Fagin, Ronald, Halpern, Joseph Y., Moses, Yoram, Vardi, Moshe Y. (1995). *Reason
 
 ### `plaza2007`
 
-Plaza, Jan (2007). *Logics of Public Communications*. **Access** — Formalization cross-reference, lead. Public announcement logic precedent (1989 conference version). FRT instead appends agent-specific signals and states truth and delivery assumptions explicitly. [Source](https://doi.org/10.1007/s11229-007-9168-7)
+Plaza, Jan (2007). *Logics of Public Communications*. **Access** — Original paper opening and formalization cross-reference. Public announcement logic precedent (1989 conference version). FRT instead appends agent-specific signals and states truth and delivery assumptions explicitly. [Paper](https://logic.pku.edu.cn/docs/20211118153924827000.pdf)
 
 ### `agm1985`
 
