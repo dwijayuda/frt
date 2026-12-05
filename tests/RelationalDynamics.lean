@@ -40,6 +40,17 @@ example : ∀ i : Fin 3, networkAt predecessor (fun j => j.val) 2 i = 0 := by
   · have eq : i = 2 := Fin.ext h
     rw [eq]; decide
 
+example : (availabilityTrace false [true, false, true]).map (fixedChoice false) =
+    [true, false, true] := fixed_ranking_matches_trace false _
+
+private def laterEvents : List (ConsentEvent Bool Bool) :=
+  [.grant false false, .exit true, .rejoin true, .grant false true]
+example : ((bothGrant.revoke true true).applyEvents laterEvents).granted true true = false := by decide
+example : (((bothGrant.revoke true true).applyEvents laterEvents).grant true true).granted true true = true := by decide
+
+example : moveCount (fun (a : Bool) (n : Nat) => if a then n - 1 else n) 3
+    [true, false, true, true, false, true] = 3 := by decide
+
 def main : IO Unit :=
   IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
     ("counterfactual", Lean.toJson [alternativeOutcome false false, alternativeOutcome true false,

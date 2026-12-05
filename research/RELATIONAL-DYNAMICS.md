@@ -1,6 +1,6 @@
 # Relational dynamics continuation — candidate v0.3 research slice
 
-Status: implementation submitted for CI; not yet independently compiled at time of initial commit. The previous v0.2 results are preserved. This is a scoped exploratory extension, not a claim to have solved the six research programs or established empirical laws.
+Status: RD01–RD06 verified by [CI run 47573802762](https://github.com/dwijayuda/frt/actions/runs/47573802762) at f029292. RD07–RD09 are the subsequent integration candidates, pending separate CI. The previous v0.2 results are preserved. This is a scoped exploratory extension, not a claim to have solved the six research programs or established empirical laws.
 
 ## Research basis and scoped questions
 
@@ -11,7 +11,7 @@ Targeted literature searches on 2026-12-06 identified these comparators. These a
 - Stability and social networks: DeGroot, Reaching a Consensus (1974), https://doi.org/10.1080/01621459.1974.10480137; bounded-confidence survey, https://doi.org/10.1016/j.automatica.2023.111302. Rank descent here is a standard discrete termination argument; synchronous single-source copying is a narrow special case, not a general consensus or well-being result.
 - Scoped revocation: Consent Verification Monitoring, https://doi.org/10.1145/3490754, is an analogy from data authorization, not a claim about interpersonal ethics. FRT's protocol requires voluntary specific authorization, preserves exit, and separates rejoining from a new grant.
 
-## Result registry (candidate declarations; CI required)
+## Result registry
 
 | ID | Module | Claim and limitations |
 |---|---|---|
@@ -21,6 +21,10 @@ Targeted literature searches on 2026-12-06 identified these comparators. These a
 | RD04 | Stability | Strict natural-rank descent on each nonfixed transition implies reaching a fixed point within the starting rank; fixed states persist. Boolean toggle is a two-cycle with no fixed point. Applies only to deterministic autonomous models with the rank premise. |
 | RD05 | Stability | A synchronous directed-copying network equals the initial signal of the iterated predecessor. Common ancestor at a round implies consensus; isolated agents can disagree indefinitely. Consensus can be wrong. Does not imply agreement, truth or relationship welfare under general dynamics. |
 | RD06 | Consent | Scoped grants affect only the specified agent/scope, revocation blocks a required participant's current permission, exit blocks participation and clears grants, rejoin requires a fresh grant, granting an unrelated scope does not restore revoked permission. The protocol models explicit grant events as voluntary by assumption; it cannot detect coercion or authenticate identity. |
+
+| RD07 | Integration | Strict preference is transitive in a preorder; equality-only ranking permits incomparable distinct options. For every finite binary choice trace, a fixed ranking with appropriate hidden menus generates that trace via strictly best choices; varying the top rank with a full menu also realizes each observed choice. The construction does not hold with arbitrary observed fixed menus. |
+| RD08 | Integration | A rank decreasing for every nonfixed action bounds the number of changes plus final rank by the initial rank, for every finite action list. This includes any realized adaptive action sequence; it does not bound elapsed time or guarantee a future offered action. |
+| RD09 | Integration | Unanimous required-participant acceptance cannot survive a refusal; scoped denial persists over any finite event history containing no matching new grant. A revoked participant remains unauthorized across unrelated actions, exit or rejoining. Grant authenticity and voluntariness remain assumptions. |
 
 ## Research gaps after this slice
 

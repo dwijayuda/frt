@@ -22,3 +22,4 @@ import FRT.Research.Preference
 import FRT.Research.Counterfactual
 import FRT.Research.Stability
 import FRT.Research.Consent
+import FRT.Research.Integration

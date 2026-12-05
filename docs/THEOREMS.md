@@ -37,6 +37,6 @@ The constructive forward obstruction in T02 uses no axioms. The image equivalenc
 
 Research notes provide proof explanations and unsuccessful broader conjectures. [Adaptive](../research/V02-ADAPTIVE.md) · [Mixtures](../research/V02-MIXTURES.md) · [Bounds](../research/V02-BOUNDS.md)
 
-## Relational dynamics continuation (candidate)
+## Relational dynamics continuation
 
-See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, source modules, assumptions and limitations. Verification status at initial submission: pending CI; do not treat these as verified until the new branch build and audit pass.
+See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, source modules, assumptions and limitations. RD01–RD06 passed CI at f029292 (run 47573802762). RD07–RD09 require the subsequent integration CI. The scope and proof declarations are in the research note.
