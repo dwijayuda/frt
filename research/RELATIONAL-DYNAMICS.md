@@ -1,6 +1,6 @@
 # Relational dynamics continuation — candidate v0.3 research slice
 
-Status: RD01–RD06 verified by [CI run 47573802762](https://github.com/dwijayuda/frt/actions/runs/47573802762) at f029292. RD07–RD09 are the subsequent integration candidates, pending separate CI. The previous v0.2 results are preserved. This is a scoped exploratory extension, not a claim to have solved the six research programs or established empirical laws.
+Status: RD01–RD06 verified by [CI run 47573802762](https://github.com/dwijayuda/frt/actions/runs/47573802762) at f029292. RD07–RD09 are verified at [52f777d](https://github.com/dwijayuda/frt/commit/52f777d0246dbccaa123a3b2bfd5db78f8a68ed4) by [CI run 47574258202](https://github.com/dwijayuda/frt/actions/runs/47574258202). The previous v0.2 results are preserved. This is a scoped exploratory extension, not a claim to have solved the six research programs or established empirical laws.
 
 ## Research basis and scoped questions
 

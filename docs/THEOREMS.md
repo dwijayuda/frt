@@ -39,4 +39,4 @@ Research notes provide proof explanations and unsuccessful broader conjectures. 
 
 ## Relational dynamics continuation
 
-See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, source modules, assumptions and limitations. RD01–RD06 passed CI at f029292 (run 47573802762). RD07–RD09 require the subsequent integration CI. The scope and proof declarations are in the research note.
+See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, source modules, assumptions and limitations. RD01–RD06 passed CI at f029292 (run 47573802762). RD07–RD09 passed integration CI at 52f777d (run 47574258202). The scope and proof declarations are in the research note.

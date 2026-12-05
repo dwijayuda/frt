@@ -36,3 +36,7 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 - [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [preregistration-ready plan](docs/PREREGISTRATION.md) and [M5 manuscript package](paper/README.md)
 
 Software is available under Apache 2.0. The original FRT documentation and paper are available under CC BY 4.0. See [licensing and attribution](LICENSING.md). The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.
+
+## Relational dynamics continuation
+
+See the [RD01–RD09 research registry](research/RELATIONAL-DYNAMICS.md) and [verification guide](docs/VERIFICATION.md) for the verified preference, commitment, counterfactual, stability, network and authorization extension. Reproduce the additional finite examples with `lake env lean --run tests/RelationalDynamics.lean`. These are conditional mathematical results, not empirical conclusions about human relationships.

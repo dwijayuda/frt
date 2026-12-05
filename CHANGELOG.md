@@ -3,7 +3,7 @@
 ## Unreleased · relational dynamics continuation
 
 - Added candidate finite preference, commitment, counterfactual, rank-descent, directed-copying and scoped authorization modules and executable examples. Verified at f029292, CI 47573802762; empirical validation remains open.
-- Added candidate integration results for hidden-menu choice equivalence, action-sequence rank bounds and persistence of scoped denial over event histories.
+- Added verified integration results for hidden-menu choice equivalence, action-sequence rank bounds and persistence of scoped denial over event histories (52f777d, CI 47574258202).
 
 ## Unreleased · FRT identifiability v0.2
 
