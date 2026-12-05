@@ -94,5 +94,30 @@ theorem override_has_report_witness (channel : BinaryChannel)
   have sameActions := ((noisy_schedule_agreement_iff channel seed actions).mp agree).resolve_right nonFair
   exact different (sameActions action performed)
 
+/-- A fixed latent bit with an action-dependent measurement channel. -/
+def reportingShiftWeight (channel : BinaryChannel) (seed : Bool) : List Bool → List Bool → Nat
+  | [], [] => 1
+  | action :: actions, report :: reports =>
+    let activeChannel := if action = seed then channel else channel.swapWeights
+    activeChannel.reportWeight seed report * reportingShiftWeight channel seed actions reports
+  | _, _ => 0
+
+theorem reporting_shift_matches_transformation (channel : BinaryChannel) (seed : Bool)
+    (actions reports : List Bool) :
+    reportingShiftWeight channel seed actions reports =
+      channel.traceWeight (transformation.postStates seed actions) reports := by
+  have same : reportingShiftWeight channel seed actions reports = channel.traceWeight actions reports := by
+    induction actions generalizing reports with
+    | nil => cases reports <;> rfl
+    | cons action actions ih =>
+      cases reports with
+      | nil => rfl
+      | cons report reports =>
+        simp only [reportingShiftWeight, BinaryChannel.traceWeight, ih]
+        cases action <;> cases seed <;> cases report <;> rfl
+  unfold Experiment.postStates
+  rw [transformation_run]
+  exact same
+
 end Examples
 end FRT

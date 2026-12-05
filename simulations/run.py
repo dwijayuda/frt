@@ -38,11 +38,16 @@ def run_actions(actions):
 def finite_fixtures():
     truths = (True, False, False)
     own = ((True, True, False), (True, False, True))
-    mutual_knowledge = tuple(knows(records, (True, True, False), 0)
-                             for records in ((False, False, True), (True, False, False)))
+    common_records = ((False, False, True), (True, False, False))
+    proposition = (True, True, False)
+    mutual_knowledge = tuple(knows(records, proposition, 0) for records in common_records)
+    first_level = tuple(all(knows(records, proposition, h) for records in common_records)
+                        for h in range(3))
+    second_level = all(knows(records, first_level, 0) for records in common_records)
     return {
         "attraction": [knows(records, truths, 0) for records in own],
         "mutual_knowledge": list(mutual_knowledge),
+        "modal_nested": [first_level[0], second_level],
         "selective_disclosure": [knows(records, (True, False), 0)
                                  for records in ((True, False), (None, None))],
         "order": [run_actions((False, True)), run_actions((True, False))],

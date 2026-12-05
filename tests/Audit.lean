@@ -37,3 +37,6 @@ run_cmd do
 #print axioms FRT.BinaryChannel.traceWeight_eq_iff
 #print axioms FRT.Examples.noisy_interventional_equivalence_iff
 #print axioms FRT.BinaryChannel.complemented_trace_swap_eq
+
+#print axioms FRT.Formula.evaluate_iff
+#print axioms FRT.Examples.reporting_shift_matches_transformation

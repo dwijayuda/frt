@@ -28,6 +28,7 @@ private def alwaysFlip : BinaryChannel := ⟨0, 1, by decide⟩
 
 example : informative.traceWeight (discovery.postStates false [false, true]) [false, true] = 9 := rfl
 example : informative.traceWeight (transformation.postStates false [false, true]) [false, true] = 81 := rfl
+example : reportingShiftWeight informative false [false, true] [false, true] = 81 := rfl
 example : informative.traceWeight [false, true] [false] = 0 := rfl
 example : BinaryChannel.sumReports 0 (informative.traceWeight []) = 1 := rfl
 example : NoisyInterventionalEquivalence fair (fun _ => True) :=

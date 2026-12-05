@@ -17,6 +17,7 @@ def main : IO Unit :=
   IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
     ("attraction", pair attractionChecks),
     ("mutual_knowledge", pair mutualChecks),
+    ("modal_nested", pair modalChecks),
     ("selective_disclosure", pair disclosureChecks),
     ("order", pair pathOutcomes),
     ("noisy_trace_weights", Lean.toJson noisyTraceWeights),

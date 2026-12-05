@@ -10,3 +10,5 @@ import FRT.Examples.Evidence
 import FRT.Examples.Dynamics
 import FRT.Dynamics.NoisyTrace
 import FRT.Examples.NoisyDiscovery
+import FRT.Finite.Formula
+import FRT.Examples.Modal

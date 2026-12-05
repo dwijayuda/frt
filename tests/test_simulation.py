@@ -8,6 +8,7 @@ from simulations.run import feedback_paths, finite_fixtures, generate, sweep, tr
 EXPECTED = {
     "attraction": [False, False],
     "mutual_knowledge": [True, True],
+    "modal_nested": [True, False],
     "selective_disclosure": [True, False],
     "order": [False, True],
     "mechanisms": [True, False],

@@ -20,6 +20,8 @@ For an explicitly declared compatibility projection C on latent states, a discov
 
 A finite open-loop policy supplies a list of actions conditional on the entry seed. The two mechanisms apply the same schedule and each emits one binary report per round. Conditional on the latent trace, report bits are independently emitted with a shared positive-total symmetric channel, with match and flip weights m and f. The probability of a report sequence is its product weight divided by (m + f) raised to the horizon. Quantify over policies in a declared permitted family. Compare report laws at a fixed seed and schedule. See the [identification note](../research/NOISY-IDENTIFICATION.md) for the exact characterization and calibration countermodel.
 
+The executable [finite checker](../FRT/Finite/Formula.lean) covers Boolean atoms, negation, conjunction and arbitrarily nested individual or mutual knowledge with complete finite enumerations. Common knowledge in the semantics quantifies over paths of arbitrary finite length. The executable checker evaluates finite nesting, including depth-two countermodels.
+
 ## Claims
 
 See [assumptions](ASSUMPTIONS.md), the [theorem registry](THEOREMS.md) and [research questions](../research/QUESTIONS.md).

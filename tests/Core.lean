@@ -6,6 +6,7 @@ open FRT FRT.Examples
 
 example : attractionChecks = (false, false) := by decide
 example : mutualChecks = (true, true) := by decide
+example : modalChecks = (true, false) := by decide
 
 -- Inadmissible actual histories need not satisfy a proposition they "know".
 private def emptyCell : Information Unit Bool Unit := ⟨fun _ => False, fun _ _ _ => ()⟩
@@ -27,7 +28,16 @@ instance : DecidablePred restricted.admissible := fun h => inferInstanceAs (Deci
 private def bits : Enumeration Bool := ⟨[false, true], by decide⟩
 example : restricted.checkKnowledge bits () 0 (· = true) true = true := by decide
 
+-- Universal group knowledge over an empty agent type is vacuous.
+private def noAgents : Information Empty Bool Unit := ⟨fun _ => True, fun a => a.elim⟩
+instance : DecidablePred noAgents.admissible := fun _ => isTrue trivial
+private def emptyAgents : Enumeration Empty := ⟨[], fun a => a.elim⟩
+
+example : (Formula.everyone (fun (_ : Empty) => true) (.atom ())).evaluate
+    noAgents bits emptyAgents (fun _ _ => false) 0 true = true := by decide
+
 def main : IO Unit := do
-  unless attractionChecks == (false, false) && mutualChecks == (true, true) do
+  unless attractionChecks == (false, false) && mutualChecks == (true, true) &&
+      modalChecks == (true, false) do
     throw <| IO.userError "Epistemic fixture mismatch"
   IO.println "FRT epistemic checks passed."
