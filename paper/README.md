@@ -15,3 +15,7 @@ python -m simulations.m5 --check paper/results/m5-synthetic.json
 The [archived JSON](results/m5-synthetic.json) contains aggregate synthetic outputs only. The recovery settings track generating mechanism, action overrides, error rate, best-or-tied counts, unique wins and held-out scores. The planning settings track positive intervals, coverage, and worst-case point-bound assessments. The repository CI regenerates the archived grids. The [verification guide](../docs/VERIFICATION.md) describes the proof and cross-language checks.
 
 The manuscript and original accompanying prose are licensed under CC BY 4.0. Simulation and Lean code are Apache 2.0. See [attribution guidance](../LICENSING.md). The completed draft is available for external review. It has not been submitted or empirically validated.
+
+## v0.2 companion
+
+The original M5 manuscript and its archived grids are retained. See the separate [v0.2 manuscript](identifiability-v02.md), [exact and seeded results](results/v02-synthetic.json), and [measurement addendum](../docs/V02-EMPIRICAL.md).

@@ -15,3 +15,7 @@
 | Normative consent and autonomy | Accounts of authorization and voluntary communication | Separate permissions and relationship states. Treat withdrawal and limits on measurement as study design constraints | Normative principles require a separate protocol and argument. |
 
 The initial prediction results and the shared-activity experiments are compatible as stated. They concern different time horizons and outcomes. Whether changing reports reflect learning, latent change, shared method variance, or context remains a mechanism question. A material test compares restricted mechanisms under a shared measurement model with a deliberately separating variation.
+
+## v0.2 expansion
+
+The [comparison matrix for adaptive interaction and measurement uncertainty](V02-LITERATURE.md) contrasts FRT's results with trace-equivalence algorithms, controlled sensing and HMM identification as well as misclassification methods and cross-cultural measurement. Equality under common public feedback is an adaptation of path-law factorization. Whether the combination of such results with this reporting ontology is original requires further independent review.

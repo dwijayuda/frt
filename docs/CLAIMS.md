@@ -16,3 +16,10 @@ The [theorem inventory](THEOREMS.md) provides exact declaration names, assumptio
 | EH3 | Empirical alternative | Assignment can change reporting with stable latent state. Evaluate separate calibration and invariant-measurement hypotheses. Equality of predictions can leave the mechanism unresolved. |
 | N01–N02 | Normative principles | Preserve specific, voluntary and revocable consent, privacy and the ability to decline. These guide enrollment and interpretation. |
 | Q01–Q03 | Open problems | Identification after integrating over unobserved seeds, adaptive policies, and target-specific empirical calibration remain open. Formal authorization and decision support are later milestones. |
+
+## v0.2 claims
+
+- V02-T01–T08 are conditional theorems and countermodels, indexed in [THEOREMS](THEOREMS.md). The action factor transfers exact laws only for common publicly determined policies. A latent-aware selecting policy shows why.
+- V02-S01 is exact finite enumeration and seeded synthetic testing. The archive has bounded horizons and a specified weak-signal design. These outputs cannot identify actual relationship mechanisms.
+- V02-E01 tests a narrowed fixed-prevalence account after independent calibration and randomized offers. Empirical data and statistical uncertainty are unresolved. See the [measurement addendum](V02-EMPIRICAL.md).
+- V02-Q01 covers unknown or correlated channels, privately informed policies, weighted automata reductions, and approved empirical validation.

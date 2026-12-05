@@ -4,6 +4,8 @@ FRT is an exploratory formal research project on interpersonal relationships as 
 
 The v0.1 research branch completes the M0–M5 artifact milestones. It contains a Lean 4 foundation, a verified finite modal checker, synthetic evaluation, a preregistration-ready study design and a full academic manuscript draft. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
 
+The v0.2 continuation extends the verified foundation with [adaptive-policy equivalence](research/V02-ADAPTIVE.md), [latent mixtures](research/V02-MIXTURES.md) and [partial identification](research/V02-BOUNDS.md). The [second manuscript](paper/identifiability-v02.md) and [gate record](research/V02-GATES.md) summarize this phase.
+
 ## Reproduce the checks
 
 Install Elan and open a shell at the repository root. Lake uses `lean-toolchain` to select Lean 4.36.0. The Lake manifest has no external package dependencies.
@@ -15,7 +17,7 @@ lake env lean --run tests/Dynamics.lean
 lake env lean tests/Audit.lean
 ```
 
-With CPython 3.12, reproduce the cross-language fixtures, simulation tests and seeded report.
+Run `lake env lean --run tests/V02.lean` for the v0.2 fixture JSON. With CPython 3.12, reproduce the cross-language fixtures, simulation tests and seeded report.
 
 ```sh
 FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"

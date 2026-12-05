@@ -173,3 +173,7 @@ Matthew Stephens (2000). *Dealing with label switching in mixture models*. **Acc
 ### `solomon2004`
 
 Denise Haunani Solomon and Leanne K. Knobloch (2004). *A Model of Relational Turbulence: The Role of Intimacy, Relational Uncertainty, and Interference From Partners in Appraisals of Irritations*. **Access** — publisher author abstract. The cross-sectional study gives small curvature in appraisal of irritations and positive associations with uncertainty and partner interference. It did not support the proposed mediation of the intimacy–appraisal curve. The model supplies a competing mechanism with its own outcome and test conditions. [Source](https://doi.org/10.1177/0265407504047838)
+
+## v0.2 targeted register
+
+The [v0.2 structured register](V02-LITERATURE.md) covers probabilistic trace equivalence, adaptive sensing, latent HMM and mixture identification, sharp bounds, response shift and formalization precedents. The v0.1 entries above retain their original screening scope.

@@ -45,3 +45,7 @@ Confirmatory targets and refutation criteria:
 - **Order and autonomy mechanisms.** A counterbalanced activity-order experiment or a separately sampled high-intensity dyad cohort with repeated outside investment measures is required, respectively. The primary offer trial does not test these hypotheses.
 
 Proceed to data only with independent consent from both members, suitable ethics approval, a valid registration and access terms compatible with the design. No materials are collected from partners who decline. Avoid passive monitoring, private communications and partner-facing individual estimates. Restrict analysis access, separate identifiers, define withdrawal and retention limits before recruitment, and release only privacy-reviewed aggregate results and code. Frozen deviations are logged and reported before interpreting any additional analyses.
+
+## v0.2 addendum
+
+The [calibration and identification addendum](V02-EMPIRICAL.md) introduces the bounded-drift estimand, measurement anchors and feedback information requirements. Its new theoretical cases can be incorporated into a reviewed registration before data access.

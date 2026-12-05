@@ -21,3 +21,7 @@ The earlier [mutual-acquaintance branch](https://github.com/dwijayuda/pskernel/t
 The follow-up completed a finite multi-round discrimination theorem for conditionally independent symmetric reports, a restricted open-loop policy characterization, and a calibration-ambiguity countermodel. The exact two-round weights agree across Lean and Python. Source checks and proof scope are in the [noisy identification note](../research/NOISY-IDENTIFICATION.md).
 
 The M5 [acceptance record](M5-ACCEPTANCE.md) links the finished artifacts and records their scope. Next research priorities are adaptive and latent-seed policies with calibration uncertainty and external scrutiny of measurement and autonomy assumptions.
+
+## v0.2 continuation
+
+Branched from the latest verified v0.1 history at `18faae83cc6ffa2c43c5c520b7f3f4fc02a3fa6b`. Verified baseline CI, rebuilt and ran the Lean and Python checks, cross-checked fixtures, and reproduced the 108 archived settings. The v0.1 manuscript and results are unchanged. The [G0–G6 gate record](../research/V02-GATES.md) links adaptive equivalence, mixture injectivity, partial identification, simulations, the measurement addendum and the second manuscript. No human data were obtained. G6 remains optional and deferred.

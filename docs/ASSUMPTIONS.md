@@ -18,3 +18,14 @@
 | Q01 | Open problem | Identify assumptions under which restricted discovery and transformation mechanisms can be distinguished. | Compare across interventions, measurement models and feasible policies. |
 
 Theorems and countermodels are indexed separately. Perfect recall, complete preferences, fixed utilities, rational choice, stationarity, deterministic transitions and equal information across agents are optional modeling choices.
+
+## v0.2 additional assumptions
+
+| ID | Type | Statement and limitation |
+|---|---|---|
+| A09 | Mathematical | Complete nonduplicated finite state, action and observation indices with nonnegative weights and positive constant normalizers. A state can carry the declared relevant history. |
+| A10 | Mathematical | The common action kernel uses only the same transcript prefix or a common projection. Private, mechanism-dependent or latent-state-dependent policies are outside this factorization. |
+| A11 | Mathematical | To recover forced weights from a restricted family, each target transcript has some admissible policy with a positive action factor. |
+| A12 | Mathematical | Calibrated repeated report inversion assumes a known non-fair symmetric channel with conditionally independent emissions. Integer mixture weights are a linear representation for common-scale distributions. |
+| A13 | Mathematical | Partial prevalence uses a stated misclassification bound. Drift contrasts use bounded changes to both calibration coordinates and common scales. Mixed contrast bounds need not be sharp under additional constraints. |
+| A14 | Empirical design | Evidence for an auxiliary anchor or drift bound must support the target and arm/time comparison. An objective task report cannot by itself validate a subjective latent construct. |

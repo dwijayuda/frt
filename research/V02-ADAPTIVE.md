@@ -1,0 +1,18 @@
+# V02-T01–T03. Adaptive policies and equivalence
+
+Fix a transcript of action–record pairs. Its forced weight sums over hidden paths with all those actions set externally. Its joint weight is obtained by selecting actions from a common history-based policy, as well as sampling state and reports. Because the policy receives only the prescribed prefixes, the same product of action weights appears for every hidden path consistent with the transcript. Factor it out before the hidden-state sum. In Lean, prove this by induction on transcript length and finite-sum linearity. The initial mixture contributes another finite sum. Separate normalization sums all paths and yields I(PD)^n. Empty paths, deterministic weights, all supported randomization and zero path weights are covered.
+
+**Converse.** A restricted class can recover each forced weight if every path has at least one permitted policy putting positive action-factor weight on it. Cancel that positive factor. The full common causal policy class contains the deterministic schedule for each transcript. A smaller class that permits only one fixed action need not recover the response to others. The equality of event weights applies to common prefix-derived stopping events inside a fixed padded horizon. An unbounded stopping distribution is a separate problem.
+
+**Boundary.** A balanced hidden bit and its complement have equal laws under every fixed schedule. A policy that chooses its action equal to the hidden bit gives unequal joint action/report laws. This also supplies a counterexample when a hidden-state-dependent feasibility rule silently forces that action. Allowing distinct policies can change the action law even when the two scientific mechanisms are identical. A sufficient information condition is a common policy on the same observed prefix, or on a common projection of it. Full observation trace equality before coarsening suffices for such projections. Equality only on a coarse analyst record generally does not cover feedback on signals the analyst omitted.
+
+**T13 continuation.** The transformation model sets the state to the action. The reporting-shift model retains its state but swaps the report weights exactly when that state differs from the action. Both report laws have the action as their center. Induction gives equal forced weights even from arbitrary paired entry bits. The equal-mass uniform mixture and public feedback result follow. An extra direct state anchor changes the weight of the same one-step event from 2 to 1 on denominator 2, so a sufficient additional channel can separate them. The anchor is stipulated and describes a mechanistic exclusion, with no empirical validity claim.
+
+| Attempt or conjecture | Disposition |
+|---|---|
+| Equal forced laws should imply equality under any adaptive access. | False. The seed-aware selecting action is a finite counterexample. |
+| Compare conditional distributions given actions under feedback. | Replaced by comparison of forced laws. Conditioning on actions can select earlier observations or hidden states. |
+| Include all feasibility rules automatically in the replacement. | Unsupported. Rules dependent on hidden state or mechanism need their own information and intervention model. |
+| Unbounded stopping equality. | Only fixed-horizon projected events are proved here. Normalization and measurable infinite histories are open. |
+
+The factorization is an elementary controlled-trajectory argument related to probabilistic trace equivalence, stochastic controllers and controlled sensing. The contribution here is checked semantics with an integrated reporting-shift application and explicit failure examples. See the [theorem inventory](../docs/THEOREMS.md).

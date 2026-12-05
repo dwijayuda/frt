@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · FRT identifiability v0.2
+
+- Verified normalized finite controlled processes, public adaptive trajectory factorization and its converse under policy coverage.
+- Added the seed-aware counterexample, marginalized seed complement, T13 under feedback, and a state-anchor separation example.
+- Verified calibrated binary trace-mixture injectivity, sharp misclassification intervals, and bounds for channel drift and latent prevalence change.
+- Added exact enumeration and seeded weak-signal experiments, new cross-language fixtures, a measurement addendum and a focused second manuscript.
+
 ## Unreleased · FRT foundations v0.1
 
 - Added a pinned Lean 4 library for admissible histories, observation-based knowledge, epistemic change, finite checking, abstract preference relations and chronological transitions.
