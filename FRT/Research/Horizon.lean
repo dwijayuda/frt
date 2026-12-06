@@ -72,7 +72,7 @@ def cellPolicy (K : RelationalKernel World Agent Scope Action Observation)
       | o :: tail => K.cellPolicy observer actions goal
           (K.successorCell observer worlds a o) n tail
 
-/-- Equivalent local-history formulation of the earlier PolicyViable predicate.
+/-- Equivalent suffixProof-history formulation of the earlier PolicyViable predicate.
     The policy consumes an empty suffix first, then each subsequent observation.
     Positive horizon requires execution, not merely a refusal or abstention. -/
 def SuffixViable (K : RelationalKernel World Agent Scope Action Observation)
@@ -87,26 +87,26 @@ def SuffixViable (K : RelationalKernel World Agent Scope Action Observation)
 omit [DecidableEq Observation] in
 theorem suffix_iff_policyViable (K : RelationalKernel World Agent Scope Action Observation)
     (observer : Agent) (policy : List Observation → Option Action)
-    (goal : World → Prop) (s : Session World Agent Scope) (prefix : List Observation) (n : Nat) :
-    K.SuffixViable observer (fun tail => policy (prefix ++ tail)) goal s n ↔
-      K.PolicyViable observer policy goal s prefix n := by
-  induction n generalizing s prefix with
+    (goal : World → Prop) (s : Session World Agent Scope) (past : List Observation) (n : Nat) :
+    K.SuffixViable observer (fun tail => policy (past ++ tail)) goal s n ↔
+      K.PolicyViable observer policy goal s past n := by
+  induction n generalizing s past with
   | zero => rfl
   | succ n ih =>
-    change (∃ a, policy (prefix ++ []) = some a ∧ K.allowed s a = true ∧
+    change (∃ a, policy (past ++ []) = some a ∧ K.allowed s a = true ∧
       K.SuffixViable observer
-        (fun tail => policy (prefix ++ (K.observe observer (K.attempt s a).world :: tail)))
+        (fun tail => policy (past ++ (K.observe observer (K.attempt s a).world :: tail)))
         goal (K.attempt s a) n) ↔ _
     rw [List.append_nil]
     constructor
     · rintro ⟨a, selected, allowed, viable⟩
       refine ⟨a, selected, allowed, ?_⟩
-      apply (ih (K.attempt s a) (prefix ++ [K.observe observer (K.attempt s a).world])).mp
+      apply (ih (K.attempt s a) (past ++ [K.observe observer (K.attempt s a).world])).mp
       simpa only [List.append_assoc, List.singleton_append] using viable
     · rintro ⟨a, selected, allowed, viable⟩
       refine ⟨a, selected, allowed, ?_⟩
-      have local := (ih (K.attempt s a) (prefix ++ [K.observe observer (K.attempt s a).world])).mpr viable
-      simpa only [List.append_assoc, List.singleton_append] using local
+      have suffixProof := (ih (K.attempt s a) (past ++ [K.observe observer (K.attempt s a).world])).mpr viable
+      simpa only [List.append_assoc, List.singleton_append] using suffixProof
 
 /-- Soundness: the executable extracted policy succeeds for every possible
     current session whenever the finite search succeeds. -/
@@ -198,10 +198,10 @@ theorem horizonPolicy_sound (K : RelationalKernel World Agent Scope Action Obser
       (fun x => goal x = true) s [K.observe observer s.world] n := by
   have good := List.all_eq_true.mp (Bool.and_eq_true_iff.mp success).2 s hs
   have member := (K.mem_observationCell observer worlds (K.observe observer s.world) s).mpr ⟨hs, rfl⟩
-  have local := K.cellPolicy_sound observer actions goal n _ good s member
+  have suffixProof := K.cellPolicy_sound observer actions goal n _ good s member
   apply (K.suffix_iff_policyViable observer (K.horizonPolicy observer worlds actions goal n)
     (fun x => goal x = true) s [K.observe observer s.world] n).mp
-  exact local
+  exact suffixProof
 
 /-- Full fixed-horizon equivalence to the original observation-history policy
     semantics. Soundness uses the extracted executable policy; completeness
