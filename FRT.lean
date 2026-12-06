@@ -42,3 +42,4 @@ import FRT.Research.ProbabilisticPreference
 import FRT.Research.LagIdentification
 import FRT.Research.Heterogeneous
 import FRT.Research.Reciprocal
+import FRT.Research.LocalStochastic

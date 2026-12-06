@@ -21,4 +21,7 @@ def main : IO Unit :=
     ("asymmetric", Lean.toJson (asList (reciprocalStep 2 1 1 3 start))),
     ("swap", Lean.toJson (asList (reciprocalStep 1 0 1 0 start))),
     ("refusal", Lean.toJson (asList (acceptedStep 1 1 1 1 start true false))),
-    ("two_round", Lean.toJson (asList (reciprocalRun 1 1 1 1 start [(true,false),(true,true)])))]
+    ("two_round", Lean.toJson (asList (reciprocalRun 1 1 1 1 start [(true,false),(true,true)]))),
+    ("selected", Lean.toJson [nextObserved selectionExample (true,true) true (true,true),
+      nextObserved selectionExample (true,true) true (true,false),
+      nextObserved selectionExample (true,true) false (true,false)])]

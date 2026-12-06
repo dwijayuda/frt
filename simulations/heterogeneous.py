@@ -70,4 +70,7 @@ def fixture():
             "asymmetric":reciprocal_step(start,2,1,1,3),
             "swap":reciprocal_step(start,1,0,1,0),
             "refusal":reciprocal_step(start,1,1,1,1,(True,False)),
-            "two_round":reciprocal_run(start,1,1,1,1,[(True,False),(True,True)])}
+            "two_round":reciprocal_run(start,1,1,1,1,[(True,False),(True,True)]),
+            "selected":[sum(1 for s in ((True,False),(True,True)) if all(s) and s==(True,True)),
+                        sum(1 for s in ((True,False),(True,True)) if all(s) and s==(True,False)),
+                        sum(1 for s in ((True,False),(True,True)) if not all(s) and s==(True,False))]}

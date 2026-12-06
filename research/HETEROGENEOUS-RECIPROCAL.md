@@ -17,3 +17,9 @@ Two binary task evaluations have a joint four-state law. Given separately suppli
 ## Next
 
 General finite-moment proofs, heterogeneous-rate identification under independently calibrated channels, interval/finite-sample tests of determinant restrictions, endogenous local acceptance policies with separately observed facts, multidimensional evaluators, and controlled stochastic-kernel bridge. Source access: abstracts and indexed publisher excerpts reviewed 2026-12-06; not systematic. Reproduce with lake env lean --run tests/Heterogeneous.lean and exact Python fixtures. CI pending.
+
+## HR04–HR05: local policies and dyadic inference
+
+HR04 embeds separate local acceptances, synchronous stochastic task updates, and truthful public participation reports into the existing normalized Controlled stochastic kernel. Public actions are offers; local choices depend on each agent's own task bit. The observation is only joint acceptance, not the two private bits. An executable selection example has two equally weighted initial states TF and TT, no copying, and local acceptance iff own bit is true. The accepted subset has only TT although the population's evaluations never change. This is a selection effect, not a causal transformation; it illustrates why conditioning on participation can mislead. Local policies are stipulated, not estimated, and no assertion of genuine consent is made. The generic Controlled transcript results can now be applied to this task kernel, but this is not a bridge to the full revocable authorization ledger or a multiround decentralized equilibrium solver.
+
+HR05 implements [dyadic exact grid inference](../docs/DYADIC-INFERENCE.md), allowing arbitrary dependence within an iid dyad via a three-cell count law. Coverage is an analytic argument on the joint fixed grid, with independent exact small-case tests, not Lean-verified. Candidate pending CI.

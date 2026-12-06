@@ -105,3 +105,5 @@ run_cmd do
 #print axioms FRT.Continuation.Probabilistic.drift_retention_bounds
 #print axioms FRT.Continuation.Probabilistic.reciprocal_total
 #print axioms FRT.Continuation.Probabilistic.strict_disagreement_contraction
+#print axioms FRT.Continuation.Probabilistic.localMove_norm
+#print axioms FRT.Continuation.Probabilistic.selection_accepts_only_agreement

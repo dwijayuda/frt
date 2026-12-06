@@ -75,3 +75,5 @@ PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/ac
 ## Heterogeneous and reciprocal dynamics
 
 HR01–HR03 candidate moment diagnostic, calibration drift counterexample/retention bounds, reciprocal stochastic joint transition and separate opt-in inputs. See [research note](../research/HETEROGENEOUS-RECIPROCAL.md). CI pending.
+
+Added HR04–HR05 candidate normalized local stochastic process and selection countermodel, and finite-grid dyad-level inference (analytic coverage argument, Python tests). Separate CI pending.
