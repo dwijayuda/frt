@@ -248,3 +248,11 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 
 .discrimination{margin:.65rem 0 1rem}
 .discrimination figcaption{font-size:.78rem;color:#315441;font-weight:700}
+
+/* Living World: a distinct life-cycle workbench using the existing visual language. */
+.life-arena{position:relative;min-height:330px;isolation:isolate;background:radial-gradient(ellipse at center,#285244,#102a23 75%);overflow:hidden}
+.life-edge{stroke:#e6b575;stroke-width:1;stroke-dasharray:2 3}.life-edge.in{stroke:#b9decb;stroke-width:1.5;stroke-dasharray:none}.life-edge.post{stroke:#c2a494;stroke-dasharray:5 4;stroke-width:1}
+.life-board-caption{font-size:.8rem;padding:.75rem 1rem;color:#e8f3ea}.life-transport{flex-wrap:wrap;gap:.4rem;padding:.8rem}.life-transport button{min-height:42px;color:#172f27;background:#fffdf6}
+.life-phase{display:flex;flex-direction:column;padding:.75rem;background:#e5ebdf;border-radius:.6rem;margin:.85rem 0}.life-budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin:1rem 0}.life-budget span{padding:.5rem;background:#e5ebdf;border-radius:.4rem;font-size:.75rem}.life-budget b{display:block;font-size:1.2rem}
+.life-actions{display:grid;gap:.5rem;margin:.6rem 0 1rem}.life-actions button{text-align:left;white-space:normal;min-height:44px}.life-inspect,.life-editor,.life-history{margin:1.1rem 0}.life-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.life-form-grid fieldset{min-width:0;border:1px solid var(--line);border-radius:8px;padding:.75rem}.life-form-grid label{display:grid;gap:.3rem;margin:.6rem 0}.life-form-grid input{width:100%;min-width:0}.life-editor>button{display:block;margin-top:1rem}.life-inspect p{margin:.3rem 0}.life-history li{padding:.3rem 0}.life-editor select,.action-stack select{max-width:100%}
+@media(max-width:650px){.life-form-grid{grid-template-columns:1fr}.life-arena{min-height:290px}}

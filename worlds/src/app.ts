@@ -15,9 +15,10 @@ import type {BatchSettings} from './statistics.ts';
 import {journey, lessons, theories} from './scenarios.ts';
 import {escape, historyPanel, icon, interactionPanel, sidebar, stage, workspaceView} from './view.ts';
 
-type Page = 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory';
+import {lifePage,lifeCommand,lifeSelect,lifeEdit} from './life-ui.ts';
+type Page = 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living';
 const pages: [Page, string, string][] = [
-  ['journey','Journey','people'], ['sandbox','Sandbox','network'], ['parallel','Parallel Worlds','compare'],
+  ['journey','Journey','people'], ['living','Living World','people'], ['sandbox','Sandbox','network'], ['parallel','Parallel Worlds','compare'],
   ['lab','Research Lab','flask'], ['theory','Theory','book'],
 ];
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -226,7 +227,7 @@ function render() {
   const focus = prior?.dataset.focus;
   const caret = prior instanceof HTMLInputElement ? prior.selectionStart : null;
   root.innerHTML = menu() + (page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
-    page === 'parallel' ? parallelPage() : journeyPage()) +
+    page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : journeyPage()) +
     '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' +
     '<footer class="site-footer"><span>Fictional agents. Conditional mathematical models.</span>' +
     '<a href="' + labLink + '">Evidence laboratory</a></footer>';
@@ -307,6 +308,8 @@ root.addEventListener('click', event => {
   }
   const btn = event.target.closest<HTMLButtonElement>('button');
   if (!btn) return;
+  if(page==='living' && btn.dataset.life){lifeCommand(btn.dataset.life);render();return;}
+  if(page==='living' && btn.dataset.lifePick){lifeSelect('actor',btn.dataset.lifePick);render();return;}
   const {agent, action, cmd, answer: response, predict, view: perspective} = btn.dataset;
   if (!agent && !action && !cmd && response === undefined && predict === undefined && !perspective) return;
   toast = '';
@@ -361,6 +364,7 @@ root.addEventListener('change', async event => {
     return;
   }
   if (!(control instanceof HTMLSelectElement)) return;
+  if(page==='living' && control.dataset.lifeSelect){lifeSelect(control.dataset.lifeSelect,control.value);render();return;}
   switch (control.dataset.input) {
     case 'speed': {
       const playing = timer !== undefined;
@@ -392,6 +396,7 @@ root.addEventListener('submit', event => {
   event.preventDefault();
   const form = event.target;
   const data = new FormData(form);
+  if(form.id==='life-editor'){lifeEdit(data);render();return;}
   try {
     if (form.id === 'sandbox-settings') {
       halt();

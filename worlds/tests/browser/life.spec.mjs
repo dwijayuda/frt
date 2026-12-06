@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+test('Living World: effort, observation, formation, maintenance and exit',async({page})=>{
+ await page.goto('./#living');
+ await expect(page.getByRole('heading',{name:'Relationships take effort.'})).toBeVisible();
+ await expect(page.getByText('Private qualities, motives and evaluations are hidden in Observer view.')).toBeVisible();
+ await page.getByRole('button',{name:'Agent',exact:true}).click();
+ await page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true}).click();
+ await expect(page.getByText('1 completed meetings.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Offer relationship · 1 time, 1 energy',exact:true}).click();
+ await expect(page.getByText('In relationship',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Offer shared support · 1 time, 2 energy, 1 money',exact:true}).click();
+ await expect(page.getByText('Pair investment: 1 · Support received: 0.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'End relationship',exact:true}).click();
+ await expect(page.getByText('Post-relationship',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Rewind',exact:true}).click();
+ await expect(page.getByText('In relationship',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Apply researcher intervention'})).toBeVisible();
+ await page.getByRole('button',{name:'Observer',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Apply researcher intervention'})).toHaveCount(0);
+ await page.setViewportSize({width:375,height:812});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createLife,lifeStep,person,relation,localEvaluation,autonomous,active,axes} from '../src/life.ts';
+const move=(w,kind,actor='mira',target='sol')=>lifeStep(w,{kind,actor,target});
+test('effort is costly and a real change does not update another agent’s observations',()=>{
+ const w=createLife(),a=move(w,'meet'),b=lifeStep(a,{kind:'develop',actor:'mira',axis:'health'});
+ assert.equal(person(b,'mira').quality.health,7);assert.equal(person(b,'mira').time,3);
+ assert.equal(person(b,'sol').known.mira.quality.health,6);assert.equal(person(a,'mira').quality.health,6);
+ const c=move(b,'meet');assert.equal(person(c,'sol').known.mira.quality.health,7);
+ assert.throws(()=>lifeStep(c,{kind:'develop',actor:'mira',axis:'health'}),/Insufficient/);
+});
+test('relationship transitions require reciprocal eligibility, remain monogamous, and exit keeps history',()=>{
+ const w=createLife();assert.throws(()=>move(w,'form'),/Meet/);
+ const a=move(w,'meet'),b=move(a,'form');assert.equal(relation(b,'mira','sol').phase,'in');assert.equal(active(b,'sol'),true);
+ const c=move(b,'support');assert.equal(relation(c,'mira','sol').investment.mira,1);
+ const d=move(c,'end','sol','mira');assert.equal(relation(d,'mira','sol').phase,'post');assert.equal(relation(d,'mira','sol').investment.mira,1);
+ assert.throws(()=>move(d,'meet'),/closed/);assert.throws(()=>move(d,'form'),/closed/);
+});
+test('researcher intervention changes attributes, motives and preferences without changing the relationship or memory',()=>{
+ const a=move(createLife(),'meet'),p=person(a,'sol');
+ const b=lifeStep(a,{kind:'edit',actor:'sol',profile:{...p,values:'B',motive:{...p.motive,family:0}}});
+ assert.equal(person(b,'sol').values,'B');assert.equal(person(b,'mira').known.sol.values,'A');
+ const c=move(b,'form');assert.deepEqual(relation(c,'mira','sol').declined,['sol']);
+ assert.throws(()=>move(c,'form'),/not currently/);assert.throws(()=>move(c,'reopen'),/Only/);
+ const d=move(c,'reopen','sol','mira');assert.deepEqual(relation(d,'mira','sol').declined,[]);
+});
+test('autonomous schedule is deterministic and preserves budgets and relationship constraints',()=>{
+ function run(){let w=createLife();for(let i=0;i<120;i++){w=autonomous(w);for(const p of w.people){assert.ok(p.time>=0&&p.energy>=0&&p.money>=0);assert.ok(axes.every(a=>p.quality[a]>=0&&p.quality[a]<=10));assert.ok(w.relations.filter(r=>r.phase==='in'&&(r.a===p.id||r.b===p.id)).length<=1);}}return w;}
+ assert.deepEqual(run(),run());
+});
+test('zero preference weights and unknown profiles abstain',()=>{
+ const w=move(createLife(),'meet'),p=person(w,'mira');assert.equal(localEvaluation({...p,preference:{health:0,skills:0,resources:0,communication:0}},'sol').score,null);
+ assert.equal(localEvaluation(p,'ren').score,null);
+});

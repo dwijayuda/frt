@@ -106,3 +106,7 @@ The AH01–AH04 head `9d2c60a` passed both Lean and browser jobs in [CI 47613499
 ## FRT Worlds
 
 The flagship app adds paired AH04 play, guided scenarios, an autonomous multi-agent workshop, counterfactual replay, reproducible experiments and a theory explorer. The static lab remains available. The [verification notes](FRT-WORLDS-VERIFICATION.md) distinguish finite fixture checks, conditional Lean results, and open user evaluation.
+
+## Living World continuation
+
+LW01–LW04 adds a costed five-agent model, local profile evaluation, pre/in/post pair states, autonomous scheduling and a researcher editor. See [research note](../research/LIVING-WORLD.md). Exact-head CI required. No new formal proof or empirical claims.

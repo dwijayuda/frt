@@ -14,3 +14,7 @@ The priority is a model-faithful playable sequence over implementing all fifteen
 | Review | Source branch, reviewable draft pull request, and local static distribution. |
 
 Priorities for a subsequent cycle are a dedicated decentralized-policy game, paired preference transformation at scale, heterogeneous and measurement-drift populations, rigorously specified commitment alternatives, general rational certificate verification in Lean, and a benchmark before choosing Canvas or large-network workers. Manual accessibility testing, independent usability evaluation and empirical validation remain separate work.
+
+## Living World continuation
+
+LW01–LW04 adds a separate playable deterministic relationship-life scenario. See [research and model assumptions](../research/LIVING-WORLD.md). Scientific Journey remains intact; empirical validation and formal correspondence remain open.

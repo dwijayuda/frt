@@ -1,0 +1,69 @@
+import {active,autonomous,axes,createLife,ids,lifeStep,localEvaluation,motives,person,relation} from './life.ts';
+import type {Axis,Id,Move,Profile,World} from './life.ts';
+import {agents} from './domain.ts';
+import {escape,icon} from './view.ts';
+
+let history:World[]=[createLife()], cursor=0, actor:Id='mira', target:Id='sol', perspective:'observer'|'agent'|'researcher'='observer';
+let feedback='';
+const world=()=>history[cursor];
+const name=(id:Id)=>agents[id].name;
+const options=(selected:Id,exclude?:Id)=>ids.filter(id=>id!==exclude).map(id=>'<option value="'+id+'"'+(id===selected?' selected':'')+'>'+name(id)+'</option>').join('');
+const button=(cmd:string,label:string,disabled=false)=>'<button type="button" class="secondary" data-life="'+cmd+'" data-focus="life-'+cmd+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+function push(next:World){history=[...history.slice(0,cursor+1),next];cursor++;feedback='';}
+function change(move:Move){push(lifeStep(world(),move))}
+export function lifeCommand(cmd:string){
+  try {
+    if(cmd==='observer'||cmd==='agent'||cmd==='researcher'){perspective=cmd;feedback='';return;}
+    if(cmd==='reset'){history=[createLife()];cursor=0;feedback='';return;}
+    if(cmd==='back'){cursor=Math.max(0,cursor-1);feedback='Reviewing an earlier fictional state. A new action branches from here.';return;}
+    if(cmd==='forward'){cursor=Math.min(history.length-1,cursor+1);feedback='';return;}
+    if(cmd==='auto'){push(autonomous(world()));return;}
+    if(cmd==='day'){change({kind:'day'});return;}
+    if(perspective==='observer')throw Error('Select Agent or Researcher mode to intervene');
+    if(cmd.startsWith('develop-'))change({kind:'develop',actor,axis:cmd.slice(8) as Axis});
+    else if(cmd==='work'||cmd==='rest'||cmd==='seek')change({kind:cmd,actor});
+    else if(cmd==='meet'||cmd==='form'||cmd==='support'||cmd==='end'||cmd==='reopen')change({kind:cmd,actor,target});
+  }catch(e){feedback=e instanceof Error?e.message:'Action failed';}
+}
+export function lifeSelect(which:string,value:string){
+  if(!ids.includes(value as Id))return;
+  if(which==='actor'){actor=value as Id;if(actor===target)target=ids.find(id=>id!==actor)!;}
+  if(which==='target'&&value!==actor)target=value as Id;
+}
+export function lifeEdit(data:FormData){
+  try{
+    if(perspective!=='researcher')throw Error('Researcher view required');
+    const p=person(world(),actor),profile:Profile={quality:{...p.quality},preference:{...p.preference},motive:{...p.motive},values:data.get('values') as Profile['values'],sameValues:data.has('sameValues')};
+    for(const a of axes){profile.quality[a]=Number(data.get('q-'+a));profile.preference[a]=Number(data.get('p-'+a));}
+    for(const m of motives)profile.motive[m]=Number(data.get('m-'+m));
+    change({kind:'edit',actor,profile});
+  }catch(e){feedback=e instanceof Error?e.message:'Edit failed';}
+}
+const positions=[[24,35],[76,35],[50,15],[25,77],[75,77]];
+function board(w:World){
+  return '<div class="life-arena"><svg class="network-art" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+w.relations.filter(r=>r.meetings||r.phase!=='pre').map(r=>{
+    const [x,y]=positions[ids.indexOf(r.a)],[xx,yy]=positions[ids.indexOf(r.b)];
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+xx+'" y2="'+yy+'" class="life-edge '+r.phase+'"/>';
+  }).join('')+'</svg>'+w.people.map((p,i)=>{
+    const [x,y]=positions[i],a=agents[p.id];
+    return '<button class="piece '+a.tint+'" type="button" style="--x:'+x+'%;--y:'+y+'%" data-life-pick="'+p.id+'" data-focus="life-piece-'+p.id+'" aria-pressed="'+(p.id===actor)+'"><span class="token" aria-hidden="true">'+icon(a.symbol,22)+'<b>'+a.mark+'</b></span><span>'+a.name+'</span></button>';
+  }).join('')+'</div>';
+}
+const numberField=(key:string,label:string,n:number)=>'<label>'+label+'<input type="number" min="0" max="10" step="1" required name="'+key+'" value="'+n+'"></label>';
+function editor(p:ReturnType<typeof person>){
+  return '<form id="life-editor" class="panel life-editor"><h2>Researcher intervention · '+name(p.id)+'</h2><p>Change actual properties directly to test a counterfactual. This is not a paid agent action; other agents retain their last observations.</p><div class="life-form-grid"><fieldset><legend>Actual qualities</legend>'+axes.map(a=>numberField('q-'+a,a,p.quality[a])).join('')+'</fieldset><fieldset><legend>Partner preference weights</legend>'+axes.map(a=>numberField('p-'+a,a,p.preference[a])).join('')+'</fieldset><fieldset><legend>Motives</legend>'+motives.map(m=>numberField('m-'+m,m,p.motive[m])).join('')+'</fieldset></div><label>Value group <select name="values"><option'+(p.values==='A'?' selected':'')+'>A</option><option'+(p.values==='B'?' selected':'')+'>B</option></select></label> <label><input type="checkbox" name="sameValues"'+(p.sameValues?' checked':'')+'> Require matching value group</label><button class="primary" type="submit">Apply researcher intervention</button></form>';
+}
+export function lifePage(){
+  const w=world(),p=person(w,actor),r=relation(w,actor,target),evaluation=localEvaluation(p,target),can=perspective!=='observer';
+  const safe=perspective==='researcher'||perspective==='agent';
+  const label=r.phase==='in'?'In relationship':r.phase==='post'?'Post-relationship':'Pre-relationship';
+  return '<main id="workspace" class="workspace standalone" tabindex="-1"><div class="page-heading"><span class="topic">Living World · experimental model</span><h1 tabindex="-1">Relationships take effort.</h1><p>Five fictional agents develop themselves, discover others, form voluntary relationships and sometimes separate. Explore trade-offs over time.</p></div>'+
+    '<div class="play-grid"><div class="worldboard"><div class="board-toolbar"><div class="perspectives" role="group" aria-label="Living World perspective">'+(['observer','agent','researcher'] as const).map(v=>'<button type="button" data-life="'+v+'" data-focus="life-'+v+'" aria-pressed="'+(perspective===v)+'">'+v[0].toUpperCase()+v.slice(1)+'</button>').join('')+'</div><span>Day '+w.day+' · Event '+w.turn+'</span></div>'+board(w)+'<div class="life-board-caption">Dotted = acquainted · Solid = active relationship · Broken = ended. Positions are illustrative.</div><div class="timeline life-transport">'+button('back','Rewind',cursor===0)+button('forward','Replay',cursor===history.length-1)+button('auto','Autonomous turn',w.turn>=300)+button('day','Next day',w.turn>=300)+button('reset','Restart')+'</div></div>'+
+    '<aside class="action-stack"><section class="panel"><h2>Choose a perspective</h2><label>Selected agent <select data-life-select="actor" data-focus="life-actor">'+options(actor)+'</select></label><label>Other agent <select data-life-select="target" data-focus="life-target">'+options(target,actor)+'</select></label><div class="life-phase"><strong>'+label+'</strong><span>'+name(actor)+' / '+name(target)+'</span></div><p>'+r.meetings+' completed meetings. '+(r.declined.length?'Formation offer closed until the declining agent reopens it.':'')+'</p>'+
+    (safe?'<div class="life-budget"><span>Time <b>'+p.time+'</b></span><span>Energy <b>'+p.energy+'</b></span><span>Money <b>'+p.money+'</b></span></div><p>'+name(actor)+(p.seeking?' is open to new relationships.':' is not seeking.')+' '+(active(w,actor)?'Has an active relationship.':'')+'</p><p>Local evaluation of '+name(target)+': '+(evaluation.score===null?'not established':evaluation.score.toFixed(2)+'/10 · '+(evaluation.eligible?'eligible':'not eligible'))+'. This is a model-specific evaluation, not attraction or probability.</p>':'<p>Private qualities, motives and evaluations are hidden in Observer view.</p>')+
+    (can?'<h3>Interact</h3><div class="life-actions">'+button('meet','Meet · 1 time, 1 energy',r.phase==='post')+button('form','Offer relationship · 1 time, 1 energy',r.phase!=='pre'||r.declined.length>0)+button('support','Offer shared support · 1 time, 2 energy, 1 money',r.phase!=='in')+button('end','End relationship',r.phase!=='in')+button('reopen','Reopen formation offers',!r.declined.includes(actor))+'</div><h3>Develop self</h3><div class="life-actions">'+axes.map(a=>button('develop-'+a,'Develop '+a+' · 2/2/1',p.quality[a]>=10)).join('')+button('work','Work · 2 time, 2 energy')+button('rest','Rest · 1 time')+button('seek','Toggle seeking')+'</div>':'<p>Choose Agent mode to act as the selected fictional person, or Researcher to edit the model.</p>')+
+    '<p role="status" class="status-note">'+escape(feedback||w.events.at(-1)||'Choose an autonomous turn or an agent action.')+'</p></section></aside></div>'+
+    (safe?'<section class="panel life-inspect"><h2>'+name(actor)+' · local profile</h2><div class="life-form-grid"><div><h3>Actual qualities</h3>'+axes.map(a=>'<p>'+a+' <strong>'+p.quality[a]+'</strong></p>').join('')+'</div><div><h3>Preference weights</h3>'+axes.map(a=>'<p>'+a+' <strong>'+p.preference[a]+'</strong></p>').join('')+'</div><div><h3>Motives</h3>'+motives.map(m=>'<p>'+m+' <strong>'+p.motive[m]+'</strong></p>').join('')+'</div></div><h3>Last known profile of '+name(target)+'</h3><p>'+ (p.known[target]?axes.map(a=>a+': '+p.known[target]!.quality[a]).join(' · '):'No profile observation yet.')+'</p><p>Value group '+p.values+' · '+(p.sameValues?'Matching values required':'No mandatory value match')+'.</p><p>Pair investment: '+r.investment[actor]+' · Support received: '+r.support[actor]+'. Past investment remains after separation.</p></section>':'')+
+    (perspective==='researcher'?editor(p):'')+
+    '<section class="panel life-history"><h2>World history</h2><ol reversed>'+w.events.slice(-15).reverse().map(e=>'<li>'+escape(e)+'</li>').join('')+'</ol><p>Rewind and take another action to replace the future in this fictional session. No automatic reconciliation.</p></section><section class="panel"><h2>Research boundaries</h2><p>LW01–LW04 is an illustrative finite model, not an empirical relationship predictor. Motives, actual properties, perceived properties and preference weights are separate. One active romantic tie per agent is a declared toy constraint. Meetings reveal profiles perfectly by stipulation; actual changes do not automatically change past perceptions. Local choice thresholds and costs are synthetic. No universal human value, compulsory relationship or consent inference.</p><a href="https://github.com/dwijayuda/frt/blob/design/frt-worlds/research/LIVING-WORLD.md">Read model assumptions and research agenda</a></section></main>';
+}
