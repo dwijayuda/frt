@@ -17,3 +17,5 @@ import FRT.Stochastic.Controlled
 import FRT.Stochastic.TraceMixture
 import FRT.Measurement.Partial
 import FRT.Examples.Adaptive
+
+import FRT.Preference.Choice

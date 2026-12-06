@@ -48,3 +48,7 @@ run_cmd do
 #print axioms FRT.BinaryChannel.reportMixture_injective
 #print axioms FRT.BinaryTable.prevalence_interval
 #print axioms FRT.BinaryMeasurement.joint_change_bound
+
+#print axioms FRT.Preference.opposite_selections_reverse
+#print axioms FRT.Preference.changed_menu_same_ranking
+#print axioms FRT.Preference.hidden_preference_change
