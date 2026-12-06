@@ -4,7 +4,7 @@ FRT Worlds opens directly into a town of 32 fictional adults. The simulation sta
 
 Open **Research desk** to reveal synthetic private state, compare contextual measures or change the selected resident’s opportunities. Encouragement shifts the probability that they voluntarily spend time and resources developing a trait. A direct trait intervention changes the underlying trait immediately, while other residents retain their old impressions until contact. Neither intervention changes another resident’s choice. Fork a paused world, intervene in one branch and compare the next 24 slots. If the branch clocks differ, the comparison advances the earlier copy to the later clock before counting. The visible branches stay where they were.
 
-**Export replay** records the generator inputs and interventions. This is a researcher record that lets anyone reconstruct the synthetic latent state. Import restores one active branch in a paused state. The older Living World imports still work on its own page. The two products have separate record schemas.
+**Export replay** records the generator inputs and interventions. This researcher record lets anyone reconstruct the synthetic latent state. Import restores one active branch in a paused state. **Restart** uses the active branch's simulator version and seed from their initial state. Living World has a separate record schema and import control.
 
 ## Overview, design concepts and details
 

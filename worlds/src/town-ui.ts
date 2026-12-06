@@ -5,7 +5,8 @@ import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 
-const openTown = (config?: Town['config']) => advanceTown(advanceTown(createTown(config)));
+const openTown = (config?: Town['config'], model?: Town['model']) =>
+  advanceTown(advanceTown(createTown(config, model)));
 let world = openTown();
 let alternate: Town | undefined;
 let comparison: Town | undefined;
@@ -248,6 +249,10 @@ export function stopTown() {
 
 export function leaveTown() {
   stopTown();
+  stopExperiment();
+}
+
+function stopExperiment() {
   experimentWorker?.terminate();
   experimentWorker = undefined;
 }
@@ -298,7 +303,8 @@ export function mountTown(root: HTMLElement) {
       }
     } else if (action === 'restart') {
       guide = selected === undefined ? 'pick' : 'step';
-      world = openTown(world.config); alternate = comparison = undefined; playing = true;
+      world = openTown(world.config, world.model); alternate = comparison = undefined; playing = true;
+      stopExperiment();
       by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';
       status('Replaying from the same seed.'); run();
@@ -345,6 +351,9 @@ export function mountTown(root: HTMLElement) {
         if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
         world = imported;
         selected = undefined; following = false; guide = 'pick'; alternate = comparison = undefined;
+        stopExperiment();
+        by(target, '[data-town-pair]').textContent = '';
+        by(target, '[data-town-results]').innerHTML = '';
         playing = false; run(); residents(target); status('Replayed the imported town.');
       } catch (error) { status(error instanceof Error ? error.message : 'Could not import town'); }
       control.value = '';
@@ -381,6 +390,8 @@ export function mountTown(root: HTMLElement) {
       status('Running eight paired seeds…');
       worker.onerror = () => {
         worker.terminate();
+        if (!target.isConnected || experimentWorker !== worker) return;
+        experimentWorker = undefined;
         status('The experiment could not complete.');
       };
       worker.onmessage = ({data: results}: MessageEvent<ReturnType<typeof experiment>>) => {

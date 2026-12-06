@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import {readFile} from 'node:fs/promises';
 
 test('town starts independently, can pause and follow a resident, and preserves tutorial access', async ({page}) => {
   await page.goto('./');
@@ -90,4 +91,24 @@ test('a renewed relationship retains its earlier episode in the public resident 
   await expect(details).toContainText('Together with Lea');
   await expect(details).toContainText('Past relationships: Lea');
   await expect(details).not.toContainText('Synthetic private state');
+});
+
+test('restarting an imported town keeps its historical simulator version', async ({page}) => {
+  await page.goto('./#town');
+  await page.getByText('Research desk',{exact:true}).click();
+  const record = {model:'frt-town-v2', config:{seed:74, population:2, policy:'mixed', access:'open',
+    adaptation:true}, tick:100, interventions:[]};
+  await page.getByLabel('Import town replay').setInputFiles({
+    name:'historic.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(record)),
+  });
+  await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
+  await page.getByRole('button',{name:'Restart',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Replaying from the same seed.'})).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button',{name:'Export replay'}).click(),
+  ]);
+  const restarted = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(restarted.model).toBe(record.model);
+  expect(restarted.config).toEqual(record.config);
+  expect(restarted.tick).toBeLessThan(record.tick);
 });
