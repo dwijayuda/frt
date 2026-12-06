@@ -56,4 +56,7 @@ Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theo
 ## Finite horizon
 
 FH01–FH04 verified at 681b734 by [CI 47596337479](https://github.com/dwijayuda/frt/actions/runs/47596337479): 62 Lake jobs, 471 audited theorem declarations, 13 Python tests and both archived simulation grids. The horizon fixture returned informative=[false,false,true,false], blind=[false,false,false,false], policy=[ask,left,right,none], revoked=false. Two initial build failures were repaired by renaming reserved binders and using explicit safe action equality; no proof statement or audit was weakened.
-Reproduce via `lake env lean --run tests/Horizon.lean`. Bounded stopping and new Python fixture checks pending separate CI.
+Reproduce via `lake env lean --run tests/Horizon.lean`. BS01–BS04 verified at ff275bd by [CI 47596787961](https://github.com/dwijayuda/frt/actions/runs/47596787961): 64 Lake jobs, 492 audited declarations, 18 Python tests, 12,288 exhaustive-oracle comparisons across 4,096 binary models, matching Lean/Python horizon and stopping fixtures, prior archives and all executable tests. Initial constructor/syntax/linter failures were repaired without weakening statements.
+
+
+Exogenous control-history extension requires separate CI. Reproduce with `lake env lean --run tests/ControlGame.lean`.

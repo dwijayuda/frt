@@ -75,3 +75,6 @@ run_cmd do
 #print axioms FRT.Continuation.RelationalKernel.canWithin_iff_robustStopping
 #print axioms FRT.Continuation.RelationalKernel.canCellWithin_monotone
 #print axioms FRT.Continuation.RelationalKernel.revoke_at_execution_aborts
+
+#print axioms FRT.Continuation.RelationalKernel.canControlWithin_iff_robustControl
+#print axioms FRT.Continuation.RelationalKernel.blocked_world_prevents_cell_success

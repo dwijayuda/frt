@@ -54,3 +54,5 @@ jobs:
         run: lake env lean --run tests/Horizon.lean
       - name: Verify bounded stopping and withdrawal
         run: lake env lean --run tests/Stopping.lean
+      - name: Verify robust exogenous control histories
+        run: lake env lean --run tests/ControlGame.lean

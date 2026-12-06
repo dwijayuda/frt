@@ -62,4 +62,9 @@ See [FH01–FH04](../research/FINITE-HORIZON.md). FH01–FH04 verified at 681b73
 
 ## Bounded stopping
 
-See [BS01–BS04](../research/BOUNDED-STOPPING.md). Candidate, CI pending.
+See [BS01–BS04](../research/BOUNDED-STOPPING.md). BS01–BS04 verified at ff275bd by [CI 47596787961](https://github.com/dwijayuda/frt/actions/runs/47596787961): 64 Lake jobs, 492 audited declarations, 18 Python tests, 12,288 exhaustive-oracle comparisons across 4,096 binary models, matching Lean/Python horizon and stopping fixtures, prior archives and all executable tests. Initial constructor/syntax/linter failures were repaired without weakening statements.
+
+
+## Exogenous control histories
+
+See [CH01–CH04](../research/CONTROL-HISTORIES.md). Candidate, CI pending.

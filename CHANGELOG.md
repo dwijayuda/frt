@@ -32,4 +32,6 @@
 
 - Added candidate finite-horizon AND/OR search and extracted history policy with soundness and completeness proofs; verified at 681b734 (CI 47596337479).
 
-- Added candidate bounded stopping search, runtime withdrawal check and independent Python reference with fixture/oracle tests.
+- Added verified bounded stopping search, runtime withdrawal check and independent Python reference with fixture/oracle tests (ff275bd, CI 47596787961).
+
+- Added candidate robust bounded planning with exogenous owner-checked control histories and withdrawal examples.
