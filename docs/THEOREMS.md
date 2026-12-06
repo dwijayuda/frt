@@ -76,4 +76,4 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 ## Paired transformation and decentralized choice
 
-[PT01–PT04](../research/PAIRED-TRANSFORMATION.md): candidate, CI pending.
+[PT01–PT04](../research/PAIRED-TRANSFORMATION.md): PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof.

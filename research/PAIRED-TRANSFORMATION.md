@@ -1,6 +1,6 @@
 # Paired transformation, controlled evaluator dynamics and decentralized choice
 
-Candidate extension after CO01–CO03 (verified at f02001f). No human data. The purpose is to improve conceptual specificity, not maximize theorem counts.
+PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof. No human data. The purpose is to improve conceptual specificity, not maximize theorem counts.
 
 ## PT01: marginal prevalence is not individual change
 
@@ -16,7 +16,7 @@ The previous choice-trace construction assigned extreme beliefs independently at
 
 A joint target may be achievable in each world but not by independently selected policies based on distinct local observations. A conflicting pair of worlds in one participant's observation fiber suffices for impossibility when every valid action pair requires incompatible choices by that participant. A binary task witness requires each participant to match the other's task bit; private-only and either one-way information pattern fail, while both having the stipulated task facts allows independent choices. This is an elementary restricted team-decision result (see Bernstein et al., 2002, https://doi.org/10.1287/moor.27.4.819.297; Alonso et al., 2008, https://doi.org/10.1257/aer.98.1.145). It is not a general decentralized solver, welfare theorem, or claim that disclosure is required or owed. Current willingness and scoped authorization remain separate preconditions for actual interactions; the local example stipulates task feasibility and has no authority to compel any choice.
 
-Sources: targeted publisher records/abstracts reviewed 2026-12-06. No priority claim. Reproduce with lake env lean --run tests/PairedDynamics.lean; CI required before verification is claimed.
+Sources: targeted publisher records/abstracts reviewed 2026-12-06. No priority claim. Reproduce with lake env lean --run tests/PairedDynamics.lean; Verified by the CI run above.
 
 
 ## PT04: calibration sensitivity

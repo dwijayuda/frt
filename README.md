@@ -48,3 +48,7 @@ See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVAT
 ## Finite-horizon relational reasoning
 
 [FH01–FH04](research/FINITE-HORIZON.md) prove correctness of exact-horizon observation-history synthesis. [BS01–BS04](research/BOUNDED-STOPPING.md) add bounded stopping and guard rechecking; [CH01–CH04](research/CONTROL-HISTORIES.md) consider declared finite exogenous authorization histories. Reproduce using `lake env lean --run tests/Horizon.lean`, `lake env lean --run tests/Stopping.lean`, and `lake env lean --run tests/ControlGame.lean`. These are finite conditional planning models, not psychological predictions. The action budget is not a recommendation to continue an interaction. Stopping or withdrawing remains available even if the modeled goal cannot be achieved.
+
+## Scientific consolidation and evidence laboratory
+
+[CO01–CO03](research/CONSOLIDATION.md) and [PT01–PT04](research/PAIRED-TRANSFORMATION.md) develop sharp incomplete-measurement and paired-change bounds, explicit belief/evaluator dynamics, calibrated sensitivity and decentralized task feasibility. Read the [v0.3 working research note](paper/consolidation-v03.md) and [mechanism-specific empirical proposal](docs/CONSOLIDATION-EMPIRICAL.md). The checked history interface rejects inconsistent possible-world histories. An initial static [evidence laboratory](playground/README.md) provides four interactive teaching experiments; run `python -m http.server 8000` and open `/playground/`. No public deployment or empirical validation claimed.

@@ -66,4 +66,6 @@ The control-history Python fixture comparison added subsequently needs its own C
 ## Scientific consolidation
 
 CO01–CO03 verified at f02001f by [CI 47598773896](https://github.com/dwijayuda/frt/actions/runs/47598773896): 72 Lake jobs, 563 audited declarations, 23 Python tests, 3,640 small missingness/error count configurations matched exhaustive contingency tables, new evaluator and history fixtures matched Lean and Python, and prior archives/tests passed. The initial proof projection and decidability issues were repaired without weakening the statements or audit.
-Reproduce `lake env lean --run tests/Consolidation.lean`. The paired transformation extension requires separate CI.
+Reproduce `lake env lean --run tests/Consolidation.lean`. PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof.
+
+Reproduce `lake env lean --run tests/PairedDynamics.lean`. The subsequent static prototype and JS cross-checks have separate CI; see [Playground instructions](../playground/README.md). No claim of general cross-language proof or browser UX validation.

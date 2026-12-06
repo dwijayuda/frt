@@ -1,22 +1,27 @@
-# Continuation handoff — finite-horizon reasoning
+# Continuation handoff — scientific consolidation
 
-Verified implementation: `9d25208abd35a9514cf2453607e861a557aa6d05` on `research/frt-relational-dynamics-v0.3`. CI [47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658) passed: 66 build jobs, 516 audited declarations, 18 Python tests, 12,288 exhaustive exact-horizon oracle comparisons, both archived experiment grids, and all Lean executable suites. The subsequent control-history Python fixture check has its own CI. Inspect latest branch/CI before further work.
+Latest mathematically verified commit: 802d031d1c5bfcd3a6c0a599e954aedd5a960558, branch research/frt-relational-dynamics-v0.3; CI 47599422028 passed (80 jobs, 638 audited declarations, 27 Python tests). A subsequent documentation and prototype commit has separate verification. Inspect actual branch/CI before proceeding. Independent original Playground branch and main preserved.
 
-## Completed
+## Completed since the finite-horizon handoff
 
-- RD01–RD09: preference, commitment, counterfactual, stability, network and authorization foundations.
-- UD01–UD06: guarded relational transitions, owner-checked events, mixed histories and robust finite plans.
-- UP01–UP04 and US01–US03: observation-contingent policy existence and executable one-step synthesis.
-- FH01–FH04: exact finite-horizon AND/OR solver, executable observation-history policy and soundness/completeness.
-- BS01–BS04: bounded variable stopping, monotonicity, explicit model/goal/plan decision categories, guard rechecking and independent deterministic Python oracle.
-- CH01–CH04: bounded robust observation-based synthesis under declared finite exogenous authorization histories, including no change and withdrawal. Soundness/completeness proved relative to the finite semantics, not all real-world events.
+- CO01: sharp joint missing-report/misclassification intervals and exact positive contrast test.
+- CO02: full-menu strict-choice ambiguity, belief anchor and interval anchor, explicit expected outcome weights.
+- CO03: checked history interface rejects out-of-model observations/recorded success of a blocked action; conditioning on actual success is not forcing.
+- PT01: exact paired-count overlap characterization, sharp endpoints and minimum under marginal intervals.
+- PT02: explicit controlled belief versus evaluator transitions, all-finite-input choice equivalence and distinguishing known-consequence observation.
+- PT03: independent one-step local choices and information obstruction, with two-agent witness.
+- PT04: exact measurement gain and ambiguity bounds under calibration/drift.
+- Proposed mechanism-specific empirical design and focused v0.3 research note, no human data.
+- Initial static evidence laboratory, four interactive experiments, independent JS model tested with selected Lean fixtures. No deployment.
 
-## Next vertical slice
+## Prioritized next work
 
-1. Prioritize a working Playground vertical slice on a new reviewed branch from the verified relational research head. Preserve the independent existing Playground branch and its potential local work. Do not merge main or deploy publicly without authorization.
-2. Export the JSON from tests/Horizon.lean, tests/Stopping.lean and tests/ControlGame.lean, and implement a browser lesson showing possible worlds, observation partitions, the conditional plan tree, early stopping and withdrawal. Use the decision statuses explicitly; unknown/out-of-model observations should lead to inconsistency/abstention rather than an arbitrary action. A proposed action always requires a fresh actual guard check. Link immutable Lean sources and document all assumptions.
-3. Implement browser model tests against the Lean fixtures and Python reference, then a reproducible static production build. Fixture checks are not a general proof of cross-language equivalence.
-4. Continue deeper research by integrating explicit time-indexed preference evaluators, stochastic controlled transitions and multi-agent reciprocal dynamics. Consider environment-dependent action schedules and joint policies with different local observations; the current model uses a single observation-history policy, deterministic transitions, and a fixed finite menu of control histories. Study partial identification, robust stopping and limits of guarantees in those richer models. Avoid replacing research with generic optimization or real-person profiling.
-5. Maintain the pinned Lean toolchain, strict audit, previous manuscripts and reproduction archives. No real participant data without approval. Report proof scope, known prior work, failed attempts, exact results, and limitations.
+1. Review mathematical and scientific novelty against Lu's belief/utility identification, response-shift research, partial identification and coupling bounds. Do not claim new general mathematics. Prioritize a constrained stochastic preference-learning/formation model whose predictions can be distinguished empirically. In particular, specify a feasible Bayesian fixed-evaluator comparator, an endogenous evaluator transition, and a measurement-shift competitor under the same information and choice opportunities.
+2. Construct a verified bridge between v0.2 controlled stochastic kernels and the guarded deterministic planner. Avoid central-policy assumptions where local policies are required. Develop a small decentralized stochastic task model, not a universal solver.
+3. Develop a confidence-set procedure for unknown error/drift budgets, sampling and dyadic clustering, and sensitivity to linked missingness. Distinguish finite cohort bounds, population parameters, and causal effects.
+4. Review all-horizon weighted-automata representation and exact equivalence algorithms; compare Tzeng and subsequent work. Do not reimplement before documenting the required model representation and proof.
+5. Independently review the empirical protocol with a relationship-science/statistics expert, select a narrow validated construct and approve the design before any data collection. No access, registration, or ethics approval exists.
+6. Review the static prototype and browser accessibility, integrate actual checked planning decisions and fixture provenance, add guided lessons and translations, then propose a release and deployment only with maintainer approval. Do not merge main or overwrite other branches.
+7. Optimize planning only with measured benchmarks and proof-preserving canonicalization; the raw solvers retain their specified reachable-history semantics. Public callers use the checked interface.
 
-The public main branch and independent Playground branch remain unchanged; no deployment or merge was performed.
+Preserve the strict audit, archived manuscripts and simulation outputs, no unsupported real-person scoring, and transparent assumptions. Theorem count is not a novelty metric.

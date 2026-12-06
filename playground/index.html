@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore formal models of interpersonal knowledge and transformation.">
+<title>FRT · Evidence laboratory</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap"><p class="eyebrow">FORMAL RELATIONSHIP THEORY</p><h1>Evidence laboratory</h1><p>Play with possible worlds. Discover what observations establish — and what they leave uncertain.</p><p class="small">Abstract teaching models · conditional Lean results · not an assessment of real people</p></div></header>
+<main class="wrap">
+<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a></nav>
+<section id="mechanisms">
+<p class="eyebrow">01 / COMPETING EXPLANATIONS</p><h2>Same choices, different worlds</h2>
+<p>Two modeled agents receive the same abstract task inputs. In one world, an evaluator stays fixed and beliefs update; in the other, belief orientation stays fixed and the evaluator updates. Predict whether their chosen acts will agree.</p>
+<fieldset><legend>Your prediction (optional)</legend><label><input type="radio" name="prediction" value="same"> Same choices</label><label><input type="radio" name="prediction" value="different"> Different choices</label></fieldset>
+<div class="controls"><button id="signal0">Send input X</button><button id="signal1">Send input Y</button><button id="reset" class="secondary">Reset</button><label><input id="anchor" type="checkbox"> Show known-consequence evaluation</label></div>
+<div class="worlds"><article><h3>World A · belief update</h3><div class="agent" aria-hidden="true">A</div><p id="learn-state">No interactions yet.</p><p class="small" id="learn-anchor" hidden></p></article><article><h3>World B · evaluator update</h3><div class="agent other" aria-hidden="true">B</div><p id="transform-state">No interactions yet.</p><p class="small" id="transform-anchor" hidden></p></article></div>
+<div class="scroll"><table><thead><tr><th>Round</th><th>Input</th><th>Choice A</th><th>Choice B</th><th class="anchor-col" hidden>Evaluation A</th><th class="anchor-col" hidden>Evaluation B</th></tr></thead><tbody id="trace"></tbody></table></div>
+<output id="mechanism-result" aria-live="polite"></output>
+<details><summary>Model assumptions and proof</summary><p>Two outcomes, complementary acts, strict expected-weight choice, extreme belief orientation, deterministic stipulated updates. The known-consequence observation is part of the model; it is not mind reading. The updates are not Bayesian or calibrated human behavior.</p><p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Research/EvaluatorDynamics.lean">PT02 · verified controlled trace</a></p></details>
+</section>
+<section id="measurement">
+<p class="eyebrow">02 / PARTIAL IDENTIFICATION</p><h2>Reports are not the whole population</h2><p>Imagine 100 eligible units. Change the number of observed reports, positive reports and maximum incorrect labels. What can be concluded about the latent positive count?</p>
+<div class="slider"><label for="observed">Observed reports</label><output id="observed-v"></output><input type="range" id="observed" min="0" max="100" value="80"></div>
+<div class="slider"><label for="positive">Positive observed reports</label><output id="positive-v"></output><input type="range" id="positive" min="0" max="80" value="40"></div>
+<div class="slider"><label for="errors">Maximum observed label errors</label><output id="errors-v"></output><input type="range" id="errors" min="0" max="80" value="5"></div>
+<p class="metric" id="bounds" aria-live="polite"></p><div class="bar" aria-hidden="true"><div id="range"></div></div><div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+<p id="bound-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>Missing latent values unrestricted; known observed error budget. The exact finite interval is not a sampling confidence interval or an estimate of a specific person's feelings.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Measurement/Missing.lean">CO01 · verified sharp bounds</a></details>
+</section>
+<section id="paired">
+<p class="eyebrow">03 / INDIVIDUAL CHANGE</p><h2>Same population, changing individuals</h2><p>Set the positive count at each time for the same 100 individuals. Change how many are positive at both times. Each dot is an abstract cohort unit, in the same position in both panels.</p>
+<div class="slider"><label for="p0">Positive at time 0</label><output id="p0-v"></output><input type="range" id="p0" min="0" max="100" value="50"></div>
+<div class="slider"><label for="p1">Positive at time 1</label><output id="p1-v"></output><input type="range" id="p1" min="0" max="100" value="50"></div>
+<div class="slider"><label for="overlap">Positive at both times</label><output id="overlap-v"></output><input type="range" id="overlap" min="0" max="50" value="25"></div>
+<div class="worlds"><article><h3>Time 0</h3><div class="dots" id="dots0" aria-hidden="true"></div></article><article><h3>Time 1</h3><div class="dots" id="dots1" aria-hidden="true"></div></article></div>
+<p class="metric" id="paired-result" aria-live="polite"></p><p id="paired-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>Same cohort, binary latent states, only marginal restrictions. Outlined squares indicate negative states; filled circles indicate positive states. Change does not establish a causal effect.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Measurement/Paired.lean">PT01 · verified overlap and endpoint theorems</a></details>
+</section>
+<section id="coordination">
+<p class="eyebrow">04 / DECENTRALIZED KNOWLEDGE</p><h2>A common task, separate information</h2><p>Each of two agents holds a private abstract task bit, X or Y. To complete a stipulated joint task, each would need to independently choose the other agent's bit. Test which information patterns permit this across every possible world.</p>
+<div class="controls"><label><input id="share-a" type="checkbox"> A's task bit is voluntarily available to B</label><label><input id="share-b" type="checkbox"> B's task bit is voluntarily available to A</label></div>
+<div class="worlds"><article><h3>Agent A</h3><div class="agent" aria-hidden="true">A</div><p id="see-a"></p></article><article><h3>Agent B</h3><div class="agent other" aria-hidden="true">B</div><p id="see-b"></p></article></div>
+<p class="metric" id="coord-result" aria-live="polite"></p><p id="coord-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>All four bit pairs possible, simultaneous deterministic local policies, specified joint task, no implication of common goals or entitlement to information. Choosing to withhold information or stop is legitimate.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Research/Decentralized.lean">PT03 · verified local feasibility examples</a></details>
+</section>
+<footer><p>FRT prototype · <a href="https://github.com/dwijayuda/frt">Source and research</a>. No registration, external analytics or data transmission. Illustrative, not a relationship prediction tool.</p></footer>
+</main></body></html>
