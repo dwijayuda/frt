@@ -54,6 +54,7 @@ def readCell (read : Session W A S → O) (worlds : List (Session W A S)) (o : O
     List (Session W A S) :=
   worlds.filter fun s => decide (read s = o)
 
+omit [DecidableEq A] [DecidableEq S] in
 theorem mem_readCell (read : Session W A S → O) (worlds : List (Session W A S))
     (o : O) (s : Session W A S) :
     s ∈ readCell read worlds o ↔ s ∈ worlds ∧ read s = o := by
@@ -67,6 +68,7 @@ def controlSuccessors (K : RelationalKernel W A S Act O)
     List (Session W A S) :=
   worlds.flatMap fun s => controlAlternatives (K.attempt s a) schedules
 
+omit [DecidableEq O] in
 theorem mem_controlSuccessors (K : RelationalKernel W A S Act O)
     (worlds : List (Session W A S)) (schedules : List (ControlHistory A S))
     (a : Act) (t : Session W A S) :
