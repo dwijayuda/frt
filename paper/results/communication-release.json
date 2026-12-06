@@ -1,0 +1,39 @@
+{
+  "annotation_screen": {
+    "labelled": 8,
+    "nearest_visible_accuracy": "5/8",
+    "nearest_visible_hits": 5,
+    "uncertain": 2,
+    "verified_fixture_links": 6
+  },
+  "calibration": {
+    "duplicate_aware_shared_brier": "3/16",
+    "independent_brier": "3/20",
+    "naive_shared_brier": "21/100"
+  },
+  "scheduler": {
+    "agent_zero_exits": [
+      [
+        1,
+        3
+      ]
+    ],
+    "offered": 3,
+    "ordered": [
+      [
+        0,
+        1
+      ]
+    ],
+    "reordered": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  }
+}

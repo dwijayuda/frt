@@ -123,3 +123,12 @@ run_cmd do
 #print axioms FRT.Continuation.Communication.meeting_and_commitment_do_not_extend_scope
 
 #print axioms FRT.Continuation.Communication.evolving_rivals_same_evidence
+
+#print axioms FRT.Continuation.Communication.no_observed_cycle
+#print axioms FRT.Continuation.Communication.hidden_parent_excludes
+#print axioms FRT.Continuation.Communication.Provenance.posterior_add_copy
+#print axioms FRT.Continuation.Scheduling.run_only_permitted
+#print axioms FRT.Continuation.Scheduling.run_conserves_credits
+#print axioms FRT.Continuation.Scheduling.exit_blocks_any_later_offer
+#print axioms FRT.Continuation.supported_iff_nonempty_unanimous
+#print axioms FRT.Continuation.opposed_candidates_force_ambiguity

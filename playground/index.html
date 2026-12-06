@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.mjs"></script>
 <script type="module" src="communication-ui.mjs"></script>
+<script type="module" src="release-ui.mjs"></script>
 </head>
 <body>
 <header><div class="wrap"><p class="eyebrow">FORMAL RELATIONSHIP THEORY</p><h1>Evidence laboratory</h1><p>Play with possible worlds. Discover what observations establish — and what they leave uncertain.</p><p class="small">Abstract teaching models · conditional Lean results · not an assessment of real people</p></div></header>
 <main class="wrap">
-<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a><a href="#attributes">08 Preferences</a><a href="#communication">09 Communication</a></nav>
+<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a><a href="#attributes">08 Preferences</a><a href="#communication">09 Communication</a><a href="#workbench">10 Workbench</a></nav>
 <section id="mechanisms">
 <p class="eyebrow">01 / COMPETING EXPLANATIONS</p><h2>Same choices, different worlds</h2>
 <p>Two modeled agents receive the same abstract task inputs. In one world, an evaluator stays fixed and beliefs update; in the other, belief orientation stays fixed and the evaluator updates. Predict whether their chosen acts will agree.</p>
@@ -145,6 +146,41 @@
 <p>Rewind and play a different turn to branch. Either agent can end the current session even if you rewind. A new session creates a separate fictitious interaction.</p>
 <p><a href="https://github.com/dwijayuda/frt/blob/research/frt-communication/FRT/Research/Communication.lean">Lean proofs and assumptions</a></p>
 </details>
+</section>
+<section id="workbench">
+<h2>Evidence and decisions workbench</h2>
+<p>Use a fictional workshop to trace what an audience sees, where an observation came from, and which plans are currently authorized.</p>
+<div class="release-panel">
+<h3>Who can see the reference?</h3>
+<label><input id="release-hide" type="checkbox"> Turn 2 is outside this audience</label>
+<ol id="release-graph" class="comm-history" role="list" aria-label="Visible workshop turns"></ol>
+<output id="release-link-count" for="release-hide" aria-live="polite"></output>
+</div>
+<div class="release-panel">
+<h3>One sensor or two?</h3>
+<p>A task sensor reports whether the workshop is ready. Each independent sensor is 75% accurate in this synthetic model, with an even prior.</p>
+<label for="release-origin">Origin of the two reports</label>
+<select id="release-origin">
+<option value="mirrored">One positive report, mirrored</option>
+<option value="distinct">Two conditionally independent positive reports</option>
+<option value="conflict">Conflicting copies from one source</option>
+</select>
+<output id="release-mass" for="release-origin" aria-live="polite"></output>
+</div>
+<div class="release-panel">
+<h3>Arrange workshop tasks</h3>
+<p>Each volunteer has one available slot. Each pairing requires explicit approval from both people for that task.</p>
+<label for="release-order">Offer order</label>
+<select id="release-order">
+<option value="earliest">Ren–Anika first</option>
+<option value="alternative">Ren–Jo and Anika–Kit first</option>
+</select>
+<div class="controls">
+<label><input id="release-exit" type="checkbox"> Ren leaves before allocation</label>
+<label><input id="release-scope" type="checkbox"> Jo withdraws the grant for Ren–Jo</label>
+</div>
+<output id="release-plan" for="release-order release-exit release-scope" aria-live="polite"></output>
+</div>
 </section>
 <footer><p>FRT prototype · <a href="https://github.com/dwijayuda/frt">Source and research</a>. No registration, external analytics or data transmission. Illustrative, not a relationship prediction tool.</p></footer>
 </main></body></html>

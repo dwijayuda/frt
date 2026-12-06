@@ -50,11 +50,15 @@ jobs:
           export FRT_ATTRIBUTES_FIXTURES
           FRT_COMMUNICATION_FIXTURES="$(lake env lean --run tests/Communication.lean)"
           export FRT_COMMUNICATION_FIXTURES
+          FRT_COMMUNICATION_RELEASE_FIXTURES="$(lake env lean --run tests/CommunicationRelease.lean)"
+          export FRT_COMMUNICATION_RELEASE_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs
           node --check playground/communication.mjs
           node --check playground/communication-ui.mjs
+          node --check playground/release-models.mjs
+          node --check playground/release-ui.mjs
           node --test playground/model.test.mjs
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
@@ -63,6 +67,8 @@ jobs:
         run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
       - name: Reproduce the attribute and mixture sensitivity archive
         run: python3.12 -m simulations.attributes --check paper/results/attributes-synthetic.json
+      - name: Reproduce the communication release comparisons
+        run: python3.12 -m simulations.communication_release --check paper/results/communication-release.json
       - name: Verify relational dynamics continuation
         run: lake env lean --run tests/RelationalDynamics.lean
       - name: Verify unified relational dynamics

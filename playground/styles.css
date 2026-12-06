@@ -8,3 +8,8 @@
 .comm-fields select{display:block;width:100%;font:inherit;background:white;color:#182825;border:1px solid #82978f;border-radius:5px;padding:.4rem;margin-top:.2rem}
 .comm-history{list-style:none;padding-inline-start:0}
 .comm-history li{padding:.45rem .15rem;border-bottom:1px solid #dce4df}
+
+.release-panel{border-top:1px solid #dce4df;margin:1.2rem 0;padding:1rem 0}
+.release-panel select{display:block;width:min(100%,23rem);font:inherit;background:white;color:#182825;border:1px solid #82978f;border-radius:5px;margin:.35rem 0 .65rem;padding:.4rem}
+.release-panel output{margin-top:.65rem}
+nav a[href="#workbench"]{font-weight:700}

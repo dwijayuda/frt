@@ -131,3 +131,23 @@ test("the communication interface matches all 512 Lean cases and both evolving p
   assert.deepEqual([0, 1].map(m => traceCommunication(turns, m).events), f.runs);
   assert.equal(consistentCommunicationWorlds(turns, f.runs[0]), 18);
 });
+
+test("release graph, provenance, and allocation agree with the Lean fixture", async () => {
+  const {visibleLinks, evidenceFlags, evidenceMass, consumeOffers} = await import("./release-models.mjs");
+  const fixture = JSON.parse(process.env.FRT_COMMUNICATION_RELEASE_FIXTURES);
+  const ids = [0, 1, 2, 3];
+  const proposed = ids.flatMap(parent => ids.map(child => ({parent, child})));
+  for (const row of fixture.graphs) assert.deepEqual(visibleLinks(row.visible, proposed), row.links);
+  for (const row of fixture.provenance) {
+    const flags = evidenceFlags([0, 1], row.copies);
+    assert.deepEqual(flags, row.flags);
+    assert.deepEqual(evidenceMass(flags).map(Number), row.mass);
+  }
+  const offers = [[0, 1, 0], [0, 2, 0], [1, 3, 0]];
+  for (const row of fixture.scheduling) {
+    const granted = (agent, left, right) => !(row.withdraw && agent === 2 && left === 0 && right === 2);
+    const actual = consumeOffers(row.order.map(i => offers[i]), [1, 1, 1, 1],
+      [!row.leave, true, true, true], granted);
+    assert.deepEqual(actual, {accepted: row.accepted, remaining: row.remaining});
+  }
+});

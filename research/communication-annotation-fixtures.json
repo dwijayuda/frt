@@ -1,0 +1,211 @@
+[
+  {
+    "id": "art-room1",
+    "episode": [
+      "Sana asks where to put the blue apron.",
+      "Mo asks how late the room stays open.",
+      "On the peg beside the easel, says Jules to Sana."
+    ],
+    "visible": [
+      0,
+      1,
+      2
+    ],
+    "child": 2,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "reply",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 2,
+        "kind": "reply"
+      }
+    ]
+  },
+  {
+    "id": "library1",
+    "episode": [
+      "Kim says the key is upstairs.",
+      "The upstairs office or the upstairs desk? asks Inez."
+    ],
+    "visible": [
+      0,
+      1
+    ],
+    "child": 1,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "clarification",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 1,
+        "kind": "clarification"
+      }
+    ]
+  },
+  {
+    "id": "library2",
+    "episode": [
+      "The delivery is Wednesday, says Kim.",
+      "Inez notes that the front room is occupied.",
+      "Kim corrects the delivery day to Thursday."
+    ],
+    "visible": [
+      0,
+      1,
+      2
+    ],
+    "child": 2,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "repair",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 2,
+        "kind": "repair"
+      }
+    ]
+  },
+  {
+    "id": "plant-room1",
+    "episode": [
+      "Sam points out the tray of seeds.",
+      "Val announces that the room booking changed."
+    ],
+    "visible": [
+      0,
+      1
+    ],
+    "child": 1,
+    "status": "labelled",
+    "parent": null,
+    "kind": null,
+    "proposed": []
+  },
+  {
+    "id": "screened1",
+    "episode": [
+      "A private coordination message exists.",
+      "Sol sends a separate welcome to the group."
+    ],
+    "visible": [
+      1
+    ],
+    "child": 1,
+    "status": "labelled",
+    "parent": null,
+    "kind": null,
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 1,
+        "kind": "reply"
+      }
+    ]
+  },
+  {
+    "id": "screened2",
+    "episode": [
+      "Oli asks about the spare key.",
+      "A private message exists.",
+      "On the hook, says June to Oli."
+    ],
+    "visible": [
+      0,
+      2
+    ],
+    "child": 2,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "reply",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 2,
+        "kind": "reply"
+      }
+    ]
+  },
+  {
+    "id": "tent-room1",
+    "episode": [
+      "The west entry is closed, says Uma.",
+      "When will it reopen? asks Kit."
+    ],
+    "visible": [
+      0,
+      1
+    ],
+    "child": 1,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "clarification",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 1,
+        "kind": "clarification"
+      }
+    ]
+  },
+  {
+    "id": "tent-room2",
+    "episode": [
+      "Uma asks if the rain cover is folded.",
+      "Kit asks whether the trolley is packed.",
+      "Almost, says Noor."
+    ],
+    "visible": [
+      0,
+      1,
+      2
+    ],
+    "child": 2,
+    "status": "uncertain",
+    "parent": null,
+    "kind": null,
+    "proposed": []
+  },
+  {
+    "id": "repair-room1",
+    "episode": [
+      "Registration starts at nine, says Ren.",
+      "Ten, not nine, corrects Ren."
+    ],
+    "visible": [
+      0,
+      1
+    ],
+    "child": 1,
+    "status": "labelled",
+    "parent": 0,
+    "kind": "repair",
+    "proposed": [
+      {
+        "parent": 0,
+        "child": 1,
+        "kind": "repair"
+      }
+    ]
+  },
+  {
+    "id": "ambiguous2",
+    "episode": [
+      "Sky is discussing an event.",
+      "An excerpt between turns is unavailable.",
+      "That works, says Alex."
+    ],
+    "visible": [
+      0,
+      2
+    ],
+    "child": 2,
+    "status": "uncertain",
+    "parent": null,
+    "kind": null,
+    "proposed": []
+  }
+]

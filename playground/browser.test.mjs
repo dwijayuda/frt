@@ -15,7 +15,7 @@ test("all experiments, keyboard, and mobile layout in a browser", async () => {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     assert.equal((await page.goto(url)).status(), 200);
-    assert.equal(await page.getByRole("navigation", {name: "Experiments"}).getByRole("link").count(), 9);
+    assert.equal(await page.getByRole("navigation", {name: "Experiments"}).getByRole("link").count(), 10);
     await page.getByRole("button", {name: "Send input Y"}).click();
     assert.match(await page.locator("#mechanism-result").innerText(), /histories agree/);
     await page.locator("#anchor").check();
@@ -72,6 +72,23 @@ test("all experiments, keyboard, and mobile layout in a browser", async () => {
     assert.match(await page.locator("#comm-cursor-text").innerText(), /Turn 1 of 1/);
     await page.getByRole("button", {name: "Rafi leaves"}).click();
     assert.equal(await playTurn.isDisabled(), true);
+
+    assert.equal(await page.locator("#release-link-count").innerText(), "2 visible links");
+    await page.getByLabel("Turn 2 is outside this audience").check();
+    assert.equal(await page.locator("#release-link-count").innerText(), "1 visible link");
+    assert.doesNotMatch(await page.locator("#release-graph").innerText(), /courtyard is open/);
+    const origin = page.getByLabel("Origin of the two reports");
+    assert.match(await page.locator("#release-mass").innerText(), /3\/4/);
+    await origin.selectOption("distinct");
+    assert.match(await page.locator("#release-mass").innerText(), /9\/10/);
+    await origin.selectOption("conflict");
+    assert.match(await page.locator("#release-mass").innerText(), /Abstain/);
+    await page.getByLabel("Offer order").selectOption("alternative");
+    assert.equal(await page.locator("#release-plan").innerText(), "Ren and Jo · Anika and Kit");
+    await page.getByLabel("Jo withdraws the grant for Ren–Jo").check();
+    assert.equal(await page.locator("#release-plan").innerText(), "Anika and Kit");
+    await page.getByLabel("Ren leaves before allocation").check();
+    assert.equal(await page.locator("#release-plan").innerText(), "Anika and Kit");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const report = await new AxeBuilder({page})
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
