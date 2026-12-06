@@ -271,3 +271,14 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 .life-effort{margin:1.1rem 0}.life-effort .table-scroll{overflow-x:auto;max-width:100%;margin-top:.7rem}.life-effort table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}.life-effort th,.life-effort td{border-bottom:1px solid var(--line);padding:.55rem;vertical-align:top}.life-effort th:first-child{min-width:115px}.life-effort select{max-width:100%}
 
 .life-edge.opportunity{stroke:#a7b5ae;stroke-width:.6;stroke-dasharray:1 2;opacity:.8}
+
+/* Keep intrinsic-width form controls and research grids within narrow panels. */
+.life-effort input[type=file]{display:block;width:100%;min-width:0;max-width:100%;font-size:.8rem;margin:.4rem 0}
+.life-effort input[type=file]::file-selector-button{font:inherit;max-width:100%}
+.life-effort label,.life-editor label{overflow-wrap:anywhere}
+.life-effort .table-scroll,.life-inspect .table-scroll,.life-branches .table-scroll{min-width:0;width:100%}
+.life-form-grid>*{min-width:0;max-width:100%}
+.life-actions,.life-goals>div{grid-template-columns:minmax(0,1fr)}
+.life-goals>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.life-goals button,.life-editor button,.life-effort button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){.life-form-grid{grid-template-columns:minmax(0,1fr)}.life-effort label{display:block;max-width:100%;margin:.4rem 0}.life-branch-controls select{max-width:100%}}

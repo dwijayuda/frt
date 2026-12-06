@@ -112,7 +112,8 @@ test('Living World responsive navigation in all three perspectives',async({page}
    await page.getByRole('button',{name:mode,exact:true}).click();
    for(const width of [320,375,768,1024,1440]){
      await page.setViewportSize({width,height:850});
-     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),mode+' at '+width).toBe(true);
+     const overflow=await page.evaluate(()=>({pageWidth:document.documentElement.scrollWidth,viewport:innerWidth,offenders:[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-scroll')&&!e.closest('.worldboard')).slice(0,10).map(e=>e.tagName+'.'+e.className)}));
+     expect(overflow.pageWidth,mode+' at '+width+': '+JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.viewport);
      await expect(page.getByRole('button',{name:'Autonomous turn',exact:true})).toBeVisible();
    }
  }
