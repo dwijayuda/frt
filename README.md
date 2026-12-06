@@ -12,6 +12,7 @@ The project distinguishes mathematical validity, empirical adequacy and normativ
 
 ## Start here
 
+- [Product vision and definition of completion](docs/product-vision.md)
 - [Research roadmap](docs/research-roadmap.md)
 - [Codex research and implementation brief](docs/codex-prompt.md)
 
