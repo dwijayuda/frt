@@ -3,6 +3,9 @@ const overview = document.getElementById("home");
 const select = document.getElementById("lab-select");
 const allView = new URLSearchParams(location.search).get("view") === "all";
 const top = document.getElementById("experiment-top");
+const skip = document.querySelector(".skip-link");
+skip.addEventListener("click",event=>{event.preventDefault();document.getElementById("workspace").focus();});
+if(allView){document.querySelectorAll('a[href="#home"]').forEach(a=>a.href="./#home");}
 const bottom = document.getElementById("experiment-bottom");
 function render(focus=false) {
   const id = location.hash.slice(1);
@@ -40,6 +43,6 @@ function render(focus=false) {
     heading.focus({preventScroll:true});
   }
 }
-select.addEventListener("change",()=>{if(allView){location.href="#"+select.value;}else location.hash=select.value;});
+select.addEventListener("change",()=>{if(allView){location.href=select.value==="home"?"./#home":"#"+select.value;}else location.hash=select.value;});
 window.addEventListener("hashchange",()=>render(true));
 render();

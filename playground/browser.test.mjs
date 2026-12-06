@@ -133,6 +133,10 @@ test("question-first navigation, anchor lab and focused accessibility", async ()
     assert.deepEqual((await axe()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
     await page.reload();
     assert.equal(await page.locator("#anchor-lab").isVisible(),true);
+    await page.locator(".skip-link").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#workspace").evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.locator("#anchor-lab").isVisible(),true);
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });
