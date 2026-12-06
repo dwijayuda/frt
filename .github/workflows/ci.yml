@@ -62,3 +62,5 @@ jobs:
         run: lake env lean --run tests/ControlGame.lean
       - name: Verify consolidation results
         run: lake env lean --run tests/Consolidation.lean
+      - name: Verify paired change and decentralized dynamics
+        run: lake env lean --run tests/PairedDynamics.lean

@@ -83,3 +83,8 @@ run_cmd do
 #print axioms FRT.IncompleteBinaryTable.positive_contrast_iff
 #print axioms FRT.Continuation.reversal_with_belief_anchor
 #print axioms FRT.Continuation.RelationalKernel.inconsistent_history_no_proposal
+
+#print axioms FRT.Paired.changes_iff_overlap
+#print axioms FRT.Paired.minimum_change_attainable
+#print axioms FRT.Continuation.mechanisms_choice_equivalent
+#print axioms FRT.Continuation.local_conflict_A

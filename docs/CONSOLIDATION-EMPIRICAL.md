@@ -40,3 +40,7 @@ Report total eligible n, observed reports r, positive observed q, and a justifie
 ## Next steps before registration
 
 Independent subject-matter and statistical review; ethics/consent and privacy approval; task feasibility and measurement pilot; power and confidence-set design accounting for dyadic dependence and uncertainty in calibration; preregister hypotheses and analysis; seek appropriately authorized data. No collection, recruitment or access has been performed. The initial task is not a study of all romantic relationships.
+
+## Paired change versus aggregate change
+
+For the same cohort observed at two times, marginal prevalence change is not the proportion of individuals whose latent evaluation changed. PT01 supplies the exact attainable count set at fixed marginals and a sharp minimum for interval-constrained marginals. Report these as marginal-only structural bounds unless linked error/attrition constraints are justified. Different independently sampled cohorts do not directly define a paired change count. A change in evaluation is not itself a causal effect of a relationship. Use the controlled competing update rules as a proof-of-concept for deciding which additional observations the study would need, not as a calibrated model of participants.

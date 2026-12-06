@@ -62,3 +62,8 @@ Reproduce via `lake env lean --run tests/Horizon.lean`. BS01–BS04 verified at 
 CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification. Reproduce with `lake env lean --run tests/ControlGame.lean`.
 
 The control-history Python fixture comparison added subsequently needs its own CI. Prior exhaustive exact-horizon oracle comparisons remain 12,288; the control fixture is a selected comparison, not an exhaustive cross-language proof.
+
+## Scientific consolidation
+
+CO01–CO03 verified at f02001f by [CI 47598773896](https://github.com/dwijayuda/frt/actions/runs/47598773896): 72 Lake jobs, 563 audited declarations, 23 Python tests, 3,640 small missingness/error count configurations matched exhaustive contingency tables, new evaluator and history fixtures matched Lean and Python, and prior archives/tests passed. The initial proof projection and decidability issues were repaired without weakening the statements or audit.
+Reproduce `lake env lean --run tests/Consolidation.lean`. The paired transformation extension requires separate CI.

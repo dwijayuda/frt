@@ -38,4 +38,6 @@
 
 - Added a control-history cross-language fixture check; final test CI pending at submission.
 
-- Candidate consolidation: joint missing/report error bounds, belief/evaluator countermodels, and checked history interface. CI pending.
+- Verified consolidation: joint missing/report error bounds, belief/evaluator countermodels, and checked history interface (f02001f, CI 47598773896).
+
+- Candidate paired-change exact identification, controlled rival evaluator dynamics and decentralized choice models; CI pending.

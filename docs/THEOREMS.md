@@ -71,4 +71,9 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 ## Consolidation
 
-[CO01–CO03](../research/CONSOLIDATION.md): candidate results, pending CI.
+[CO01–CO03](../research/CONSOLIDATION.md): CO01–CO03 verified at f02001f by [CI 47598773896](https://github.com/dwijayuda/frt/actions/runs/47598773896): 72 Lake jobs, 563 audited declarations, 23 Python tests, 3,640 small missingness/error count configurations matched exhaustive contingency tables, new evaluator and history fixtures matched Lean and Python, and prior archives/tests passed. The initial proof projection and decidability issues were repaired without weakening the statements or audit.
+
+
+## Paired transformation and decentralized choice
+
+[PT01–PT03](../research/PAIRED-TRANSFORMATION.md): candidate, CI pending.
