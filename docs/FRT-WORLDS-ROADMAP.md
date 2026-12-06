@@ -1,0 +1,16 @@
+# FRT Worlds roadmap
+
+The priority is a model-faithful playable sequence over implementing all fifteen proposed situations. See the [scenario registry](FRT-WORLDS-SCENARIOS.md) for first-release scope.
+
+| Phase | Delivery in this branch |
+|---|---|
+| Baseline | Inspect integrated main, read the redesign failure, repair navigation and preserve the static laboratory. |
+| First slice | Paired AH04 worlds, visible agents and events, controlled observations, history and calibrated separation. |
+| Journey | Add knowledge, communication, order, provenance, anchored priorities and voluntary coordination with transfer prompts. |
+| Sandbox | Configurable small worlds, explicit local policy modes, rotating offers, withdrawal and seeded replay. |
+| Laboratory | Exact AH04 comparison, provenance of the reference certificate, parameter sweep, capped batches and reproducible records. |
+| Theory | Searchable assumptions, theorem IDs, scope and reference links. |
+| Polish and QA | Keyboard, reduced motion, five responsive widths, Chromium and Firefox CI, desktop and mobile checks. |
+| Review | Source branch, reviewable draft pull request, and local static distribution. |
+
+Priorities for a subsequent cycle are a dedicated decentralized-policy game, paired preference transformation at scale, heterogeneous and measurement-drift populations, rigorously specified commitment alternatives, general rational certificate verification in Lean, and a benchmark before choosing Canvas or large-network workers. Manual accessibility testing, independent usability evaluation and empirical validation remain separate work.

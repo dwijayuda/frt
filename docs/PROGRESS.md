@@ -102,3 +102,7 @@ AH04 adds an executable two-mechanism comparison and calibrated-anchor sensitivi
 ## Integration review
 
 The AH01–AH04 head `9d2c60a` passed both Lean and browser jobs in [CI 47613499615](https://github.com/dwijayuda/frt/actions/runs/47613499615). Prepared a history-preserving integration candidate with main's exact product vision, documentation links and verification recipe. The separate Vite learning branch has overlapping UI paths and is not overwritten or declared integrated. Scientific validation and stable release remain open.
+
+## FRT Worlds
+
+The flagship app adds paired AH04 play, guided scenarios, an autonomous multi-agent workshop, counterfactual replay, reproducible experiments and a theory explorer. The static lab remains available. The [verification notes](FRT-WORLDS-VERIFICATION.md) distinguish finite fixture checks, conditional Lean results, and open user evaluation.
