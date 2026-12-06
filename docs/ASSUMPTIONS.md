@@ -78,3 +78,7 @@ CI01 uses stipulated Boolean factors and deterministic channel outputs under com
 CI04 visibility is an explicit audience projection and labels are supplied annotations. CI05 source identity is independently given and the roster is unique. Distinct origins are only independent when this is separately justified for the task; an unknown or conflicting lineage cannot be replaced by an invented one. CI06 is a sequential synthetic scheduler with explicit execution-time snapshots, scoped bilateral authorization and one credit consumed per participant. CI07 is relative to a supplied candidate model family.
 
 AH01 uses the Controlled common initial/step totals and closure under every action/report letter. AH02 uses finite time-homogeneous normalized rational kernels and a common alphabet. AH03 uses fully specified models, common deterministic public-history policies, all actions available, fixed horizon, and equal priors only for the Bayes error interpretation. No empirical calibration or private information assumed.
+
+## Autonomous town
+
+Activity, opportunity, preference, directed pursuit and partner choice are separate events. On contact the model copies a complete quality vector into the observer’s memory. One slot supports one primary activity and additional energy-limited social and relationship effort. Demographics do not determine a resident’s policy. Model parameters, motives, resource units and cutoffs are synthetic. [Model specification](FRT-TOWN.md)
