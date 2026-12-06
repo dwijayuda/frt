@@ -28,3 +28,5 @@ Choose a profile and policy, fork a history, switch open/rotating meeting opport
 ## Start with the relationship story
 
 The default route is now a seven-chapter guided story. Play Mira, carry choices and resources forward, reveal the model consequence and principle, retry a choice or finish on any legitimate path. See [story design](../docs/FRT-WORLDS-STORY.md). The previous Journey is still available at #journey/signal.
+
+The default now opens a three-round Social World. Choose contexts and introductions; other agents act independently. Select an introduced person to carry the world into the story or finish independently. See [social design](../docs/FRT-WORLDS-SOCIAL.md).

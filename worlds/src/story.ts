@@ -1,5 +1,5 @@
 import {createLife,lifeStep,person,relation,localEvaluation} from './life.ts';
-import type {World,Axis,Move} from './life.ts';
+import type {World,Axis,Move,Id} from './life.ts';
 import {start,step,current} from './runtime.ts';
 import type {Session} from './runtime.ts';
 import {defaultConfig} from './domain.ts';
@@ -15,16 +15,16 @@ export const chapters = [
 ] as const;
 export type Choice={id:string;label:string;detail:string};
 export type Outcome={choice:string;headline:string;detail:string;lesson:string;before:World;interlude?:Session};
-export type Story={chapter:number;world:World;results:Outcome[];axis:Axis;finished:boolean};
+export type Story={chapter:number;world:World;target:Id;results:Outcome[];axis:Axis;finished:boolean};
 const mira='mira',sol='sol';
-const move=(w:World,kind:'meet'|'form'|'support'|'discuss'|'repair'|'end'|'renew',actor=mira as 'mira',target=sol as 'sol')=>lifeStep(w,{kind,actor,target});
+const move=(w:World,kind:'meet'|'form'|'support'|'discuss'|'repair'|'end'|'renew',target:Id=sol)=>lifeStep(w,{kind,actor:mira,target});
 const own=(w:World,kind:'work'|'rest'|'seek'|'recover')=>lifeStep(w,{kind,actor:mira});
-const pair=(w:World)=>relation(w,mira,sol);
-export const startStory=():Story=>({chapter:0,world:createLife(),results:[],axis:'health',finished:false});
+const pair=(w:World,target:Id=sol)=>relation(w,mira,target);
+export const startStory=(world=createLife(),target:Id=sol):Story=>({chapter:0,world,target,results:[],axis:'health',finished:false});
 export const outcome=(s:Story)=>s.results[s.chapter];
 export function storyChoices(s:Story):Choice[]{
  if(s.finished||outcome(s))return [];
- const together=pair(s.world).phase==='in';
+ const together=pair(s.world,s.target).phase==='in';
  switch(s.chapter){
  case 0:return [{id:'meet',label:'Meet Sol now',detail:'Spend 1 time and 1 energy.'},{id:'work-meet',label:'Work first, then meet Sol',detail:'Earn 3 money; spend 3 time and 3 energy in total.'}];
  case 1:return [{id:'health',label:'Develop my health',detail:'Spend 2 time, 2 energy and 1 money.'},{id:'communication',label:'Practice communication',detail:'Same cost, a different quality.'}];
@@ -32,7 +32,7 @@ export function storyChoices(s:Story):Choice[]{
  case 3:return [{id:'values',label:'Sol must value workspace more now',detail:'A change in preference.'},{id:'expectations',label:'Sol must expect more workspace now',detail:'A change in perceived consequences.'},{id:'either',label:'Either explanation could fit',detail:'The choice alone may not settle it.'}];
  case 4:return [{id:'offer',label:'Offer a relationship',detail:'Sol decides independently; each pays if accepted.'},{id:'single',label:'Stay independent for now',detail:'Choose not to seek a relationship.'}];
  case 5:return together?[{id:'discuss',label:'Discuss our life priorities',detail:'A voluntary conversation, 1 time and 1 energy each.'},{id:'support',label:'Offer a shared activity',detail:'Offer support; Sol may decline.'}]:[{id:'work',label:'Work toward financial stability',detail:'Earn 3 money; spend 2 time and 2 energy.'},{id:'rest',label:'Take time to rest',detail:'Spend 1 time; regain energy up to the cap.'}];
- case 6:return together?[{id:'continue',label:'Continue the relationship',detail:pair(s.world).directed.mira.strain>0?'Offer a repair activity; Sol may decline.':'Renew your own commitment.'},{id:'leave',label:'End the relationship',detail:'You may leave; your past experiences remain.'}]:[{id:'grow',label:'Keep developing myself',detail:'Spend resources developing skills.'},{id:'rest',label:'Make space for myself',detail:'Rest and retain the choice to seek later.'}];
+ case 6:return together?[{id:'continue',label:'Continue the relationship',detail:pair(s.world,s.target).directed.mira.strain>0?'Offer a repair activity; Sol may decline.':'Renew your own commitment.'},{id:'leave',label:'End the relationship',detail:'You may leave; your past experiences remain.'}]:[{id:'grow',label:'Keep developing myself',detail:'Spend resources developing skills.'},{id:'rest',label:'Make space for myself',detail:'Rest and retain the choice to seek later.'}];
  default:return [];
  }
 }
@@ -43,7 +43,7 @@ export function chooseStory(s:Story,id:string):Story{
  switch(s.chapter){
  case 0:
    if(id==='work-meet')w=own(w,'work');
-   w=move(w,'meet');
+   w=move(w,'meet',s.target);
    headline='You met, and both chose to exchange information.';
    detail='Mira now has an observed profile of Sol, and Sol has one of Mira. '+(id==='work-meet'?'Working added money but left less time and energy.':'Meeting first preserved more time and energy, but added no income.');
    lesson='An opportunity to meet is not the same as a guaranteed relationship. Effort consumes resources that could have been used elsewhere.';break;
@@ -51,31 +51,34 @@ export function chooseStory(s:Story,id:string):Story{
    axis=id==='health'?'health':'communication';
    w=lifeStep(w,{kind:'develop',actor:mira,axis});
    headline='You changed. Sol’s last observation did not.';
-   detail='Your actual '+axis+' rose from '+person(before,mira).quality[axis]+' to '+person(w,mira).quality[axis]+'. Sol still remembers '+person(w,sol).known.mira!.quality[axis]+'.';
+   detail='Your actual '+axis+' rose from '+person(before,mira).quality[axis]+' to '+person(w,mira).quality[axis]+'. Sol still remembers '+person(w,s.target).known.mira!.quality[axis]+'.';
    lesson='Actual quality and perceived quality are separate. An evaluator using unchanged observations cannot detect a hidden improvement.';break;
  case 2:
-   if(id==='refresh')w=move(w,'meet');
+   if(id==='refresh')w=move(w,'meet',s.target);
    headline=id==='refresh'?'The new observation changes what Sol knows.':'Your improvement remains unobserved.';
-   detail='Your actual '+axis+' is '+person(w,mira).quality[axis]+'. Sol remembers '+person(w,sol).known.mira!.quality[axis]+'. Sol’s model evaluation '+(id==='refresh'?'now uses the updated profile.':'still uses the old profile.');
+   detail='Your actual '+axis+' is '+person(w,mira).quality[axis]+'. Sol remembers '+person(w,s.target).known.mira!.quality[axis]+'. Sol’s model evaluation '+(id==='refresh'?'now uses the updated profile.':'still uses the old profile.');
    lesson='Knowledge changes through evidence, not automatically when the world changes. This toy meeting reveals a profile perfectly by stipulation; real communication is not a calibrated sensor.';break;
  case 3:{
    const initial=start({...defaultConfig,scene:'priorities'});
    const shifted=step(initial,'shift');
    interlude=step(shifted,'guarantee');
    headline=id==='either'?'Exactly: the ordinary choice fits both worlds.':'That explanation is possible, but not uniquely established.';
-   detail='In both rival models, Sol selects workspace after the change. When the delivered amount is guaranteed, only the preference-change model still selects workspace.';
+   detail='In both rival models, the participant selects workspace after the change. When the delivered amount is guaranteed, only the preference-change model still selects workspace.';
    lesson='The same observed choice can arise from different underlying mechanisms. An extra experiment can distinguish these two specified models, under their stated assumptions.';break;
  }
  case 4:
-   w=id==='offer'?move(w,'form'):own(w,'seek');
-   headline=pair(w).phase==='in'?'You both chose to form a relationship.':id==='single'?'You chose to remain independent.':'Sol did not accept the offer.';
-   detail=pair(w).phase==='in'?'The model checked both local preference rules, current willingness and resources. An offer was not enough on its own.':id==='single'?'You retain your qualities, observations, resources and goals. There is no failure state.':'The formation offer is closed unless Sol independently reopens it.';
+   w=id==='offer'?move(w,'form',s.target):own(w,'seek');
+   headline=pair(w,s.target).phase==='in'?'You both chose to form a relationship.':id==='single'?'You chose to remain independent.':'Sol did not accept the offer.';
+   detail=pair(w,s.target).phase==='in'?'The model checked both local preference rules, current willingness and resources. An offer was not enough on its own.':id==='single'?'You retain your qualities, observations, resources and goals. There is no failure state.':'The formation offer is closed unless Sol independently reopens it.';
    lesson='Compatibility, interest, willingness and authorization are distinct. Joint formation requires both parties in this model.';break;
  case 5:
-   if(pair(before).phase==='in'){
-     w=move(w,id==='discuss'?'discuss':'support');
-     headline=id==='discuss'?'Different priorities become visible.':'Both invest in a shared activity.';
-     detail=id==='discuss'?'Mira prioritizes growth; Sol prioritizes material security in the teaching preset. The completed discussion records a disagreement.':'The accepted support action consumes both agents’ resources and updates their directed experiences differently.';
+   if(pair(before,s.target).phase==='in'){
+     w=move(w,id==='discuss'?'discuss':'support',s.target);
+     const beforePair=pair(before,s.target),afterPair=pair(w,s.target);
+     const disagreed=afterPair.disagreements>beforePair.disagreements;
+     const accepted=id==='discuss'?!afterPair.discussionDeclined.length:!afterPair.supportDeclined.length;
+     headline=!accepted?'The offer was declined.':id==='discuss'?(disagreed?'Different priorities become visible.':'A shared priority becomes visible.'):'Both invest in a shared activity.';
+     detail=!accepted?'The initiating offer spent resources, but no shared activity occurred.':id==='discuss'?(disagreed?'The completed discussion records a disagreement between the two local goal choices.':'The completed discussion found a shared priority in this teaching model.'):'The accepted support action consumes both agents’ resources and updates their directed experiences differently.';
      lesson='Shared interest does not imply identical goals. The conflict and support transition magnitudes here are invented teaching rules, not psychological findings.';
    }else{
      w=own(w,id==='work'?'work':'rest');
@@ -84,8 +87,8 @@ export function chooseStory(s:Story,id:string):Story{
      lesson='Independent life remains a legitimate objective. A relationship count is not a welfare score.';
    }break;
  case 6:
-   if(pair(before).phase==='in'){
-     w=move(w,id==='leave'?'end':pair(before).directed.mira.strain>0?'repair':'renew');
+   if(pair(before,s.target).phase==='in'){
+     w=move(w,id==='leave'?'end':pair(before,s.target).directed.mira.strain>0?'repair':'renew',s.target);
      headline=id==='leave'?'The relationship ends, but the story does not.':'You chose to continue for now.';
      detail=id==='leave'?'Both agents retain their prior observations and investments. The toy model adds a recovery load; either person can continue their own life.':'The action changes your current experience or commitment, not permanent permission or guaranteed stability.';
      lesson='A relationship has a history. Investment and commitment do not remove the right to leave. Ending is not a reset of the individuals.';
@@ -111,7 +114,7 @@ export function retryStory(s:Story):Story{
  return {...s,world:r.before,results:s.results.slice(0,s.chapter)};
 }
 export function storyEvidence(s:Story){
- const a=person(s.world,mira),b=person(s.world,sol),r=pair(s.world);
+ const a=person(s.world,mira),b=person(s.world,s.target),r=pair(s.world,s.target);
  return {actual:a.quality[s.axis],remembered:b.known.mira?.quality[s.axis]??null,
  evaluation:localEvaluation(b,mira).score,phase:r.phase,meetings:r.meetings,resources:{time:a.time,energy:a.energy,money:a.money},strain:r.directed.mira.strain,satisfaction:r.directed.mira.satisfaction,
  commitment:r.directed.mira.commitment,invested:r.investment.mira,recovery:a.recovery};
@@ -126,16 +129,16 @@ export function choiceExperiment(s:Story){
  * own hard value category. This is never applied to the player's history. */
 export function formationAlternative(s:Story){
  if(s.chapter!==4||!outcome(s))throw Error('Complete the formation chapter first');
- const initial=outcome(s)!.before, recipient=person(initial,sol);
- const original=move(initial,'form');
- const edited=lifeStep(initial,{kind:'edit',actor:sol,profile:{
+ const initial=outcome(s)!.before, recipient=person(initial,s.target);
+ const original=move(initial,'form',s.target);
+ const edited=lifeStep(initial,{kind:'edit',actor:s.target,profile:{
    quality:{...recipient.quality},preference:{...recipient.preference},motive:{...recipient.motive},
-   values:recipient.values==='A'?'B':'A',sameValues:recipient.sameValues
+   values:person(initial,mira).values==='A'?'B':'A',sameValues:true
  }});
- const alternate=move(edited,'form');
- return {original:pair(original).phase,alternate:pair(alternate).phase,
-   originalEvaluation:localEvaluation(person(initial,sol),mira),
-   alternateEvaluation:localEvaluation(person(edited,sol),mira)};
+ const alternate=move(edited,'form',s.target);
+ return {original:pair(original,s.target).phase,alternate:pair(alternate,s.target).phase,
+   originalEvaluation:localEvaluation(person(initial,s.target),mira),
+   alternateEvaluation:localEvaluation(person(edited,s.target),mira)};
 }
 export const reflections=[
  {question:'You improve a quality, but no one has observed the change. What follows?',options:['Everyone’s evaluation must rise.','Other people may still evaluate the old information.'],correct:1,explanation:'Actual qualities and remembered observations are different states.'},

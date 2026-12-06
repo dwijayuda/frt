@@ -4,7 +4,7 @@ const act=(p,n)=>p.getByRole('button',{name:n});
 const next=p=>act(p,/Continue the story/).click();
 test('default story teaches stale observations, rival explanations, mutual choice and exit',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('./');
+ await page.goto('./#story');
  await expect(page.getByRole('heading',{name:'A Saturday in the neighborhood'})).toBeVisible();
  await act(page,/Meet Sol now/).click();await expect(page.getByText('You met, and both chose to exchange information.')).toBeVisible();await next(page);
  await act(page,/Develop my health/).click();await expect(page.getByText('You changed. Sol’s last observation did not.')).toBeVisible();await next(page);

@@ -130,3 +130,5 @@ LW01–LW13 and the seven original model types are documented in the [acceptance
 ## Learning-first story
 
 Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.
+
+Social World: contextual introduction, independent NPC contact, separate ordinary-contact state, selectable counterpart, original illustrated paper-theatre scene. See [design and assumptions](FRT-WORLDS-SOCIAL.md). Exact-head CI required; no empirical calibration or learner study.

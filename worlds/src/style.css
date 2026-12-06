@@ -291,3 +291,24 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 @media(max-width:800px){.story-grid{grid-template-columns:1fr}.story-workspace{max-width:650px}.story-intro{font-size:1rem}.story-stage svg{max-height:240px}.story-top{margin-bottom:1rem}}@media(max-width:390px){.story-header{flex-wrap:wrap}.story-header nav{gap:.9rem}.story-header nav a{font-size:.8rem}.story-resources>div{padding:.6rem}.story-stage-top,.story-stage-bottom{font-size:.7rem;padding:.7rem}.story-three span{overflow-wrap:anywhere}.story-workspace h1{font-size:2.65rem}}
 
 .story-reflection{margin:2rem 0}.story-question{padding:1rem 0;border-bottom:1px solid var(--line)}.story-question h3{font-size:1rem;line-height:1.4}.story-question .story-choice{min-height:44px}.story-question .story-choice[aria-pressed=true]{border:2px solid #235844;background:#e0ecdf}.story-question p{font-size:.9rem;line-height:1.5}.story-two strong{overflow-wrap:anywhere}
+
+/* Original paper-theatre illustration: expressive, readable characters and real event edges. */
+.paper-stage{background:#fffdf5;color:#292d27;border:2px solid #30382f;box-shadow:3px 4px 0 #d8d2bd;border-radius:12px}
+.paper-stage .story-stage-top{border-bottom:1px dashed #c5c5b7;color:#37463b}
+.paper-stage .story-stage-bottom{background:#f2eddb;color:#37463b;border-top:1px dashed #c5c5b7}
+.people-edge{stroke:#777b6f;stroke-width:2;stroke-dasharray:5 7;fill:none}
+.people-edge.active{stroke:#387458;stroke-width:4;stroke-dasharray:none}
+.people-edge.ended{stroke:#a06c60;stroke-dasharray:2 10}
+.people-edge.latest{stroke:#c88e30;stroke-width:4;stroke-dasharray:12 7;animation:people-contact .7s ease-out both}
+@keyframes people-contact{from{stroke-dashoffset:40;opacity:.35}to{stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){.people-edge.latest{animation:none}}
+.social-contexts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.social-contexts button{min-height:46px;background:#fffaf0;border:1.5px solid #8f9989;border-radius:7px;color:#243c30;font-weight:700;padding:.5rem;overflow-wrap:anywhere}
+.social-contexts button[aria-pressed=true]{background:#e9d99e;border-color:#5a5b36;color:#2e392a;box-shadow:2px 2px 0 #b4a872}
+.social-workspace .story-choice{background:#fffaf0;border:1.5px solid #708477;box-shadow:2px 2px 0 #d5d8c5}
+.social-workspace .story-choice:hover{background:#e9efe0}
+.social-events{border-left:3px solid #af8847;padding:.75rem 1rem;background:#fffdf6;margin:1rem 0}
+.social-events p{font-size:.91rem;line-height:1.5;margin:.3rem 0}
+.social-opportunities{font-size:.87rem;font-weight:650;color:#315846}
+.social-discovery{margin:1.6rem 0 0;max-width:75ch}
+.social-workspace .story-stage svg{max-height:none}

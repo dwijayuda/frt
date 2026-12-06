@@ -13,11 +13,11 @@ export type Person = Profile & {id:Id; time:number; energy:number; money:number;
 export const dimensions = ['interest','trust','satisfaction','commitment','strain'] as const;
 export type Dimension = typeof dimensions[number];
 export type Directed = Vector<Dimension>;
-export type Relation = {a:Id;b:Id;phase:'pre'|'in'|'post'; meetings:number; investment:Record<Id,number>; support:Record<Id,number>; declined:Id[]; supportDeclined:Id[]; discussionDeclined:Id[]; repairDeclined:Id[]; disagreements:number; repairs:number; directed:Record<Id,Directed>; lastSharedDay:number};
+export type Relation = {a:Id;b:Id;phase:'pre'|'in'|'post'; meetings:number; introductions:number; investment:Record<Id,number>; support:Record<Id,number>; declined:Id[]; supportDeclined:Id[]; discussionDeclined:Id[]; repairDeclined:Id[]; disagreements:number; repairs:number; directed:Record<Id,Directed>; lastSharedDay:number};
 export const environments=['open','rotating'] as const;
 export type Environment=typeof environments[number];
 export type World = {environment:Environment;turn:number;day:number; people:Person[]; relations:Relation[]; events:string[]; actorIndex:number};
-export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek'|'recover';actor:Id}|{kind:'meet'|'form'|'support'|'end'|'reopen'|'reopen-support'|'reassess'|'renew'|'discuss'|'repair'|'reopen-discussion'|'reopen-repair';actor:Id;target:Id}|{kind:'motive';actor:Id;motive:Motive;delta:1|-1}|{kind:'policy';actor:Id;policy:Policy}|{kind:'environment';environment:Environment}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
+export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek'|'recover';actor:Id}|{kind:'introduce'|'meet'|'form'|'support'|'end'|'reopen'|'reopen-support'|'reassess'|'renew'|'discuss'|'repair'|'reopen-discussion'|'reopen-repair';actor:Id;target:Id}|{kind:'motive';actor:Id;motive:Motive;delta:1|-1}|{kind:'policy';actor:Id;policy:Policy}|{kind:'environment';environment:Environment}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
 const vector = <K extends string>(keys:readonly K[], values:number[]) => Object.fromEntries(keys.map((k,i)=>[k,values[i]])) as Vector<K>;
 const clone = <T>(v:T):T => structuredClone(v);
 const cap = (x:number) => Math.min(10,Math.max(0,x));
@@ -27,7 +27,7 @@ const motivations = [[8,6,4,5,8,5,4,3],[7,9,8,8,4,4,7,5],[5,3,3,4,10,8,3,4],[9,7
 function record(n=0):Record<Id,number>{return Object.fromEntries(ids.map(id=>[id,n])) as Record<Id,number>}
 export function createLife():World{
   const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,recovery:0,policy:'priority',spent:{time:0,energy:0,money:0},known:{}}));
-  return {environment:'open',turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[],discussionDeclined:[],repairDeclined:[],disagreements:0,repairs:0,directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
+  return {environment:'open',turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,introductions:0,investment:record(),support:record(),declined:[],supportDeclined:[],discussionDeclined:[],repairDeclined:[],disagreements:0,repairs:0,directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
 }
 export function person(w:World,id:Id):Person{const p=w.people.find(x=>x.id===id);if(!p)throw Error('Unknown agent');return p}
 export function relation(w:World,a:Id,b:Id):Relation{const r=w.relations.find(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));if(!r)throw Error('Choose a different agent');return r}
@@ -127,6 +127,15 @@ export function lifeStep(previous:World,move:Move):World{
   if(move.kind==='reopen'){
     if(r.phase!=='pre'||!r.declined.includes(p.id))throw Error('Only the person who declined may reopen this offer');
     r.declined=r.declined.filter(id=>id!==p.id);log(w,p.id+' voluntarily reopens formation offers with '+q.id+'.');return w;
+  }
+  if(move.kind==='introduce'){
+    if(!opportunity(w,p.id,q.id)||r.declined.length)throw Error('No open introduction opportunity');
+    pay(p,1,1);
+    // Ordinary contact is independent of romantic seeking. No profile or
+    // interest is inferred, and either participant must have capacity.
+    if(!affordable(q,1,1)){log(w,q.id+' passes on the introduction.');return w;}
+    pay(q,1,1);r.introductions++;
+    log(w,p.id+' and '+q.id+' exchange a brief social introduction.');return w;
   }
   if(move.kind==='meet'){
     if(!opportunity(w,p.id,q.id))throw Error('No public meeting opportunity today');

@@ -30,7 +30,7 @@ export function validateInput(value:unknown):LifeInput{
      exact(o,['kind','actor','profile']);const p=obj(o.profile);
      exact(p,['quality','preference','motive','values','sameValues']);levels(p.quality,axes);levels(p.preference,axes);levels(p.motive,motives);one(p.values,['A','B']);if(typeof p.sameValues!=='boolean')fail();
    }else{
-     one(k,['meet','form','support','end','reopen','reopen-support','reassess','renew','discuss','repair','reopen-discussion','reopen-repair']);
+     one(k,['introduce','meet','form','support','end','reopen','reopen-support','reassess','renew','discuss','repair','reopen-discussion','reopen-repair']);
      exact(o,['kind','actor','target']);one(o.target,ids);if(o.actor===o.target)fail();
    }
  }
@@ -39,7 +39,7 @@ export function validateInput(value:unknown):LifeInput{
 export function exportLife(s:LifeSession,mode:'observer'|'researcher'):string{
  if(mode==='observer'){
    const w=currentLife(s);
-   return JSON.stringify({format:'frt-life-public',version:1,day:w.day,events:w.events,relationships:w.relations.map(r=>({a:r.a,b:r.b,phase:r.phase,meetings:r.meetings,disagreements:r.disagreements,repairs:r.repairs}))},null,2);
+   return JSON.stringify({format:'frt-life-public',version:1,day:w.day,events:w.events,relationships:w.relations.map(r=>({a:r.a,b:r.b,phase:r.phase,meetings:r.meetings,introductions:r.introductions,disagreements:r.disagreements,repairs:r.repairs}))},null,2);
  }
  if(mode!=='researcher')return fail();
  return JSON.stringify({format:'frt-life',version:1,inputs:currentBranch(s).inputs.slice(0,s.cursor).map(validateInput)},null,2);
