@@ -19,6 +19,10 @@
 .town button[data-town=pause] { background:#274b3e; color:#fff; min-width:57px; }
 .town button:not(.town-person):hover { border-color:#4d6859; }
 .town-layout { display:grid; grid-template-columns:minmax(0,2.65fr) minmax(245px,1fr); gap:18px; align-items:start; }
+.town-resident-view .town-layout,.town-resident-view .town-sidebar { grid-template-columns:minmax(0,1fr); }
+.town-inspect-controls { display:flex; flex-wrap:wrap; gap:8px; }
+.town-impressions { padding-inline-start:1.3em; }
+.town-impressions li { margin-bottom:0.5em; }
 .town-map-panel,.town-sidebar section,.town-lab { background:#fffdf7; border:1px solid var(--line); border-radius:13px; }
 .town-map-panel { padding:13px; min-width:0; }
 .town-map-heading { padding:1px 2px 10px; }

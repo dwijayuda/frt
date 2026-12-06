@@ -112,3 +112,32 @@ test('restarting an imported town keeps its historical simulator version', async
   expect(restarted.config).toEqual(record.config);
   expect(restarted.tick).toBeLessThan(record.tick);
 });
+
+test('the resident perspective shows own observed impressions and leaves researcher data out', async ({page}) => {
+  await page.setViewportSize({width:390, height:900});
+  await page.goto('./#town');
+  await page.getByText('Research desk',{exact:true}).click();
+  const record = {model:'frt-town-v3', config:{seed:74, population:32, policy:'mixed', access:'open',
+    adaptation:true}, tick:34, interventions:[]};
+  await page.getByLabel('Import town replay').setInputFiles({
+    name:'observation.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(record)),
+  });
+  await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
+  await page.getByRole('combobox',{name:'Find a resident'}).selectOption('12');
+  await page.getByRole('button',{name:'Follow resident'}).click();
+  await expect(page.locator('[data-town-feed] li')).toHaveCount(5);
+  await page.getByRole('checkbox',{name:'Show synthetic private state'}).check();
+  await expect(page.getByText('Synthetic private state',{exact:true})).toBeVisible();
+  const perspective = page.getByRole('button',{name:'View as resident'});
+  await perspective.press('Enter');
+  await expect(page.getByRole('heading',{name:'Last seen impressions'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Known events'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Where is everyone?'})).toBeHidden();
+  await expect(page.getByText('Research desk',{exact:true})).toBeHidden();
+  await expect(page.getByText('Synthetic private state',{exact:true})).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+  await page.getByRole('button',{name:'Back to town view'}).press('Enter');
+  await expect(page.getByRole('heading',{name:'Where is everyone?'})).toBeVisible();
+  await expect(page.locator('[data-town-feed] li')).toHaveCount(5);
+});

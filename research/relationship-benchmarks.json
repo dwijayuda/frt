@@ -773,6 +773,31 @@
       "implementation": "worlds/src/town.ts",
       "test": "worlds/tests/town.test.mjs",
       "empiricalValidation": false
+    },
+    {
+      "id": "RB52",
+      "name": "Hidden events can distort a public feed when retention precedes filtering",
+      "status": "restricted executable benchmark",
+      "reference": "research/AUTONOMOUS-TOWN.md#audience-specific-event-retention",
+      "baseline": "A shared 180-event buffer applied before the public recipient filter",
+      "assumptions": [
+        "Fixed visibility labels",
+        "Same ordered event trace across retention rules"
+      ],
+      "expected": {
+        "seed": 74,
+        "slots": 220,
+        "residentSlots": 7040,
+        "missingFromSharedCap": 5929,
+        "missingFromAudienceCap": 0
+      },
+      "formal": [
+        "FRT.AutonomousTown.retainFor_exact",
+        "FRT.AutonomousTown.capBeforeFilterHidesVisible"
+      ],
+      "implementation": "worlds/src/town.ts",
+      "test": "worlds/tests/town.test.mjs",
+      "empiricalValidation": false
     }
   ]
 }

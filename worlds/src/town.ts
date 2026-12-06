@@ -37,6 +37,9 @@ type Edge = {
   episodes?: {ledger: Ledger; history: EpisodeHistory[]};
 };
 export type Event = {tick: number; kind: string; people: number[]; text: string; private: boolean; episode?: number};
+type EventAudience = 'public' | 'researcher' | readonly number[];
+type EventFeeds = {public: Event[]; followed: Record<number, Event[]>; resident: Record<number, Event[]>};
+export type TownPerspective = 'observer' | 'resident' | 'researcher';
 type Counts = Record<Trait, [number, number, number]>;
 export type Intervention =
   | {at: number; agent: number; kind: 'encourage' | 'set'; trait: Trait}
@@ -46,6 +49,7 @@ export type Town = {
   config: Config; tick: number; people: Agent[]; ties: Record<string, Edge>; events: Event[];
   totals: Record<string, number>; exposure: Counts; pursuit: Counts; formation: Counts;
   intervention: Intervention[]; encouragement: Record<number, Trait>; opportunities: Record<number, number | null>;
+  feeds?: EventFeeds;
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -82,13 +86,42 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
   });
   return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
-    pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {}};
+    pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {},
+    ...(model === MODEL ? {feeds:{public:[], followed:{}, resident:{}}} : {})};
 }
 
-function note(w: Town, kind: string, people: number[], text: string, privateEvent = false, episode?: number) {
+const recentAudienceEvents = 12;
+function retain(feed: Event[], event: Event) {
+  feed.push(event);
+  if (feed.length > recentAudienceEvents) feed.shift();
+}
+
+function note(w: Town, kind: string, people: number[], text: string, audience: EventAudience = 'public',
+              episode?: number) {
   w.totals[kind] = (w.totals[kind] ?? 0) + 1;
-  w.events.push({tick: w.tick, kind, people, text, private: privateEvent,
-    ...(episode === undefined ? {} : {episode})});
+  const event = {tick:w.tick, kind, people, text, private:audience !== 'public',
+    ...(episode === undefined ? {} : {episode})};
+  w.events.push(event);
+  const feeds = w.feeds;
+  if (!feeds || audience === 'researcher') return;
+  if (audience === 'public') {
+    retain(feeds.public, event);
+    for (const id of people) retain(feeds.followed[id] ??= [], event);
+  }
+  for (const id of audience === 'public' ? people : audience) {
+    retain(feeds.resident[id] ??= [], event);
+  }
+}
+
+/** Select a display history. A resident sees own public events and addressed notices. */
+export function townFeed(w: Town, perspective: TownPerspective, id?: number): readonly Event[] {
+  if (perspective === 'resident' && id === undefined) return [];
+  if (w.feeds && perspective !== 'researcher') {
+    if (id === undefined) return w.feeds.public;
+    return (perspective === 'resident' ? w.feeds.resident[id] : w.feeds.followed[id]) ?? [];
+  }
+  return w.events.filter(event => (perspective === 'researcher' || !event.private) &&
+    (id === undefined || event.people.includes(id)));
 }
 const sample = (w: Town, a: number, b: number, channel: number) => draw(w.config.seed, w.tick, a, b, channel);
 
@@ -134,7 +167,7 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
     p.energy -= 2; p.money--;
     if (sample(w, p.id, 0, 42) < .7 && p.quality[t] < 10) {
       p.quality[t] = clamp(p.quality[t] + .5);
-      note(w, 'growth', [p.id], p.name + ' developed ' + t + '. Acquaintances update their impressions only at an encounter.', true);
+      note(w, 'growth', [p.id], p.name + ' developed ' + t + '. Acquaintances update their impressions only at an encounter.', [p.id]);
     }
     // Old exports retain the encounter schedule used to generate their history.
     if (w.model === LEGACY_MODEL) return;
@@ -152,7 +185,7 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
 function observe(w: Town, actor: Agent, target: Agent) {
   const prior = actor.observations[target.id];
   if (prior && traits.some(t => prior.quality[t] !== target.quality[t])) {
-    note(w, 'updated', [actor.id, target.id], actor.name + ' encountered ' + target.name + ' after a quality changed.', true);
+    note(w, 'updated', [actor.id, target.id], actor.name + ' encountered ' + target.name + ' after a quality changed.', [actor.id]);
   }
   actor.observations[target.id] = {quality: {...target.quality}, seen: w.tick, value: target.value};
 }
@@ -176,7 +209,7 @@ function reopen(w: Town, e: Edge, p: Agent, q: Agent) {
   e.fromA = outward(); e.fromB = outward();
   e.trust = 0; e.strain = 0; e.rounds = 0; e.lastShared = 0;
   note(w, 'reopened', [p.id, q.id], p.name + ' and ' + q.name + ' each chose to reopen a romantic possibility.',
-    true, e.episodes.ledger.closedThrough + 1);
+    'researcher', e.episodes.ledger.closedThrough + 1);
 }
 
 function encounter(w: Town, p: Agent, q: Agent) {
@@ -213,18 +246,18 @@ function encounter(w: Town, p: Agent, q: Agent) {
     if (sample(w, a.id, b.id, 51) >= .3 + a.social * .45) return;
     a.energy--; d.interest++; b.attention[b.venue]++;
     tally(w.pursuit, a, a.observations[b.id].quality);
-    if (d.interest === 1) note(w, 'interest', [a.id, b.id], a.name + ' showed private interest in ' + b.name + '.', true);
+    if (d.interest === 1) note(w, 'interest', [a.id, b.id], a.name + ' showed private interest in ' + b.name + '.', [a.id]);
     if (d.interest % 2 === 0) {
       if (a.id === p.id ? qWilling : pWilling) d.responses++;
       else {
         direction(e, b.id).declined = true;
-        note(w, 'refusal', [a.id, b.id], b.name + ' declined a romantic invitation from ' + a.name + '.', true);
+        note(w, 'refusal', [a.id, b.id], b.name + ' declined a romantic invitation from ' + a.name + '.', [a.id, b.id]);
       }
     }
   };
   pursue(p, q, pWilling); pursue(q, p, qWilling);
   const mutual = e.fromA.interest >= 2 && e.fromB.interest >= 2;
-  if (mutual && !left) note(w, 'mutual', [p.id, q.id], p.name + ' and ' + q.name + ' both developed private interest.', true);
+  if (mutual && !left) note(w, 'mutual', [p.id, q.id], p.name + ' and ' + q.name + ' both developed private interest.', 'researcher');
   if (mutual && p.energy && q.energy && sample(w, p.id, q.id, 52) < .55) {
     const episodes = e.episodes;
     // The autonomous policies must affirmatively opt into this exchange.
@@ -252,7 +285,7 @@ function encounter(w: Town, p: Agent, q: Agent) {
     tally(w.formation, p, q.quality); tally(w.formation, q, p.quality);
     note(w, 'formation', [p.id, q.id], p.name + ' and ' + q.name +
       (renewed ? ' agreed to get back together.' :
-        ' agreed to start a relationship.'), false, episode);
+        ' agreed to start a relationship.'), 'public', episode);
   }
 }
 
@@ -279,7 +312,7 @@ function relationship(w: Town, e: Edge) {
     p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
     q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
     note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
-      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', false, episode?.id);
+      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', 'public', episode?.id);
     return;
   }
   if (!maintenanceDue) return;

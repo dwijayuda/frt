@@ -180,7 +180,7 @@
         "mathematicallyVerified": true,
         "computationallyImplemented": null,
         "executablyTested": null,
-        "interactivelyDemonstrated": null,
+        "interactivelyDemonstrated": true,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
@@ -188,7 +188,10 @@
       "domains": [
         "D"
       ],
-      "coverageScope": "Existing epistemic countermodel, not human evidence"
+      "coverageScope": "A formal epistemic countermodel and a browser demonstration in which mutual unexpressed synthetic interest stays outside both residents' addressed feeds.",
+      "benchmarks": [
+        "RB52"
+      ]
     },
     {
       "id": "D02",

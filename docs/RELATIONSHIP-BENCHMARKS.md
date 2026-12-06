@@ -1,6 +1,6 @@
 # Relationship benchmark intake
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers intake, formal countermodels, executable synthetic comparisons and one empirical contact prediction task. RB29–RB46 were checked at the [v0.4 baseline](https://github.com/dwijayuda/frt/actions/runs/47677634788). RB47–RB49 and RB51 are restricted formal and synthetic results. RB50 reports held-out prediction in one archive. Intake entries still need coverage review and formal scenario specifications.
+The [machine-readable index](../research/relationship-benchmarks.json) covers intake, formal countermodels, executable synthetic comparisons and one empirical contact prediction task. RB29–RB46 were checked at the [v0.4 baseline](https://github.com/dwijayuda/frt/actions/runs/47677634788). RB47–RB49 and RB51–RB52 are restricted formal and synthetic results. RB50 reports held-out prediction in one archive. Intake entries still need coverage review and formal scenario specifications.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -55,3 +55,4 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers in
 | RB49 | Identical physical persistence admits conflicting relocation intentions | restricted executable benchmark |
 | RB50 | Forecasting next-day school sensor proximity | held-out empirical comparison |
 | RB51 | Fresh authorization after an earlier Fieldwork relationship ends | restricted executable benchmark |
+| RB52 | Hidden events cannot evict already visible history from the audience's display | restricted executable benchmark |

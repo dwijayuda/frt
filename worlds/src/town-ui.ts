@@ -1,5 +1,5 @@
 import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown,
-  townRecord, traits, venues} from './town.ts';
+  townFeed, townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
@@ -13,6 +13,7 @@ let comparison: Town | undefined;
 let selected: number | undefined;
 let research = false;
 let following = false;
+let residentView = false;
 let guide: 'pick' | 'step' | 'watch' | 'done' = 'pick';
 let playing = true;
 let speed = 1;
@@ -55,9 +56,12 @@ export function townPage() {
         </section>
         <section class="town-inspector" hidden><div class="town-inspect-heading"><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
-          <div class="town-inspect-controls"><button type="button" data-town="follow" aria-pressed="false">Follow resident</button></div>
+          <div class="town-inspect-controls">
+            <button type="button" data-town="follow" aria-pressed="false">Follow resident</button>
+            <button type="button" data-town="perspective" aria-pressed="false">View as resident</button>
+          </div>
         </section>
-        <section class="town-feed"><h2>Around town</h2><ol data-town-feed></ol></section>
+        <section class="town-feed"><h2 data-town-feed-heading>Around town</h2><ol data-town-feed></ol></section>
         <section class="town-discovery" data-town-discovery hidden></section>
       </aside>
     </div>
@@ -106,6 +110,7 @@ function residents(root: HTMLElement) {
 }
 
 function placeResidents(root: HTMLElement) {
+  if (residentView) return;
   const map = by(root, '.town-map');
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
@@ -147,32 +152,46 @@ function inspector(root: HTMLElement) {
     return ended ? [ended === 1 ? name : name + ' (' + ended + ' past episodes)'] : [];
   });
   const follow = by(root, '[data-town=follow]');
+  follow.hidden = residentView;
   follow.setAttribute('aria-pressed', String(following));
   follow.textContent = following ? 'Stop following' : 'Follow resident';
+  const perspective = by(root, '[data-town=perspective]');
+  perspective.setAttribute('aria-pressed', String(residentView));
+  perspective.textContent = residentView ? 'Back to town view' : 'View as resident';
   by(root, '[data-town-name]').textContent = p.name + ', ' + p.age;
   const known = Object.keys(p.observations).length;
-  const details = research ? `<p class="town-private">Synthetic private state</p>
+  const researchDetails = research ? `<p class="town-private">Synthetic private state</p>
     <p>${escape(p.rationale)} · ${policyLabel[p.policy]}</p>
     <p>Energy ${p.energy}/10 · Resources ${p.money} · Development motive ${format(p.growth * 10)}/10</p>
     <p>${traits.map(t => t + ' ' + format(p.quality[t])).join(' · ')}</p>
     <p>Directed interests: ${ties.map(t => [world.people[t.a === p.id ? t.b : t.a].name, direction(t, p.id).interest] as const)
     .filter(([, value]) => value > 0).map(([name, value]) => escape(name) + ' (' + value + ')').join(', ') || 'None'}</p>
     <p>Stale impressions: ${Object.entries(p.observations).filter(([id, impression]) => traits.some(t => impression.quality[t] !== world.people[Number(id)].quality[t])).length}</p>` : '';
+  const memory = residentView ? Object.entries(p.observations).sort((a, b) => b[1].seen - a[1].seen).slice(0, 8) : [];
+  const residentDetails = residentView ? `<p>${escape(p.rationale)}</p>
+    <p>Energy ${p.energy}/10 · Resources ${p.money}</p>
+    <h3>Last seen impressions</h3>
+    ${memory.length ? '<ul class="town-impressions">' + memory.map(([id, impression]) =>
+      '<li><strong>' + escape(world.people[Number(id)].name) + '</strong> · Day ' +
+      (1 + Math.floor((impression.seen - 1) / 4)) + ' · ' + DAYS[(impression.seen - 1) % 4] + '<br>' +
+      traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
+      '<p>No encounters recorded yet.</p>'}` : '';
   by(root, '[data-town-inspect]').innerHTML = `<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
-    <p>${known} acquaintances · Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${details}`;
+    <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}`;
 }
 
 function observedFeed(root: HTMLElement) {
-  const visible = world.events.filter(e => research || !e.private);
-  const relevant = following && selected !== undefined ? visible.filter(e => e.people.includes(selected!)) : visible;
+  const view = residentView ? 'resident' : research ? 'researcher' : 'observer';
+  const relevant = townFeed(world, view, residentView || following ? selected : undefined);
+  by(root, '[data-town-feed-heading]').textContent = residentView ? 'Known events' : 'Around town';
   by(root, '[data-town-feed]').innerHTML = relevant.slice(-5).reverse().map(e =>
-    `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)}</span>${e.private ? '<small>Private</small> ' : ''}${escape(e.text)}</li>`).join('') ||
+    `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)}</span>${e.private && research ? '<small>Private</small> ' : ''}${escape(e.text)}</li>`).join('') ||
     '<li>No events for this view yet.</li>';
   const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth'].includes(e.kind));
   const card = by(root, '[data-town-discovery]');
-  card.hidden = !discovery;
+  card.hidden = residentView || !discovery;
   const explanations: Record<string, string> = {
     updated: 'A quality can change before anyone observes it. Compare actual traits with recorded impressions.',
     growth: 'Development changes actual qualities. Someone’s impression can stay the same until they meet again.',
@@ -221,6 +240,10 @@ const hints = {
 };
 
 function refresh(root: HTMLElement) {
+  root.classList.toggle('town-resident-view', residentView);
+  for (const selector of ['.town-map-panel', '.town-guide', '.town-lab']) {
+    by(root, selector).hidden = residentView;
+  }
   const [lesson, hint, action] = hints[guide];
   by(root, '[data-town-lesson]').textContent = lesson;
   by(root, '[data-town-hint]').textContent = hint;
@@ -309,9 +332,15 @@ export function mountTown(root: HTMLElement) {
       by(target, '[data-town-results]').innerHTML = '';
       status('Replaying from the same seed.'); run();
     } else if (action === 'close') {
-      selected = undefined; following = false;
+      selected = undefined; following = false; residentView = false;
+      refresh(target);
       by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      return;
     } else if (action === 'follow') { following = !following; }
+    else if (action === 'perspective') {
+      residentView = !residentView;
+      if (residentView) { research = false; stopExperiment(); }
+    }
     else if (action === 'fork') {
       alternate = comparison = world;
       by(target, '[data-town-pair]').textContent = '';
@@ -350,7 +379,7 @@ export function mountTown(root: HTMLElement) {
         if (!target.isConnected) return;
         if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
         world = imported;
-        selected = undefined; following = false; guide = 'pick'; alternate = comparison = undefined;
+        selected = undefined; following = false; residentView = false; guide = 'pick'; alternate = comparison = undefined;
         stopExperiment();
         by(target, '[data-town-pair]').textContent = '';
         by(target, '[data-town-results]').innerHTML = '';

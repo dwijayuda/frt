@@ -148,6 +148,8 @@ run_cmd do
 #print axioms FRT.AutonomousTown.noContactPreservesMemory
 #print axioms FRT.AutonomousTown.localDecisionInvariant
 #print axioms FRT.AutonomousTown.replayPreservesUnseen
+#print axioms FRT.AutonomousTown.retainFor_exact
+#print axioms FRT.AutonomousTown.capBeforeFilterHidesVisible
 
 #print axioms FRT.Continuation.PersistenceExit.sharp_additions
 #print axioms FRT.Continuation.PersistenceExit.live_episode_closes_without_resources

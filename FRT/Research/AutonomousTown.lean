@@ -1,3 +1,5 @@
+import Std
+
 namespace FRT.AutonomousTown
 
 /-- AW01. In one scheduled slot, an actor's memory is refreshed only for
@@ -49,5 +51,31 @@ theorem replayPreservesUnseen {Agent Quality : Type} [DecidableEq Agent]
     have hHead : contact ≠ some target := h (contact, actual) (by simp)
     change replay rest (refresh memory contact actual) target = memory target
     rw [ih _ hTail, noContactPreservesMemory _ _ _ _ hHead]
+
+/-- Newest-first, an audience sees only its own most recent retained events. -/
+def audienceView {Event : Type} (limit : Nat) (visible : Event → Bool) (log : List Event) :
+    List Event := (log.filter visible).take limit
+
+def retainFor {Event : Type} (limit : Nat) (visible : Event → Bool)
+    (event : Event) (previous : List Event) : List Event :=
+  if visible event then (event :: previous).take limit else previous
+
+/-- Online projection agrees with filtering the full trace before truncation. -/
+theorem retainFor_exact {Event : Type} (limit : Nat) (visible : Event → Bool)
+    (event : Event) (log : List Event) :
+    retainFor limit visible event (audienceView limit visible log) =
+      audienceView limit visible (event :: log) := by
+  cases h : visible event
+  · simp [retainFor, audienceView, h]
+  · cases limit with
+    | zero => simp [retainFor, audienceView, h]
+    | succ n => simp [retainFor, audienceView, h, List.take_take]
+
+/-- With a shared count limit before filtering, one invisible event hides
+    the most recent previously visible event. -/
+theorem capBeforeFilterHidesVisible {Event : Type} (visible : Event → Bool)
+    (shown hidden : Event) (shownTrue : visible shown = true) (hiddenFalse : visible hidden = false) :
+    (([hidden, shown].take 1).filter visible) ≠ audienceView 1 visible [hidden, shown] := by
+  simp [audienceView, shownTrue, hiddenFalse]
 
 end FRT.AutonomousTown

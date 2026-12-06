@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import {advanceTown, createTown, defaults, evaluate, experiment, intervene, LEGACY_MODEL, MODEL,
-  replayTown, townRecord, VENUE_MODEL} from '../src/town.ts';
+  replayTown, townFeed, townRecord, VENUE_MODEL} from '../src/town.ts';
 import {guardedEpisodeStep, idleLedger} from '../src/town-episodes.ts';
 
 function tick(world, n) {
@@ -151,6 +151,9 @@ test('natural renewal requires two new choices and preserves the closed episode 
   assert.deepEqual(edge.episodes.ledger, idleLedger(1));
   assert.ok(edge.fromA.interest < 2 && edge.fromB.interest < 2);
   assert.equal(reopened.people[4].partner, null);
+  assert.ok(townFeed(reopened, 'researcher', 4).some(event => event.kind === 'reopened' && event.tick === 158));
+  assert.ok(!townFeed(reopened, 'resident', 4).some(event => event.kind === 'reopened'));
+  assert.ok(!townFeed(reopened, 'resident', 12).some(event => event.kind === 'reopened'));
   const renewed = tick(reopened, 13);
   assert.equal(renewed.people[4].partner, 12);
   assert.equal(renewed.ties['4:12'].episodes.ledger.phase, 'active');
@@ -194,6 +197,45 @@ test('a reciprocal evaluator can withdraw formation eligibility after a new bid'
   assert.equal(current.people[0].partner, null);
   assert.deepEqual(current.ties['0:1'].episodes.ledger, idleLedger());
   assert.equal(advanceTown(setup(VENUE_MODEL)).people[0].partner, 1);
+});
+
+test('public and following feeds retain visible events independently of the raw event cap', () => {
+  let world = createTown({...defaults, seed:74});
+  const publicEvents = [];
+  for (let slot = 1; slot <= 60; slot++) {
+    world = advanceTown(world);
+    publicEvents.push(...world.events.filter(e => e.tick === slot && !e.private));
+    assert.deepEqual(townFeed(world, 'observer'), publicEvents.slice(-12));
+    for (const actor of world.people) {
+      const expected = publicEvents.filter(e => e.people.includes(actor.id)).slice(-12);
+      assert.deepEqual(townFeed(world, 'observer', actor.id), expected);
+    }
+    if (slot === 34) {
+      assert.equal(townFeed(world, 'observer', 12).slice(-5).length, 5);
+      assert.equal(world.events.filter(e => e.people.includes(12) && !e.private).length, 0);
+    }
+  }
+  assert.deepEqual(replayTown(townRecord(world)).feeds, world.feeds);
+});
+
+test('private event subjects do not determine who learns about the event', () => {
+  let world = createTown({...defaults, seed:74});
+  const seen = new Set();
+  for (let slot = 1; slot <= 70; slot++) {
+    world = advanceTown(world);
+    for (const event of world.events.filter(e => e.tick === slot && e.private)) {
+      const [actor, other] = event.people;
+      assert.ok(!townFeed(world, 'observer', actor).includes(event));
+      assert.ok(townFeed(world, 'researcher').includes(event));
+      const actorKnows = ['growth', 'interest', 'updated', 'refusal'].includes(event.kind);
+      assert.equal(townFeed(world, 'resident', actor).includes(event), actorKnows);
+      if (other !== undefined) {
+        assert.equal(townFeed(world, 'resident', other).includes(event), event.kind === 'refusal');
+      }
+      seen.add(event.kind);
+    }
+  }
+  for (const kind of ['growth','interest','updated','refusal','mutual']) assert.ok(seen.has(kind), kind);
 });
 
 test('fork interventions replay without changing the reference history', () => {

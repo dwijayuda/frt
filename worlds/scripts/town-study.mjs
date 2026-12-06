@@ -1,5 +1,5 @@
 import {performance} from 'node:perf_hooks';
-import {advanceTown, createTown, defaults, experiment, LEGACY_MODEL, MODEL, policies, VENUE_MODEL} from '../src/town.ts';
+import {advanceTown, createTown, defaults, experiment, LEGACY_MODEL, MODEL, policies, townFeed, VENUE_MODEL} from '../src/town.ts';
 
 const model = process.argv.includes('--legacy') ? LEGACY_MODEL : MODEL;
 const seeds = Array.from({length: 8}, (_, i) => 73 + i);
@@ -41,6 +41,29 @@ if (process.argv.includes('--benchmark')) {
     }),
   }));
   console.log(JSON.stringify({model:MODEL, config:defaults, horizon, results}, null, 2));
+} else if (process.argv.includes('--observation-audit')) {
+  const seed = 74;
+  const horizon = 220;
+  let world = createTown({...defaults, seed}, MODEL);
+  const reference = world.people.map(() => []);
+  let missingFromSharedCap = 0;
+  let missingFromAudienceCap = 0;
+  for (let i = 0; i < horizon; i++) {
+    world = advanceTown(world);
+    const publiclyRetained = world.events.filter(event => !event.private);
+    for (const event of publiclyRetained.filter(event => event.tick === world.tick)) {
+      for (const id of event.people) reference[id].push(event);
+    }
+    for (const {id} of world.people) {
+      const expected = reference[id].slice(-5);
+      const shared = publiclyRetained.filter(event => event.people.includes(id)).slice(-5);
+      if (JSON.stringify(shared) !== JSON.stringify(expected)) missingFromSharedCap++;
+      const projected = townFeed(world, 'observer', id).slice(-5);
+      if (JSON.stringify(projected) !== JSON.stringify(expected)) missingFromAudienceCap++;
+    }
+  }
+  console.log(JSON.stringify({model:MODEL, seed, horizon, residentSlots:horizon * world.people.length,
+    missingFromSharedCap, missingFromAudienceCap}, null, 2));
 } else {
   const horizon = 48;
   const rivals = [...policies.filter(policy => policy !== 'mixed').map(policy => ({policy})),
