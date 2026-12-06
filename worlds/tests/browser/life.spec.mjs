@@ -91,3 +91,17 @@ test('rotating environment changes available meetings and is reversible',async({
  await page.getByRole('button',{name:'Rewind',exact:true}).click();
  await expect(page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true})).toBeDisabled();
 });
+
+test('Living World researcher file import and public export are scoped',async({page})=>{
+ await page.goto('./#living');
+ await expect(page.getByRole('button',{name:'Save public history'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save reproducible experiment'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await page.getByLabel('Replay experiment file').setInputFiles({name:'experiment.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'frt-life',version:1,inputs:[{kind:'day'}]}))});
+ await expect(page.getByText('Day 2 · Event 1',{exact:true})).toBeVisible();
+ const downloaded=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Save reproducible experiment'}).click();
+ expect((await downloaded).suggestedFilename()).toBe('frt-life-experiment.json');
+ await page.getByRole('button',{name:'Run 10 events',exact:true}).click();
+ await expect(page.getByText(/Day \d+ · Event 11/)).toBeVisible();
+});

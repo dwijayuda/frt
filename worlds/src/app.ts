@@ -15,7 +15,7 @@ import type {BatchSettings} from './statistics.ts';
 import {journey, lessons, theories} from './scenarios.ts';
 import {escape, historyPanel, icon, interactionPanel, sidebar, stage, workspaceView} from './view.ts';
 
-import {lifePage,lifeCommand,lifeSelect,lifeEdit} from './life-ui.ts';
+import {lifePage,lifeCommand,lifeSelect,lifeEdit,lifeImport} from './life-ui.ts';
 type Page = 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living';
 const pages: [Page, string, string][] = [
   ['journey','Journey','people'], ['living','Living World','people'], ['sandbox','Sandbox','network'], ['parallel','Parallel Worlds','compare'],
@@ -335,6 +335,9 @@ root.addEventListener('input', event => {
 
 root.addEventListener('change', async event => {
   const control = event.target;
+  if(page==='living'&&control instanceof HTMLInputElement&&control.dataset.lifeFile&&control.files?.length){
+    try{const file=control.files[0];if(file.size>262144)throw Error('Living World files are limited to 256 KiB');lifeImport(await file.text());render();}catch(error){message(error);}return;
+  }
   if (control instanceof HTMLInputElement && control.dataset.input === 'file' && control.files?.length) {
     try {
       const file = control.files[0];

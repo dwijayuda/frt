@@ -120,3 +120,5 @@ LW10 adds voluntary goal discussion, conflict and scoped repair with distinct re
 LW11 adds cumulative cost accounting and a deterministic fixed-event policy experiment with equal initial state and unchanged active history. Verification is conditional on exact-head CI.
 
 LW12 implements a public rotating meeting network alongside the open baseline, with explicit opportunity guards and a recorded environment intervention. Exact-head CI required.
+
+LW13 adds versioned, validated single-prefix experiment interchange, public projection export and ten-event progression. Exact-head CI required.
