@@ -533,6 +533,47 @@
       },
       "expected": "old grants inert; both fresh grants required",
       "empiricalValidation": false
+    },
+    {
+      "id": "RB44",
+      "name": "Equal response propensity produces unequal attention under cumulative visibility",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/POPULARITY-DYNAMICS.md",
+      "initialConditions": {
+        "rounds": 20,
+        "seed": [
+          1,
+          1
+        ],
+        "response": 1
+      },
+      "expectedDominance": [
+        "6196/1048576",
+        "10/21"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB45",
+      "name": "Opposite response ranks yield identical adaptive positive-response histories",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/POPULARITY-DYNAMICS.md",
+      "initialConditions": {
+        "visibility": [
+          3,
+          1
+        ],
+        "responsesX": [
+          2,
+          1
+        ],
+        "responsesY": [
+          1,
+          2
+        ]
+      },
+      "expected": "identical ordinary laws at every finite horizon",
+      "empiricalValidation": false
     }
   ]
 }

@@ -96,3 +96,6 @@ See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
 - ED04: local reaction separate from denied joint-action effect; no assertion about real-world absence of shared psychological or social changes. Authorization remains separate.
 
 - ED05: serial, authenticated, voluntary episode events; a proposal is not authorization to contact. One pair, formation grants only, no integrated permission/capacity proof. Earlier closed attempt IDs are immutable; fresh IDs cannot override existing boundaries.
+
+- EN01: one impression, equal stationary conditional response probabilities, visibility depends on cumulative positive counts plus positive seeds. No real-world human law or universal ranking.
+- EN02: two targets plus no impression; common observed state update, fixed response rates, hidden adaptive impression weights, truthful positive response observations. No consent inference, no hidden private history, no general causal identification.

@@ -349,14 +349,14 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted candidate protocol; CI pending",
+      "status": "restricted episode protocol verified at 94f4c62",
       "domains": [
         "J"
       ],
@@ -1667,20 +1667,20 @@
         "B"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/POPULARITY-DYNAMICS.md",
+      "nextResearch": "Distinguish exposure, response, social influence and reciprocal tie formation; generalize to heterogeneous network eligibility.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
+      "status": "candidate; CI pending"
     },
     {
       "id": "B31",
@@ -1691,20 +1691,20 @@
         "B"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/POPULARITY-DYNAMICS.md",
+      "nextResearch": "Distinguish exposure, response, social influence and reciprocal tie formation; generalize to heterogeneous network eligibility.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
+      "status": "candidate; CI pending"
     },
     {
       "id": "B32",
@@ -1788,20 +1788,20 @@
         "B"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/POPULARITY-DYNAMICS.md",
+      "nextResearch": "Distinguish exposure, response, social influence and reciprocal tie formation; generalize to heterogeneous network eligibility.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
+      "status": "candidate; CI pending"
     },
     {
       "id": "B36",
@@ -6186,15 +6186,15 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
       "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted candidate protocol; CI pending"
+      "status": "restricted episode protocol verified at 94f4c62"
     },
     {
       "id": "J04",
@@ -6234,15 +6234,15 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
       "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted candidate protocol; CI pending"
+      "status": "restricted episode protocol verified at 94f4c62"
     },
     {
       "id": "J06",
@@ -6498,15 +6498,15 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
       "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted candidate protocol; CI pending"
+      "status": "restricted episode protocol verified at 94f4c62"
     },
     {
       "id": "J17",
@@ -7357,20 +7357,20 @@
         "K"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/POPULARITY-DYNAMICS.md",
+      "nextResearch": "Distinguish exposure, response, social influence and reciprocal tie formation; generalize to heterogeneous network eligibility.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
+      "status": "candidate; CI pending"
     },
     {
       "id": "K27",

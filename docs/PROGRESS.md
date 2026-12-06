@@ -150,3 +150,5 @@ The initial RM04/AM01/DA01 CI encountered unknown min lemma and unreduced lambda
 At c9e8671 all jobs passed (47675688280), 969 theorem declarations audited, 79 Python tests. ED01–ED04 add causal and switched-dynamics candidates and five focused tests; see [research note](../research/ENDOGENOUS-DYNAMICS.md). Exact-head CI pending.
 
 ED05 extends the one-episode lifecycle with a fresh-ID protocol, unilateral closure, independent grants and replay/stale-ID tests. See [research note](../research/RELATIONSHIP-EPISODES.md). Exact-head CI required.
+
+ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumulative visibility and opposite-response adaptive observation-law witnesses; latest verification pending. See [popularity dynamics](../research/POPULARITY-DYNAMICS.md).

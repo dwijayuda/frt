@@ -104,3 +104,5 @@
 - ED01–ED04: endogenous contact countermodel, sharp causal bounds, time-varying signed feedback experiments and invariant envelope, local reaction without joint permission.
 
 - ED05: distinct relationship episodes and fresh formation grants with irreversible closure per ID.
+
+- EN01–EN02: exact reinforcement distributions and adaptive visibility/response nonidentification witnesses.

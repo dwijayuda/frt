@@ -24,3 +24,5 @@ Lean candidates establish fresh proposal reset, refusal guards, independent appr
 python -m unittest discover -s tests -p test_relationship_episodes.py
 
 Example: first episode forms after both approve, then closes. New ID 2 proposal cannot use an approval for ID 1; even one fresh grant is insufficient. Both current voluntary approvals can form ID 2. No pressure mechanism or optimization target is provided. Next: integrate episode scope with the actual authorization kernel, record authenticated event provenance and explicit context/capacity, link separately evolving friendship and directed evaluation states, and verify executable correspondence.
+
+Verification: ED05 passed all CI jobs at 94f4c62 (47676785742), including closure monotonicity after proof-only repair.

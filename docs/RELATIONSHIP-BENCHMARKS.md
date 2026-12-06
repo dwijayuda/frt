@@ -48,3 +48,6 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB41 | Stable individual regimes produce unstable switching | restricted candidate benchmark; CI pending |
 | RB42 | Denied joint action permits autonomous local reaction | restricted candidate benchmark; CI pending |
 | RB43 | Fresh episode and stale grant rejection | restricted candidate benchmark; CI pending |
+
+| RB44 | Cumulative visibility with equal response rates | restricted candidate benchmark; CI pending |
+| RB45 | Opposite response ranks under adaptive visibility | restricted candidate benchmark; CI pending |
