@@ -8,7 +8,7 @@ const act = (page,name) => page.getByRole('button',{name,exact:true});
 test('the first playable world agrees on public reports and separates under a calibrated reading', async ({page}) => {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('./');
+  await page.goto('./#journey/signal');
   await expect(page.getByRole('heading',{name:'Same signal, different worlds'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'What the world shows'})).toHaveCount(0);
   await act(page,'Send input 1').click();
@@ -111,7 +111,7 @@ test('parallel counterfactual, research sweep, import and theory are usable', as
 
 test('keyboard and responsive navigation, preserved laboratory and axe checks', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('./');
+  await page.goto('./#journey/signal');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link',{name:'Skip to world'})).toBeFocused();
   await page.keyboard.press('Enter');
@@ -169,7 +169,7 @@ test('Journey lessons replay knowledge, scope, order, provenance, and changing c
 
 test('playback speed and pause change presentation while replay retains the recorded steps', async ({page}) => {
   await page.clock.install();
-  await page.goto('./');
+  await page.goto('./#journey/signal');
   await page.getByLabel('Playback speed').selectOption('2');
   await act(page,'Play').click();
   await page.clock.runFor(450);

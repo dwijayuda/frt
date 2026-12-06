@@ -16,7 +16,8 @@ import {journey, lessons, theories} from './scenarios.ts';
 import {escape, historyPanel, icon, interactionPanel, sidebar, stage, workspaceView} from './view.ts';
 
 import {lifePage,lifeCommand,lifeSelect,lifeEdit,lifeImport} from './life-ui.ts';
-type Page = 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living';
+import {storyPage,storyCommand} from './story-ui.ts';
+type Page = 'story' | 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living';
 const pages: [Page, string, string][] = [
   ['journey','Journey','people'], ['living','Living World','people'], ['sandbox','Sandbox','network'], ['parallel','Parallel Worlds','compare'],
   ['lab','Research Lab','flask'], ['theory','Theory','book'],
@@ -25,7 +26,7 @@ const root = document.querySelector<HTMLElement>('#app')!;
 const labLink = import.meta.env.BASE_URL + 'evidence/';
 const repo = 'https://github.com/dwijayuda/frt';
 const sessions = new Map<SceneId, Session>();
-let page: Page = 'journey';
+let page: Page = 'story';
 let scene: SceneId = 'signal';
 let activeTheory = 'AH04';
 let search = '';
@@ -51,7 +52,7 @@ const calibrationChoices = (value: number) =>
 
 function resolvedRoute(raw: string) {
   const [part, data] = raw.replace(/^#/, '').split('/');
-  const route = pages.find(([id]) => id === part)?.[0] ?? 'journey';
+  const route:Page = part==='story'||!part?'story':pages.find(([id]) => id === part)?.[0] ?? 'story';
   return {route,
     scene: route === 'sandbox' ? 'circle' as const : route === 'parallel' ? 'signal' as const :
       journey.find(id => id === data) ?? 'signal',
@@ -83,7 +84,8 @@ function go(hash: string) {
 }
 
 function menu() {
-  return '<header class="site-header"><a href="#journey/signal" data-route class="identity"><img src="' +
+  if(page==='story')return '<header class="story-header"><a href="#story" data-route class="identity"><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="Story navigation"><a href="#journey/signal" data-route>Explore models</a><a href="#living" data-route>Living World</a></nav></header>';
+  return '<header class="site-header"><a href="#story" data-route class="identity"><img src="' +
     import.meta.env.BASE_URL + 'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong>' +
     '</span></a><nav aria-label="Environments">' +
     pages.map(([id,name,symbol]) => '<a href="#' + id + (id === 'journey' ? '/signal' : '') +
@@ -226,7 +228,7 @@ function render() {
   const prior = document.activeElement as HTMLElement | null;
   const focus = prior?.dataset.focus;
   const caret = prior instanceof HTMLInputElement ? prior.selectionStart : null;
-  root.innerHTML = menu() + (page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
+  root.innerHTML = menu() + (page === 'story' ? storyPage() : page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
     page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : journeyPage()) +
     '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' +
     '<footer class="site-footer"><span>Fictional agents. Conditional mathematical models.</span>' +
@@ -308,6 +310,7 @@ root.addEventListener('click', event => {
   }
   const btn = event.target.closest<HTMLButtonElement>('button');
   if (!btn) return;
+  if(page==='story'&&btn.dataset.story){try{storyCommand(btn.dataset.story);render();const focus=root.querySelector<HTMLElement>('[data-story-focus]')??root.querySelector<HTMLElement>('h1');focus?.focus();if(btn.dataset.story==='next'||btn.dataset.story==='restart')window.scrollTo(0,0);}catch(error){message(error);}return;}
   if(page==='living' && btn.dataset.life){lifeCommand(btn.dataset.life);render();return;}
   if(page==='living' && btn.dataset.lifePick){lifeSelect('actor',btn.dataset.lifePick);render();return;}
   const {agent, action, cmd, answer: response, predict, view: perspective} = btn.dataset;

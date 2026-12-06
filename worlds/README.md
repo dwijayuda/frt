@@ -24,3 +24,7 @@ Open the Living World tab or `#living` to play a five-agent synthetic relationsh
 ### Researcher workflow
 
 Choose a profile and policy, fork a history, switch open/rotating meeting opportunities, and compare both decision policies from the same state for 5–60 events. Save a researcher JSON record to reproduce a single active prefix or an observer history for public-only inspection. Import a researcher record through the Living World file control (replaces the current session only if replay succeeds). The 300-event and 12-branch limits are explicit. The Run 10 events button advances the world without animation timing affecting the result. See [release acceptance](../docs/FRT-WORLDS-ACCEPTANCE.md).
+
+## Start with the relationship story
+
+The default route is now a seven-chapter guided story. Play Mira, carry choices and resources forward, reveal the model consequence and principle, retry a choice or finish on any legitimate path. See [story design](../docs/FRT-WORLDS-STORY.md). The previous Journey is still available at #journey/signal.

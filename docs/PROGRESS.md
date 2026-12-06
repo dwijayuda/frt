@@ -126,3 +126,7 @@ LW13 adds versioned, validated single-prefix experiment interchange, public proj
 ## FRT Worlds initial integrated candidate
 
 LW01–LW13 and the seven original model types are documented in the [acceptance record](FRT-WORLDS-ACCEPTANCE.md). Verification must be confirmed at the final branch head and after merge. No stable release tag or empirical validation implied.
+
+## Learning-first story
+
+Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.

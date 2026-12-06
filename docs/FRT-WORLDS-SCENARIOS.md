@@ -15,3 +15,5 @@ This registry states what the first release implements and what the mathematical
 
 The broader catalogue stays a backlog. Research lab entry points preserve the existing counterexamples for distributed decisions, mixtures, paired transformations and reciprocal dynamics. A browser bridge, when shown, does not confer a formal correspondence beyond the cases tested.
 
+
+The default [guided story](FRT-WORLDS-STORY.md) composes existing Life transitions and the priorities experiment into seven chapters; it is not an additional independent theorem or model.
