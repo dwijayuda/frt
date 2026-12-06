@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "benchmarks": [
+    {
+      "id": "RB01",
+      "name": "Two people secretly love each other",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB02",
+      "name": "Friendship develops into romantic attraction",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB03",
+      "name": "Two compatible agents never meet",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB04",
+      "name": "Self-development does not improve a particular romantic opportunity",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB05",
+      "name": "Two equally popular agents receive different interpersonal responses",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB06",
+      "name": "Aspirational pursuit differs from realized pairing",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB07",
+      "name": "Popularity emerges through social influence",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB08",
+      "name": "The same message produces different interpretations",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB09",
+      "name": "Attraction and compatibility diverge",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB10",
+      "name": "Someone loves a partner but wants to leave",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB11",
+      "name": "Someone remains despite dissatisfaction",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB12",
+      "name": "Someone leaves a satisfying relationship because of external circumstances",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB13",
+      "name": "Two people grow closer during hardship",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB14",
+      "name": "Individual success coincides with relational deterioration",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB15",
+      "name": "Reciprocal insecurity produces an emotional feedback loop",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB16",
+      "name": "A relationship cycles through separation and reconciliation",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB17",
+      "name": "Breakup produces relief for one agent and grief for another",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB18",
+      "name": "An agent chooses singlehood despite available alternatives",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB19",
+      "name": "Family opposition changes relationship decisions",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB20",
+      "name": "Online visibility changes matching outcomes",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB21",
+      "name": "A stable relationship has poor welfare outcomes",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB22",
+      "name": "Former partners develop friendship",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB23",
+      "name": "Previous relationships change subsequent preferences",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB24",
+      "name": "Identical behavior emerges from different underlying motives",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB25",
+      "name": "Population composition changes educational hypergamy",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB26",
+      "name": "Different encounter networks produce different pairing patterns",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB27",
+      "name": "Two observationally identical relationships respond differently to an intervention",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB28",
+      "name": "A person changes their relationship goals over time",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB29",
+      "name": "Identical formation counts conceal opposite conditional formation contrasts",
+      "status": "restricted executable benchmark",
+      "reference": "research/RELATIONSHIP-MARKETS.md",
+      "initialConditions": {
+        "N": 100,
+        "U": 12,
+        "D": 8,
+        "upwardExposure": [
+          30,
+          60,
+          80
+        ]
+      },
+      "expectedContrast": [
+        "2/7",
+        "0",
+        "-1/4"
+      ],
+      "empiricalValidation": false
+    }
+  ]
+}
