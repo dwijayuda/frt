@@ -126,3 +126,7 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 ## Living World conditional lemmas
 
 LW01 resource accounting: `spend_conserves`, `spend_impossible`. LW02 observation-only invariance: `stale_observation_invariant`. LW03 minimal pair phase transitions: `refusal_blocks_formation`, `closed_pair_stays_closed`, `end_is_unilateral`. See [Lean module](../FRT/Research/LivingWorld.lean) and [research assumptions](../research/LIVING-WORLD.md). Machine-check status depends on exact-head CI. Full executable correspondence is open; LW04 autonomous policy is illustrative.
+
+## Market identification candidate
+
+RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cross-multiplied share comparison, valid equal-observation witnesses with opposite conditional contrasts, and no sign decoder. Await exact-head CI. The Python sharp endpoint calculation is supported by a separate analytic argument and tests, not a Lean correspondence proof.

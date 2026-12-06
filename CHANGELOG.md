@@ -88,3 +88,7 @@
 - Playable Journey, Living World, Sandbox, Parallel Worlds, Research Lab and Theory.
 - Living World includes LW01–LW13: costed development, motives, reciprocal formation, directed states, voluntary maintenance/repair, unilateral exit, counterfactual histories, decision policy comparison, social opportunities and replay records.
 - Preserved formal research and static evidence laboratory. See docs/FRT-WORLDS-ACCEPTANCE.md for scope and verification gates.
+
+## V0.4 candidate increment
+
+- Add a seed phenomena registry and restricted exposure/formation identification benchmark, with exact rational bounds, tests and candidate Lean proofs.

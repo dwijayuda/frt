@@ -61,3 +61,5 @@ import FRT.Research.CompatibleClaims
 import FRT.Stochastic.AllHorizon
 
 import FRT.Research.LivingWorld
+
+import FRT.Research.MarketIdentification

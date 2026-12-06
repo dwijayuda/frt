@@ -1,0 +1,340 @@
+{
+  "version": "0.4-seed",
+  "scope": "Initial reviewed or candidate records only; not comprehensive. Null means not audited. No human validation claimed.",
+  "domains": {
+    "A": "Attraction",
+    "B": "Markets",
+    "C": "Initiation",
+    "D": "Epistemics",
+    "E": "Attachment",
+    "F": "Quality",
+    "G": "Maintenance",
+    "H": "Colloquial terminology",
+    "I": "Autonomy",
+    "J": "Dissolution",
+    "K": "Context",
+    "L": "Structures"
+  },
+  "records": [
+    {
+      "id": "A01",
+      "name": "Attraction",
+      "definition": "Dyad-specific romantic interest distinct from evaluation or choice",
+      "domain": "A",
+      "classification": "research construct",
+      "repositoryLead": "research/LIVING-WORLD.md",
+      "nextResearch": "Separate actor, partner and relationship effects; observe directed reports over repeated encounters.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "A02",
+      "name": "Ambivalence",
+      "definition": "Simultaneous positive and negative evaluations",
+      "domain": "A",
+      "classification": "research construct",
+      "repositoryLead": "research/MULTIDIMENSIONAL-PREFERENCES.md",
+      "nextResearch": "Separate positive and negative channels; compare equal net scores.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "B01",
+      "name": "Hypergamy",
+      "definition": "Realized upward pairing along a declared ordinal attribute",
+      "domain": "B",
+      "classification": "research construct",
+      "repositoryLead": "research/RELATIONSHIP-MARKETS.md",
+      "nextResearch": "Separate exposure, pursuit, acceptance and formation; RM01 benchmark.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": true,
+        "executablyTested": true,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "restricted exposure benchmark"
+    },
+    {
+      "id": "B02",
+      "name": "Assortative mating",
+      "definition": "Nonrandom pairing by measured attributes",
+      "domain": "B",
+      "classification": "research construct",
+      "repositoryLead": "research/RELATIONSHIP-MARKETS.md",
+      "nextResearch": "Compare opportunity-only and preference-driven matching.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "B03",
+      "name": "Aspirational pursuit",
+      "definition": "Directed pursuit above a contextual ranking",
+      "domain": "B",
+      "classification": "research construct",
+      "repositoryLead": "research/RELATIONSHIP-MARKETS.md",
+      "nextResearch": "Observe attempts and exposed alternatives independently of realized matches.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "C01",
+      "name": "Friends-to-lovers",
+      "definition": "Romantic interest or partnership after a prior friendship",
+      "domain": "C",
+      "classification": "research construct",
+      "repositoryLead": "research/LIVING-WORLD.md",
+      "nextResearch": "Separate persistent friendship and romance; inspect town PR #3.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "D01",
+      "name": "Mutual attraction without knowledge",
+      "definition": "Both agents attracted without either necessarily knowing mutuality",
+      "domain": "D",
+      "classification": "research construct",
+      "repositoryLead": "docs/THEOREMS.md#",
+      "nextResearch": "Existing T03 countermodel; compare disclosures.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": true,
+        "mathematicallyVerified": true,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "existing countermodel"
+    },
+    {
+      "id": "D02",
+      "name": "Ghosting",
+      "definition": "Observed cessation of communication after a prior connection",
+      "domain": "D",
+      "classification": "descriptive",
+      "repositoryLead": "research/COMMUNICATION.md",
+      "nextResearch": "Treat intent as unknown; compare competing reasons for cessation.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "E01",
+      "name": "Attachment anxiety",
+      "definition": "Concern about rejection or abandonment",
+      "domain": "E",
+      "classification": "research construct",
+      "repositoryLead": "research/PHENOMENA.md",
+      "nextResearch": "Operationalize dimensional measures; avoid deterministic labels.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "F01",
+      "name": "Constraint commitment",
+      "definition": "Persistence associated with obstacles to leaving",
+      "domain": "F",
+      "classification": "research construct",
+      "repositoryLead": "research/RELATIONAL-DYNAMICS.md",
+      "nextResearch": "Separate dedication, available alternatives and practical exit.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "G01",
+      "name": "Demand-withdraw",
+      "definition": "Reciprocally patterned demand and withdrawal",
+      "domain": "G",
+      "classification": "research construct",
+      "repositoryLead": "research/LIVING-WORLD.md",
+      "nextResearch": "Model reciprocal feedback, not a fixed gender rule.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "H01",
+      "name": "Breadcrumbing",
+      "definition": "Intermittent relational signals without sustained progression",
+      "domain": "H",
+      "classification": "descriptive",
+      "repositoryLead": "research/COMMUNICATION.md",
+      "nextResearch": "Define observable pattern; do not infer motives.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "I01",
+      "name": "Practical exit feasibility",
+      "definition": "Ability to exercise withdrawal safely in the environment",
+      "domain": "I",
+      "classification": "research construct",
+      "repositoryLead": "research/RELATIONAL-DYNAMICS.md",
+      "nextResearch": "Separate unconditional normative revocation from practical constraints.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "J01",
+      "name": "Reconciliation",
+      "definition": "Fresh mutually accepted relationship episode after dissolution",
+      "domain": "J",
+      "classification": "research construct",
+      "repositoryLead": "research/LIVING-WORLD.md",
+      "nextResearch": "Preserve historical refusal and require fresh agreement.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "K01",
+      "name": "Opportunity restriction",
+      "definition": "Context limits who can encounter whom and when",
+      "domain": "K",
+      "classification": "research construct",
+      "repositoryLead": "research/LIVING-WORLD.md",
+      "nextResearch": "Compare open and rotating environments; extend to overlapping networks.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    },
+    {
+      "id": "L01",
+      "name": "Friendship",
+      "definition": "Persistent nonromantic social tie",
+      "domain": "L",
+      "classification": "research construct",
+      "repositoryLead": "docs/FRT-WORLDS-SOCIAL.md",
+      "nextResearch": "Distinguish ordinary contact, friendship and attraction; inspect town PR #3.",
+      "coverage": {
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": null,
+        "mathematicallyVerified": null,
+        "computationallyImplemented": null,
+        "executablyTested": null,
+        "interactivelyDemonstrated": null,
+        "empiricallyOperationalized": null,
+        "empiricallyValidated": false
+      },
+      "status": "audit pending"
+    }
+  ]
+}
