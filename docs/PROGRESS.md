@@ -34,4 +34,7 @@ Added candidate integration results RD07–RD09: arbitrary finite binary choice-
 
 ## Unified relational dynamics
 
-Added candidate UD01–UD06 integrating a deterministic world transition, separate scoped authorization, trusted actor boundary, per-action guard, mixed histories, current viability, robust plans and observation-based policy attempts. See [unified research note](../research/UNIFIED-DYNAMICS.md). Baseline documentation CI 47574393849 passed. New CI pending at initial submission.
+Added candidate UD01–UD06 integrating a deterministic world transition, separate scoped authorization, trusted actor boundary, per-action guard, mixed histories, current viability, robust plans and observation-based policy attempts. See [unified research note](../research/UNIFIED-DYNAMICS.md). Baseline documentation CI 47574393849 passed. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
+
+
+Added UP01–UP04 candidates on observation-contingent viability, exact one-step information-cell characterization, a separation example, and future revocation. See [observation policies](../research/OBSERVATION-POLICIES.md). CI pending for this extension.

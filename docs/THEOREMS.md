@@ -43,4 +43,9 @@ See [RD01–RD06 registry](../research/RELATIONAL-DYNAMICS.md) for statements, s
 
 ## Unified relational dynamics
 
-See [UD01–UD06](../research/UNIFIED-DYNAMICS.md). Candidate declarations pending CI at initial submission. The authorization guard is a normative model, not a determination of actual consent.
+See [UD01–UD06](../research/UNIFIED-DYNAMICS.md). Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof. The authorization guard is a normative model, not a determination of actual consent.
+
+
+## Observation-contingent policies
+
+See [UP01–UP04](../research/OBSERVATION-POLICIES.md). CI pending for this extension at initial submission.

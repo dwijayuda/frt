@@ -25,3 +25,4 @@ import FRT.Research.Consent
 import FRT.Research.Integration
 import FRT.Research.Unified
 import FRT.Research.Viability
+import FRT.Research.Policy

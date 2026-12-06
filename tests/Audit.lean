@@ -62,3 +62,7 @@ run_cmd do
 #print axioms FRT.Continuation.RelationalKernel.replay_denial_blocks
 #print axioms FRT.Continuation.RelationalKernel.no_robust_plan_with_blocked_first
 #print axioms FRT.Continuation.RelationalKernel.permission_not_identified
+
+#print axioms FRT.Continuation.RelationalKernel.uniform_iff_cellwise
+#print axioms FRT.Continuation.RelationalKernel.robust_policy_one_iff_uniform
+#print axioms FRT.Continuation.RelationalKernel.no_unconditional_future_permission

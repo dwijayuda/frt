@@ -1,12 +1,12 @@
 # Unified relational dynamics — continuation
 
-This is a deliberately narrow deterministic bridge between RD01–RD09, not a complete psychological theory or a replacement for the general relational or stochastic foundations. Candidate statements require CI before verification is claimed.
+This is a deliberately narrow deterministic bridge between RD01–RD09, not a complete psychological theory or a replacement for the general relational or stochastic foundations. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
 
 ## Model and temporal semantics
 
 A session contains an arbitrary world and a distinct authorization ledger. A world may hold individuals, directed/shared relational variables, preferences, commitments, information and context. A kernel fixes required participants and scope per action and supplies feasibility, explicitly modeled current willingness, transition and an observation projection. An accepted proposal changes the world only. A blocked proposal stutters in this world abstraction (it can still be observed by the caller; real refusal can change relationships, and that effect would need a separate model). Control events alter the ledger only, and an actor must match the declared event owner. The actor identity is supplied by a trusted boundary, not established by this model; voluntariness is assumed, not measured. Scope mapping must be externally reviewed; a model that mislabels actions or omits affected participants is not made safe by these theorems.
 
-## Candidate registry
+## Verified registry
 
 | ID | Result | Assumptions and interpretation |
 |---|---|---|

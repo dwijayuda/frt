@@ -42,3 +42,5 @@ jobs:
         run: lake env lean --run tests/RelationalDynamics.lean
       - name: Verify unified relational dynamics
         run: lake env lean --run tests/Unified.lean
+      - name: Verify observation-contingent plans
+        run: lake env lean --run tests/Policy.lean

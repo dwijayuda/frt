@@ -2,7 +2,7 @@
 
 ## Unreleased · unified relational dynamics
 
-- Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. CI pending at submission.
+- Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
 
 ## Unreleased · relational dynamics continuation
 
@@ -26,3 +26,5 @@
 - Proved exact finite noisy-trace identification under a fixed binary report channel, characterized restricted open-loop interventions, and verified an ambiguity when channel calibration can be reversed.
 - Completed M0–M5 with nested finite model checking, the reporting-shift countermodel, archived multi-round recovery and design sensitivity, a documented data-eligibility screen, a preregistration-ready plan and the completed M5 manuscript.
 - Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.
+
+- Observation-contingent plan candidates added: one-step cellwise characterization, finite history-based viability and future revocation impossibility; pending CI.
