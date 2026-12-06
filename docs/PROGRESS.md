@@ -41,3 +41,7 @@ Added UP01–UP04 candidates on observation-contingent viability, exact one-step
 
 
 Added US01–US03, executable finite one-step synthesis with soundness and completeness relative to the enumerated model. See [synthesis](../research/FINITE-POLICY-SYNTHESIS.md). US01–US03 verified at e24285b by [CI 47595545805](https://github.com/dwijayuda/frt/actions/runs/47595545805): 58 Lake jobs, 445 audited theorem declarations (including generated helpers), 13 existing Python tests, both archived simulation grids and all new Lean executable suites. The finite synthesis fixture returned coarse=false, fine=true, fine_policy=[false,true], empty_worlds=false, empty_actions=false, incomplete_actions=false. The initial synthesis proof failed on a case-split equality and was repaired without changing the statement or audit.
+
+## Finite-horizon continuation
+
+Added FH01–FH04 candidate deterministic belief-state search, executable observation-history policy, correctness equivalence and cooperative task counterexample. See [finite horizon](../research/FINITE-HORIZON.md). Baseline 6d6eba4 CI passed; new verification pending.

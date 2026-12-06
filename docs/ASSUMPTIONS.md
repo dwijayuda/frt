@@ -46,3 +46,7 @@ Theorems and countermodels are indexed separately. Perfect recall, complete pref
 - UD-A2: actor identity and voluntariness are supplied by a trusted external boundary; events are serialized and atomic. The model is not an authentication system.
 - UD-A3: blocked proposals stutter in the world abstraction; control events change only the authorization ledger. Observations of attempts, changed psychological states after refusal, and stochastic transitions need explicit extensions.
 - UD-A4: finite robust plans use a common open-loop action list and nonempty admissible session class. Future authorization is not guaranteed by past commitments.
+
+## Finite horizon
+
+FH-A1: finite initial list covers all modeled possibilities, action enumeration complete for completeness, deterministic guarded transitions and exact observation projection. FH-A2: no exogenous authorization events during the planned horizon; actual execution must check permission, feasibility and willingness anew. FH-A3: exact action count and terminal Boolean goal, not expected welfare or guaranteed cooperation. Empty model class rejected.

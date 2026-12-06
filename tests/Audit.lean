@@ -68,3 +68,6 @@ run_cmd do
 #print axioms FRT.Continuation.RelationalKernel.no_unconditional_future_permission
 
 #print axioms FRT.Continuation.RelationalKernel.canSynthesize_iff_uniform
+
+#print axioms FRT.Continuation.RelationalKernel.canHorizon_iff_robustPolicy
+#print axioms FRT.Continuation.RelationalKernel.horizonPolicy_sound

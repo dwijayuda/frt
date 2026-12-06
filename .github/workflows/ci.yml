@@ -46,3 +46,5 @@ jobs:
         run: lake env lean --run tests/Policy.lean
       - name: Verify constructive finite policy synthesis
         run: lake env lean --run tests/Synthesis.lean
+      - name: Verify finite-horizon observation policies
+        run: lake env lean --run tests/Horizon.lean

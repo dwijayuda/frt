@@ -54,3 +54,7 @@ See [UP01–UP04](../research/OBSERVATION-POLICIES.md). UP01–UP04 verified at 
 ## Constructive finite policy synthesis
 
 See [US01–US03](../research/FINITE-POLICY-SYNTHESIS.md). US01–US03 verified at e24285b by [CI 47595545805](https://github.com/dwijayuda/frt/actions/runs/47595545805): 58 Lake jobs, 445 audited theorem declarations (including generated helpers), 13 existing Python tests, both archived simulation grids and all new Lean executable suites. The finite synthesis fixture returned coarse=false, fine=true, fine_policy=[false,true], empty_worlds=false, empty_actions=false, incomplete_actions=false. The initial synthesis proof failed on a case-split equality and was repaired without changing the statement or audit.
+
+## Finite-horizon observation policies
+
+See [FH01–FH04](../research/FINITE-HORIZON.md). Initial candidate implementation pending CI.
