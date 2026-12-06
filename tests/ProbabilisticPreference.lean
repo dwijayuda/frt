@@ -15,6 +15,10 @@ private def path : List (Bool × Option Bool) := [(true,some true),(true,some tr
 example : selectionTraceMass 3 1 1 1 (reportedEvaluator .transformation) prior initialEvaluator path = 4 := by decide
 example : selectionTraceMass 3 1 1 1 (reportedEvaluator .fixed) prior initialEvaluator path = 0 := by decide
 
+example : (formationRun 2 3 initialEvaluator [false,true,false,true]).yes =
+    (formationRun 2 3 initialEvaluator [true,false,false,true]).yes + 36 :=
+  formation_swap_suffix_gain 2 3 initialEvaluator [false,true]
+
 def main : IO Unit :=
   IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
     ("beliefs", Lean.toJson ([orderA,orderB].map fun xs => asList (evidenceRun 3 1 prior xs))),

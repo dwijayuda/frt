@@ -97,3 +97,4 @@ run_cmd do
 #print axioms FRT.Continuation.Probabilistic.formation_run_total
 #print axioms FRT.Continuation.Probabilistic.choice_strict
 #print axioms FRT.Continuation.Probabilistic.report_trace_equivalence
+#print axioms FRT.Continuation.Probabilistic.formation_swap_suffix_gain

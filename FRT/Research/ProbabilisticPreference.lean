@@ -23,7 +23,7 @@ def evidenceRun (m f : Nat) (w : Mass) : List Bool → Mass
 theorem evidence_mass_conservation (m f : Nat) (w : Mass) :
     (evidenceStep m f w true).total + (evidenceStep m f w false).total =
       w.total * (m+f) := by
-  simp only [evidenceStep, if_true, Bool.false_eq_true, if_false, Mass.total,
+  simp only [evidenceStep, ite_true, Bool.false_eq_true, ite_false, Mass.total,
     Nat.add_mul, Nat.mul_add]
   ac_rfl
 
@@ -50,7 +50,7 @@ theorem evidence_steps_commute (m f : Nat) (w : Mass) (a b : Bool) :
     evidenceStep m f (evidenceStep m f w a) b =
       evidenceStep m f (evidenceStep m f w b) a := by
   cases w
-  cases a <;> cases b <;> simp [evidenceStep, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
+  cases a <;> cases b <;> simp [evidenceStep, Nat.mul_left_comm, Nat.mul_comm]
 
 theorem evidence_adjacent_swap (m f : Nat) (w : Mass) (a b : Bool) (rest : List Bool) :
     evidenceRun m f w (a :: b :: rest) = evidenceRun m f w (b :: a :: rest) := by
@@ -100,6 +100,51 @@ theorem formation_full_copy (c : Nat) (w : Mass) (s : Bool) :
     formationStep c 0 w s = (if s then ⟨w.total*c,0⟩ else ⟨0,w.total*c⟩) := by
   cases s <;> simp [formationStep]
 
+/-- With identical starting evaluator distribution, putting the positive
+    input last increases the positive mass by exactly total*c*c. -/
+theorem formation_swap_gain (c r : Nat) (w : Mass) :
+    (formationStep c r (formationStep c r w false) true).yes =
+      (formationStep c r (formationStep c r w true) false).yes + w.total*c*c := by
+  have a : (formationStep c r (formationStep c r w false) true).yes =
+      w.yes*r*r + w.total*(c+r)*c := by
+    change (formationStep c r w false).yes*r + (formationStep c r w false).total*c = _
+    rw [formation_total]
+    simp [formationStep]
+  have b : (formationStep c r (formationStep c r w true) false).yes =
+      (w.yes*r+w.total*c)*r := by simp [formationStep]
+  rw [a,b]
+  simp only [Nat.add_mul, Nat.mul_add]
+  ac_rfl
+
+/-- The difference created by a swap decays by the retain weight at
+    every common later input, independent of those input values. -/
+theorem formation_gap_suffix (c r : Nat) (x y : Mass) (gap : Nat)
+    (same : x.total = y.total) (diff : x.yes = y.yes+gap) (suffix : List Bool) :
+    (formationRun c r x suffix).yes =
+      (formationRun c r y suffix).yes + gap*r^suffix.length := by
+  induction suffix generalizing x y gap with
+  | nil => simpa [formationRun] using diff
+  | cons s rest ih =>
+    have nextTotal : (formationStep c r x s).total = (formationStep c r y s).total := by
+      rw [formation_total, formation_total, same]
+    have nextGap : (formationStep c r x s).yes =
+        (formationStep c r y s).yes + gap*r := by
+      cases s <;> simp [formationStep, diff, same, Nat.add_mul] <;> ac_rfl
+    change (formationRun c r (formationStep c r x s) rest).yes =
+      (formationRun c r (formationStep c r y s) rest).yes + _
+    rw [ih _ _ (gap*r) nextTotal nextGap]
+    simp only [List.length_cons, Nat.pow_succ]
+    ac_rfl
+
+theorem formation_swap_suffix_gain (c r : Nat) (w : Mass) (suffix : List Bool) :
+    (formationRun c r w (false :: true :: suffix)).yes =
+      (formationRun c r w (true :: false :: suffix)).yes + w.total*c*c*r^suffix.length := by
+  change (formationRun c r (formationStep c r (formationStep c r w false) true) suffix).yes =
+    (formationRun c r (formationStep c r (formationStep c r w true) false) suffix).yes + _
+  apply formation_gap_suffix
+  · simp only [formation_total]
+  · exact formation_swap_gain c r w
+
 /-- Strict choice in the earlier binary consequence model. A tie returns
     none (not a forced arbitrary selection). -/
 def choice (belief : Mass) (desired : Bool) : Option Bool :=
@@ -128,10 +173,10 @@ theorem choice_strict (belief : Mass) (desired act : Bool)
 theorem tie_abstains (w : Mass) (d : Bool) (tie : w.yes = w.no) :
     choice w d = none := by simp [choice, tie]
 
+set_option genCtorIdx false in
 /-- A hidden binary state can affect the real evaluator (transformation),
     only the report mapping (response shift), or neither (fixed evaluator).
     The task-state belief and its signal law are common to these comparators. -/
-set_option genCtorIdx false in
 inductive Mechanism where
   | fixed
   | transformation

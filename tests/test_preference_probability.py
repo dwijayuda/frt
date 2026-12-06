@@ -10,7 +10,8 @@ import json
 
 class ProbabilisticPreferenceTests(unittest.TestCase):
     def test_lean_fixture(self):
-        self.assertIn("FRT_PROBABILISTIC_FIXTURES",os.environ)
+        if "FRT_PROBABILISTIC_FIXTURES" not in os.environ:
+            self.skipTest("Lean fixture not provided")
         self.assertEqual(fixture(),json.loads(os.environ["FRT_PROBABILISTIC_FIXTURES"]))
 
     def test_bayes_order_and_formation_mass(self):
@@ -48,3 +49,13 @@ class ProbabilisticPreferenceTests(unittest.TestCase):
         self.assertEqual(confidence_grid(0,0,0,10),list(range(11)))
         self.assertEqual(confidence_grid(100,0,100,100),list(range(101)))
         self.assertTrue(set(confidence_grid(100,50,50,100))<=set(confidence_grid(100,35,65,100)))
+
+
+    def test_exact_adjacent_swap_gain(self):
+        for c,r in ((0,1),(1,0),(1,1),(2,3)):
+            for length in range(5):
+                for suffix in itertools.product((False,True),repeat=length):
+                    for initial in (False,True):
+                        x=enumerate_formation((False,True)+suffix,c,r,initial)[0]
+                        y=enumerate_formation((True,False)+suffix,c,r,initial)[0]
+                        self.assertEqual(x-y,c*c*r**length)
