@@ -48,3 +48,5 @@ import FRT.Research.Multidimensional
 import FRT.Research.MixtureMoments
 
 import FRT.Research.Recall
+
+import FRT.Research.Communication

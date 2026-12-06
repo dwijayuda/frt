@@ -15,7 +15,7 @@ test("all experiments, keyboard, and mobile layout in a browser", async () => {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     assert.equal((await page.goto(url)).status(), 200);
-    assert.equal(await page.getByRole("navigation", {name: "Experiments"}).getByRole("link").count(), 8);
+    assert.equal(await page.getByRole("navigation", {name: "Experiments"}).getByRole("link").count(), 9);
     await page.getByRole("button", {name: "Send input Y"}).click();
     assert.match(await page.locator("#mechanism-result").innerText(), /histories agree/);
     await page.locator("#anchor").check();
@@ -50,6 +50,28 @@ test("all experiments, keyboard, and mobile layout in a browser", async () => {
     assert.match(await page.locator("#attributes-weights").innerText(), /8 out of 12/);
     await extra.selectOption("empty");
     assert.match(await page.locator("#attributes-weights").innerText(), /No weight/);
+    const playTurn = page.getByRole("button", {name: "Play turn"});
+    await playTurn.click();
+    assert.match(await page.locator("#comm-history").innerText(), /Delayed reply/);
+    await page.getByLabel("Link to previous reply").selectOption("0");
+    await page.getByLabel("Rafi chooses to share a detail").check();
+    await page.getByLabel("That detail is within Rafi's boundary").uncheck();
+    await playTurn.click();
+    assert.match(await page.locator("#comm-history").innerText(), /Follow-up to turn 1/);
+    assert.doesNotMatch(await page.locator("#comm-history").innerText(), /volunteers/);
+    const perspective = page.getByLabel("Perspective", {exact: true});
+    await perspective.selectOption("private");
+    assert.equal(await page.locator("#comm-private-a").isVisible(), true);
+    assert.equal(await page.locator("#comm-rival-card").isVisible(), false);
+    await perspective.selectOption("researcher");
+    assert.equal(await page.locator("#comm-hidden").isVisible(), true);
+    const historySlider = page.getByLabel("Review or branch the history");
+    await historySlider.focus();
+    await page.keyboard.press("Home");
+    await playTurn.click();
+    assert.match(await page.locator("#comm-cursor-text").innerText(), /Turn 1 of 1/);
+    await page.getByRole("button", {name: "Rafi leaves"}).click();
+    assert.equal(await playTurn.isDisabled(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const report = await new AxeBuilder({page})
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

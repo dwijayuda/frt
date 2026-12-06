@@ -105,3 +105,29 @@ test("multidimensional choices and anchored candidate sets match Lean", () => {
   assert.deepEqual(worlds.map(([weights, gains]) => attributeChoice(weights, gains)), labels);
   for (const row of f.recall) assert.equal(ordinaryChoiceMass(row.path, 2, 3, [1, 1]), row.mass);
 });
+
+test("the communication interface matches all 512 Lean cases and both evolving paths", async () => {
+  const {communicationEvidence, traceCommunication, consistentCommunicationWorlds} =
+    await import("./communication.mjs");
+  const f = JSON.parse(process.env.FRT_COMMUNICATION_FIXTURES);
+  assert.equal(f.rows.length, 16);
+  for (const sample of f.rows) {
+    const results = [];
+    const values = [false, true];
+    for (const channel of ["text", "inPerson"]) {
+      for (const sent of values) for (const reply of values)
+        for (const share of values) for (const inScope of values) {
+          results.push(communicationEvidence(sample.bits,
+            {topic: 7, parent: 3, channel, sent, reply, share, inScope}));
+        }
+    }
+    assert.deepEqual(results, sample.observations);
+  }
+  const turns = [
+    {topic: 0, parent: null, channel: "text", sent: true, reply: true, share: false, inScope: true},
+    {topic: 1, parent: 0, channel: "text", sent: true, reply: true, share: true, inScope: true},
+    {topic: 2, parent: 1, channel: "inPerson", sent: true, reply: false, share: false, inScope: false},
+  ];
+  assert.deepEqual([0, 1].map(m => traceCommunication(turns, m).events), f.runs);
+  assert.equal(consistentCommunicationWorlds(turns, f.runs[0]), 18);
+});

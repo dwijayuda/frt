@@ -116,3 +116,10 @@ run_cmd do
 
 #print axioms FRT.Continuation.Probabilistic.Recall.recall_choice_path_eq
 #print axioms FRT.Continuation.Probabilistic.Recall.guaranteed_delivery_separates
+
+#print axioms FRT.Continuation.Communication.adaptive_trace_eq
+#print axioms FRT.Continuation.Communication.opposed_attraction_same_adaptive_evidence
+#print axioms FRT.Continuation.Communication.mirrored_observations_same_partition
+#print axioms FRT.Continuation.Communication.meeting_and_commitment_do_not_extend_scope
+
+#print axioms FRT.Continuation.Communication.evolving_rivals_same_evidence

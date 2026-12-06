@@ -7,11 +7,12 @@
 <title>FRT · Evidence laboratory</title>
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.mjs"></script>
+<script type="module" src="communication-ui.mjs"></script>
 </head>
 <body>
 <header><div class="wrap"><p class="eyebrow">FORMAL RELATIONSHIP THEORY</p><h1>Evidence laboratory</h1><p>Play with possible worlds. Discover what observations establish — and what they leave uncertain.</p><p class="small">Abstract teaching models · conditional Lean results · not an assessment of real people</p></div></header>
 <main class="wrap">
-<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a><a href="#attributes">08 Preferences</a></nav>
+<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a><a href="#attributes">08 Preferences</a><a href="#communication">09 Communication</a></nav>
 <section id="mechanisms">
 <p class="eyebrow">01 / COMPETING EXPLANATIONS</p><h2>Same choices, different worlds</h2>
 <p>Two modeled agents receive the same abstract task inputs. In one world, an evaluator stays fixed and beliefs update; in the other, belief orientation stays fixed and the evaluator updates. Predict whether their chosen acts will agree.</p>
@@ -109,6 +110,40 @@
 <details><summary>Assumptions and Lean proofs</summary>
 <p>Two specified task attributes, additive scores, reliable common delivery and comparison, and stable weights within the comparison block. Weak choices include ties. Skips supply no inequality. Inconsistent choices can reflect a failed assumption. These are structural bounds on an illustrative weight grid.</p>
 <p><a href="https://github.com/dwijayuda/frt/blob/1cdfd91906457e6c4452c7c9f0519bcbadd291bf/FRT/Research/Multidimensional.lean">Verified menu equivalence, normalization and sharp candidates</a></p>
+</details>
+</section>
+<section id="communication">
+<h2>One conversation, several explanations</h2>
+<p>Nia and Rafi are fictional volunteers organizing a telescope workshop. Choose a turn and observe what happens. Each model uses different private states to generate the same interaction.</p>
+<div class="comm-fields">
+<div><label for="comm-topic">Topic</label><select id="comm-topic"><option value="0">Telescope</option><option value="1">Tools</option><option value="2">Courtyard</option></select></div>
+<div><label for="comm-parent">Link to previous reply</label><select id="comm-parent"><option value="-1">New topic</option></select></div>
+<div><label for="comm-channel">Channel</label><select id="comm-channel"><option value="text">Text</option><option value="inPerson">In person</option></select></div>
+<div><label for="comm-view">Perspective</label><select id="comm-view"><option value="observer">Nia's observations</option><option value="private">Rafi's perspective</option><option value="researcher">Researcher view</option></select></div>
+</div>
+<fieldset><legend>Separate choices for this turn</legend>
+<label><input id="comm-send" type="checkbox" checked> Nia initiates</label>
+<label><input id="comm-reply" type="checkbox" checked> Rafi chooses to reply</label>
+<label><input id="comm-share" type="checkbox"> Rafi chooses to share a detail</label>
+<label><input id="comm-scope" type="checkbox" checked> That detail is within Rafi's boundary</label>
+</fieldset>
+<div class="controls">
+<button id="comm-advance" type="button">Play turn</button>
+<button id="comm-withdraw-nia" class="secondary" type="button">Nia leaves</button>
+<button id="comm-withdraw-rafi" class="secondary" type="button">Rafi leaves</button>
+<button id="comm-reset" class="secondary" type="button">New session</button>
+</div>
+<div class="slider"><label for="comm-cursor">Review or branch the history</label><output id="comm-cursor-text"></output><input id="comm-cursor" type="range" min="0" max="0" value="0"></div>
+<ol id="comm-history" class="comm-history" aria-label="Observed conversation turns"></ol>
+<p id="comm-result" role="status"></p>
+<div class="worlds" id="comm-hidden" hidden>
+<article><h3 id="comm-private-title">Changes in private inclination</h3><ul id="comm-private-a"></ul></article>
+<article id="comm-rival-card"><h3>Changes in context</h3><ul id="comm-private-b"></ul></article>
+</div>
+<details><summary>What can Nia infer?</summary>
+<p>Each world combines attraction and friendliness into one response factor, and combines availability and comfort into another. The researcher can reveal the figures because this is a synthetic model. A replayed or mirrored observation carries the same content. An agreed activity or volunteered detail gives no further modeled permission.</p>
+<p>Rewind and play a different turn to branch. Either agent can end the current session even if you rewind. A new session creates a separate fictitious interaction.</p>
+<p><a href="https://github.com/dwijayuda/frt/blob/research/frt-communication/FRT/Research/Communication.lean">Lean proofs and assumptions</a></p>
 </details>
 </section>
 <footer><p>FRT prototype · <a href="https://github.com/dwijayuda/frt">Source and research</a>. No registration, external analytics or data transmission. Illustrative, not a relationship prediction tool.</p></footer>

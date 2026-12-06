@@ -48,9 +48,13 @@ jobs:
           export FRT_HETEROGENEOUS_FIXTURES
           FRT_ATTRIBUTES_FIXTURES="$(lake env lean --run tests/Attributes.lean)"
           export FRT_ATTRIBUTES_FIXTURES
+          FRT_COMMUNICATION_FIXTURES="$(lake env lean --run tests/Communication.lean)"
+          export FRT_COMMUNICATION_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs
+          node --check playground/communication.mjs
+          node --check playground/communication-ui.mjs
           node --test playground/model.test.mjs
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
