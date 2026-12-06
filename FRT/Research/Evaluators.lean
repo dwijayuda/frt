@@ -14,6 +14,17 @@ def expectedWeight (desired act : Bool) (n p : Nat) : Nat :=
 def StrictChoice (desired act : Bool) (n p : Nat) : Prop :=
   expectedWeight desired (!act) n p < expectedWeight desired act n p
 
+instance (desired act : Bool) (n p : Nat) : Decidable (StrictChoice desired act n p) :=
+  inferInstanceAs (Decidable (expectedWeight desired (!act) n p < expectedWeight desired act n p))
+
+/-- Explicit correspondence to weighted outcomes, before normalizing by n.
+    A probability interpretation requires 0 < n and p ≤ n. -/
+theorem expectedWeight_eq_outcome (desired act : Bool) (n p : Nat) :
+    expectedWeight desired act n p =
+      (if outcome act true = desired then p else 0) +
+      (if outcome act false = desired then n - p else 0) := by
+  cases desired <;> cases act <;> simp [expectedWeight, outcome]
+
 /-- A non-tied choice is determined by the favored outcome and which state
     is believed more likely. This is expected utility for the stated acts,
     not a claim of universal human rationality. -/
@@ -52,6 +63,18 @@ theorem reversal_with_belief_anchor (d₀ d₁ a₀ a₁ : Bool) (n p₀ p₁ : 
     simp [pos] at h₀
     simp [neg₁] at h₁
     cases a₀ <;> cases a₁ <;> simp_all
+
+/-- An interval anchor suffices: if the lower belief weight is already above
+    half in both rounds, all admissible belief values have the same orientation. -/
+theorem reversal_with_interval_anchor (d₀ d₁ a₀ a₁ : Bool) (n p₀ p₁ lo : Nat)
+    (different : a₀ ≠ a₁)
+    (first : StrictChoice d₀ a₀ n p₀) (second : StrictChoice d₁ a₁ n p₁)
+    (lower₀ : lo ≤ p₀) (lower₁ : lo ≤ p₁) (above : n - lo < lo) :
+    d₀ ≠ d₁ := by
+  apply reversal_with_belief_anchor d₀ d₁ a₀ a₁ n p₀ p₁ different first second
+  have h₀ : n - p₀ < p₀ := by omega
+  have h₁ : n - p₁ < p₁ := by omega
+  exact ⟨fun _ => h₁, fun _ => h₀⟩
 
 /-- Full-menu choice histories alone do not separate changing beliefs
     and changing evaluations, even without ties or changing menus. -/

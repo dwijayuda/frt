@@ -48,7 +48,8 @@ theorem prevalence_interval (n r q e p : Nat) (hr : r ≤ n) (hq : q ≤ r) :
     obtain ⟨table, fits, equal⟩ :=
       (BinaryTable.prevalence_interval r q e present hq).mpr ⟨presentLo, presentHi⟩
     refine ⟨⟨table, p - present, n - r - (p - present)⟩, ⟨fits, ?_, hr⟩, ?_⟩
-    · omega
+    · change (p - present) + (n - r - (p - present)) = n - r
+      omega
     · change table.latent + (p - present) = p
       omega
 

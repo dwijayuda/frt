@@ -43,7 +43,12 @@ example : decision 0 [(.ask, 2), (.right, 2)] 0 = "achieved" := by decide
 
 def main : IO Unit :=
   IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
-    ("bounds", Lean.toJson [40 - 5, min 80 (40 + 5) + (100 - 80)]),
+    ("bounds", Lean.toJson ([40 - 5, min 80 (40 + 5) + (100 - 80)] : List Nat)),
+    ("choices", Lean.toJson (([false, true] : List Bool).flatMap fun d =>
+      ([false, true] : List Bool).flatMap fun a =>
+        (List.range 11).map fun p => decide (StrictChoice d a 10 p))),
+    ("decoded", Lean.toJson (([false, true] : List Bool).flatMap fun a =>
+      (List.range 11).map fun p => decodeEvaluator a 10 p)),
     ("decisions", Lean.toJson [decision 99 [] 2, decision 0 [(.ask, 99)] 1,
       decision 0 [(.left, 1)] 1, decision 0 [] 2, decision 0 [(.ask, 1)] 1,
       decision 0 [(.ask, 2)] 1, decision 0 [(.ask, 2), (.right, 2)] 0])]
