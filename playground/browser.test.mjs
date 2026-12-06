@@ -110,13 +110,21 @@ test("question-first navigation, anchor lab and focused accessibility", async ()
     assert.equal(await page.locator("#mechanisms").isVisible(),false);
     const axe = () => new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
     assert.deepEqual((await axe()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
+    const seeRoute = async id => {
+      await page.waitForURL(current => current.hash === "#" + id);
+      await page.locator("#" + id).waitFor({state:"visible"});
+      const visibleSections = await page.locator("main > section:visible").evaluateAll(
+        sections => sections.filter(section => section.id).map(section => section.id));
+      assert.deepEqual(visibleSections, [id]);
+    };
     await page.getByRole("link",{name:"Start with an experiment"}).click();
-    assert.equal(await page.locator("#mechanisms").isVisible(),true);
+    await seeRoute("mechanisms");
     assert.equal(await page.locator("#measurement").isVisible(),false);
     await page.getByRole("button",{name:"Send input Y"}).click();
     await page.locator("#anchor").check();
     assert.match(await page.locator("#mechanism-result").innerText(),/distinguishes/);
     await page.locator('nav a[href="#anchor-lab"]').click();
+    await seeRoute("anchor-lab");
     assert.equal(await page.locator("#anchor-error").innerText(),"15.63%");
     assert.equal(await page.locator("#anchor-fraction").innerText(),"Exact: 5/32");
     await page.locator("#anchor-enabled").uncheck();
@@ -125,11 +133,11 @@ test("question-first navigation, anchor lab and focused accessibility", async ()
     assert.equal(await page.locator("#anchor-fraction").innerText(),"Exact: 5/32");
     assert.deepEqual((await axe()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
     await page.goBack();
-    assert.equal(await page.locator("#mechanisms").isVisible(),true);
+    await seeRoute("mechanisms");
     assert.match(await page.locator("#mechanism-result").innerText(),/distinguishes/);
     await page.setViewportSize({width:375,height:812});
     await page.getByLabel("Explore a question").selectOption("anchor-lab");
-    assert.equal(await page.locator("#anchor-lab").isVisible(),true);
+    await seeRoute("anchor-lab");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual((await axe()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
     await page.reload();

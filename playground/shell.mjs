@@ -7,6 +7,7 @@ const skip = document.querySelector(".skip-link");
 skip.addEventListener("click",event=>{event.preventDefault();document.getElementById("workspace").focus();});
 if(allView){document.querySelectorAll('a[href="#home"]').forEach(a=>a.href="./#home");}
 const bottom = document.getElementById("experiment-bottom");
+let renderedRoute;
 function render(focus=false) {
   const id = location.hash.slice(1);
   if (allView) {
@@ -19,6 +20,8 @@ function render(focus=false) {
   }
   const index = routes.findIndex(r => r.id === id);
   const active = index < 0 ? "home" : id;
+  if (active === renderedRoute && focus) return;
+  renderedRoute = active;
   overview.hidden = active !== "home";
   routes.forEach(r => document.getElementById(r.id).hidden = active !== r.id);
   select.value = active;
@@ -43,6 +46,28 @@ function render(focus=false) {
     heading.focus({preventScroll:true});
   }
 }
-select.addEventListener("change",()=>{if(allView){location.href=select.value==="home"?"./#home":"#"+select.value;}else location.hash=select.value;});
-window.addEventListener("hashchange",()=>render(true));
+function navigate(route) {
+  const hash = "#" + route;
+  if (location.hash === hash) return;
+  history.pushState(null, "", hash);
+  render(true);
+}
+select.addEventListener("change", () => {
+  if (allView) location.href = select.value === "home" ? "./#home" : "#" + select.value;
+  else navigate(select.value);
+});
+if (!allView) {
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey) return;
+    const target = event.target.closest?.('a[href^="#"]');
+    if (!target || target.target || target.hasAttribute("download")) return;
+    const route = target.getAttribute("href").slice(1);
+    if (route !== "home" && !routes.some(entry => entry.id === route)) return;
+    event.preventDefault();
+    navigate(route);
+  });
+}
+window.addEventListener("hashchange", () => render(true));
+window.addEventListener("popstate", () => render(true));
 render();
