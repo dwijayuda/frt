@@ -44,3 +44,5 @@ Searches combined terms for incomplete preference, multiattribute certainty trad
 ## Communication source screen
 
 Text layers were extracted privately across all five supplied files. Heading and topic-group searches were followed by targeted reading and a rendered sample of the largely image-only casebook. The public records contain only original abstractions. For the academic comparison, searched original journals, publisher or institutional copies and PubMed for intimacy diaries, disclosure–liking synthesis, social penetration, responsiveness, conversation timing, question-asking and corrections, self-presentation, mode switching, dynamic matching and speech acts. The [matrix](COMMUNICATION.md) states the limits of each evidence type. No screenshots or participant dialogue were used as data or committed.
+
+For the integrated slice, searched for the original STAC corpus article, annotation-agreement measures and the original binary forecast verification score. Used the ACL Anthology and scholarly publisher records. Source comparison is methodological and no corpus was imported.

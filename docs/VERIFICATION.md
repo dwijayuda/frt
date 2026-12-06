@@ -83,3 +83,7 @@ Reproduce `lake env lean --run tests/Heterogeneous.lean`. The subsequent browser
 Run `lake build`, `lake env lean tests/Audit.lean` and `lake env lean --run tests/Attributes.lean`. CI uses the JSON stdout as `FRT_ATTRIBUTES_FIXTURES` for Python and JS tests, and also checks `python -m simulations.attributes --check paper/results/attributes-synthetic.json`. The strict audit traverses imported declarations and permits only the existing kernel axioms. The browser job uses a locked npm install and Playwright Chromium. The mobile smoke includes keyboard actions and automated axe checks, with scope recorded in the [browser guide](../playground/README.md).
 
 The communication exporter is `lake env lean --run tests/Communication.lean`. CI exports `FRT_COMMUNICATION_FIXTURES` before running Python and Node tests. Independent implementations check 512 observation cases and two evolving histories. The browser test exercises viewpoint, scope gating, branching and withdrawal.
+
+## Integrated communication release
+
+Generate `FRT_COMMUNICATION_RELEASE_FIXTURES` with `lake env lean --run tests/CommunicationRelease.lean`. For the exact annotation, calibration and allocation archive, run `python -m simulations.communication_release --check paper/results/communication-release.json`. The browser test also confirms that the workbench hides unseen links, distinguishes source dependence, and reacts to scoped withdrawal. [Release verification recipe](RELEASE-ACCEPTANCE.md).

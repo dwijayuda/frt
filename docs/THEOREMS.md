@@ -106,3 +106,12 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 | CI01 | [`adaptive_trace_eq`, `opposed_attraction_same_adaptive_evidence`, `evolving_rivals_same_evidence`](../FRT/Research/Communication.lean) | Matched-factor dynamics give equal finite observed histories under any common deterministic observation-based policy. Two concrete rivals have distinct starting attraction, friendliness, availability and comfort. |
 | CI02 | [`mirrored_observations_same_partition`](../FRT/Research/Communication.lean) | An exact duplicate signal adds no distinctions between worlds. |
 | CI03 | [`refusal_has_no_message`, `out_of_scope_no_disclosure`, `meeting_and_commitment_do_not_extend_scope`, `grant_on_other_scope_cannot_undo_withdrawal`](../FRT/Research/Communication.lean) | Protected protocol choices, current scope, meeting agreement and commitment are represented by different operations. |
+
+## Integrated communication
+
+| ID | Lean statements | Scope |
+|---|---|---|
+| CI04 | [`mem_observedLinks_iff`, `observedLinks_narrow`, `hidden_parent_excludes`, `no_observed_cycle`, `replay_edge_before_cursor`](../FRT/Research/ConversationGraph.lean) | Explicit typed annotations restricted to earlier visible endpoints, audience monotonicity and acyclic finite chronological traces. |
+| CI05 | [`signals_of_perm`, `posterior_add_copy`, `conflicting_copies_are_flagged`, `same_bits_different_update`](../FRT/Research/CommunicationProvenance.lean) | Correlated copies reconciled by external lineage. Deduplication, order invariance, conflict status and exact 3:1 vs 9:1 mass under different source assumptions. |
+| CI06 | [`run_only_permitted`, `run_conserves_credits`, `run_uses_at_most`, `exit_blocks_any_later_offer`, `revocation_blocks_same_scope`, `order_can_change_throughput`](../FRT/Research/VoluntaryScheduling.lean) | Finite indivisible tasks, exact multi-agent credits and scoped authorization at execution; queue order can change throughput. |
+| CI07 | [`supported_iff_nonempty_unanimous`, `opposed_candidates_force_ambiguity`](../FRT/Research/CompatibleClaims.lean) | Support requires a nonempty compatible set with unanimous truth. Opposite surviving candidates force ambiguity. |

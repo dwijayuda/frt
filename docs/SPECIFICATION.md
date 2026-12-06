@@ -31,3 +31,5 @@ See [assumptions](ASSUMPTIONS.md), the [theorem registry](THEOREMS.md) and [rese
 The [mathematical continuation](../research/MULTIDIMENSIONAL-PREFERENCES.md) defines the observation interfaces, weak identified sets, unit and scale assumptions, exposure restrictions, and exact moment identity. Private belief, preference, observed behavior and authorization remain distinct state and observation components.
 
 The [communication specification](../research/COMMUNICATION.md#implemented-slice) separates a private state, explicit round choices, the evidence channel and deterministic adaptive control. Trust, intimacy and multidimensional personal characteristics remain research constructs requiring independent measurement.
+
+The integrated [acceptance record](RELEASE-ACCEPTANCE.md) specifies the audience, provenance, scheduling and abstention semantics. The [synthetic reasoning interface](REASONING-INTERFACE.md) states input and output contracts separately from the formal proof model.

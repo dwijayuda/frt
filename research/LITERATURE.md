@@ -181,3 +181,5 @@ The [v0.2 structured register](V02-LITERATURE.md) covers probabilistic trace equ
 The [continuation reading and methodological comparisons](CONTINUATION-LITERATURE.md) cover trade-offs, belief identification, exact moments and candidate automata correspondence.
 
 The [communication literature and research matrix](COMMUNICATION.md) covers intimacy, disclosure, responsiveness, social penetration, hyperpersonal communication, turn-taking, selective presentation, modality, dyadic decomposition, dynamic matching and speech acts.
+
+See the [validation protocol](../docs/COMMUNICATION-VALIDATION.md) for scoped comparison with STAC discourse annotation, inter-coder agreement, and Brier forecast verification.

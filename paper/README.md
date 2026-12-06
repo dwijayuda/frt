@@ -21,3 +21,7 @@ The manuscript and original accompanying prose are licensed under CC BY 4.0. Sim
 The original M5 manuscript and its archived grids are retained. See the separate [v0.2 manuscript](identifiability-v02.md), [exact and seeded results](results/v02-synthetic.json), and [measurement addendum](../docs/V02-EMPIRICAL.md).
 
 The [continuation results](results/attributes-synthetic.json) archive exact synthetic sensitivity to retention separation and missing outcomes. The [critical evaluation](../research/CONTINUATION-EVALUATION.md) gives the consolidation decision. The earlier manuscript results retain their historical archives.
+
+## Integrated research candidate
+
+The [consolidation manuscript](consolidation-v03.md) integrates the principal foundations and follow-up research. The [communication archive](results/communication-release.json) freezes exact synthetic comparisons and the [validation protocol](../docs/COMMUNICATION-VALIDATION.md) states the design for independent annotation and human evaluation. See the [release record](../docs/RELEASE-ACCEPTANCE.md) for the exact scope.

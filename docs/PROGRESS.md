@@ -88,3 +88,7 @@ Baseline `457fb22` built from a fresh clone and passed on GitHub. Work proceeded
 ## Communication continuation
 
 A [nine-experiment laboratory](../playground/README.md#communication), Lean proofs CI01–CI03, a practitioner research matrix and a source-restricted review have been produced. The prioritized research gates are recorded in the [communication roadmap](research-roadmap.md#communication-subtheory).
+
+## Integrated communication release
+
+Implemented CI04–CI07, archived exact synthetic comparisons with baselines, added a tenth lab experiment, and integrated the local reasoning interface and validation design. See the [acceptance record](RELEASE-ACCEPTANCE.md) for the scope of the integrated research candidate and boundaries of the empirical and application gates.

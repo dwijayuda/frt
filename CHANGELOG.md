@@ -63,3 +63,9 @@
 - Verified adaptive response-history equivalence under hidden changes in inclination or context, a mirrored-observation equivalence and scoped authorization counterexamples.
 - Added a ninth experiment with original fictional dialogue, perspective switching, replay and branching, voluntary disclosure and withdrawal.
 - Added a practitioner evidence matrix, academic literature screen and future research gates.
+
+## Integrated research candidate
+
+- Added checked visible conversation graphs, source-aware exact updates, scoped voluntary allocation and ambiguity verdicts.
+- Added a structured local reasoning interface, exact synthetic calibration/annotation/scheduling archive and the tenth Playground workbench.
+- Aligned the exact release evidence and independently required evaluations with the upstream product vision.

@@ -74,3 +74,5 @@ HR-A4: fixed local acceptance policies on own task bits and available offers; jo
 ## Communication
 
 CI01 uses stipulated Boolean factors and deterministic channel outputs under common described decisions. Differences in private strategy, measurement timing and perceptions are open. CI02 uses a literal duplicate. CI03 uses a normative model in which each grant is agent-specific, active and scoped. None of these choices calibrates imitation, latency, attraction, trust or consent from actual conversations.
+
+CI04 visibility is an explicit audience projection and labels are supplied annotations. CI05 source identity is independently given and the roster is unique. Distinct origins are only independent when this is separately justified for the task; an unknown or conflicting lineage cannot be replaced by an invented one. CI06 is a sequential synthetic scheduler with explicit execution-time snapshots, scoped bilateral authorization and one credit consumed per participant. CI07 is relative to a supplied candidate model family.

@@ -20,3 +20,7 @@ Open priorities are external validation of task units, continuous and calibrated
 ## Communication branch
 
 The [communication slice](../research/COMMUNICATION.md) branches from verified multidimensional commit `e528d31`. CI01–CI03 add exact trace ambiguity, duplicate evidence and scoped permission results. Only original fictional dialogue and derived research abstractions are versioned. Empirical measurement, statistical correlation and autonomous network matching remain research gates.
+
+## Integrated communication handoff
+
+The research branch now targets the integrated research gate through the [release acceptance record](RELEASE-ACCEPTANCE.md). CI04–CI07 extend communication to audience-projected annotation graphs, known shared origins, finite voluntary allocation and compatible-claim ambiguity. The [validation protocol](COMMUNICATION-VALIDATION.md) records external measurement requirements. The [versioned reference interface](REASONING-INTERFACE.md) is synthetic and local.

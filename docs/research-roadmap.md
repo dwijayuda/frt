@@ -80,3 +80,5 @@ The [evaluation and ranked next work](../research/CONTINUATION-EVALUATION.md) pr
 3. Model shared provenance and modality switches with explicitly correlated observations, then add separate, voluntary access controls.
 4. Study budgeted dyadic attention and dynamic matching with local decisions, observable selection and revocation. Preserve autonomy and allow multiple kinds of relationships.
 5. Require independent scientific and ethics review before prospective participant work.
+
+Review the [product vision](product-vision.md) and [integrated gate evidence](RELEASE-ACCEPTANCE.md) before assigning a release label. Empirical evaluation and a broader optional-application safety assessment remain separate work packages.

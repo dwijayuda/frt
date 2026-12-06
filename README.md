@@ -68,3 +68,7 @@ The [continuation evaluation](research/CONTINUATION-EVALUATION.md) reviews the r
 ## Interpersonal communication
 
 The [communication research matrix](research/COMMUNICATION.md) evaluates practitioner-generated hypotheses against primary research. The verified [communication model](FRT/Research/Communication.lean) and ninth [laboratory experiment](playground/README.md#communication) use original fictional agents to examine what a conversation trace can reveal.
+
+## Integrated research release
+
+The [product vision](docs/product-vision.md) defines the release gates. The [acceptance record](docs/RELEASE-ACCEPTANCE.md) connects them to the verified theory, [integrated manuscript and archives](paper/README.md), [ten-experiment Playground](playground/README.md), and [local reasoning interface](docs/REASONING-INTERFACE.md). An [empirical protocol](docs/COMMUNICATION-VALIDATION.md) records what has been rehearsed synthetically and which evaluations require independently collected evidence.
