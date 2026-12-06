@@ -65,3 +65,5 @@ import FRT.Research.LivingWorld
 import FRT.Research.MarketIdentification
 
 import FRT.Research.ReciprocalSelection
+
+import FRT.Research.RelationalMeasurement

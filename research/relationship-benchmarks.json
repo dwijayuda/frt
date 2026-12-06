@@ -348,6 +348,93 @@
         ]
       ],
       "empiricalValidation": false
+    },
+    {
+      "id": "RB33",
+      "name": "Uncertain willingness counts widen identified sets",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "n": 50,
+        "left": [
+          25,
+          35
+        ],
+        "joint": [
+          10,
+          14
+        ]
+      },
+      "expected": [
+        10,
+        39
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB34",
+      "name": "Indifference and simultaneous strong evaluations have identical net scores",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "scale": 10,
+        "net": 0
+      },
+      "expected": [
+        0,
+        10
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB35",
+      "name": "Relationship-specific score contrasts exclude pure additive model",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "scores": [
+          [
+            8,
+            2
+          ],
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "expected": 12,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB36",
+      "name": "Sparse six-cycle contradicts additivity without observed rectangle",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "cycle": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "expected": false,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB37",
+      "name": "Opportunity and willingness restrictions preserve partial matching set",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "left": 3,
+        "right": 2
+      },
+      "expected": true,
+      "empiricalValidation": false
     }
   ]
 }

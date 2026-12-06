@@ -7,3 +7,5 @@ For each entry add operational definitions, observed patterns, competing mechani
 The [market identification note](RELATIONSHIP-MARKETS.md) supplies the first restricted benchmark. The [benchmark intake](../docs/RELATIONSHIP-BENCHMARKS.md) links scenario IDs to the research backlog. Full literature mapping, formalization, UI integration, empirical calibration and learner validation remain open.
 
 Continuation: RM02–RM03 add restricted candidate mappings for reciprocal selection and assortative mating; RM01 verification recorded. The remaining intake is unaudited.
+
+The [assumption audit](ASSUMPTION-AUDIT-V04.md) adds restricted attraction and coactivation diagnostics, not full psychological models.

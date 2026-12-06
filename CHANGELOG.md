@@ -96,3 +96,5 @@
 - RM02–RM03: reciprocal willingness bounds, exact opportunity/preference sorting witnesses, and candidate Lean results.
 
 - RM02b: censored joint-willingness sensitivity bounds and exhaustive tests.
+
+- V0.4 assumption audit: uncertain willingness intervals, bidimensional evaluation fibers, additive rectangle diagnostics, gauge nonidentifiability, sparse observation graph checks and partial matching with abstention.

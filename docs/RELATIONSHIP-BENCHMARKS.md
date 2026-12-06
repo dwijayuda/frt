@@ -1,6 +1,6 @@
 # Relationship benchmark intake
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB32 have new executable benchmarks in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
+The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB37 have new executable benchmarks (newest checks pending CI) in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -36,3 +36,8 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB30 | Reciprocal willingness ambiguity | restricted executable benchmark |
 | RB31 | Opportunity versus willingness sorting | restricted executable benchmark |
 | RB32 | Censored joint willingness | restricted executable benchmark |
+| RB33 | Uncertain willingness counts widen identified sets | restricted executable benchmark; CI pending |
+| RB34 | Indifference and simultaneous strong evaluations have identical net scores | restricted executable benchmark; CI pending |
+| RB35 | Relationship-specific score contrasts exclude pure additive model | restricted executable benchmark; CI pending |
+| RB36 | Sparse six-cycle contradicts additivity without observed rectangle | restricted executable benchmark; CI pending |
+| RB37 | Opportunity and willingness restrictions preserve partial matching set | restricted executable benchmark; CI pending |

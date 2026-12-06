@@ -78,3 +78,12 @@ CI01 uses stipulated Boolean factors and deterministic channel outputs under com
 CI04 visibility is an explicit audience projection and labels are supplied annotations. CI05 source identity is independently given and the roster is unique. Distinct origins are only independent when this is separately justified for the task; an unknown or conflicting lineage cannot be replaced by an invented one. CI06 is a sequential synthetic scheduler with explicit execution-time snapshots, scoped bilateral authorization and one credit consumed per participant. CI07 is relative to a supplied candidate model family.
 
 AH01 uses the Controlled common initial/step totals and closure under every action/report letter. AH02 uses finite time-homogeneous normalized rational kernels and a common alphabet. AH03 uses fully specified models, common deterministic public-history policies, all actions available, fixed horizon, and equal priors only for the Bayes error interpretation. No empirical calibration or private information assumed.
+
+## V0.4 measurement audit
+
+- RM04: known common exposure count, simultaneous marginal/joint count intervals; no stochastic independence. Bounds are structural not confidence intervals.
+- AM01: bounded integer positive/negative coordinates with a common scale; overlap is coactivation, not clinical ambivalence; net and sum are separate assumed measurement anchors.
+- DA01: exact additivity on full rectangular design; bounded error provides sufficient exclusion only. Sparse cycle checks are implemented separately.
+- DA02: unrestricted relationship term admits component shifts; identification needs restrictions. Partial matchings assume unit capacity and declared edge eligibility, but permit abstention and unequal sizes. Equality of feasible sets does not imply equal outcomes under different allocation laws.
+
+See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).

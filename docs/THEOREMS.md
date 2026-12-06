@@ -136,3 +136,7 @@ RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cros
 RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. New results await CI. Python matching distributions are not Lean correspondence proofs.
 
 RM02b candidate `censored_right_count_iff`: exact lattice identified set under an externally specified missed-joint-event budget; generalizes RM02. Verification pending.
+
+## Assumption audit continuation
+
+RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — candidate interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Pending exact-head CI. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.

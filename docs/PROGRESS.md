@@ -142,3 +142,5 @@ Ontology intake expanded to 332 unique entries across twelve domains and 29 benc
 RM01 and expanded registry passed all CI jobs at 171be0c (47673835373). RM02–RM03 add candidate Lean sharp bounds and feasible-edge equivalence, four locally passing Python tests, and new benchmark mappings. Exact-head verification pending.
 
 RM02b adds sharp bounds for observed formations with a bounded number of missed jointly willing exposures. Five focused local tests pass. The first RM02–RM03 CI failed because omega did not reduce constructor projections; fixed in 03525b2 without changing statements. Full latest-head CI required.
+
+All jobs passed at bd64115 (47674609796), 938 audited theorem declarations, 72 Python tests. Assumption audit adds RM04, AM01, DA01–DA02 candidate formal results and partial matching with abstention; see [audit](../research/ASSUMPTION-AUDIT-V04.md). New exact-head CI required.

@@ -22,23 +22,23 @@
       "definition": "Dyad-specific romantic interest distinct from evaluation or choice",
       "domain": "A",
       "classification": "research construct",
-      "repositoryLead": "research/LIVING-WORLD.md",
-      "nextResearch": "Separate actor, partner and relationship effects; observe directed reports over repeated encounters.",
+      "repositoryLead": "research/ASSUMPTION-AUDIT-V04.md",
+      "nextResearch": "Calibrated longitudinal measures and competing dynamic models.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "restricted measurement diagnostic; CI pending",
       "domains": [
         "A"
       ],
-      "coverageScope": "Candidate mapping only",
+      "coverageScope": "Additive actor/partner exclusion diagnostic; not general attraction prediction",
       "aliases": [
         "Romantic attraction"
       ]
@@ -49,23 +49,23 @@
       "definition": "Simultaneous positive and negative evaluations",
       "domain": "A",
       "classification": "research construct",
-      "repositoryLead": "research/MULTIDIMENSIONAL-PREFERENCES.md",
-      "nextResearch": "Separate positive and negative channels; compare equal net scores.",
+      "repositoryLead": "research/ASSUMPTION-AUDIT-V04.md",
+      "nextResearch": "Calibrated longitudinal measures and competing dynamic models.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "restricted measurement diagnostic; CI pending",
       "domains": [
         "A"
       ],
-      "coverageScope": "Candidate mapping only",
+      "coverageScope": "Positive/negative toy evaluation overlap; not subjective ambivalence",
       "aliases": [
         "Attraction-aversion ambivalence"
       ]
@@ -105,14 +105,14 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted RM02–RM03 candidate, CI pending",
+      "status": "restricted verified result at bd64115; broader extension pending",
       "domains": [
         "B"
       ],
@@ -1648,7 +1648,7 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
         "interactivelyDemonstrated": null,
@@ -1656,7 +1656,7 @@
         "empiricallyValidated": false
       },
       "coverageScope": "Sharp willingness bounds when joint willingness is observed",
-      "status": "restricted RM02–RM03 candidate, CI pending"
+      "status": "restricted verified result at bd64115; broader extension pending"
     },
     {
       "id": "B30",
