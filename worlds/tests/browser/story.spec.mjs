@@ -10,11 +10,13 @@ test('default story teaches stale observations, rival explanations, mutual choic
  await act(page,/Develop my health/).click();await expect(page.getByText('You changed. Sol’s last observation did not.')).toBeVisible();await next(page);
  await act(page,/Meet again and exchange profiles/).click();await expect(page.getByText('The new observation changes what Sol knows.')).toBeVisible();await next(page);
  await act(page,/Either explanation could fit/).click();await expect(page.getByRole('table')).toContainText('Free time');await next(page);
- await act(page,/Offer a relationship/).click();await expect(page.getByText('You both chose to form a relationship.')).toBeVisible();await next(page);
+ await act(page,/Offer a relationship/).click();await expect(page.getByText('You both chose to form a relationship.')).toBeVisible();
+ await act(page,/Try an alternative world/).click();await expect(page.getByText('Declined',{exact:true})).toBeVisible();await next(page);
  await act(page,/Discuss our life priorities/).click();await expect(page.getByText('Different priorities become visible.')).toBeVisible();await next(page);
  await act(page,/End the relationship/).click();await expect(page.getByText('The relationship ends, but the story does not.')).toBeVisible();
  await act(page,/Finish my story/).click();await expect(page.getByRole('heading',{name:'Every relationship is a history.'})).toBeVisible();
  await expect(page.locator('.story-notes article')).toHaveCount(7);
+ await act(page,/Other people may still evaluate the old information/).click();await expect(page.getByText('Actual qualities and remembered observations are different states.',{exact:false})).toBeVisible();
  await act(page,/Play a different life/).click();await expect(page.getByRole('heading',{name:'A Saturday in the neighborhood'})).toBeVisible();
  expect(errors).toEqual([]);
 });

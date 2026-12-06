@@ -121,3 +121,24 @@ export function choiceExperiment(s:Story){
  const shifted=current({...result,cursor:1}),anchored=current(result);
  return {ordinary:shifted.events.map(e=>e.at(-1)!.text),anchored:anchored.events.map(e=>e.at(-1)!.text)};
 }
+
+/** A second controlled experiment: same Mira, same offer, changed recipient's
+ * own hard value category. This is never applied to the player's history. */
+export function formationAlternative(s:Story){
+ if(s.chapter!==4||!outcome(s))throw Error('Complete the formation chapter first');
+ const initial=outcome(s)!.before, recipient=person(initial,sol);
+ const original=move(initial,'form');
+ const edited=lifeStep(initial,{kind:'edit',actor:sol,profile:{
+   quality:{...recipient.quality},preference:{...recipient.preference},motive:{...recipient.motive},
+   values:recipient.values==='A'?'B':'A',sameValues:recipient.sameValues
+ }});
+ const alternate=move(edited,'form');
+ return {original:pair(original).phase,alternate:pair(alternate).phase,
+   originalEvaluation:localEvaluation(person(initial,sol),mira),
+   alternateEvaluation:localEvaluation(person(edited,sol),mira)};
+}
+export const reflections=[
+ {question:'You improve a quality, but no one has observed the change. What follows?',options:['Everyone’s evaluation must rise.','Other people may still evaluate the old information.'],correct:1,explanation:'Actual qualities and remembered observations are different states.'},
+ {question:'Two explanations produce exactly the same observed choices. Which is established?',options:['Neither is uniquely identified by those choices alone.','The explanation that feels more plausible must be true.'],correct:0,explanation:'The same observation can fit multiple models. Additional evidence or justified assumptions are needed.'},
+ {question:'Both people meet each other’s stated preferences. Is a relationship guaranteed?',options:['Yes, matching is sufficient.','No, each person still has an independent choice.'],correct:1,explanation:'Eligibility, attraction, willingness and a joint decision are separate.'}
+] as const;

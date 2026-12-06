@@ -19,3 +19,5 @@ Reduce initial choices, reveal consequence before explanation, give the learner 
 cd worlds && npm ci && npm run dev
 
 Open the printed URL (default story); #story is explicit. Existing deep links still work. Scope: one polished initial story, not the full proposed life simulator; no human learning effectiveness claim, no new formal proof or full Lean/TypeScript correspondence.
+
+The formation result includes an optional controlled comparison: same Mira, same offer, same numerical evaluation, different mandatory value category for Sol. The existing engine computes acceptance and refusal; the actual story is not mutated. Three optional transfer questions at the ending provide feedback about perception, observational equivalence and reciprocal choice. No score, external logging or claim that answering constitutes validated learning.

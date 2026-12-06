@@ -1,13 +1,16 @@
-import {chapters,startStory,storyChoices,chooseStory,nextStory,retryStory,outcome,storyEvidence,choiceExperiment} from './story.ts';
+import {chapters,startStory,storyChoices,chooseStory,nextStory,retryStory,outcome,storyEvidence,choiceExperiment,formationAlternative,reflections} from './story.ts';
 import {person} from './life.ts';
 import {escape,icon} from './view.ts';
-let story=startStory();
+let story=startStory(),showAlternative=false;
+let reflectionAnswers:Record<number,number>={};
 const e=escape;
 const button=(id:string,label:string,detail='',primary=false)=>'<button type="button" class="story-choice '+(primary?'story-primary':'')+'" data-story="'+id+'" data-focus="story-'+id+'"><strong>'+e(label)+'</strong>'+(detail?'<span>'+e(detail)+'</span>':'')+icon('arrow',18)+'</button>';
 export function storyCommand(cmd:string){
- if(cmd==='restart'){story=startStory();return;}
- if(cmd==='next'){story=nextStory(story);return;}
- if(cmd==='retry'){story=retryStory(story);return;}
+ if(cmd==='restart'){story=startStory();showAlternative=false;reflectionAnswers={};return;}
+ if(cmd==='next'){story=nextStory(story);showAlternative=false;return;}
+ if(cmd==='retry'){story=retryStory(story);showAlternative=false;return;}
+ if(cmd==='compare-formation'){formationAlternative(story);showAlternative=true;return;}
+ if(cmd.startsWith('reflect:')&&story.finished){const [,i,a]=cmd.split(':');if(reflections[Number(i)]&&[0,1].includes(Number(a)))reflectionAnswers={...reflectionAnswers,[Number(i)]:Number(a)};return;}
  story=chooseStory(story,cmd);
 }
 function scene(){
@@ -33,12 +36,23 @@ function comparison(){
    const label=(s:string)=>s.includes('bundle A')?'Workspace':'Free time';
    return '<div class="story-evidence"><p class="story-kicker">Controlled comparison · actual research model</p><table><thead><tr><th scope="col">Hidden mechanism</th><th scope="col">Ordinary choice</th><th scope="col">Guaranteed delivery</th></tr></thead><tbody><tr><th scope="row">Values change</th><td>'+label(x.ordinary[0])+'</td><td>'+label(x.anchored[0])+'</td></tr><tr><th scope="row">Expected delivery changes</th><td>'+label(x.ordinary[1])+'</td><td>'+label(x.anchored[1])+'</td></tr></tbody></table><p>Workspace offers two units; free time offers three. One world doubles the workspace weight, the other doubles expected delivery. Guaranteeing delivery removes only the latter gain.</p></div>';
  }
+ if(story.chapter===4&&r){
+   if(!showAlternative)return '<div class="story-evidence"><p>Would the same offer succeed with a different requirement?</p>'+button('compare-formation','Try an alternative world','Keep Mira and the offer unchanged; change Sol’s required value category.')+'</div>';
+   const x=formationAlternative(story),label=(phase:string)=>phase==='in'?'Accepted':'Declined';
+   return '<div class="story-evidence" role="status"><p class="story-kicker">Same offer, different counterpart requirement</p><div class="story-two"><div><span>Original values</span><strong>'+label(x.original)+'</strong></div><div><span>Alternative values</span><strong>'+label(x.alternate)+'</strong></div></div><p>Sol’s numerical profile evaluation is unchanged ('+x.originalEvaluation.score!.toFixed(2)+'/10). Only the required value match changes. Your actual story remains untouched.</p></div>';
+ }
  if(story.chapter>=5&&r&&d.phase!=='pre')return '<div class="story-evidence"><p class="story-kicker">Researcher’s peek · Mira’s experience</p><div class="story-three"><div><span>Satisfaction</span><strong>'+d.satisfaction+'</strong></div><div><span>Strain</span><strong>'+d.strain+'</strong></div><div><span>Commitment</span><strong>'+d.commitment+'</strong></div></div><p>Past investment: '+d.invested+' · Recovery load: '+d.recovery+'. These are stipulated toy states, not validated measures.</p></div>';
  return '';
 }
+function reflectionPanel(){
+ return '<section class="story-reflection"><p class="story-kicker">OPTIONAL · CHECK YOUR UNDERSTANDING</p><h2>Could you explain what happened?</h2>'+reflections.map((q,i)=>{
+   const a=reflectionAnswers[i];
+   return '<div class="story-question"><h3>'+e(q.question)+'</h3>'+q.options.map((o,j)=>'<button type="button" class="story-choice" data-story="reflect:'+i+':'+j+'" data-focus="story-reflect-'+i+'-'+j+'" aria-pressed="'+(a===j)+'"><strong>'+e(o)+'</strong></button>').join('')+(a===undefined?'':'<p role="status"><strong>'+(a===q.correct?'Yes.':'Not necessarily.')+'</strong> '+e(q.explanation)+'</p>')+'</div>';
+ }).join('')+'</section>';
+}
 function finish(){
  const d=storyEvidence(story);
- return '<main class="workspace story-workspace" id="workspace" tabindex="-1"><div class="story-ending"><p class="story-kicker">YOUR FIELD NOTES · 7 DISCOVERIES</p><h1 tabindex="-1">Every relationship is a history.</h1><p>You '+(d.phase==='in'?'are continuing a relationship.':d.phase==='post'?'have ended a relationship.':'are living independently.')+' No outcome is a win or loss. What matters is what you understood.</p>'+resources()+'<div class="story-notes">'+chapters.map((c,i)=>'<article><span>'+String(i+1).padStart(2,'0')+'</span><div><h2>'+e(c.principle)+'</h2><p>'+e(story.results[i].lesson)+'</p></div></article>').join('')+'</div><div class="story-end-links">'+button('restart','Play a different life','Try a different choice from the beginning.',true)+'<a class="story-choice" href="#living" data-route><strong>Explore the Living World</strong><span>Five agents, independent decisions and alternative histories.</span>'+icon('arrow')+'</a><a class="story-choice" href="#journey/signal" data-route><strong>Explore the mathematical experiments</strong><span>Investigate the exact models and their assumptions.</span>'+icon('arrow')+'</a></div></div></main>';
+ return '<main class="workspace story-workspace" id="workspace" tabindex="-1"><div class="story-ending"><p class="story-kicker">YOUR FIELD NOTES · 7 DISCOVERIES</p><h1 tabindex="-1">Every relationship is a history.</h1><p>You '+(d.phase==='in'?'are continuing a relationship.':d.phase==='post'?'have ended a relationship.':'are living independently.')+' No outcome is a win or loss. What matters is what you understood.</p>'+resources()+'<div class="story-notes">'+chapters.map((c,i)=>'<article><span>'+String(i+1).padStart(2,'0')+'</span><div><h2>'+e(c.principle)+'</h2><p>'+e(story.results[i].lesson)+'</p></div></article>').join('')+'</div>'+reflectionPanel()+'<div class="story-end-links">'+button('restart','Play a different life','Try a different choice from the beginning.',true)+'<a class="story-choice" href="#living" data-route><strong>Explore the Living World</strong><span>Five agents, independent decisions and alternative histories.</span>'+icon('arrow')+'</a><a class="story-choice" href="#journey/signal" data-route><strong>Explore the mathematical experiments</strong><span>Investigate the exact models and their assumptions.</span>'+icon('arrow')+'</a></div></div></main>';
 }
 export function storyPage(){
  if(story.finished)return finish();

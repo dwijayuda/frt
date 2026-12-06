@@ -32,3 +32,14 @@ test('singlehood and separation are distinct outcomes; no action overwrites prio
  let b=go(s,'single');b=go(b,'rest');b=go(b,'grow');assert.equal(b.finished,true);assert.equal(relation(b.world,'mira','sol').phase,'pre');assert.equal(person(b.world,'mira').seeking,false);
  assert.throws(()=>chooseStory(s,'not-a-choice'),/available/);
 });
+
+test('controlled formation comparison preserves the actual story and changes only hard eligibility',async()=>{
+ const {formationAlternative}=await import('../src/story.ts');
+ let s=go(go(go(go(startStory(),'meet'),'health'),'refresh'),'either');
+ s=chooseStory(s,'offer');const before=structuredClone(s);
+ const x=formationAlternative(s);
+ assert.equal(x.original,'in');assert.equal(x.alternate,'pre');
+ assert.equal(x.originalEvaluation.score,x.alternateEvaluation.score);
+ assert.equal(x.originalEvaluation.eligible,true);assert.equal(x.alternateEvaluation.eligible,false);
+ assert.deepEqual(s,before);
+});
