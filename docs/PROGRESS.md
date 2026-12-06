@@ -71,3 +71,7 @@ Baseline 793211f passed CI 47599932325 including five JS tests. Added PP01–PP0
 
 
 PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
+
+## Heterogeneous and reciprocal dynamics
+
+HR01–HR03 candidate moment diagnostic, calibration drift counterexample/retention bounds, reciprocal stochastic joint transition and separate opt-in inputs. See [research note](../research/HETEROGENEOUS-RECIPROCAL.md). CI pending.

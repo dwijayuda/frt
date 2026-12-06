@@ -44,6 +44,8 @@ jobs:
           export FRT_PAIRED_FIXTURES
           FRT_PROBABILISTIC_FIXTURES="$(lake env lean --run tests/ProbabilisticPreference.lean)"
           export FRT_PROBABILISTIC_FIXTURES
+          FRT_HETEROGENEOUS_FIXTURES="$(lake env lean --run tests/Heterogeneous.lean)"
+          export FRT_HETEROGENEOUS_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs
@@ -73,3 +75,5 @@ jobs:
         run: lake env lean --run tests/PairedDynamics.lean
       - name: Verify probabilistic preference model
         run: lake env lean --run tests/ProbabilisticPreference.lean
+      - name: Verify heterogeneous and reciprocal dynamics
+        run: lake env lean --run tests/Heterogeneous.lean

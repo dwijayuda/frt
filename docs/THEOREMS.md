@@ -84,3 +84,5 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 
 PP05: reported_swap_gap, retention_identified_from_two_lags, copy_ratio_of_retention. PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
+
+HR01–HR03: [heterogeneous and reciprocal dynamics](../research/HETEROGENEOUS-RECIPROCAL.md), candidate pending CI.

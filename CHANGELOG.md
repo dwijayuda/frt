@@ -48,3 +48,4 @@
 - Added verified Bayesian belief/evaluator comparators, stochastic formation normalization, conditional reporting equivalence, and finite-grid confidence procedure (9c6a538, CI 47601074727).
 
 - Verified two-lag stationary calibration and rate identification (e24caec, CI 47601544376).
+- Candidate HR01–HR03: mixture determinant, reporting-drift ambiguity and reciprocal stochastic tasks; CI pending.

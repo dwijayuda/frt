@@ -40,3 +40,5 @@ import FRT.Research.Decentralized
 import FRT.Measurement.Calibration
 import FRT.Research.ProbabilisticPreference
 import FRT.Research.LagIdentification
+import FRT.Research.Heterogeneous
+import FRT.Research.Reciprocal

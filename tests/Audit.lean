@@ -101,3 +101,7 @@ run_cmd do
 #print axioms FRT.Continuation.Probabilistic.reported_swap_gap
 #print axioms FRT.Continuation.Probabilistic.retention_identified_from_two_lags
 #print axioms FRT.Continuation.Probabilistic.copy_ratio_of_retention
+#print axioms FRT.Continuation.Probabilistic.moment_gap
+#print axioms FRT.Continuation.Probabilistic.drift_retention_bounds
+#print axioms FRT.Continuation.Probabilistic.reciprocal_total
+#print axioms FRT.Continuation.Probabilistic.strict_disagreement_contraction
