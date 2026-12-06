@@ -68,3 +68,7 @@ See [BS01–BS04](../research/BOUNDED-STOPPING.md). BS01–BS04 verified at ff27
 ## Exogenous control histories
 
 See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification.
+
+## Consolidation
+
+[CO01–CO03](../research/CONSOLIDATION.md): candidate results, pending CI.

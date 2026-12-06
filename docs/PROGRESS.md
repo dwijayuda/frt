@@ -54,3 +54,7 @@ Added CH01–CH04 candidates for declared exogenous control histories, robust bo
 
 
 Added an independent Python control-history fixture comparison; separate CI required for this test-only extension.
+
+## Scientific consolidation
+
+Baseline b0affda passed CI 47597446698 (516 audited declarations, 66 build jobs, 19 Python tests). Added CO01–CO03 candidate sharp joint missingness/misclassification bounds, belief/evaluator separation and checked history interface. See [research note](../research/CONSOLIDATION.md). New CI pending.

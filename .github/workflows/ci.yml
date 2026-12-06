@@ -58,3 +58,5 @@ jobs:
         run: lake env lean --run tests/Stopping.lean
       - name: Verify robust exogenous control histories
         run: lake env lean --run tests/ControlGame.lean
+      - name: Verify consolidation results
+        run: lake env lean --run tests/Consolidation.lean

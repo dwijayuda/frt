@@ -37,3 +37,5 @@
 - Added verified robust bounded planning with exogenous owner-checked control histories and withdrawal examples (9d25208, CI 47597220658).
 
 - Added a control-history cross-language fixture check; final test CI pending at submission.
+
+- Candidate consolidation: joint missing/report error bounds, belief/evaluator countermodels, and checked history interface. CI pending.

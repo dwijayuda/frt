@@ -31,3 +31,6 @@ import FRT.Research.Horizon
 import FRT.Research.HorizonExample
 import FRT.Research.Stopping
 import FRT.Research.ControlGame
+import FRT.Measurement.Missing
+import FRT.Research.Evaluators
+import FRT.Research.CheckedInterface

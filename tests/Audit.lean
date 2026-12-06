@@ -78,3 +78,8 @@ run_cmd do
 
 #print axioms FRT.Continuation.RelationalKernel.canControlWithin_iff_robustControl
 #print axioms FRT.Continuation.RelationalKernel.blocked_world_prevents_cell_success
+
+#print axioms FRT.IncompleteBinaryTable.prevalence_interval
+#print axioms FRT.IncompleteBinaryTable.positive_contrast_iff
+#print axioms FRT.Continuation.reversal_with_belief_anchor
+#print axioms FRT.Continuation.RelationalKernel.inconsistent_history_no_proposal
