@@ -21,9 +21,9 @@ def main : IO Unit := do
   let paths : List (List (Bool × Bool)) :=
     [[], [(true, true), (false, false)], [(true, false), (false, true)],
       [(false, false), (true, true), (true, false)]]
-  let recall := paths.map fun path => Json.mkObj [
+  let recallRows := paths.map fun path => Json.mkObj [
     ("path", toJson path),
     ("mass", toJson (FRT.Continuation.Probabilistic.Recall.pathMass
       (FRT.Continuation.Probabilistic.Recall.recallStep 2 3) ⟨1, 1⟩ path))]
   IO.println (Json.mkObj [("scores", toJson scores), ("menus", toJson menus),
-    ("total", toJson (12 : Nat)), ("mixtures", toJson mixtures), ("recall", toJson recall)]).compress
+    ("total", toJson (12 : Nat)), ("mixtures", toJson mixtures), ("recall", toJson recallRows)]).compress
