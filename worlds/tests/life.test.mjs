@@ -115,3 +115,34 @@ test('policy intervention is explicit and autonomous execution uses the top feas
  for(let i=0;i<150;i++){w=autonomous(w);for(const p of w.people)assert.ok(p.time>=0&&p.energy>=0&&p.money>=0);}
  assert.throws(()=>lifeStep(a,{kind:'policy',actor:'mira',policy:'invalid'}),/Unknown/);
 });
+
+test('voluntary goal discussion can reveal conflict; repair need not change individual priorities',()=>{
+ const a=move(move(createLife(),'meet'),'form');
+ const b=move(a,'discuss');
+ assert.equal(relation(b,'mira','sol').disagreements,1);
+ assert.equal(relation(b,'mira','sol').directed.mira.strain,2);
+ assert.equal(relation(b,'mira','sol').directed.sol.satisfaction,4);
+ const c=move(b,'repair');
+ assert.equal(relation(c,'mira','sol').repairs,1);
+ assert.equal(relation(c,'mira','sol').directed.mira.strain,0);
+ assert.equal(relation(c,'mira','sol').directed.sol.satisfaction,5);
+ assert.deepEqual(person(c,'mira').motive,person(a,'mira').motive);
+ assert.deepEqual(person(c,'sol').motive,person(a,'sol').motive);
+});
+test('declining repair closes only that scope without punishing the recipient',()=>{
+ let w=move(move(move(createLife(),'meet'),'form'),'discuss');
+ w=lifeStep(w,{kind:'day'});
+ const q=person(w,'sol');
+ w=lifeStep(w,{kind:'edit',actor:'sol',profile:{...q,motive:{...q.motive,affection:0,autonomy:10}}});
+ const old=relation(w,'mira','sol');
+ const b=move(w,'repair');
+ assert.deepEqual(relation(b,'mira','sol').repairDeclined,['sol']);
+ assert.deepEqual(relation(b,'mira','sol').directed,old.directed);
+ assert.deepEqual(person(b,'sol'),person(w,'sol'));
+ assert.deepEqual(relation(b,'mira','sol').supportDeclined,[]);
+ assert.throws(()=>move(b,'repair'),/closed/);
+ assert.throws(()=>move(b,'reopen-repair'),/Only/);
+ const c=move(b,'reopen-repair','sol','mira');
+ assert.deepEqual(relation(c,'mira','sol').repairDeclined,[]);
+ const d=move(c,'end');assert.throws(()=>move(d,'repair'),/closed/);
+});

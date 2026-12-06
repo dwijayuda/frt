@@ -58,3 +58,14 @@ test('Researcher can inspect and change the effort policy; observer cannot see r
  await page.getByRole('button',{name:'Observer',exact:true}).click();
  await expect(page.getByRole('heading',{name:/Effort trade-offs/})).toHaveCount(0);
 });
+
+test('Living World: mutual discussion and repair are actual state transitions',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Agent',exact:true}).click();
+ await page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true}).click();
+ await page.getByRole('button',{name:'Offer relationship · 1 time, 1 energy',exact:true}).click();
+ await page.getByRole('button',{name:'Discuss life priorities · 1/1',exact:true}).click();
+ await expect(page.getByText('1 goal disagreements', {exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Offer repair · 1/1',exact:true}).click();
+ await expect(page.getByText('1 repairs.', {exact:false})).toBeVisible();
+});

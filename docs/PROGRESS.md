@@ -114,3 +114,5 @@ LW01–LW04 adds a costed five-agent model, local profile evaluation, pre/in/pos
 LW05–LW07: added directed experience, independent commitment actions, synthetic neglect/exit and recovery dynamics, voluntary goal revision and perspective-specific displays. See [model assumptions](../research/LIVING-WORLD.md). Exact-head tests required; no new Lean correspondence claimed.
 
 LW09 adds an inspectable local one-step effort policy with a priority baseline, resource-scarcity costs, and recorded policy intervention. Reference tests and browser verification required; no empirical utility or optimality claim.
+
+LW10 adds voluntary goal discussion, conflict and scoped repair with distinct refusal states and unchanged personal motives. Exact-head CI required.
