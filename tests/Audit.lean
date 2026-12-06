@@ -92,3 +92,8 @@ run_cmd do
 #print axioms FRT.BinaryMeasurement.exact_report_distance
 #print axioms FRT.BinaryMeasurement.ambiguity_with_drift
 #print axioms FRT.BinaryMeasurement.contrast_with_drift
+
+#print axioms FRT.Continuation.Probabilistic.evidence_permutation
+#print axioms FRT.Continuation.Probabilistic.formation_run_total
+#print axioms FRT.Continuation.Probabilistic.choice_strict
+#print axioms FRT.Continuation.Probabilistic.report_trace_equivalence

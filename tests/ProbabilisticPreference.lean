@@ -1,0 +1,28 @@
+import FRT
+import Lean.Data.Json
+
+set_option warningAsError true
+open FRT.Continuation.Probabilistic
+
+example : (evidenceRun 3 1 prior orderA).yes = 9 := by decide
+example : (evidenceRun 3 1 prior orderA).no = 3 := by decide
+example : (formationRun 1 1 initialEvaluator orderA).total = 8 := by decide
+example : (formationRun 1 1 initialEvaluator orderB).total = 8 := by decide
+example : choice (evidenceRun 3 1 prior [true,false]) true = none := by decide
+
+private def asList (w : Mass) : List Nat := [w.yes,w.no]
+private def path : List (Bool × Option Bool) := [(true,some true),(true,some true),(false,some false)]
+example : selectionTraceMass 3 1 1 1 (reportedEvaluator .transformation) prior initialEvaluator path = 4 := by decide
+example : selectionTraceMass 3 1 1 1 (reportedEvaluator .fixed) prior initialEvaluator path = 0 := by decide
+
+def main : IO Unit :=
+  IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
+    ("beliefs", Lean.toJson ([orderA,orderB].map fun xs => asList (evidenceRun 3 1 prior xs))),
+    ("evaluators", Lean.toJson ([orderA,orderB].map fun xs => asList (formationRun 1 1 initialEvaluator xs))),
+    ("reported_true", Lean.toJson ([orderA,orderB].map fun xs =>
+      selectionMass (reportedEvaluator .transformation) (evidenceRun 3 1 prior xs)
+        (formationRun 1 1 initialEvaluator xs) (some true))),
+    ("path_mass", Lean.toJson [
+      selectionTraceMass 3 1 1 1 (reportedEvaluator .fixed) prior initialEvaluator path,
+      selectionTraceMass 3 1 1 1 (reportedEvaluator .transformation) prior initialEvaluator path,
+      selectionTraceMass 3 1 1 1 (reportedEvaluator .reportingShift) prior initialEvaluator path])]

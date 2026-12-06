@@ -44,3 +44,5 @@
 - Verified exact calibration gain and drift-sensitive ambiguity bounds; additional independent paired-table and calibration tests.
 
 - Added v0.3 research note and four-experiment static browser prototype, with JS fixture checks pending CI; no deployment.
+
+- Added candidate Bayesian belief/evaluator comparators, stochastic formation normalization, conditional reporting equivalence, and finite-grid confidence procedure; CI pending.

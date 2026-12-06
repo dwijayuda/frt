@@ -64,3 +64,7 @@ Added PT01–PT04 candidates for sharp paired-change identification, controlled 
 
 
 Added the v0.3 working research note and a four-experiment static evidence laboratory with independent JavaScript model and Lean fixture checks; separate CI pending. No deployment.
+
+## Probabilistic preference formation
+
+Baseline 793211f passed CI 47599932325 including five JS tests. Added PP01–PP04 candidate finite Bayesian comparator, stochastic evaluator formation, conditional report path countermodel and exact finite-grid inference. See [research](../research/PROBABILISTIC-PREFERENCE.md) and [inference](GRID-INFERENCE.md). CI pending.

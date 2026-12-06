@@ -69,3 +69,5 @@ CO01–CO03 verified at f02001f by [CI 47598773896](https://github.com/dwijayuda
 Reproduce `lake env lean --run tests/Consolidation.lean`. PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof.
 
 Reproduce `lake env lean --run tests/PairedDynamics.lean`. The subsequent static prototype and JS cross-checks have separate CI; see [Playground instructions](../playground/README.md). No claim of general cross-language proof or browser UX validation.
+
+Baseline prototype commit 793211f passed full CI 47599932325 (including five JS tests). Probabilistic preference extension requires separate CI; reproduce with `lake env lean --run tests/ProbabilisticPreference.lean` and `FRT_PROBABILISTIC_FIXTURES` exported for Python tests.
