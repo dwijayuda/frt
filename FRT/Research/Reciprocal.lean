@@ -53,8 +53,11 @@ theorem refusal_B (a b c d : Nat) (w : PairMass) (yesA : Bool) :
 
 theorem accepted_total (a b c d : Nat) (w : PairMass) (yesA yesB : Bool) :
     (acceptedStep a b c d w yesA yesB).total = w.total*roundTotal a b c d := by
-  cases yesA <;> cases yesB <;> simp [acceptedStep, reciprocal_total,
-    PairMass.scale, PairMass.total, Nat.add_mul]
+  cases yesA <;> cases yesB
+  · simp [acceptedStep, PairMass.scale, PairMass.total, Nat.add_mul]
+  · simp [acceptedStep, PairMass.scale, PairMass.total, Nat.add_mul]
+  · simp [acceptedStep, PairMass.scale, PairMass.total, Nat.add_mul]
+  · exact reciprocal_total a b c d w
 
 def reciprocalRun (a b c d : Nat) (w : PairMass) : List (Bool × Bool) → PairMass
   | [] => w
@@ -97,7 +100,6 @@ theorem strict_disagreement_contraction (a b c d : Nat) (w : PairMass)
     simp only [roundTotal, Nat.add_mul, Nat.mul_add]
     ac_rfl
   rw [eq, Nat.mul_add]
-  have pos := Nat.mul_pos discord mixed
-  omega
+  exact Nat.lt_add_of_pos_right (Nat.mul_pos discord mixed)
 
 end FRT.Continuation.Probabilistic
