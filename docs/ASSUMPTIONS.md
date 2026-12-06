@@ -94,3 +94,5 @@ See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
 - ED02: binary outcomes, fixed cohort, well-defined regimes, consistency and no unspecified interference. Missing potential outcomes unrestricted; no exchangeability assumed.
 - ED03: shared matrix schedule and shared clipping for trajectory norm bound; Lean invariant requires explicit step and budget inequalities on common positive scale. State-dependent switches may invalidate the bound. Stability is not welfare.
 - ED04: local reaction separate from denied joint-action effect; no assertion about real-world absence of shared psychological or social changes. Authorization remains separate.
+
+- ED05: serial, authenticated, voluntary episode events; a proposal is not authorization to contact. One pair, formation grants only, no integrated permission/capacity proof. Earlier closed attempt IDs are immutable; fresh IDs cannot override existing boundaries.

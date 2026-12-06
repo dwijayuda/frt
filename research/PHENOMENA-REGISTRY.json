@@ -344,23 +344,23 @@
       "definition": "Fresh mutually accepted relationship episode after dissolution",
       "domain": "J",
       "classification": "research construct",
-      "repositoryLead": "research/LIVING-WORLD.md",
-      "nextResearch": "Preserve historical refusal and require fresh agreement.",
+      "repositoryLead": "research/RELATIONSHIP-EPISODES.md",
+      "nextResearch": "Integrate with scoped authorization and separately evolving friendship/evaluation.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "restricted candidate protocol; CI pending",
       "domains": [
         "J"
       ],
-      "coverageScope": "Candidate mapping only"
+      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector"
     },
     {
       "id": "K01",
@@ -6181,20 +6181,20 @@
         "J"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/RELATIONSHIP-EPISODES.md",
+      "nextResearch": "Integrate with scoped authorization and separately evolving friendship/evaluation.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
+      "status": "restricted candidate protocol; CI pending"
     },
     {
       "id": "J04",
@@ -6229,20 +6229,20 @@
         "J"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/RELATIONSHIP-EPISODES.md",
+      "nextResearch": "Integrate with scoped authorization and separately evolving friendship/evaluation.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
+      "status": "restricted candidate protocol; CI pending"
     },
     {
       "id": "J06",
@@ -6493,20 +6493,20 @@
         "J"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/RELATIONSHIP-EPISODES.md",
+      "nextResearch": "Integrate with scoped authorization and separately evolving friendship/evaluation.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
+      "status": "restricted candidate protocol; CI pending"
     },
     {
       "id": "J17",

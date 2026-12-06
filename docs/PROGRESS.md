@@ -148,3 +148,5 @@ All jobs passed at bd64115 (47674609796), 938 audited theorem declarations, 72 P
 The initial RM04/AM01/DA01 CI encountered unknown min lemma and unreduced lambda expressions; corrected at 4b4b00e. DA03 adds exact sparse interval feasibility and minimum error budget, with independent brute-force tests; latest CI pending.
 
 At c9e8671 all jobs passed (47675688280), 969 theorem declarations audited, 79 Python tests. ED01–ED04 add causal and switched-dynamics candidates and five focused tests; see [research note](../research/ENDOGENOUS-DYNAMICS.md). Exact-head CI pending.
+
+ED05 extends the one-episode lifecycle with a fresh-ID protocol, unilateral closure, independent grants and replay/stale-ID tests. See [research note](../research/RELATIONSHIP-EPISODES.md). Exact-head CI required.

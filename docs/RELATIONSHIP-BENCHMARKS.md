@@ -47,3 +47,4 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB40 | Positive observational contrast does not identify causal sign | restricted candidate benchmark; CI pending |
 | RB41 | Stable individual regimes produce unstable switching | restricted candidate benchmark; CI pending |
 | RB42 | Denied joint action permits autonomous local reaction | restricted candidate benchmark; CI pending |
+| RB43 | Fresh episode and stale grant rejection | restricted candidate benchmark; CI pending |

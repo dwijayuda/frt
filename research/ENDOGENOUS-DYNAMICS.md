@@ -44,3 +44,5 @@ python -m simulations.endogenous_dynamics
 python -m unittest discover -s tests -p test_endogenous_dynamics.py
 
 Five tests cover exhaustive finite count bounds, finite trace comparisons, switching and clipping, envelope comparisons under signed matrices, invalid input. Exact-head CI required; no local execution claimed. Next: nonidentical state-dependent feedback laws, endogenous multiplex exposure, regime-level causal estimands, richer empirical design and FRT Worlds integration.
+
+Continuation: [ED05 fresh relationship episodes](RELATIONSHIP-EPISODES.md).

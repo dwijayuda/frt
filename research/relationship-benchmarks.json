@@ -521,6 +521,18 @@
         false
       ],
       "empiricalValidation": false
+    },
+    {
+      "id": "RB43",
+      "name": "Renewal requires independently authorized fresh episode; stale approval does not transfer",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/RELATIONSHIP-EPISODES.md",
+      "initialConditions": {
+        "firstEpisode": 1,
+        "newEpisode": 2
+      },
+      "expected": "old grants inert; both fresh grants required",
+      "empiricalValidation": false
     }
   ]
 }

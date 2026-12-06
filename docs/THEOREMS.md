@@ -146,3 +146,5 @@ DA03: exact sparse interval feasibility is Python only; `partial_assignment_equi
 ## Endogenous dynamics candidates
 
 ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — all finite ordinary trace equivalence under endogenous exposure, separating hypothetical regime, sharp finite-cohort causal effect bounds, time-varying invariant envelope, and refusal/joint-effect separation. Exact-head CI pending. Matrix simulation and its norm bound are not Lean correspondence proofs.
+
+ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) candidate fresh-episode protocol and stale-ID history invariants. Await exact-head verification; not a proof of existing Worlds lifecycle or real-world authorization.

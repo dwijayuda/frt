@@ -102,3 +102,5 @@
 - DA03: sparse uncertain additive score feasibility via difference constraints and minimum compatible integer error budget; partial assignment equivalence candidate.
 
 - ED01–ED04: endogenous contact countermodel, sharp causal bounds, time-varying signed feedback experiments and invariant envelope, local reaction without joint permission.
+
+- ED05: distinct relationship episodes and fresh formation grants with irreversible closure per ID.
