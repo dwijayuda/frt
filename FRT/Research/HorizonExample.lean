@@ -14,7 +14,8 @@ inductive Action where
   | ask
   | left
   | right
-  deriving DecidableEq
+instance : DecidableEq Action := fun x y => by
+  cases x <;> cases y <;> first | exact isTrue rfl | exact isFalse (fun h => Action.noConfusion h)
 
 def kernel (informative : Bool) : RelationalKernel World Bool Unit Action Nat where
   required _ := [false, true]
