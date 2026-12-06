@@ -99,7 +99,10 @@ theorem strict_disagreement_contraction (a b c d : Nat) (w : PairMass)
   have eq : roundTotal a b c d = (b*d+a*c)+(a*d+b*c) := by
     simp only [roundTotal, Nat.add_mul, Nat.mul_add]
     ac_rfl
-  rw [eq, Nat.mul_add]
-  exact Nat.lt_add_of_pos_right (Nat.mul_pos discord mixed)
+  rw [eq]
+  calc
+    w.disagree * (b*d+a*c) < w.disagree * (b*d+a*c) + w.disagree * (a*d+b*c) :=
+      Nat.lt_add_of_pos_right (Nat.mul_pos discord mixed)
+    _ = w.disagree * ((b*d+a*c)+(a*d+b*c)) := (Nat.mul_add _ _ _).symm
 
 end FRT.Continuation.Probabilistic
