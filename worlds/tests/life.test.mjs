@@ -22,7 +22,7 @@ test('researcher intervention changes attributes, motives and preferences withou
  const b=lifeStep(a,{kind:'edit',actor:'sol',profile:{...p,values:'B',motive:{...p.motive,family:0}}});
  assert.equal(person(b,'sol').values,'B');assert.equal(person(b,'mira').known.sol.values,'A');
  const c=move(b,'form');assert.deepEqual(relation(c,'mira','sol').declined,['sol']);
- assert.throws(()=>move(c,'form'),/not currently/);assert.throws(()=>move(c,'reopen'),/Only/);
+ assert.throws(()=>move(c,'form'),/not currently/);assert.throws(()=>move(c,'meet'),/closed/);assert.throws(()=>move(c,'reopen'),/Only/);
  const d=move(c,'reopen','sol','mira');assert.deepEqual(relation(d,'mira','sol').declined,[]);
 });
 test('autonomous schedule is deterministic and preserves budgets and relationship constraints',()=>{
@@ -30,7 +30,7 @@ test('autonomous schedule is deterministic and preserves budgets and relationshi
  assert.deepEqual(run(),run());
 });
 test('zero preference weights and unknown profiles abstain',()=>{
- const w=move(createLife(),'meet'),p=person(w,'mira');assert.equal(localEvaluation({...p,preference:{health:0,skills:0,resources:0,communication:0}},'sol').score,null);
+ const w=move(createLife(),'meet'),p=person(w,'mira');assert.equal(localEvaluation({...p,preference:{health:0,skills:0,resources:0,communication:0,status:0}},'sol').score,null);
  assert.equal(localEvaluation(p,'ren').score,null);
 });
 

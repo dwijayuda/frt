@@ -1,9 +1,9 @@
 /** LW01–LW04: finite illustrative relationship-life model; not a calibrated human model. */
 export const ids = ['mira','sol','ren','ika','jo'] as const;
 export type Id = typeof ids[number];
-export const axes = ['health','skills','resources','communication'] as const;
+export const axes = ['health','skills','resources','communication','status'] as const;
 export type Axis = typeof axes[number];
-export const motives = ['affection','family','spirituality','security','growth','autonomy'] as const;
+export const motives = ['affection','family','spirituality','security','growth','autonomy','material','status'] as const;
 export type Motive = typeof motives[number];
 export type Vector<K extends string> = Record<K,number>;
 export type Profile = {quality:Vector<Axis>; preference:Vector<Axis>; motive:Vector<Motive>; values:'A'|'B'; sameValues:boolean};
@@ -14,9 +14,9 @@ export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'r
 const vector = <K extends string>(keys:readonly K[], values:number[]) => Object.fromEntries(keys.map((k,i)=>[k,values[i]])) as Vector<K>;
 const clone = <T>(v:T):T => structuredClone(v);
 const cap = (x:number) => Math.min(10,Math.max(0,x));
-const levels = [[6,8,5,7],[7,5,8,7],[5,9,4,6],[8,6,6,8],[6,7,7,5]];
-const weights = [[1,2,1,3],[2,1,3,1],[1,3,1,2],[2,1,1,3],[1,1,3,2]];
-const motivations = [[8,6,4,5,8,5],[7,9,8,8,4,4],[5,3,3,4,10,8],[9,7,6,6,6,4],[4,5,2,9,5,9]];
+const levels = [[6,8,5,7,5],[7,5,8,7,6],[5,9,4,6,4],[8,6,6,8,7],[6,7,7,5,8]];
+const weights = [[1,2,1,3,1],[2,1,3,1,1],[1,3,1,2,0],[2,1,1,3,1],[1,1,3,2,3]];
+const motivations = [[8,6,4,5,8,5,4,3],[7,9,8,8,4,4,7,5],[5,3,3,4,10,8,3,4],[9,7,6,6,6,4,5,5],[4,5,2,9,5,9,9,10]];
 function record(n=0):Record<Id,number>{return Object.fromEntries(ids.map(id=>[id,n])) as Record<Id,number>}
 export function createLife():World{
   const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,known:{}}));
@@ -80,9 +80,10 @@ export function lifeStep(previous:World,move:Move):World{
     r.declined=r.declined.filter(id=>id!==p.id);log(w,p.id+' voluntarily reopens formation offers with '+q.id+'.');return w;
   }
   if(move.kind==='meet'){
+    if(r.declined.length)throw Error('This connection is closed until the declining participant reopens offers');
     if(!p.seeking&&r.phase==='pre')throw Error('The initiating agent is not seeking');
     pay(p,1,1);
-    if((r.phase==='pre'&&!q.seeking)||!affordable(q,1,1)||r.declined.length){
+    if((r.phase==='pre'&&!q.seeking)||!affordable(q,1,1)){
       log(w,q.id+' passes on the meeting; no joint interaction.');return w;
     }
     pay(q,1,1);r.meetings++;
@@ -128,8 +129,8 @@ export function autonomous(w:World):World{
   if(p.seeking&&!active(w,p.id)&&known.length&&affordable(p,1,1)&&Math.max(p.motive.affection,p.motive.family,p.motive.spirituality)>p.motive.autonomy)return lifeStep(next,{kind:'form',actor:p.id,target:known[0].id});
   const unobserved=candidates.find(q=>!p.known[q.id]&&q.seeking);
   if(p.seeking&&!active(w,p.id)&&unobserved&&affordable(p,1,1))return lifeStep(next,{kind:'meet',actor:p.id,target:unobserved.id});
-  if(p.motive.security>=p.motive.growth&&affordable(p,2,2))return lifeStep(next,{kind:'work',actor:p.id});
-  const weakest=[...axes].sort((a,b)=>p.quality[a]-p.quality[b])[0];
+  if(Math.max(p.motive.security,p.motive.material)>=p.motive.growth&&affordable(p,2,2))return lifeStep(next,{kind:'work',actor:p.id});
+  const weakest=p.motive.status>p.motive.growth&&p.quality.status<10?'status':[...axes].sort((a,b)=>p.quality[a]-p.quality[b])[0];
   if(p.quality[weakest]<10&&affordable(p,2,2,1))return lifeStep(next,{kind:'develop',actor:p.id,axis:weakest});
   return lifeStep(next,{kind:'rest',actor:p.id});
 }
