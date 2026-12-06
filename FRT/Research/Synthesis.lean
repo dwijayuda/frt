@@ -128,7 +128,7 @@ theorem canSynthesize_iff_uniform
     cases h : K.synthesizeCell observer worlds actions goal (K.observe observer s.world) with
     | none => simp [h] at check
     | some a =>
-      exact ⟨a, h, (K.synthesizeCell_sound observer worlds actions goal _ a h).2 s hs rfl⟩
+      exact ⟨a, rfl, (K.synthesizeCell_sound observer worlds actions goal _ a h).2 s hs rfl⟩
   · intro uniform
     have cells := (K.uniform_iff_cellwise observer (fun s => s ∈ worlds)
       (fun x => goal x = true)).mp uniform
