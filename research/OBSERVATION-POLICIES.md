@@ -10,7 +10,7 @@ This continuation combines finite relational viability with observation cells. T
 
 Source check: indexed abstracts and publication records consulted 2026-12-06; no exhaustive novelty search.
 
-## Candidate declarations
+## Verified declarations
 
 | ID | Statement | Scope |
 |---|---|---|
@@ -23,4 +23,4 @@ The binary task fixture has two possible initial states. Each admits a successfu
 
 ## Reproduction
 
-Run lake build, lake env lean tests/Audit.lean, lake env lean --run tests/Policy.lean. Candidate results require successful CI. No human data or behavioral claims.
+Run lake build, lake env lean tests/Audit.lean, lake env lean --run tests/Policy.lean. UP01–UP04 verified at 21a8cf2 by CI 47595229844: 56 Lake jobs, 434 audited theorem declarations, 13 Python tests, both archived grids and the unified and policy Lean examples. No human data or behavioral claims.

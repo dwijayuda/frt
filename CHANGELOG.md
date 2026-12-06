@@ -27,4 +27,5 @@
 - Completed M0–M5 with nested finite model checking, the reporting-shift countermodel, archived multi-round recovery and design sensitivity, a documented data-eligibility screen, a preregistration-ready plan and the completed M5 manuscript.
 - Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.
 
-- Observation-contingent plan candidates added: one-step cellwise characterization, finite history-based viability and future revocation impossibility; pending CI.
+- Observation-contingent plans verified: one-step cellwise characterization, finite history-based viability and future revocation impossibility (21a8cf2, CI 47595229844).
+- Added constructive finite one-step policy synthesis with candidate correctness and complete-enumeration equivalence; CI pending.

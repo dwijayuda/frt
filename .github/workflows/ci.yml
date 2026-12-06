@@ -44,3 +44,5 @@ jobs:
         run: lake env lean --run tests/Unified.lean
       - name: Verify observation-contingent plans
         run: lake env lean --run tests/Policy.lean
+      - name: Verify constructive finite policy synthesis
+        run: lake env lean --run tests/Synthesis.lean

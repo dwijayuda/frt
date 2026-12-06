@@ -66,3 +66,5 @@ run_cmd do
 #print axioms FRT.Continuation.RelationalKernel.uniform_iff_cellwise
 #print axioms FRT.Continuation.RelationalKernel.robust_policy_one_iff_uniform
 #print axioms FRT.Continuation.RelationalKernel.no_unconditional_future_permission
+
+#print axioms FRT.Continuation.RelationalKernel.canSynthesize_iff_uniform

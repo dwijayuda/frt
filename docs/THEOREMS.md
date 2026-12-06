@@ -48,4 +48,9 @@ See [UD01–UD06](../research/UNIFIED-DYNAMICS.md). Verified at commit 6af7fae b
 
 ## Observation-contingent policies
 
-See [UP01–UP04](../research/OBSERVATION-POLICIES.md). CI pending for this extension at initial submission.
+See [UP01–UP04](../research/OBSERVATION-POLICIES.md). UP01–UP04 verified at 21a8cf2 by CI 47595229844: 56 Lake jobs, 434 audited theorem declarations, 13 Python tests, both archived grids and the unified and policy Lean examples.
+
+
+## Constructive finite policy synthesis
+
+See [US01–US03](../research/FINITE-POLICY-SYNTHESIS.md). CI pending at initial submission.
