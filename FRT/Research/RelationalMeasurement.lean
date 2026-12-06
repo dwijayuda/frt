@@ -41,7 +41,7 @@ theorem interval_right_count_iff (n al au jl ju b : Nat)
 
 /-- Bounded integer positive and negative evaluations are not willingness,
 consent, clinical constructs or calibrated human measurements. -/
-def overlap (p q : Int) : Int := min p q
+def overlap (p q : Int) : Int := if q ≤ p then q else p
 
 /-- Exact fiber of the net score, expressed using a nonnegative
 net magnitude. The negative orientation is obtained by swapping axes. -/
@@ -51,12 +51,12 @@ theorem overlap_count_iff (m d k : Int) (hd : 0 ≤ d) :
   constructor
   · rintro ⟨p, q, hp, hpm, hq, hqm, hn, hk⟩
     have hqp : q ≤ p := by omega
-    have eq : overlap p q = q := min_eq_right hqp
+    have eq : overlap p q = q := by simp [overlap, hqp]
     omega
   · rintro ⟨hk, hm⟩
     refine ⟨k + d, k, by omega, hm, hk, by omega, by omega, ?_⟩
-    unfold overlap
-    exact min_eq_right (by omega)
+    have h : k ≤ k + d := by omega
+    simp [overlap, h]
 
 /-- A separately calibrated sum and difference identify the two dimensions.
 Parity and scale feasibility are separate existence conditions. -/
@@ -85,6 +85,7 @@ theorem additive_iff_rectangles {A B : Type} (y : A → B → Int)
     refine ⟨fun a => y a b0, fun b => y a0 b - y a0 b0, ?_⟩
     intro a b
     have rect := h a a0 b b0
+    change y a b = y a b0 + (y a0 b - y a0 b0)
     omega
 
 /-- Unrestricted relationship effects have a gauge ambiguity even with
