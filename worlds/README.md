@@ -1,0 +1,18 @@
+# FRT Worlds
+
+A local, playable simulation of what fictional agents can observe, infer, and change. Open the signal station first or choose the multi-agent workshop in Sandbox. The Research Lab keeps a link to the eleven earlier static evidence experiments.
+
+## Run locally
+
+Node 22.18 or newer. From this directory:
+
+```sh
+npm ci
+npm run dev
+```
+
+For a production preview use `npm run build` followed by `npm run preview`. The `dist/` directory can be served at any static base path. Its bundled `evidence/` path must stay adjacent to the app. The font license notices, Apache 2.0 license, and CC BY 4.0 license are included.
+
+To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm run test:e2e`. Set `FRT_BROWSER_NAME=firefox` for Firefox or `FRT_BROWSER_BIN` for an installed Chromium executable.
+
+[Scenario registry](../docs/FRT-WORLDS-SCENARIOS.md) · [Design](../docs/FRT-WORLDS-DESIGN.md) · [Verification](../docs/FRT-WORLDS-VERIFICATION.md)
