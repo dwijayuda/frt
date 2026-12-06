@@ -88,3 +88,23 @@
 - Playable Journey, Living World, Sandbox, Parallel Worlds, Research Lab and Theory.
 - Living World includes LW01–LW13: costed development, motives, reciprocal formation, directed states, voluntary maintenance/repair, unilateral exit, counterfactual histories, decision policy comparison, social opportunities and replay records.
 - Preserved formal research and static evidence laboratory. See docs/FRT-WORLDS-ACCEPTANCE.md for scope and verification gates.
+
+## V0.4 candidate increment
+
+- Add a seed phenomena registry and restricted exposure/formation identification benchmark, with exact rational bounds, tests and candidate Lean proofs.
+
+- RM02–RM03: reciprocal willingness bounds, exact opportunity/preference sorting witnesses, and candidate Lean results.
+
+- RM02b: censored joint-willingness sensitivity bounds and exhaustive tests.
+
+- V0.4 assumption audit: uncertain willingness intervals, bidimensional evaluation fibers, additive rectangle diagnostics, gauge nonidentifiability, sparse observation graph checks and partial matching with abstention.
+
+- DA03: sparse uncertain additive score feasibility via difference constraints and minimum compatible integer error budget; partial assignment equivalence candidate.
+
+- ED01–ED04: endogenous contact countermodel, sharp causal bounds, time-varying signed feedback experiments and invariant envelope, local reaction without joint permission.
+
+- ED05: distinct relationship episodes and fresh formation grants with irreversible closure per ID.
+
+- EN01–EN02: exact reinforcement distributions and adaptive visibility/response nonidentification witnesses.
+
+- EN03: dynamic structural opportunity invariant and exact bridge experiment with mutual approvals and deletion.

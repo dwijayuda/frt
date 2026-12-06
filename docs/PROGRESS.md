@@ -132,3 +132,25 @@ LW01–LW13 and the seven original model types are documented in the [acceptance
 Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.
 
 Social World: contextual introduction, independent NPC contact, separate ordinary-contact state, selectable counterpart, original illustrated paper-theatre scene. See [design and assumptions](FRT-WORLDS-SOCIAL.md). Exact-head CI required; no empirical calibration or learner study.
+
+## V0.4 first phenomenon increment
+
+See [ontology seed](../research/PHENOMENA-ONTOLOGY.md) and [market identification](../research/RELATIONSHIP-MARKETS.md). Three isolated Python tests passed; candidate Lean results await exact-head CI. Autonomous town PR #3 remains separate. No empirical or full release claim.
+
+Ontology intake expanded to 332 unique entries across twelve domains and 29 benchmark identifiers. Only sixteen entries have initial mappings; others are explicitly unaudited. RM01 is the new tested restricted executable benchmark. Initial Lean CI detected decidability elaboration errors; commit a360604 unfolds the relevant predicates, with verification pending.
+
+RM01 and expanded registry passed all CI jobs at 171be0c (47673835373). RM02–RM03 add candidate Lean sharp bounds and feasible-edge equivalence, four locally passing Python tests, and new benchmark mappings. Exact-head verification pending.
+
+RM02b adds sharp bounds for observed formations with a bounded number of missed jointly willing exposures. Five focused local tests pass. The first RM02–RM03 CI failed because omega did not reduce constructor projections; fixed in 03525b2 without changing statements. Full latest-head CI required.
+
+All jobs passed at bd64115 (47674609796), 938 audited theorem declarations, 72 Python tests. Assumption audit adds RM04, AM01, DA01–DA02 candidate formal results and partial matching with abstention; see [audit](../research/ASSUMPTION-AUDIT-V04.md). New exact-head CI required.
+
+The initial RM04/AM01/DA01 CI encountered unknown min lemma and unreduced lambda expressions; corrected at 4b4b00e. DA03 adds exact sparse interval feasibility and minimum error budget, with independent brute-force tests; latest CI pending.
+
+At c9e8671 all jobs passed (47675688280), 969 theorem declarations audited, 79 Python tests. ED01–ED04 add causal and switched-dynamics candidates and five focused tests; see [research note](../research/ENDOGENOUS-DYNAMICS.md). Exact-head CI pending.
+
+ED05 extends the one-episode lifecycle with a fresh-ID protocol, unilateral closure, independent grants and replay/stale-ID tests. See [research note](../research/RELATIONSHIP-EPISODES.md). Exact-head CI required.
+
+ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumulative visibility and opposite-response adaptive observation-law witnesses; latest verification pending. See [popularity dynamics](../research/POPULARITY-DYNAMICS.md).
+
+EN03 adds arbitrary time-varying network partition invariance and a bridge experiment with independently supplied approvals, removal and blocked opportunities. See [network opportunity](../research/NETWORK-OPPORTUNITY.md). Corrected EN01 two-sided tail count at ebc6edf; latest CI pending.

@@ -96,3 +96,7 @@ npm run dev
 ```
 
 Choose Living World to explore five autonomous fictional agents through pre-, in- and post-relationship phases, costed self-development, motivations, directed experiences, conflict and repair, alternative histories, rotating meeting opportunities and reproducible policy experiments. See [Living World research](research/LIVING-WORLD.md) and [initial release acceptance](docs/FRT-WORLDS-ACCEPTANCE.md). All relationship-life coefficients are synthetic; this is not a validated human predictor. For static distribution run `npm run build` and serve `worlds/dist/` with its bundled evidence directory.
+
+## V0.4 candidate research
+
+See the [phenomena ontology seed](research/PHENOMENA-ONTOLOGY.md) and [market identification note](research/RELATIONSHIP-MARKETS.md) for restricted exposure bounds and a candidate Lean counterexample. Empirical validation and full ontology coverage remain open.

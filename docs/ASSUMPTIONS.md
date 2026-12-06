@@ -78,3 +78,26 @@ CI01 uses stipulated Boolean factors and deterministic channel outputs under com
 CI04 visibility is an explicit audience projection and labels are supplied annotations. CI05 source identity is independently given and the roster is unique. Distinct origins are only independent when this is separately justified for the task; an unknown or conflicting lineage cannot be replaced by an invented one. CI06 is a sequential synthetic scheduler with explicit execution-time snapshots, scoped bilateral authorization and one credit consumed per participant. CI07 is relative to a supplied candidate model family.
 
 AH01 uses the Controlled common initial/step totals and closure under every action/report letter. AH02 uses finite time-homogeneous normalized rational kernels and a common alphabet. AH03 uses fully specified models, common deterministic public-history policies, all actions available, fixed horizon, and equal priors only for the Bayes error interpretation. No empirical calibration or private information assumed.
+
+## V0.4 measurement audit
+
+- RM04: known common exposure count, simultaneous marginal/joint count intervals; no stochastic independence. Bounds are structural not confidence intervals.
+- AM01: bounded integer positive/negative coordinates with a common scale; overlap is coactivation, not clinical ambivalence; net and sum are separate assumed measurement anchors.
+- DA01: exact additivity on full rectangular design; bounded error provides sufficient exclusion only. Sparse cycle checks are implemented separately.
+- DA02: unrestricted relationship term admits component shifts; identification needs restrictions. Partial matchings assume unit capacity and declared edge eligibility, but permit abstention and unequal sizes. Equality of feasible sets does not imply equal outcomes under different allocation laws.
+
+See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
+
+## Endogenous dynamics
+
+- ED01: ordinary exposure equals latent readiness; counterfactual changes exposure only. Perfect confounding is a constructed witness, not a universal claim.
+- ED02: binary outcomes, fixed cohort, well-defined regimes, consistency and no unspecified interference. Missing potential outcomes unrestricted; no exchangeability assumed.
+- ED03: shared matrix schedule and shared clipping for trajectory norm bound; Lean invariant requires explicit step and budget inequalities on common positive scale. State-dependent switches may invalidate the bound. Stability is not welfare.
+- ED04: local reaction separate from denied joint-action effect; no assertion about real-world absence of shared psychological or social changes. Authorization remains separate.
+
+- ED05: serial, authenticated, voluntary episode events; a proposal is not authorization to contact. One pair, formation grants only, no integrated permission/capacity proof. Earlier closed attempt IDs are immutable; fresh IDs cannot override existing boundaries.
+
+- EN01: one impression, equal stationary conditional response probabilities, visibility depends on cumulative positive counts plus positive seeds. No real-world human law or universal ranking.
+- EN02: two targets plus no impression; common observed state update, fixed response rates, hidden adaptive impression weights, truthful positive response observations. No consent inference, no hidden private history, no general causal identification.
+
+- EN03: fixed partition, within-partition initial ties and contextual opportunities, new ties only from external opportunity or existing two-step paths and both approvals. Arbitrary deletion. No guarantee of actual formation, no inference of preferences or consent, no cross-group ties absent a cross-group opportunity in this model.

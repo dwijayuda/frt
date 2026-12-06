@@ -1,0 +1,48 @@
+# ED01–ED04: endogenous contact, causal bounds and time-varying dynamics
+
+Baseline c9e8671, exact-head CI 47675688280 passed. This increment is a restricted research continuation, not a calibrated relationship simulator. No participant data.
+
+## Literature and audit
+
+Targeted search 2026-12-06: dynamic social relations longitudinal dyadic data, emotion inertia coordination responsiveness, VSA stress, homophily contagion confounding, nonparametric treatment effect bounds, cross-lagged panel within-person variation, incremental input-to-state stability. Abstracts and HTML summaries accessed, not systematic full-text review.
+
+- Shalizi & Thomas (2011), https://pmc.ncbi.nlm.nih.gov/articles/PMC3328971/ — latent homophily and influence can be confounded in observational social networks. ED01 is a deliberately simple SCM witness, not a replacement for their result.
+- Dynamic SRM, https://pmc.ncbi.nlm.nih.gov/articles/PMC11090398/ — time-varying actor, partner and relationship terms. Model and measurement restrictions matter.
+- Emotion dynamics and responsiveness, https://pubmed.ncbi.nlm.nih.gov/30628817/ — inertia and response to relational events; repeated emotion measures, not universal coefficients.
+- Extended VSA, https://doi.org/10.1073/pnas.2101402118 — pooled 10 longitudinal studies of 1,104 married couples; stress, enduring qualities and behavior interact. Not justification for treating stress as exogenous in all settings.
+- Hamaker et al. (2015), https://pubmed.ncbi.nlm.nih.gov/25822208/ and relationship-specific overview https://doi.org/10.1111/jomf.12999 — distinguish stable between-person differences from within-person dynamics; lagged prediction is not automatically causal.
+- Nonparametric bounds and sensitivity analysis, https://pmc.ncbi.nlm.nih.gov/articles/PMC4317325/ — ED02 specializes established Manski worst-case bounds to binary finite cohorts.
+- Incremental input-to-state stability, https://doi.org/10.1016/j.automatica.2025.112406 — ED03 uses elementary norm bounds and invariant envelopes, not a novel control theory result.
+
+Existing FRT already models arbitrary histories, counterfactuals, stochastic reciprocal copying and fixed-point counterexamples. Avoid repeating these as novelty. Corrective targets are endogenous contact, no exchangeability assumption, time-varying signed feedback, disturbance and local reaction to refusal distinct from joint permission.
+
+## ED01 — endogenous contact observational equivalence
+
+Let U_t be readiness, ordinary voluntary exposure A_t=U_t. Influence model Y_t=A_t; selection model Y_t=U_t. For every finite readiness sequence, including correlated/history-dependent sequences, observed (A,Y) traces coincide. Under hypothetical A=false,U=true, predictions differ. This is perfect confounding/lack of overlap by construction; does not establish nonidentification under all designs. A hypothetical intervention does not authorize forcing contact; voluntary opportunities or consented observations require their own causal design.
+
+## ED02 — sharp finite-cohort causal bounds
+
+For a well-defined binary exposure and binary outcome with consistency, assume a fixed cohort and no unspecified interference/treatment versions. Potential outcomes may depend on latent readiness; no ignorability, randomization, monotone effects or positivity assumed. Observed cell counts n00,n01,n10,n11 encode exposure then outcome. Missing potential outcomes can create benefit in cells 00/11 and harm in 01/10. Every integer effect count d in [-(n01+n10), n00+n11] is attainable by allocating missing outcomes within those cells; divide by positive cohort size for average effect. Lean formalizes the sharp count characterization, not a causal identification claim without consistency.
+
+Example observed counts (40,10,10,40) imply exposed outcome rate 80%, unexposed 20%, observed contrast +60 pp, but causal average effect can range from -20 to +80 pp. Same data permit negative, zero, positive effects. For longitudinal relational systems, define complete intervention regimes and affected units explicitly; the simple bounds do not solve interference, informative dropout, dynamic confounding, or feedback. Future work: regime-level outcomes, sensitivity and voluntary designs.
+
+## ED03 — time-varying feedback, disturbance and switching
+
+Use signed two-dimensional deviations x(t+1)=M(t)x(t)+u(t), optional shared symmetric clipping, where matrices and shocks can change every round. Coordinates are abstract deviations, not calibrated feelings. For two trajectories with the same matrix schedule and common clipping, infinity-norm distance satisfies d(t+1)<=||M(t)||_infty*d(t)+||u(t)-v(t)||_infty. The Python algorithm uses exact rational arithmetic. It is not valid if the state changes the matrix schedule differently, unless an appropriate joint Lipschitz bound is justified.
+
+The Lean robust_envelope theorem generalizes a fixed gain to arbitrary time-indexed integer gain and shock bounds, using a positive common scale. Given initial d(0)<=B and g(t)B+s(t)<=scale*B, and verified step inequality scale*d(t+1)<=g(t)*d(t)+s(t), all distances stay within B. It proves conditional invariance, not that human dynamics satisfy the premise, nor matrix/Python correspondence. Common bounds may fail even when each separate regime is stable.
+
+Switching example A=[[0,2],[0,0]], B=[[0,0],[2,0]]; each applied twice sends any state to zero. Alternating A,B from (0,1) produces (2,0),(0,4),(8,0),(0,16),(32,0),(0,64). With shared clipping at 10, reaches alternating (10,0),(0,10). Individual regime stability is insufficient for switched stability. No claim that emotional escalation follows these coefficients. Stability is not safety, satisfaction or welfare.
+
+## ED04 — local reaction without joint permission
+
+Prior task-specific refusal models deliberately stutter the task state. Real refusal may change private beliefs, feelings or goals. Separate local reaction from execution of the proposed joint transition. Lean refusalStep keeps the joint-action component invariant on denial, while allowing arbitrary local state updates; a Boolean witness changes a local bit. This abstract product is not a replacement for scoped authorization, and does not grant permission, imply an actual emotional reaction, or assert that all shared real-world states remain unchanged after refusal. Future integration must distinguish public refusal event, autonomous reaction, and joint-action effect in the existing kernel.
+
+## Reproduction
+
+python -m simulations.endogenous_dynamics
+python -m unittest discover -s tests -p test_endogenous_dynamics.py
+
+Five tests cover exhaustive finite count bounds, finite trace comparisons, switching and clipping, envelope comparisons under signed matrices, invalid input. Exact-head CI required; no local execution claimed. Next: nonidentical state-dependent feedback laws, endogenous multiplex exposure, regime-level causal estimands, richer empirical design and FRT Worlds integration.
+
+Continuation: [ED05 fresh relationship episodes](RELATIONSHIP-EPISODES.md).

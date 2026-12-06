@@ -1,0 +1,618 @@
+{
+  "version": 1,
+  "benchmarks": [
+    {
+      "id": "RB01",
+      "name": "Two people secretly love each other",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB02",
+      "name": "Friendship develops into romantic attraction",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB03",
+      "name": "Two compatible agents never meet",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB04",
+      "name": "Self-development does not improve a particular romantic opportunity",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB05",
+      "name": "Two equally popular agents receive different interpersonal responses",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB06",
+      "name": "Aspirational pursuit differs from realized pairing",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB07",
+      "name": "Popularity emerges through social influence",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB08",
+      "name": "The same message produces different interpretations",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB09",
+      "name": "Attraction and compatibility diverge",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB10",
+      "name": "Someone loves a partner but wants to leave",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB11",
+      "name": "Someone remains despite dissatisfaction",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB12",
+      "name": "Someone leaves a satisfying relationship because of external circumstances",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB13",
+      "name": "Two people grow closer during hardship",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB14",
+      "name": "Individual success coincides with relational deterioration",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB15",
+      "name": "Reciprocal insecurity produces an emotional feedback loop",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB16",
+      "name": "A relationship cycles through separation and reconciliation",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB17",
+      "name": "Breakup produces relief for one agent and grief for another",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB18",
+      "name": "An agent chooses singlehood despite available alternatives",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB19",
+      "name": "Family opposition changes relationship decisions",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB20",
+      "name": "Online visibility changes matching outcomes",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB21",
+      "name": "A stable relationship has poor welfare outcomes",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB22",
+      "name": "Former partners develop friendship",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB23",
+      "name": "Previous relationships change subsequent preferences",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB24",
+      "name": "Identical behavior emerges from different underlying motives",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB25",
+      "name": "Population composition changes educational hypergamy",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB26",
+      "name": "Different encounter networks produce different pairing patterns",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB27",
+      "name": "Two observationally identical relationships respond differently to an intervention",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB28",
+      "name": "A person changes their relationship goals over time",
+      "status": "intake; verify existing coverage",
+      "reference": null,
+      "initialConditions": null,
+      "expectedContrast": null,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB29",
+      "name": "Identical formation counts conceal opposite conditional formation contrasts",
+      "status": "restricted executable benchmark",
+      "reference": "research/RELATIONSHIP-MARKETS.md",
+      "initialConditions": {
+        "N": 100,
+        "U": 12,
+        "D": 8,
+        "upwardExposure": [
+          30,
+          60,
+          80
+        ]
+      },
+      "expectedContrast": [
+        "2/7",
+        "0",
+        "-1/4"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB30",
+      "name": "Same joint willingness counts conceal opposite recipient willingness contrasts",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "up": [
+          50,
+          30,
+          12
+        ],
+        "down": [
+          50,
+          20,
+          8
+        ]
+      },
+      "expectedContrast": [
+        "-13/25",
+        "12/25"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB31",
+      "name": "Opportunity and willingness restrictions produce identical perfect-matching distributions",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "types": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "expectedSameTypeShare": [
+        "1/2",
+        "1",
+        "1"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB32",
+      "name": "Observed formations undercount jointly willing exposures",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "N": 50,
+        "A": 30,
+        "F": 12,
+        "K": [
+          0,
+          5,
+          18
+        ]
+      },
+      "expectedRightBounds": [
+        [
+          12,
+          32
+        ],
+        [
+          12,
+          37
+        ],
+        [
+          12,
+          50
+        ]
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB33",
+      "name": "Uncertain willingness counts widen identified sets",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "n": 50,
+        "left": [
+          25,
+          35
+        ],
+        "joint": [
+          10,
+          14
+        ]
+      },
+      "expected": [
+        10,
+        39
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB34",
+      "name": "Indifference and simultaneous strong evaluations have identical net scores",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "scale": 10,
+        "net": 0
+      },
+      "expected": [
+        0,
+        10
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB35",
+      "name": "Relationship-specific score contrasts exclude pure additive model",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "scores": [
+          [
+            8,
+            2
+          ],
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "expected": 12,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB36",
+      "name": "Sparse six-cycle contradicts additivity without observed rectangle",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "cycle": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "expected": false,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB37",
+      "name": "Opportunity and willingness restrictions preserve partial matching set",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "left": 3,
+        "right": 2
+      },
+      "expected": true,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB38",
+      "name": "Incomplete observation graph can reject additive evaluation even with bounded errors",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "cycle": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ]
+      },
+      "expectedMinimumError": 2,
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB39",
+      "name": "Endogenous exposure hides influence versus common cause",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "readiness": [
+          true,
+          false,
+          true
+        ]
+      },
+      "expected": "identical ordinary traces, different hypothetical outcome",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB40",
+      "name": "Positive observational contrast does not identify causal sign",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "counts": [
+          40,
+          10,
+          10,
+          40
+        ]
+      },
+      "expected": [
+        "-1/5",
+        "4/5"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB41",
+      "name": "Stable individual regimes produce unstable switching",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "initial": [
+          0,
+          1
+        ],
+        "rounds": 6
+      },
+      "expected": [
+        0,
+        64
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB42",
+      "name": "Denied joint action permits autonomous local reaction",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "local": false,
+        "joint": false,
+        "allowed": false
+      },
+      "expected": [
+        true,
+        false
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB43",
+      "name": "Renewal requires independently authorized fresh episode; stale approval does not transfer",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/RELATIONSHIP-EPISODES.md",
+      "initialConditions": {
+        "firstEpisode": 1,
+        "newEpisode": 2
+      },
+      "expected": "old grants inert; both fresh grants required",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB44",
+      "name": "Equal response propensity produces unequal attention under cumulative visibility",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/POPULARITY-DYNAMICS.md",
+      "initialConditions": {
+        "rounds": 20,
+        "seed": [
+          1,
+          1
+        ],
+        "response": 1
+      },
+      "expectedDominance": [
+        "12392/1048576",
+        "10/21"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB45",
+      "name": "Opposite response ranks yield identical adaptive positive-response histories",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/POPULARITY-DYNAMICS.md",
+      "initialConditions": {
+        "visibility": [
+          3,
+          1
+        ],
+        "responsesX": [
+          2,
+          1
+        ],
+        "responsesY": [
+          1,
+          2
+        ]
+      },
+      "expected": "identical ordinary laws at every finite horizon",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB46",
+      "name": "Closure alone cannot bridge disconnected social groups; shared focus enables new opportunities",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/NETWORK-OPPORTUNITY.md",
+      "initialConditions": {
+        "groups": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        "bridge": [
+          2,
+          3
+        ]
+      },
+      "expectedCrossGroupTies": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          5,
+          9
+        ]
+      ],
+      "empiricalValidation": false
+    }
+  ]
+}

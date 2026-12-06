@@ -61,3 +61,17 @@ import FRT.Research.CompatibleClaims
 import FRT.Stochastic.AllHorizon
 
 import FRT.Research.LivingWorld
+
+import FRT.Research.MarketIdentification
+
+import FRT.Research.ReciprocalSelection
+
+import FRT.Research.RelationalMeasurement
+
+import FRT.Research.EndogenousDynamics
+
+import FRT.Research.RelationshipEpisodes
+
+import FRT.Research.PopularityDynamics
+
+import FRT.Research.NetworkOpportunity
