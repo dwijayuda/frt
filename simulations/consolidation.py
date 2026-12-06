@@ -53,3 +53,38 @@ def fixture():
                       decision(0, [("ask", 1)], 1), decision(0, [("ask", 2)], 1),
                       decision(0, [("ask", 2), ("right", 2)], 0)],
     }
+
+
+def paired_counts(n, p, q):
+    return {p + q - 2*k for k in range(max(0,p+q-n),min(p,q)+1)}
+
+
+def enumerate_pairs(n, p, q):
+    """Independent enumeration of four joint cell counts."""
+    return {fn+fp for tp in range(n+1) for fn in range(n-tp+1)
+            for fp in range(n-tp-fn+1)
+            if tp+fn == p and tp+fp == q}
+
+
+def dynamics_fixture():
+    signals = [False, True, True, False]
+    def trajectory(transform):
+        d, belief = False, True
+        chosen, anchor = [], []
+        for signal in signals:
+            if transform:
+                d = signal
+            else:
+                belief = signal == d
+            chosen.append(d if belief else not d)
+            anchor.append(d)
+        return chosen, anchor
+    learning, anchor_l = trajectory(False)
+    changing, anchor_c = trajectory(True)
+    return {
+        "choices_learning": learning,
+        "choices_transforming": changing,
+        "anchor_learning": anchor_l,
+        "anchor_transforming": anchor_c,
+        "calibration": [abs((s*30+f*70)-(s*70+f*30)) for s,f in ((9,1),(6,4),(5,5))],
+    }

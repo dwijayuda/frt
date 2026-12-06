@@ -88,3 +88,7 @@ run_cmd do
 #print axioms FRT.Paired.minimum_change_attainable
 #print axioms FRT.Continuation.mechanisms_choice_equivalent
 #print axioms FRT.Continuation.local_conflict_A
+
+#print axioms FRT.BinaryMeasurement.exact_report_distance
+#print axioms FRT.BinaryMeasurement.ambiguity_with_drift
+#print axioms FRT.BinaryMeasurement.contrast_with_drift

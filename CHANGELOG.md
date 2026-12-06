@@ -41,3 +41,4 @@
 - Verified consolidation: joint missing/report error bounds, belief/evaluator countermodels, and checked history interface (f02001f, CI 47598773896).
 
 - Candidate paired-change exact identification, controlled rival evaluator dynamics and decentralized choice models; CI pending.
+- Candidate exact calibration gain and drift-sensitive ambiguity bounds; additional independent paired-table and calibration tests.

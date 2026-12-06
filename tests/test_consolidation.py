@@ -3,7 +3,8 @@ import json
 import os
 import unittest
 
-from simulations.consolidation import enumerate_latent, fixture, latent_interval, strict_choice
+from simulations.consolidation import (enumerate_latent, fixture, latent_interval, strict_choice,
+    paired_counts, enumerate_pairs, dynamics_fixture)
 
 
 class ConsolidationTests(unittest.TestCase):
@@ -34,3 +35,30 @@ class ConsolidationTests(unittest.TestCase):
         if "FRT_CONSOLIDATION_FIXTURES" not in os.environ:
             self.skipTest("Lean fixture not provided")
         self.assertEqual(fixture(), json.loads(os.environ["FRT_CONSOLIDATION_FIXTURES"]))
+
+
+    def test_paired_change_bounds(self):
+        for n in range(13):
+            for p,q in itertools.product(range(n+1), repeat=2):
+                actual = enumerate_pairs(n,p,q)
+                self.assertEqual(actual, paired_counts(n,p,q))
+                self.assertEqual(min(actual),abs(p-q))
+                self.assertEqual(max(actual),min(p+q,2*n-p-q))
+
+    def test_marginal_interval_minimum(self):
+        for n in range(7):
+            intervals = [(l,u) for l in range(n+1) for u in range(l,n+1)]
+            for (l0,u0),(l1,u1) in itertools.product(intervals,repeat=2):
+                actual = min(min(paired_counts(n,p,q))
+                             for p in range(l0,u0+1) for q in range(l1,u1+1))
+                self.assertEqual(actual,max(0,l0-u1,l1-u0))
+
+    def test_calibrated_distance(self):
+        for n in range(11):
+            for s,f,p,q in itertools.product(range(11),range(11),range(n+1),range(n+1)):
+                self.assertEqual(abs(s*p+f*(n-p)-s*q-f*(n-q)),abs(s-f)*abs(p-q))
+
+    def test_lean_dynamics_fixture(self):
+        if "FRT_PAIRED_FIXTURES" not in os.environ:
+            self.skipTest("Lean fixture not provided")
+        self.assertEqual(dynamics_fixture(), json.loads(os.environ["FRT_PAIRED_FIXTURES"]))

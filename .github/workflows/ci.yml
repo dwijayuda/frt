@@ -40,6 +40,8 @@ jobs:
           export FRT_CONTROL_FIXTURES
           FRT_CONSOLIDATION_FIXTURES="$(lake env lean --run tests/Consolidation.lean)"
           export FRT_CONSOLIDATION_FIXTURES
+          FRT_PAIRED_FIXTURES="$(lake env lean --run tests/PairedDynamics.lean)"
+          export FRT_PAIRED_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json

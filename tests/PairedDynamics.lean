@@ -27,9 +27,22 @@ example : evalTrace transform selectedAct initial signals = [false,true,true,fal
 example : evalTrace learn EvalState.desired initial signals = [false,false,false,false] := by decide
 example : evalTrace transform EvalState.desired initial signals = [false,true,true,false] := by decide
 
+private def strong : BinaryMeasurement 10 := ⟨9,1,by decide,by decide⟩
+private def weak : BinaryMeasurement 10 := ⟨6,4,by decide,by decide⟩
+private def fair : BinaryMeasurement 10 := ⟨5,5,by decide,by decide⟩
+
+example : natDistance (strong.report 100 30) (strong.report 100 70) = 320 :=
+  strong.exact_report_distance (by decide) (by decide)
+example : natDistance (weak.report 100 30) (weak.report 100 70) = 80 :=
+  weak.exact_report_distance (by decide) (by decide)
+example : natDistance (fair.report 100 30) (fair.report 100 70) = 0 :=
+  fair.exact_report_distance (by decide) (by decide)
+
 def main : IO Unit :=
   IO.println <| Lean.Json.compress <| Lean.Json.mkObj [
     ("choices_learning", Lean.toJson (evalTrace learn selectedAct initial signals)),
     ("choices_transforming", Lean.toJson (evalTrace transform selectedAct initial signals)),
     ("anchor_learning", Lean.toJson (evalTrace learn EvalState.desired initial signals)),
-    ("anchor_transforming", Lean.toJson (evalTrace transform EvalState.desired initial signals))]
+    ("anchor_transforming", Lean.toJson (evalTrace transform EvalState.desired initial signals)),
+    ("calibration", Lean.toJson ([strong, weak, fair].map fun x =>
+      natDistance (x.report 100 30) (x.report 100 70)))]

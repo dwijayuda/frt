@@ -76,4 +76,4 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 ## Paired transformation and decentralized choice
 
-[PT01–PT03](../research/PAIRED-TRANSFORMATION.md): candidate, CI pending.
+[PT01–PT04](../research/PAIRED-TRANSFORMATION.md): candidate, CI pending.

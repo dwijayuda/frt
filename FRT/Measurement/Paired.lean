@@ -107,6 +107,7 @@ theorem minimum_change_attainable (n l₀ u₀ l₁ u₁ : Nat)
       have eq : max (l₀-u₁) (l₁-u₀) = 0 := by
         rw [Nat.sub_eq_zero_of_le (by omega : l₀ ≤ u₁),
           Nat.sub_eq_zero_of_le (by omega : l₁ ≤ u₀)]
+        rfl
       rw [eq]
       have witness := construct (max l₀ l₁) (max l₀ l₁)
         (Nat.le_max_left _ _) in₀ (Nat.le_max_right _ _) in₁
