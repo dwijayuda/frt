@@ -24,11 +24,11 @@ export const startStory=(world=createLife(),target:Id=sol):Story=>({chapter:0,wo
 export const outcome=(s:Story)=>s.results[s.chapter];
 export function storyChoices(s:Story):Choice[]{
  if(s.finished||outcome(s))return [];
- const together=pair(s.world,s.target).phase==='in';
+ const together=pair(s.world,s.target).phase==='in',p=person(s.world,mira);
  switch(s.chapter){
- case 0:return [{id:'meet',label:'Meet Sol now',detail:'Spend 1 time and 1 energy.'},{id:'work-meet',label:'Work first, then meet Sol',detail:'Earn 3 money; spend 3 time and 3 energy in total.'}];
+ case 0:return [{id:'meet',label:'Meet Sol now',detail:'Spend 1 time and 1 energy.'},...(p.time>=5&&p.energy>=5?[{id:'work-meet',label:'Work first, then meet Sol',detail:'Earn 3 money; spend 3 time and 3 energy in total.'}]:[])];
  case 1:return [{id:'health',label:'Develop my health',detail:'Spend 2 time, 2 energy and 1 money.'},{id:'communication',label:'Practice communication',detail:'Same cost, a different quality.'}];
- case 2:return [{id:'refresh',label:'Meet again and exchange profiles',detail:'Both spend 1 time and 1 energy.'},{id:'wait',label:'Leave the last observation unchanged',detail:'Save your resources. No new evidence is exchanged.'}];
+ case 2:return [...(p.time>=1&&p.energy>=1?[{id:'refresh',label:'Meet again and exchange profiles',detail:'Both spend 1 time and 1 energy.'}]:[]),{id:'wait',label:'Leave the last observation unchanged',detail:'Save your resources. No new evidence is exchanged.'}];
  case 3:return [{id:'values',label:'Sol must value workspace more now',detail:'A change in preference.'},{id:'expectations',label:'Sol must expect more workspace now',detail:'A change in perceived consequences.'},{id:'either',label:'Either explanation could fit',detail:'The choice alone may not settle it.'}];
  case 4:return [{id:'offer',label:'Offer a relationship',detail:'Sol decides independently; each pays if accepted.'},{id:'single',label:'Stay independent for now',detail:'Choose not to seek a relationship.'}];
  case 5:return together?[{id:'discuss',label:'Discuss our life priorities',detail:'A voluntary conversation, 1 time and 1 energy each.'},{id:'support',label:'Offer a shared activity',detail:'Offer support; Sol may decline.'}]:[{id:'work',label:'Work toward financial stability',detail:'Earn 3 money; spend 2 time and 2 energy.'},{id:'rest',label:'Take time to rest',detail:'Spend 1 time; regain energy up to the cap.'}];

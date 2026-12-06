@@ -53,3 +53,16 @@ test('all three-round action combinations are bounded and deterministic',()=>{
  }
  walk(startSocial());assert.ok(n>1000);
 });
+
+test('depleted social start offers only feasible story actions and can finish',()=>{
+ let s=startSocial();s=socialRound(s,'sol');s=socialRound(s,'work');s=socialRound(s,'work');
+ const w=followSocial(s,'sol'),p=person(w,'mira');
+ assert.equal(p.energy,4);
+ let st=startStory(w,'sol');
+ assert.deepEqual(storyChoices(st).map(c=>c.id),['meet']);
+ st=nextStory(chooseStory(st,'meet'));st=nextStory(chooseStory(st,'health'));
+ assert.equal(person(st.world,'mira').energy,1);
+ st=nextStory(chooseStory(st,'refresh'));st=nextStory(chooseStory(st,'either'));
+ st=nextStory(chooseStory(st,'offer'));st=nextStory(chooseStory(st,'support'));st=nextStory(chooseStory(st,'leave'));
+ assert.equal(st.finished,true);
+});

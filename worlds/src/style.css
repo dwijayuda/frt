@@ -312,3 +312,10 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 .social-opportunities{font-size:.87rem;font-weight:650;color:#315846}
 .social-discovery{margin:1.6rem 0 0;max-width:75ch}
 .social-workspace .story-stage svg{max-height:none}
+
+.social-board{position:relative;aspect-ratio:600/370}
+.social-board svg{width:100%;height:100%;max-height:none}
+.social-piece-action{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);width:clamp(44px,12%,76px);height:clamp(44px,19%,76px);border-radius:45%;border:2px solid transparent;background:transparent;color:#243c30;display:grid;place-items:end end;padding:0;z-index:1}
+.social-piece-action span{display:grid;place-items:center;min-width:22px;height:22px;border-radius:100%;font-size:16px;font-weight:700;border:1px solid #405c45;background:#fffdf5;box-shadow:1px 1px 0 #9aa28d}
+.social-piece-action:hover,.social-piece-action:focus-visible{border-color:#356b78;background:#79b9c921}
+.social-board .people-art{display:block}

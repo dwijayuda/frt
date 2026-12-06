@@ -28,3 +28,10 @@ test('social opening reflows, is keyboard operable, and permits independent endi
  for(let i=0;i<3;i++){const b=page.getByRole('button',{name:/Watch the group/});await b.focus();await page.keyboard.press('Enter');}
  await page.getByRole('button',{name:/Continue my own life/}).click();await expect(page.getByRole('heading',{name:'A life of your own.'})).toBeVisible();
 });
+
+test('characters are actionable directly on the board',async({page})=>{
+ await page.goto('./#social');
+ await page.getByRole('button',{name:'Introduce yourself to Ren on the board'}).click();
+ await expect(page.getByRole('status',{name:'Latest events'})).toContainText('Mira met Ren');
+ await expect(page.getByText('Round 1 / 3',{exact:true})).toBeVisible();
+});

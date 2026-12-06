@@ -4,13 +4,13 @@ import type {Id,World} from './life.ts';
 import {names} from './social.ts';
 import {socialArt} from './story-art.ts';
 import {escape,icon} from './view.ts';
-let story=startStory(),showAlternative=false;
+let story=startStory(),initialStory=story,showAlternative=false;
 let reflectionAnswers:Record<number,number>={};
 const e=(s:string)=>escape(s.replaceAll('Sol',names[story.target]));
-export function beginSocialStory(world:World,target:Id){story=startStory(world,target);showAlternative=false;reflectionAnswers={};}
+export function beginSocialStory(world:World,target:Id){story=startStory(world,target);initialStory=story;showAlternative=false;reflectionAnswers={};}
 const button=(id:string,label:string,detail='',primary=false)=>'<button type="button" class="story-choice '+(primary?'story-primary':'')+'" data-story="'+id+'" data-focus="story-'+id+'"><strong>'+e(label)+'</strong>'+(detail?'<span>'+e(detail)+'</span>':'')+icon('arrow',18)+'</button>';
 export function storyCommand(cmd:string){
- if(cmd==='restart'){story=startStory(undefined,story.target);showAlternative=false;reflectionAnswers={};return;}
+ if(cmd==='restart'){story=initialStory;showAlternative=false;reflectionAnswers={};return;}
  if(cmd==='next'){story=nextStory(story);showAlternative=false;return;}
  if(cmd==='retry'){story=retryStory(story);showAlternative=false;return;}
  if(cmd==='compare-formation'){formationAlternative(story);showAlternative=true;return;}
@@ -54,7 +54,7 @@ function reflectionPanel(){
 }
 function finish(){
  const d=storyEvidence(story);
- return '<main class="workspace story-workspace" id="workspace" tabindex="-1"><div class="story-ending"><p class="story-kicker">YOUR FIELD NOTES · 7 DISCOVERIES</p><h1 tabindex="-1">Every relationship is a history.</h1><p>You '+(d.phase==='in'?'are continuing a relationship.':d.phase==='post'?'have ended a relationship.':'are living independently.')+' No outcome is a win or loss. What matters is what you understood.</p>'+resources()+'<div class="story-notes">'+chapters.map((c,i)=>'<article><span>'+String(i+1).padStart(2,'0')+'</span><div><h2>'+e(c.principle)+'</h2><p>'+e(story.results[i].lesson)+'</p></div></article>').join('')+'</div>'+reflectionPanel()+'<div class="story-end-links"><a class="story-choice" href="#social" data-route><strong>Return to the social world</strong><span>Explore a different setting or person.</span>'+icon('arrow')+'</a>'+button('restart','Play a different life','Try a different choice from the beginning.',true)+'<a class="story-choice" href="#living" data-route><strong>Explore the Living World</strong><span>Five agents, independent decisions and alternative histories.</span>'+icon('arrow')+'</a><a class="story-choice" href="#journey/signal" data-route><strong>Explore the mathematical experiments</strong><span>Investigate the exact models and their assumptions.</span>'+icon('arrow')+'</a></div></div></main>';
+ return '<main class="workspace story-workspace" id="workspace" tabindex="-1"><div class="story-ending"><p class="story-kicker">YOUR FIELD NOTES · 7 DISCOVERIES</p><h1 tabindex="-1">Every relationship is a history.</h1><p>You '+(d.phase==='in'?'are continuing a relationship.':d.phase==='post'?'have ended a relationship.':'are living independently.')+' No outcome is a win or loss. What matters is what you understood.</p>'+resources()+'<div class="story-notes">'+chapters.map((c,i)=>'<article><span>'+String(i+1).padStart(2,'0')+'</span><div><h2>'+e(c.principle)+'</h2><p>'+e(story.results[i].lesson)+'</p></div></article>').join('')+'</div>'+reflectionPanel()+'<div class="story-end-links"><a class="story-choice" href="#social" data-route><strong>Return to the social world</strong><span>Restart the social opening or explore another introduced person.</span>'+icon('arrow')+'</a>'+button('restart','Play a different life','Retry this story from its starting world.',true)+'<a class="story-choice" href="#living" data-route><strong>Explore the Living World</strong><span>Five agents, independent decisions and alternative histories.</span>'+icon('arrow')+'</a><a class="story-choice" href="#journey/signal" data-route><strong>Explore the mathematical experiments</strong><span>Investigate the exact models and their assumptions.</span>'+icon('arrow')+'</a></div></div></main>';
 }
 export function storyPage(){
  if(story.finished)return finish();
