@@ -98,3 +98,6 @@ run_cmd do
 #print axioms FRT.Continuation.Probabilistic.choice_strict
 #print axioms FRT.Continuation.Probabilistic.report_trace_equivalence
 #print axioms FRT.Continuation.Probabilistic.formation_swap_suffix_gain
+#print axioms FRT.Continuation.Probabilistic.reported_swap_gap
+#print axioms FRT.Continuation.Probabilistic.retention_identified_from_two_lags
+#print axioms FRT.Continuation.Probabilistic.copy_ratio_of_retention

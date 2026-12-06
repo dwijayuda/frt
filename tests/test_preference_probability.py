@@ -3,7 +3,7 @@ import unittest
 from fractions import Fraction
 
 from simulations.preference_probability import (belief, choose, enumerate_formation,
-    conditional_trace_mass, fixture, confidence_grid, binomial_mass)
+    conditional_trace_mass, fixture, confidence_grid, binomial_mass, lag_contrast, identified_lag_grid)
 import os
 import json
 
@@ -59,3 +59,22 @@ class ProbabilisticPreferenceTests(unittest.TestCase):
                         x=enumerate_formation((False,True)+suffix,c,r,initial)[0]
                         y=enumerate_formation((True,False)+suffix,c,r,initial)[0]
                         self.assertEqual(x-y,c*c*r**length)
+
+
+    def test_two_lag_parameter_identification(self):
+        first=Fraction(1,5)
+        second=Fraction(1,10)
+        one=identified_lag_grid([(0,first,first)],20)
+        two=identified_lag_grid([(0,first,first),(1,second,second)],20)
+        self.assertGreater(len(one),1)
+        self.assertEqual(two,[(Fraction(1,2),Fraction(4,5))])
+        self.assertGreater(len(identified_lag_grid([(0,0,0),(1,0,0)],20)),1)
+
+    def test_lag_identity_against_independent_enumeration(self):
+        for c,r in ((0,1),(1,0),(1,1),(2,3)):
+            for k in range(5):
+                for suffix in itertools.product((False,True),repeat=k):
+                    x=enumerate_formation((False,True)+suffix,c,r)[0]
+                    y=enumerate_formation((True,False)+suffix,c,r)[0]
+                    self.assertEqual(Fraction(4*(x-y),5*(c+r)**(k+2)),
+                        lag_contrast(Fraction(c,c+r),Fraction(4,5),k))

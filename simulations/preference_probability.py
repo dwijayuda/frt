@@ -70,6 +70,9 @@ def fixture():
              for xs,weights in zip(paths,vals)]
     return {"beliefs":[list(belief(xs)) for xs in paths],
             "evaluators":vals,"reported_true":reports,
+            "lag_gap_mass":[8*(enumerate_formation([False,True]+suffix)[0]-
+                                enumerate_formation([True,False]+suffix)[0])
+                            for suffix in ([],[True],[True,False])],
             "path_mass":[conditional_trace_mass(paths[0],[True,True,False],m)
                          for m in ("fixed","transformation","reportingShift")]}
 
@@ -102,3 +105,21 @@ def confidence_grid(n, lo, hi, denominator=100, alpha=Fraction(1,20)):
         if nonreject(sum(masses[lo:])) and nonreject(sum(masses[:hi+1])):
             accepted.append(a)
     return accepted
+
+
+def lag_contrast(copy_probability, gain, lag):
+    """Normalized absolute contrast under a stationary shared binary channel."""
+    if not (0<=copy_probability<=1 and 0<=gain<=1 and type(lag) is int and lag>=0):
+        raise ValueError("invalid lag parameters")
+    return gain*copy_probability**2*(1-copy_probability)**lag
+
+
+def identified_lag_grid(intervals, denominator=20):
+    """Exact structural set of (copy probability, absolute gain) on a declared grid."""
+    if type(denominator) is not int or denominator<=0:
+        raise ValueError("invalid grid")
+    if any(type(k) is not int or k<0 or not 0<=lo<=hi<=1 for k,lo,hi in intervals):
+        raise ValueError("invalid contrast intervals")
+    grid=[Fraction(i,denominator) for i in range(denominator+1)]
+    return [(rho,g) for rho,g in product(grid,repeat=2)
+            if all(lo<=lag_contrast(rho,g,k)<=hi for k,lo,hi in intervals)]
