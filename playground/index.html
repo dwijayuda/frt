@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore formal models of interpersonal knowledge and transformation.">
+<title>FRT · Evidence laboratory</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.mjs"></script>
+<script type="module" src="communication-ui.mjs"></script>
+<script type="module" src="release-ui.mjs"></script>
+</head>
+<body>
+<header><div class="wrap"><p class="eyebrow">FORMAL RELATIONSHIP THEORY</p><h1>Evidence laboratory</h1><p>Play with possible worlds. Discover what observations establish — and what they leave uncertain.</p><p class="small">Abstract teaching models · conditional Lean results · not an assessment of real people</p></div></header>
+<main class="wrap">
+<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a><a href="#attributes">08 Preferences</a><a href="#communication">09 Communication</a><a href="#workbench">10 Workbench</a></nav>
+<section id="mechanisms">
+<p class="eyebrow">01 / COMPETING EXPLANATIONS</p><h2>Same choices, different worlds</h2>
+<p>Two modeled agents receive the same abstract task inputs. In one world, an evaluator stays fixed and beliefs update; in the other, belief orientation stays fixed and the evaluator updates. Predict whether their chosen acts will agree.</p>
+<fieldset><legend>Your prediction (optional)</legend><label><input type="radio" name="prediction" value="same"> Same choices</label><label><input type="radio" name="prediction" value="different"> Different choices</label></fieldset>
+<div class="controls"><button id="signal0">Send input X</button><button id="signal1">Send input Y</button><button id="reset" class="secondary">Reset</button><label><input id="anchor" type="checkbox"> Show known-consequence evaluation</label></div>
+<div class="worlds"><article><h3>World A · belief update</h3><div class="agent" aria-hidden="true">A</div><p id="learn-state">No interactions yet.</p><p class="small" id="learn-anchor" hidden></p></article><article><h3>World B · evaluator update</h3><div class="agent other" aria-hidden="true">B</div><p id="transform-state">No interactions yet.</p><p class="small" id="transform-anchor" hidden></p></article></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Choice history"><table><thead><tr><th>Round</th><th>Input</th><th>Choice A</th><th>Choice B</th><th class="anchor-col" hidden>Evaluation A</th><th class="anchor-col" hidden>Evaluation B</th></tr></thead><tbody id="trace"></tbody></table></div>
+<output id="mechanism-result" aria-live="polite"></output>
+<details><summary>Model assumptions and proof</summary><p>Two outcomes, complementary acts, strict expected-weight choice, extreme belief orientation, deterministic stipulated updates. The known-consequence observation is part of the model; it is not mind reading. The updates are not Bayesian or calibrated human behavior.</p><p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Research/EvaluatorDynamics.lean">PT02 · verified controlled trace</a></p></details>
+</section>
+<section id="measurement">
+<p class="eyebrow">02 / PARTIAL IDENTIFICATION</p><h2>Reports are not the whole population</h2><p>Imagine 100 eligible units. Change the number of observed reports, positive reports and maximum incorrect labels. What can be concluded about the latent positive count?</p>
+<div class="slider"><label for="observed">Observed reports</label><output id="observed-v"></output><input type="range" id="observed" min="0" max="100" value="80"></div>
+<div class="slider"><label for="positive">Positive observed reports</label><output id="positive-v"></output><input type="range" id="positive" min="0" max="80" value="40"></div>
+<div class="slider"><label for="errors">Maximum observed label errors</label><output id="errors-v"></output><input type="range" id="errors" min="0" max="80" value="5"></div>
+<p class="metric" id="bounds" aria-live="polite"></p><div class="bar" aria-hidden="true"><div id="range"></div></div><div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+<p id="bound-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>Missing latent values unrestricted; known observed error budget. The exact finite interval is not a sampling confidence interval or an estimate of a specific person's feelings.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Measurement/Missing.lean">CO01 · verified sharp bounds</a></details>
+</section>
+<section id="paired">
+<p class="eyebrow">03 / INDIVIDUAL CHANGE</p><h2>Same population, changing individuals</h2><p>Set the positive count at each time for the same 100 individuals. Change how many are positive at both times. Each dot is an abstract cohort unit, in the same position in both panels.</p>
+<div class="slider"><label for="p0">Positive at time 0</label><output id="p0-v"></output><input type="range" id="p0" min="0" max="100" value="50"></div>
+<div class="slider"><label for="p1">Positive at time 1</label><output id="p1-v"></output><input type="range" id="p1" min="0" max="100" value="50"></div>
+<div class="slider"><label for="overlap">Positive at both times</label><output id="overlap-v"></output><input type="range" id="overlap" min="0" max="50" value="25"></div>
+<div class="worlds"><article><h3>Time 0</h3><div class="dots" id="dots0" aria-hidden="true"></div></article><article><h3>Time 1</h3><div class="dots" id="dots1" aria-hidden="true"></div></article></div>
+<p class="metric" id="paired-result" aria-live="polite"></p><p id="paired-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>Same cohort, binary latent states, only marginal restrictions. Outlined squares indicate negative states; filled circles indicate positive states. Change does not establish a causal effect.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Measurement/Paired.lean">PT01 · verified overlap and endpoint theorems</a></details>
+</section>
+<section id="coordination">
+<p class="eyebrow">04 / DECENTRALIZED KNOWLEDGE</p><h2>A common task, separate information</h2><p>Each of two agents holds a private abstract task bit, X or Y. To complete a stipulated joint task, each would need to independently choose the other agent's bit. Test which information patterns permit this across every possible world.</p>
+<div class="controls"><label><input id="share-a" type="checkbox"> A's task bit is voluntarily available to B</label><label><input id="share-b" type="checkbox"> B's task bit is voluntarily available to A</label></div>
+<div class="worlds"><article><h3>Agent A</h3><div class="agent" aria-hidden="true">A</div><p id="see-a"></p></article><article><h3>Agent B</h3><div class="agent other" aria-hidden="true">B</div><p id="see-b"></p></article></div>
+<p class="metric" id="coord-result" aria-live="polite"></p><p id="coord-explain"></p>
+<details><summary>Model assumptions and proof</summary><p>All four bit pairs possible, simultaneous deterministic local policies, specified joint task, no implication of common goals or entitlement to information. Choosing to withhold information or stop is legitimate.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Research/Decentralized.lean">PT03 · verified local feasibility examples</a></details>
+</section>
+<section id="order">
+<p class="eyebrow">05 / BAYESIAN LEARNING</p><h2>Same information, different order</h2>
+<p>Reverse two task signals, then append the same later inputs. The fixed-state Bayesian posterior agrees; the stipulated stochastic evaluator can differ.</p>
+<div class="slider"><label for="order-rate">Modeled evaluator-update probability</label><output id="order-rate-v"></output><input id="order-rate" type="range" min="0" max="10" value="5"></div>
+<div class="slider"><label for="order-lag">Identical later inputs</label><output id="order-lag-v"></output><input id="order-lag" type="range" min="0" max="6" value="1"></div>
+<div class="worlds"><article><h3>History A</h3><p id="order-seq-0"></p><p>Posterior: <strong id="order-belief-0"></strong></p><p>Positive evaluator: <strong id="order-eval-0"></strong></p></article><article><h3>History B</h3><p id="order-seq-1"></p><p>Posterior: <strong id="order-belief-1"></strong></p><p>Positive evaluator: <strong id="order-eval-1"></strong></p></article></div>
+<p id="order-result" class="metric" aria-live="polite"></p><p id="order-ratio"></p>
+<details><summary>Could imperfect recall produce the same result?</summary>
+<p>Yes. In a matched model, the agent keeps its evaluator fixed but sometimes replaces its remembered signal with the latest one. For the corresponding ordinary choices, the proportion choosing the positive act equals the modeled proportion with a positive evaluator shown above. This agreement holds for entire ordinary-choice paths. A separate guaranteed consequence task can distinguish them.</p>
+<a href="https://github.com/dwijayuda/frt/tree/research/frt-multidimensional-preferences/FRT/Research/Recall.lean">Verified imperfect-recall comparator</a>
+</details>
+<details><summary>Model assumptions and proofs</summary><p>Equal prior, fixed hidden task fact, independent signals with 3:1 likelihoods, initial positive evaluator, stationary reporting gain 0.8. A known-consequence measurement is stipulated; a tied uncertain choice is not that measurement. No psychological parameter has been estimated.</p><a href="https://github.com/dwijayuda/frt/blob/e24caeca87216c0fbec1448b17bc1840c37f4970/FRT/Research/LagIdentification.lean">PP05 · verified calibrated order contrast</a></details>
+</section>
+<section id="mixtures">
+<p class="eyebrow">06 / HETEROGENEITY</p><h2>One average can conceal different rates</h2>
+<p>Two hypothetical population types have distinct rates and a common stationary report gain of 0.8. The single-rate approximation fits the first two contrasts; compare what happens later.</p>
+<div class="slider"><label for="mix-a">Type A update probability</label><output id="mix-a-v"></output><input id="mix-a" type="range" min="0" max="10" value="2"></div>
+<div class="slider"><label for="mix-b">Type B update probability</label><output id="mix-b-v"></output><input id="mix-b" type="range" min="0" max="10" value="8"></div>
+<div class="slider"><label for="mix-share">Population share of A</label><output id="mix-share-v"></output><input id="mix-share" type="range" min="0" max="10" value="5"></div>
+<p class="metric" id="mix-result" aria-live="polite"></p><p id="mix-gap"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Mixture contrasts by delay"><table><thead><tr><th>Delay</th><th>Mixture contrast</th><th>Single-rate fit</th></tr></thead><tbody id="mix-table"></tbody></table></div>
+<details><summary>Why three observations can help — and when they cannot</summary><p>With positive contributing amplitudes, different rates give a strictly positive three-lag determinant under stationary measurement. A changing gain can mimic another mechanism. Example: rate 0.5 with gain 0.8 at all delays and rate 0.6 with gains 5/9, 25/36, 125/144 both give contrasts 0.2, 0.1, 0.05. These are synthetic exact examples, not claims about people.</p><a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/Heterogeneous.lean">HR01–HR02 · verified moment and drift results</a></details>
+</section>
+<section id="reciprocal">
+<p class="eyebrow">07 / RECIPROCAL DYNAMICS</p><h2>Two agents, separate decisions</h2>
+<p>Start in task state XY. For each offer, decide separately whether A and B participate. If both accept, they independently copy or retain the previous task state. These controls model hypothetical participation, not actual consent.</p>
+<div class="slider"><label for="joint-a">A's modeled copy probability</label><output id="joint-a-v"></output><input id="joint-a" type="range" min="0" max="10" value="5"></div>
+<div class="slider"><label for="joint-b">B's modeled copy probability</label><output id="joint-b-v"></output><input id="joint-b" type="range" min="0" max="10" value="5"></div>
+<div class="controls"><label><input id="joint-accept-a" type="checkbox" checked> A accepts</label><label><input id="joint-accept-b" type="checkbox" checked> B accepts</label><button id="joint-step">Next offer</button><button id="joint-reset" class="secondary">Reset</button></div>
+<p id="joint-rounds"></p><p class="small">Up to six rounds keep integer mass calculations exact. Try both rates at 100% to see alternating XY and YX.</p>
+<div class="worlds"><article><h3>XX</h3><p id="joint-v-0"></p><div class="bar" aria-hidden="true"><div id="joint-bar-0"></div></div></article><article><h3>XY</h3><p id="joint-v-1"></p><div class="bar" aria-hidden="true"><div id="joint-bar-1"></div></div></article><article><h3>YX</h3><p id="joint-v-2"></p><div class="bar" aria-hidden="true"><div id="joint-bar-2"></div></div></article><article><h3>YY</h3><p id="joint-v-3"></p><div class="bar" aria-hidden="true"><div id="joint-bar-3"></div></div></article></div>
+<p id="joint-result" class="metric" aria-live="polite"></p>
+<h3>Selection without transformation</h3><p>Initially half the dyads are YX and half YY. Each accepts only when its own bit is Y; copying is disabled. Change which offers are available.</p>
+<div class="controls"><label><input id="selection-offer-a" type="checkbox" checked> Offer available to A</label><label><input id="selection-offer-b" type="checkbox" checked> Offer available to B</label></div>
+<p id="selection-result" aria-live="polite"></p><p>Original agreement remains 50%; no evaluator changes. A missing selected group does not mean zero agreement.</p>
+<details><summary>Model assumptions and proofs</summary><p>Independent synchronous copy coins, separate participation, unchanged task state on refusal. Real refusals can have other effects. Agreement is not welfare, attraction or relationship quality. The local-choice model assumes a truthful public joint-acceptance report; no disclosure is required.</p><p><a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/Reciprocal.lean">HR03 · joint transition and contraction</a> · <a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/LocalStochastic.lean">HR04 · selection counterexample</a></p></details>
+</section>
+<section id="attributes">
+<h2>Same choices, different priorities</h2>
+<p>Bundle A offers two units of one task outcome. Bundle B offers three units of another. Start with equal weights, then change one factor in each possible world.</p>
+<div class="controls">
+<button id="attributes-step" type="button" aria-pressed="false">Apply the change</button>
+<label><input id="attributes-anchor" type="checkbox"> Guarantee the stated amounts</label>
+</div>
+<div class="worlds">
+<article><h3>World A</h3><p>Evaluative weight changes</p><strong id="attributes-choice-a"></strong></article>
+<article><h3>World B</h3><p>Expected delivery changes</p><strong id="attributes-choice-b"></strong></article>
+</div>
+<p id="attributes-result" role="status"></p>
+<h3>Which weights fit the observed choices?</h3>
+<p>Split 12 weight units between the two outcomes. Begin with two reported choices under guaranteed delivery, then add one more comparison.</p>
+<ul><li>Choose A with one unit A versus one unit B.</li><li>Choose B with one unit A versus two units B.</li></ul>
+<label for="attributes-extra">Extra comparison</label>
+<select id="attributes-extra">
+<option value="none">Skip the extra comparison</option>
+<option value="point">Choose A against two units B</option>
+<option value="empty">Choose A against three units B</option>
+</select>
+<output id="attributes-weights" for="attributes-extra" aria-live="polite"></output>
+<details><summary>Assumptions and Lean proofs</summary>
+<p>Two specified task attributes, additive scores, reliable common delivery and comparison, and stable weights within the comparison block. Weak choices include ties. Skips supply no inequality. Inconsistent choices can reflect a failed assumption. These are structural bounds on an illustrative weight grid.</p>
+<p><a href="https://github.com/dwijayuda/frt/blob/1cdfd91906457e6c4452c7c9f0519bcbadd291bf/FRT/Research/Multidimensional.lean">Verified menu equivalence, normalization and sharp candidates</a></p>
+</details>
+</section>
+<section id="communication">
+<h2>One conversation, several explanations</h2>
+<p>Nia and Rafi are fictional volunteers organizing a telescope workshop. Choose a turn and observe what happens. Each model uses different private states to generate the same interaction.</p>
+<div class="comm-fields">
+<div><label for="comm-topic">Topic</label><select id="comm-topic"><option value="0">Telescope</option><option value="1">Tools</option><option value="2">Courtyard</option></select></div>
+<div><label for="comm-parent">Link to previous reply</label><select id="comm-parent"><option value="-1">New topic</option></select></div>
+<div><label for="comm-channel">Channel</label><select id="comm-channel"><option value="text">Text</option><option value="inPerson">In person</option></select></div>
+<div><label for="comm-view">Perspective</label><select id="comm-view"><option value="observer">Nia's observations</option><option value="private">Rafi's perspective</option><option value="researcher">Researcher view</option></select></div>
+</div>
+<fieldset><legend>Separate choices for this turn</legend>
+<label><input id="comm-send" type="checkbox" checked> Nia initiates</label>
+<label><input id="comm-reply" type="checkbox" checked> Rafi chooses to reply</label>
+<label><input id="comm-share" type="checkbox"> Rafi chooses to share a detail</label>
+<label><input id="comm-scope" type="checkbox" checked> That detail is within Rafi's boundary</label>
+</fieldset>
+<div class="controls">
+<button id="comm-advance" type="button">Play turn</button>
+<button id="comm-withdraw-nia" class="secondary" type="button">Nia leaves</button>
+<button id="comm-withdraw-rafi" class="secondary" type="button">Rafi leaves</button>
+<button id="comm-reset" class="secondary" type="button">New session</button>
+</div>
+<div class="slider"><label for="comm-cursor">Review or branch the history</label><output id="comm-cursor-text"></output><input id="comm-cursor" type="range" min="0" max="0" value="0"></div>
+<ol id="comm-history" class="comm-history" role="list" aria-label="Observed conversation turns"></ol>
+<p id="comm-result" role="status"></p>
+<div class="worlds" id="comm-hidden" hidden>
+<article><h3 id="comm-private-title">Changes in private inclination</h3><ul id="comm-private-a"></ul></article>
+<article id="comm-rival-card"><h3>Changes in context</h3><ul id="comm-private-b"></ul></article>
+</div>
+<details><summary>What can Nia infer?</summary>
+<p>Each world combines attraction and friendliness into one response factor, and combines availability and comfort into another. The researcher can reveal the figures because this is a synthetic model. A replayed or mirrored observation carries the same content. An agreed activity or volunteered detail gives no further modeled permission.</p>
+<p>Rewind and play a different turn to branch. Either agent can end the current session even if you rewind. A new session creates a separate fictitious interaction.</p>
+<p><a href="https://github.com/dwijayuda/frt/blob/research/frt-communication/FRT/Research/Communication.lean">Lean proofs and assumptions</a></p>
+</details>
+</section>
+<section id="workbench">
+<h2>Evidence and decisions workbench</h2>
+<p>Use a fictional workshop to trace what an audience sees, where an observation came from, and which plans are currently authorized.</p>
+<div class="release-panel">
+<h3>Who can see the reference?</h3>
+<label><input id="release-hide" type="checkbox"> Turn 2 is outside this audience</label>
+<ol id="release-graph" class="comm-history" role="list" aria-label="Visible workshop turns"></ol>
+<output id="release-link-count" for="release-hide" aria-live="polite"></output>
+</div>
+<div class="release-panel">
+<h3>One sensor or two?</h3>
+<p>A task sensor reports whether the workshop is ready. Each independent sensor is 75% accurate in this synthetic model, with an even prior.</p>
+<label for="release-origin">Origin of the two reports</label>
+<select id="release-origin">
+<option value="mirrored">One positive report, mirrored</option>
+<option value="distinct">Two conditionally independent positive reports</option>
+<option value="conflict">Conflicting copies from one source</option>
+</select>
+<output id="release-mass" for="release-origin" aria-live="polite"></output>
+</div>
+<div class="release-panel">
+<h3>Arrange workshop tasks</h3>
+<p>Each volunteer has one available slot. Each pairing requires explicit approval from both people for that task.</p>
+<label for="release-order">Offer order</label>
+<select id="release-order">
+<option value="earliest">Ren–Anika first</option>
+<option value="alternative">Ren–Jo and Anika–Kit first</option>
+</select>
+<div class="controls">
+<label><input id="release-exit" type="checkbox"> Ren leaves before allocation</label>
+<label><input id="release-scope" type="checkbox"> Jo withdraws the grant for Ren–Jo</label>
+</div>
+<output id="release-plan" for="release-order release-exit release-scope" aria-live="polite"></output>
+</div>
+</section>
+<footer><p>FRT prototype · <a href="https://github.com/dwijayuda/frt">Source and research</a>. No registration, external analytics or data transmission. Illustrative, not a relationship prediction tool.</p></footer>
+</main></body></html>

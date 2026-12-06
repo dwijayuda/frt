@@ -1,0 +1,118 @@
+name: FRT verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Check Lean examples and proof dependencies
+        run: |
+          lake env lean --run tests/Core.lean
+          lake env lean --run tests/Dynamics.lean
+          lake env lean tests/Audit.lean
+      - name: Cross-check the finite fixtures and run simulation tests
+        run: |
+          FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
+          export FRT_LEAN_FIXTURES
+          FRT_V02_FIXTURES="$(lake env lean --run tests/V02.lean)"
+          export FRT_V02_FIXTURES
+          FRT_HORIZON_FIXTURES="$(lake env lean --run tests/Horizon.lean)"
+          export FRT_HORIZON_FIXTURES
+          FRT_STOPPING_FIXTURES="$(lake env lean --run tests/Stopping.lean)"
+          export FRT_STOPPING_FIXTURES
+          FRT_CONTROL_FIXTURES="$(lake env lean --run tests/ControlGame.lean)"
+          export FRT_CONTROL_FIXTURES
+          FRT_CONSOLIDATION_FIXTURES="$(lake env lean --run tests/Consolidation.lean)"
+          export FRT_CONSOLIDATION_FIXTURES
+          FRT_PAIRED_FIXTURES="$(lake env lean --run tests/PairedDynamics.lean)"
+          export FRT_PAIRED_FIXTURES
+          FRT_PROBABILISTIC_FIXTURES="$(lake env lean --run tests/ProbabilisticPreference.lean)"
+          export FRT_PROBABILISTIC_FIXTURES
+          FRT_HETEROGENEOUS_FIXTURES="$(lake env lean --run tests/Heterogeneous.lean)"
+          export FRT_HETEROGENEOUS_FIXTURES
+          FRT_ATTRIBUTES_FIXTURES="$(lake env lean --run tests/Attributes.lean)"
+          export FRT_ATTRIBUTES_FIXTURES
+          FRT_COMMUNICATION_FIXTURES="$(lake env lean --run tests/Communication.lean)"
+          export FRT_COMMUNICATION_FIXTURES
+          FRT_COMMUNICATION_RELEASE_FIXTURES="$(lake env lean --run tests/CommunicationRelease.lean)"
+          export FRT_COMMUNICATION_RELEASE_FIXTURES
+          python3.12 -m unittest discover -s tests -p 'test_*.py'
+          node --check playground/models.mjs
+          node --check playground/app.mjs
+          node --check playground/communication.mjs
+          node --check playground/communication-ui.mjs
+          node --check playground/release-models.mjs
+          node --check playground/release-ui.mjs
+          node --test playground/model.test.mjs
+      - name: Reproduce the manuscript's synthetic grids
+        run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
+
+      - name: Reproduce the v0.2 controlled-law and bounds grids
+        run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
+      - name: Reproduce the attribute and mixture sensitivity archive
+        run: python3.12 -m simulations.attributes --check paper/results/attributes-synthetic.json
+      - name: Reproduce the communication release comparisons
+        run: python3.12 -m simulations.communication_release --check paper/results/communication-release.json
+      - name: Verify relational dynamics continuation
+        run: lake env lean --run tests/RelationalDynamics.lean
+      - name: Verify unified relational dynamics
+        run: lake env lean --run tests/Unified.lean
+      - name: Verify observation-contingent plans
+        run: lake env lean --run tests/Policy.lean
+      - name: Verify constructive finite policy synthesis
+        run: lake env lean --run tests/Synthesis.lean
+      - name: Verify finite-horizon observation policies
+        run: lake env lean --run tests/Horizon.lean
+      - name: Verify bounded stopping and withdrawal
+        run: lake env lean --run tests/Stopping.lean
+      - name: Verify robust exogenous control histories
+        run: lake env lean --run tests/ControlGame.lean
+      - name: Verify consolidation results
+        run: lake env lean --run tests/Consolidation.lean
+      - name: Verify paired change and decentralized dynamics
+        run: lake env lean --run tests/PairedDynamics.lean
+      - name: Verify probabilistic preference model
+        run: lake env lean --run tests/ProbabilisticPreference.lean
+      - name: Verify heterogeneous and reciprocal dynamics
+        run: lake env lean --run tests/Heterogeneous.lean
+
+  browser:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: playground
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the static laboratory in Chromium
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory .. &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:4174/playground/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:browser

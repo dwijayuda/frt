@@ -1,0 +1,80 @@
+# Assumptions and claim types
+
+| ID | Type | Statement and scope | Check or limitation |
+|---|---|---|---|
+| D01 | Definition | Information records induce equivalence at a fixed agent and time. | Time synchrony is a modeling convention. |
+| D02 | Definition | Knowledge at an agent's record quantifies over all admissible histories with that record. | The quantifier defines idealized knowledge relative to the chosen model. |
+| A01 | Mathematical premise | For factivity, the actual history is admissible. | Empty cells outside the model can make universal knowledge vacuous. |
+| A02 | Mathematical premise | Identifiability is relative to the chosen domain, observation and target. | Changes to any of the three can change the answer. |
+| A03 | Optional premise | Refinement requires later equality to imply earlier equality on admissible histories. | Forgetting and shifting domains can violate it. |
+| A04 | Optional premise | Recorded disclosure carries asserted content with truthfulness at delivered histories. | Delivery, timing, credibility and content truth are separate. |
+| A05 | Optional premise | A compatibility target and intervention are declared for each compared mechanism. | Changing an action input in a toy model alone identifies no human effect. |
+| A06 | Optional premise | The repeated-report model conditions on the seed and a preselected finite schedule. Conditional reports are independent and use one shared symmetric channel with positive total weight. | At equal match and flip weights, no permitted schedule distinguishes the mechanisms through reports. |
+| A07 | Optional premise | Channel orientation is calibrated when comparing latent traces. | If a channel and its weight-swapped counterpart are both allowed, complementing the latent trace preserves the whole report law. |
+| A08 | Optional premise | A report channel is invariant across actions in the discovery-versus-transformation separation theorem. | T13 shows that a fixed state with action-dependent reporting can exactly reproduce the alternative law. |
+| N01 | Normative principle | Consent must be voluntary, specific and revocable. Prior agreement, conduct and attraction provide no authorization in this framework. | A protocol requires a separate normative specification. |
+| N02 | Normative principle | Protect privacy and allow withholding information. | Do not treat observation completeness as a research entitlement. |
+| E01 | Empirical hypothesis | Consented measurements could distinguish some explicitly restricted versions of fixed-state and interaction-dependent models. | Requires reliable measurements and pre-declared discrimination criteria. |
+| Q01 | Open problem | Identify assumptions under which restricted discovery and transformation mechanisms can be distinguished. | Compare across interventions, measurement models and feasible policies. |
+
+Theorems and countermodels are indexed separately. Perfect recall, complete preferences, fixed utilities, rational choice, stationarity, deterministic transitions and equal information across agents are optional modeling choices.
+
+## v0.2 additional assumptions
+
+| ID | Type | Statement and limitation |
+|---|---|---|
+| A09 | Mathematical | Complete nonduplicated finite state, action and observation indices with nonnegative weights and positive constant normalizers. A state can carry the declared relevant history. |
+| A10 | Mathematical | The common action kernel uses only the same transcript prefix or a common projection. Private, mechanism-dependent or latent-state-dependent policies are outside this factorization. |
+| A11 | Mathematical | To recover forced weights from a restricted family, each target transcript has some admissible policy with a positive action factor. |
+| A12 | Mathematical | Calibrated repeated report inversion assumes a known non-fair symmetric channel with conditionally independent emissions. Integer mixture weights are a linear representation for common-scale distributions. |
+| A13 | Mathematical | Partial prevalence uses a stated misclassification bound. Drift contrasts use bounded changes to both calibration coordinates and common scales. Mixed contrast bounds need not be sharp under additional constraints. |
+| A14 | Empirical design | Evidence for an auxiliary anchor or drift bound must support the target and arm/time comparison. An objective task report cannot by itself validate a subjective latent construct. |
+
+## Relational dynamics continuation
+
+| ID | Type | Premise |
+|---|---|---|
+| RD-A1 | Mathematical | Strict-best choice and cross-feasibility are needed to infer strict reversal from changed choices. Ties and menus may otherwise explain change. |
+| RD-A2 | Normative/model | A commitment is declared; evaluator/time and authorization are independent. No preference change authorizes coercion. |
+| RD-A3 | Mathematical | Counterfactual outcomes require a specified structural model and alternative action. Robust compatibility quantifies over a nonempty model class. |
+| RD-A4 | Mathematical | Every nonfixed step strictly decreases a natural rank for finite settling; synchronous directed copying uses one declared predecessor. |
+| RD-A5 | Normative | Grant events are assumed explicit and voluntary; scoped revocation and exit are always defined. Rejoining does not restore authorization. No legal or psychological inference is made. |
+
+## Unified dynamics assumptions
+
+- UD-A1: the kernel's required participants and scope must correctly represent affected agents and action meaning; the list is nonempty for joint action. Feasibility and willingness are stipulated Boolean signals.
+- UD-A2: actor identity and voluntariness are supplied by a trusted external boundary; events are serialized and atomic. The model is not an authentication system.
+- UD-A3: blocked proposals stutter in the world abstraction; control events change only the authorization ledger. Observations of attempts, changed psychological states after refusal, and stochastic transitions need explicit extensions.
+- UD-A4: finite robust plans use a common open-loop action list and nonempty admissible session class. Future authorization is not guaranteed by past commitments.
+
+## Finite horizon
+
+FH-A1: finite initial list covers all modeled possibilities, action enumeration complete for completeness, deterministic guarded transitions and exact observation projection. FH-A2: no exogenous authorization events during the planned horizon; actual execution must check permission, feasibility and willingness anew. FH-A3: exact action count and terminal Boolean goal, not expected welfare or guaranteed cooperation. Empty model class rejected.
+
+BS-A1: bounded stopping allows variable action counts, with success only when the declared terminal goal holds. Stopping itself is not disallowed by a failed goal. BS-A2: actual permission must be checked on the actual current session before each proposed action. Last-moment revocation is modeled as a serialized control event; no guarantee across arbitrary unmodeled future events.
+
+CH-A1: one guarded deterministic action, then an owner-checked control history from the finite declared schedule list (or none), then observation. All alternatives considered; no probability weights. CH-A2: control histories preserve world state in this abstraction. The read projection specifies legitimate observation access; actual authorization must be rechecked before execution. CH-A3: robust success across listed possible histories does not imply complete coverage of real future events or remove the option to withdraw.
+
+CO-A1: binary finite table, arbitrary missing latent labels, observed label error budget externally justified; equal totals and independent feasible tables for contrast. CO-A2: stipulated two-act full-menu expected-weight model with strict choice, belief orientation anchor and binary evaluator; no universal rationality or Bayesian updating assumed. CO-A3: trusted successful-action records and declared control alternatives, conditioning on success; out-of-model histories must not produce proposals.
+
+PT-A1: paired binary latent counts on a common cohort; no linkage constraints other than the stated marginals. PT-A2: controlled extreme belief/evaluator updates are stipulated, not Bayesian; known-consequence anchor is part of the model. PT-A3: independent one-step local policies and specified joint task predicate, not a shared preference or entitlement to information.
+PT-A4: common integer report and prevalence scales, valid counts, specified calibration and bounded drift; no claim about finite sample coverage or high-dimensional recovery.
+
+PP-A1: fixed hidden task bit, conditionally iid symmetric signals, positive prior/likelihood weights; exact Bayesian update. PP-A2: separately stipulated stochastic copy/retain evaluator transition, common signal process and consequence map, exact strict choice with ties none. PP-A3: response-shift comparator changes reports, not actual evaluator; independently observed known-consequence choice requires validation. PP-A4: finite-grid iid latent Bernoulli sampling and justified structural count interval; no clustered coverage or continuous-grid claim.
+PP-A5: two-lag contrast uses common stationary reporting gain, homogeneous copy probability, positive immediate absolute contrast, comparable input opportunities, and known-consequence measurement; no inference under arbitrary drift or heterogeneous rates.
+HR-A1: positive amplitude mixture, common signed-gain orientation, fixed class proportions and rates. HR-A2: gain may vary between delays but not between the compared orders at a delay; independent gain intervals for grid. HR-A3: independent synchronous copy coins, exogenous separate acceptance, unchanged modeled task on refusal; no welfare or behavioral interpretation.
+HR-A4: fixed local acceptance policies on own task bits and available offers; joint acceptance reported truthfully. Conditioning on participants is not an assignment effect. HR-A5: iid eligible dyads, arbitrary within-pair dependence, true law on prespecified simplex grid, justified latent total containment. No continuous-grid or between-dyad dependence guarantee.
+
+## Attribute, recall and mixture extension
+
+- MA01 uses finite task axes, common units, additive separability, nonnegative integer-scaled gains and stable meanings for attributes within a comparison. Positive rescaling preserves weak choices. MA02 uses a fixed known two-axis grid total and stable weights within an observation block. Reports are weak best choices, and a skipped task imposes no inequality.
+- MA03 adopts componentwise or lexicographic dominance as explicit competing relations. MA04 shares supplied signals, initial hidden masses and retain/replace weights between the rivals. Their ordinary action labels read the hidden alternative through different stipulated interfaces. The anchor requires verifiably delivered outcomes, independent of remembered evidence.
+- HM01 requires finitely many nonnegative amplitude and retention numerators with common scales. Probability applications additionally restrict retention to the unit interval and use a positive denominator. The result applies within a stationary contrast channel. Drift or mixed measurement signs invalidate the direct diagnostic.
+
+## Communication
+
+CI01 uses stipulated Boolean factors and deterministic channel outputs under common described decisions. Differences in private strategy, measurement timing and perceptions are open. CI02 uses a literal duplicate. CI03 uses a normative model in which each grant is agent-specific, active and scoped. None of these choices calibrates imitation, latency, attraction, trust or consent from actual conversations.
+
+CI04 visibility is an explicit audience projection and labels are supplied annotations. CI05 source identity is independently given and the roster is unique. Distinct origins are only independent when this is separately justified for the task; an unknown or conflicting lineage cannot be replaced by an invented one. CI06 is a sequential synthetic scheduler with explicit execution-time snapshots, scoped bilateral authorization and one credit consumed per participant. CI07 is relative to a supplied candidate model family.
+
+AH01 uses the Controlled common initial/step totals and closure under every action/report letter. AH02 uses finite time-homogeneous normalized rational kernels and a common alphabet. AH03 uses fully specified models, common deterministic public-history policies, all actions available, fixed horizon, and equal priors only for the Bayes error interpretation. No empirical calibration or private information assumed.

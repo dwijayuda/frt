@@ -1,0 +1,11 @@
+# Structural uncertainty plus finite-grid statistical inference
+
+A proposed initial method, independent Python implementation (not a formally verified statistical inference library).
+
+Let n iid eligible units have latent binary outcomes with a common Bernoulli probability p. Let K be the latent number positive. The measurement/missingness theorem CO01 supplies [L,U] containing K if its count-error bound is valid, even for informative missingness. On a finite grid p=a/D, calculate exact binomial masses using integer numerators C(n,k) a^k (D-a)^(n-k), denominator D^n. Accept p if P_p(K>=L)>alpha/2 and P_p(K<=U)>alpha/2.
+
+For the observed exact K=k the two one-sided tail rejection events each have probability at most alpha/2, by monotonicity and summation over the discrete binomial distribution. If L<=k<=U, both acceptance tails are at least those for k, so exact-count acceptance implies interval acceptance. Union bound gives coverage at least 1-alpha when containment always holds, or at least 1-alpha-beta when probability of failure of containment is at most beta. No independence of the measurement validation event is needed for the union bound. Coverage refers to repeated iid latent cohorts with true p on the declared grid, not to a posterior probability or continuous interval. A data-dependent grid could invalidate the guarantee. Use separately justified calibration uncertainty beta; no automatic estimate of error budget.
+
+The implementation is intentionally slow and exact for small research examples. Tests enumerate count distributions for n=0..10, D=10, alpha=.05, and test every containing interval. This is not general cross-language proof or a statistical model of partners: cluster sampling, dependent dyads, unequal inclusion probabilities and finite population sampling require a different sampling law. No empirical study or estimation has been conducted.
+
+For a paired randomized dyad study, define a binary dyad-level target only when substantively meaningful, or use an approved clustered model and a separate inferential method. Do not treat two partners as independent units merely to use the binomial model. A contrast of marginal prevalences does not by itself identify an individual transition or causal effect.

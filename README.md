@@ -1,21 +1,84 @@
 # Formal Relationship Theory (FRT)
 
-An exploratory open research project for formalizing interpersonal relationships as partially observable, multi-agent, co-evolving systems.
+FRT is an exploratory formal research project on interpersonal relationships as partially observable, multi-agent, co-evolving systems. It asks what agents can infer from incomplete information and how to distinguish discovery of a fixed property from change in the property through interaction.
 
-**Status:** research bootstrap; no formal results or empirical validation are claimed yet.
+The v0.1 research branch completes the M0–M5 artifact milestones. It contains a Lean 4 foundation, a verified finite modal checker, synthetic evaluation, a preregistration-ready study design and a full academic manuscript draft. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
 
-## Research question
+The v0.2 continuation extends the verified foundation with [adaptive-policy equivalence](research/V02-ADAPTIVE.md), [latent mixtures](research/V02-MIXTURES.md) and [partial identification](research/V02-BOUNDS.md). The [second manuscript](paper/identifiability-v02.md) and [gate record](research/V02-GATES.md) summarize this phase.
 
-How do individual states, knowledge, beliefs, preferences, actions and relationship states change together over time, and what can agents infer or decide from incomplete information?
+## Reproduce the checks
 
-The project distinguishes mathematical validity, empirical adequacy and normative commitments. It begins with romantic relationships as a motivating domain, without restricting the mathematical core to romantic, binary-gender or two-agent systems.
+Install Elan and open a shell at the repository root. Lake uses `lean-toolchain` to select Lean 4.36.0. The Lake manifest has no external package dependencies.
 
-## Start here
+```sh
+lake build
+lake env lean --run tests/Core.lean
+lake env lean --run tests/Dynamics.lean
+lake env lean tests/Audit.lean
+```
+
+Run `lake env lean --run tests/V02.lean` for the v0.2 fixture JSON. With CPython 3.12, reproduce the cross-language fixtures, simulation tests and seeded report.
+
+```sh
+FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
+export FRT_LEAN_FIXTURES
+python -m unittest discover -s tests -p 'test_*.py'
+python simulations/run.py --seed 20261206 --size 2000 --repeats 64
+```
+
+See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scope of the checks.
+
+## Read the project
 
 - [Product vision and definition of completion](docs/product-vision.md)
-- [Research roadmap](docs/research-roadmap.md)
-- [Codex research and implementation brief](docs/codex-prompt.md)
 
-The proposed first release is a small, reproducible Lean 4 library with explicit assumptions, proofs, countermodels and synthetic examples. Later research may add probabilistic models, simulations and empirical evaluation. The project is not a mind-reading, partner-ranking or persuasion system.
+- [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
+- [Research roadmap](docs/research-roadmap.md), [M0–M5 acceptance record](docs/M5-ACCEPTANCE.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
+- [Research and implementation brief](docs/codex-prompt.md), [progress](docs/PROGRESS.md) and [changelog](CHANGELOG.md)
+- [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [preregistration-ready plan](docs/PREREGISTRATION.md) and [M5 manuscript package](paper/README.md)
 
-No license is selected yet; the maintainer should choose one before inviting external reuse. Do not import copyrighted texts, private conversations or other restricted data.
+Software is available under Apache 2.0. The original FRT documentation and paper are available under CC BY 4.0. See [licensing and attribution](LICENSING.md). The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.
+
+## Relational dynamics continuation
+
+See the [RD01–RD09 research registry](research/RELATIONAL-DYNAMICS.md) and [verification guide](docs/VERIFICATION.md) for the verified preference, commitment, counterfactual, stability, network and authorization extension. Reproduce the additional finite examples with `lake env lean --run tests/RelationalDynamics.lean`. These are conditional mathematical results, not empirical conclusions about human relationships.
+
+## Unified relational dynamics and executable decision synthesis
+
+See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVATION-POLICIES.md), and [US01–US03](research/FINITE-POLICY-SYNTHESIS.md). Reproduce the new finite fixtures with `lake env lean --run tests/Unified.lean`, `lake env lean --run tests/Policy.lean`, and `lake env lean --run tests/Synthesis.lean`. These results separate modeled relational changes, revocable authorization, worldwise feasibility and common observation-based policies. The finite synthesis algorithm is sound and complete for its declared finite model class and complete action enumeration. It is not a classifier of real people or a general multi-step solver. See [verification](docs/VERIFICATION.md).
+
+## Finite-horizon relational reasoning
+
+[FH01–FH04](research/FINITE-HORIZON.md) prove correctness of exact-horizon observation-history synthesis. [BS01–BS04](research/BOUNDED-STOPPING.md) add bounded stopping and guard rechecking; [CH01–CH04](research/CONTROL-HISTORIES.md) consider declared finite exogenous authorization histories. Reproduce using `lake env lean --run tests/Horizon.lean`, `lake env lean --run tests/Stopping.lean`, and `lake env lean --run tests/ControlGame.lean`. These are finite conditional planning models, not psychological predictions. The action budget is not a recommendation to continue an interaction. Stopping or withdrawing remains available even if the modeled goal cannot be achieved.
+
+## Scientific consolidation and evidence laboratory
+
+[CO01–CO03](research/CONSOLIDATION.md) and [PT01–PT04](research/PAIRED-TRANSFORMATION.md) develop sharp incomplete-measurement and paired-change bounds, explicit belief/evaluator dynamics, calibrated sensitivity and decentralized task feasibility. Read the [v0.3 working research note](paper/consolidation-v03.md) and [mechanism-specific empirical proposal](docs/CONSOLIDATION-EMPIRICAL.md). The checked history interface rejects inconsistent possible-world histories. An initial static [evidence laboratory](playground/README.md) provides four interactive teaching experiments; run `python -m http.server 8000` and open `/playground/`. No public deployment or empirical validation claimed.
+
+## Probabilistic preference formation
+
+[PP01–PP05 research](research/PROBABILISTIC-PREFERENCE.md) compares a proper restricted Bayesian learner, stochastic evaluator change and reporting shift. Includes exact order-effect decay, two-lag identification with unknown stationary calibration, and [finite-grid inference](docs/GRID-INFERENCE.md). Run `lake env lean --run tests/ProbabilisticPreference.lean` to reproduce the selected fixtures. These are synthetic conditional models, not validated human behavior. The static laboratory now also explores these order effects.
+
+## Heterogeneous and reciprocal dynamics
+
+[HR01–HR05](research/HETEROGENEOUS-RECIPROCAL.md) address heterogeneous geometric decay, nonstationary measurement, reciprocal stochastic updates, local participation and selection, and [dyadic finite-grid inference](docs/DYADIC-INFERENCE.md). The static [Evidence Laboratory](playground/README.md) now has seven experiments. The research extensions are verified at a8dcdad; the subsequent browser changes require their own CI. No deployment or human evidence claimed.
+
+## Multidimensional research continuation
+
+The [continuation evaluation](research/CONTINUATION-EVALUATION.md) reviews the relational-dynamics baseline. [The mathematical note](research/MULTIDIMENSIONAL-PREFERENCES.md) connects the verified menu, recall and finite mixture extensions to the [known-consequence protocol](docs/ATTRIBUTE-EMPIRICAL.md) and eight-experiment [evidence laboratory](playground/README.md).
+
+## Interpersonal communication
+
+The [communication research matrix](research/COMMUNICATION.md) evaluates practitioner-generated hypotheses against primary research. The verified [communication model](FRT/Research/Communication.lean) and ninth [laboratory experiment](playground/README.md#communication) use original fictional agents to examine what a conversation trace can reveal.
+
+## Integrated research release
+
+The [product vision](docs/product-vision.md) defines the release gates. The [acceptance record](docs/RELEASE-ACCEPTANCE.md) connects them to the verified theory, [integrated manuscript and archives](paper/README.md), [ten-experiment Playground](playground/README.md), and [local reasoning interface](docs/REASONING-INTERFACE.md). An [empirical protocol](docs/COMMUNICATION-VALIDATION.md) records what has been rehearsed synthetically and which evaluations require independently collected evidence.
+
+## Unified identifiability continuation
+
+[AH01–AH04](research/ALL-HORIZON.md) add a closure proof obligation for controlled traces, exact rational all-horizon equivalence certificates and witnesses, and finite-horizon optimal public-policy distinguishability in a tested reference implementation, including a calibrated synthetic rival-mechanism experiment. The Python algorithms are not Lean verified. The research note explains the existing semantics, limitations and remaining correspondence obligations.
+
+## Research candidate integration
+
+The integrated research candidate includes the verified static ten-experiment laboratory. The alternative Vite learning application remains on [its separate branch](https://github.com/dwijayuda/frt/tree/research/frt-playground-v0.3) pending UI integration. This is a research software candidate, not an empirically validated relationship advisor or a tagged stable release. See the [integration record](docs/INTEGRATION-REVIEW.md).

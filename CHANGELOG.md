@@ -1,0 +1,78 @@
+# Changelog
+
+## Unreleased · unified relational dynamics
+
+- Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
+
+## Unreleased · relational dynamics continuation
+
+- Added candidate finite preference, commitment, counterfactual, rank-descent, directed-copying and scoped authorization modules and executable examples. Verified at f029292, CI 47573802762; empirical validation remains open.
+- Added verified integration results for hidden-menu choice equivalence, action-sequence rank bounds and persistence of scoped denial over event histories (52f777d, CI 47574258202).
+
+## Unreleased · FRT identifiability v0.2
+
+- Verified normalized finite controlled processes, public adaptive trajectory factorization and its converse under policy coverage.
+- Added the seed-aware counterexample, marginalized seed complement, T13 under feedback, and a state-anchor separation example.
+- Verified calibrated binary trace-mixture injectivity, sharp misclassification intervals, and bounds for channel drift and latent prevalence change.
+- Added exact enumeration and seeded weak-signal experiments, new cross-language fixtures, a measurement addendum and a focused second manuscript.
+
+## Unreleased · FRT foundations v0.1
+
+- Added a pinned Lean 4 library for admissible histories, observation-based knowledge, epistemic change, finite checking, abstract preference relations and chronological transitions.
+- Proved conditional results and checked countermodels for T01–T08. Added executable verification of observation, disclosure, path dependence and competing mechanisms.
+- Added a transitive axiom audit and least-privilege GitHub Actions workflow with pinned actions.
+- Added a research protocol, annotated bibliography, related-work matrix and claim inventory.
+- Added seeded model-recovery simulations, a prospective empirical validation protocol and a working academic paper.
+- Proved exact finite noisy-trace identification under a fixed binary report channel, characterized restricted open-loop interventions, and verified an ambiguity when channel calibration can be reversed.
+- Completed M0–M5 with nested finite model checking, the reporting-shift countermodel, archived multi-round recovery and design sensitivity, a documented data-eligibility screen, a preregistration-ready plan and the completed M5 manuscript.
+- Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.
+
+- Observation-contingent plans verified: one-step cellwise characterization, finite history-based viability and future revocation impossibility (21a8cf2, CI 47595229844).
+- Added constructive finite one-step policy synthesis with candidate correctness and complete-enumeration equivalence; verified at e24285b, CI 47595545805.
+
+- Added candidate finite-horizon AND/OR search and extracted history policy with soundness and completeness proofs; verified at 681b734 (CI 47596337479).
+
+- Added verified bounded stopping search, runtime withdrawal check and independent Python reference with fixture/oracle tests (ff275bd, CI 47596787961).
+
+- Added verified robust bounded planning with exogenous owner-checked control histories and withdrawal examples (9d25208, CI 47597220658).
+
+- Added a control-history cross-language fixture check; final test CI pending at submission.
+
+- Verified consolidation: joint missing/report error bounds, belief/evaluator countermodels, and checked history interface (f02001f, CI 47598773896).
+
+- Verified paired-change exact identification, controlled rival evaluator dynamics and decentralized choice models (802d031, CI 47599422028).
+- Verified exact calibration gain and drift-sensitive ambiguity bounds; additional independent paired-table and calibration tests.
+
+- Added v0.3 research note and four-experiment static browser prototype, with JS fixture checks pending CI; no deployment.
+
+- Added verified Bayesian belief/evaluator comparators, stochastic formation normalization, conditional reporting equivalence, and finite-grid confidence procedure (9c6a538, CI 47601074727).
+
+- Verified two-lag stationary calibration and rate identification (e24caec, CI 47601544376).
+- Verified HR01–HR03: mixture determinant, reporting-drift ambiguity and reciprocal stochastic tasks (a8dcdad, CI 47602732016).
+- Verified HR04 local stochastic kernel/selection example; HR05 tested dyadic inference. Added three browser experiments with independent JS fixture checks pending separate CI.
+
+## Multidimensional research continuation
+
+- Verified menu-wide belief/weight confounding, exact anchored candidate sets, and incomplete and lexicographic preference constructions.
+- Constructed an all-finite-path ordinary-choice equivalence for a fixed evaluator with imperfect recall and the copy-or-retain model, with a separating known-consequence observation.
+- Proved the finite positive-mixture determinant identity, exact strictness criterion and all-lag log-convexity.
+- Added the eighth evidence lab experiment, cross-language fixtures, browser checks, exact synthetic sensitivity and missingness archive, critical evaluation, empirical protocol and literature comparisons.
+
+## Interpersonal communication slice
+
+- Verified adaptive response-history equivalence under hidden changes in inclination or context, a mirrored-observation equivalence and scoped authorization counterexamples.
+- Added a ninth experiment with original fictional dialogue, perspective switching, replay and branching, voluntary disclosure and withdrawal.
+- Added a practitioner evidence matrix, academic literature screen and future research gates.
+
+## Integrated research candidate
+
+- Added checked visible conversation graphs, source-aware exact updates, scoped voluntary allocation and ambiguity verdicts.
+- Added a structured local reasoning interface, exact synthetic calibration/annotation/scheduling archive and the tenth Playground workbench.
+- Aligned the exact release evidence and independently required evaluations with the upstream product vision.
+
+## Unified identifiability research
+
+- Added AH01 closure certificate lemma and audited import.
+- Added exact rational all-horizon reference checker and finite-horizon optimal public-policy TV diagnostic, with independent exhaustive tests.
+- Recorded semantics mapping, prior work, and next verification and empirical gates.
+- Added AH04 synthetic rival-mechanism and calibrated-anchor sensitivity experiment.

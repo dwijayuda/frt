@@ -1,0 +1,104 @@
+# Progress
+
+## 2026-12-06
+
+Read all three tracked files at base `de478acbabf02866dcc360d5157bfc8bdd4ba7cb` and inspected the three-commit history. Created and checked out `research/frt-foundations-v0.1`. The local Elan shim had no configured default in the sandbox. Builds use the installed Lean 4.36.0 and matching Lake directly.
+
+| Milestone | Status |
+|---|---|
+| M0 · Research bootstrap | Research questions, scoping methodology, source annotations, comparator matrix, mathematical specification and ontology delivered. Several comparators were screened through abstracts or remain leads. Apache 2.0 and CC BY 4.0 are now selected and documented. |
+| M1 · Formal foundation | T01–T03 and finite checker built and exercised locally. |
+| M2 · Dynamics | Complete. T04–T08, T11–T13, and verified finite checking for nested individual and mutual knowledge. |
+| M3 · Synthetic experiments | Complete. Discovery, transformation, and reporting-shift baselines evaluated in reproducible seeded simulations with held-out dyads and time windows. Planning simulations also check outcome-dependent loss. |
+| M4 · Empirical bridge | Complete under the roadmap's no-eligible-data path. Published dataset and licensing screen, preregistration-ready design, analysis rules and planning grid. Empirical validation unperformed. |
+| M5 · Academic paper | Complete manuscript draft and reproduction package, with internal critical review. External peer review and submission remain outside this milestone. |
+| M6 · Later | Decision support and a formal consent protocol remain open. |
+
+The epistemic, dynamic and intervention examples have separate roles. The research branch first checked the T01–T03 build, then added the remaining dynamics and reran Lake. All completed modules are included in `FRT.lean`. A clean Windows checkout passed the proof and fixture checks. The first GitHub Actions run passed on Ubuntu. See [verification](VERIFICATION.md) for commands and fixture scope.
+
+The earlier [mutual-acquaintance branch](https://github.com/dwijayuda/pskernel/tree/research/mutual-acquaintance-dynamics-20261118/research/mutual-acquaintance) was located through branch comparison. Standard root and subtree license paths were absent and the relevant READMEs provided no reuse terms. FRT did not incorporate material or derive a detailed concept mapping from it.
+
+The follow-up completed a finite multi-round discrimination theorem for conditionally independent symmetric reports, a restricted open-loop policy characterization, and a calibration-ambiguity countermodel. The exact two-round weights agree across Lean and Python. Source checks and proof scope are in the [noisy identification note](../research/NOISY-IDENTIFICATION.md).
+
+The M5 [acceptance record](M5-ACCEPTANCE.md) links the finished artifacts and records their scope. Next research priorities are adaptive and latent-seed policies with calibration uncertainty and external scrutiny of measurement and autonomy assumptions.
+
+## v0.2 continuation
+
+Branched from the latest verified v0.1 history at `18faae83cc6ffa2c43c5c520b7f3f4fc02a3fa6b`. Verified baseline CI, rebuilt and ran the Lean and Python checks, cross-checked fixtures, and reproduced the 108 archived settings. The v0.1 manuscript and results are unchanged. The [G0–G6 gate record](../research/V02-GATES.md) links adaptive equivalence, mixture injectivity, partial identification, simulations, the measurement addendum and the second manuscript. No human data were obtained. G6 remains optional and deferred.
+
+## Relational dynamics continuation
+
+Started independently from verified v0.2 on `research/frt-relational-dynamics-v0.3`, leaving the Playground branch unchanged. Added scoped candidate results RD01–RD06 for preferences, commitment, counterfactuals, stability, directed copying and revocable authorization. See [research note](../research/RELATIONAL-DYNAMICS.md). Local Lean is unavailable, but corrected commit f029292 passed [CI run 47573802762](https://github.com/dwijayuda/frt/actions/runs/47573802762), including 48 build jobs, 334 audited theorem declarations, all prior 13 Python tests, both archived research grids, and the new executable examples. The initial build failed only on unused typeclass assumptions; these were omitted without weakening the linter. No empirical data or approval.
+
+Added candidate integration results RD07–RD09: arbitrary finite binary choice-trace ambiguity under unobserved menus, uniform rank bounds on changing transitions across action schedules, and persistence of denied authorization over histories. RD07–RD09 verified at `52f777d0246dbccaa123a3b2bfd5db78f8a68ed4` by [CI run 47574258202](https://github.com/dwijayuda/frt/actions/runs/47574258202): 50 build jobs, 372 audited theorem declarations including helpers, 13 existing Python tests, both archived experiment suites, and the new Lean examples. The strict proof audit remained unchanged. The integration required repairing case analysis and omitting an optional unsafe generated constructor-index helper, as in the existing Formula module.
+
+## Unified relational dynamics
+
+Added candidate UD01–UD06 integrating a deterministic world transition, separate scoped authorization, trusted actor boundary, per-action guard, mixed histories, current viability, robust plans and observation-based policy attempts. See [unified research note](../research/UNIFIED-DYNAMICS.md). Baseline documentation CI 47574393849 passed. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
+
+
+Added UP01–UP04 candidates on observation-contingent viability, exact one-step information-cell characterization, a separation example, and future revocation. See [observation policies](../research/OBSERVATION-POLICIES.md). UP01–UP04 verified at 21a8cf2 by CI 47595229844: 56 Lake jobs, 434 audited theorem declarations, 13 Python tests, both archived grids and the unified and policy Lean examples.
+
+
+Added US01–US03, executable finite one-step synthesis with soundness and completeness relative to the enumerated model. See [synthesis](../research/FINITE-POLICY-SYNTHESIS.md). US01–US03 verified at e24285b by [CI 47595545805](https://github.com/dwijayuda/frt/actions/runs/47595545805): 58 Lake jobs, 445 audited theorem declarations (including generated helpers), 13 existing Python tests, both archived simulation grids and all new Lean executable suites. The finite synthesis fixture returned coarse=false, fine=true, fine_policy=[false,true], empty_worlds=false, empty_actions=false, incomplete_actions=false. The initial synthesis proof failed on a case-split equality and was repaired without changing the statement or audit.
+
+## Finite-horizon continuation
+
+Added FH01–FH04 candidate deterministic belief-state search, executable observation-history policy, correctness equivalence and cooperative task counterexample. See [finite horizon](../research/FINITE-HORIZON.md). FH01–FH04 verified at 681b734 by [CI 47596337479](https://github.com/dwijayuda/frt/actions/runs/47596337479): 62 Lake jobs, 471 audited theorem declarations, 13 Python tests and both archived simulation grids. The horizon fixture returned informative=[false,false,true,false], blind=[false,false,false,false], policy=[ask,left,right,none], revoked=false. Two initial build failures were repaired by renaming reserved binders and using explicit safe action equality; no proof statement or audit was weakened.
+
+
+Added BS01–BS04 candidates for branch-specific stopping, monotone budgets, explicit decision outcomes, runtime withdrawal, and independent Python verification. See [bounded stopping](../research/BOUNDED-STOPPING.md). BS01–BS04 verified at ff275bd by [CI 47596787961](https://github.com/dwijayuda/frt/actions/runs/47596787961): 64 Lake jobs, 492 audited declarations, 18 Python tests, 12,288 exhaustive-oracle comparisons across 4,096 binary models, matching Lean/Python horizon and stopping fixtures, prior archives and all executable tests. Initial constructor/syntax/linter failures were repaired without weakening statements.
+
+
+Added CH01–CH04 candidates for declared exogenous control histories, robust bounded policy synthesis, soundness/completeness and withdrawal countermodels. See [control histories](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification.
+
+
+Added an independent Python control-history fixture comparison; separate CI required for this test-only extension.
+
+## Scientific consolidation
+
+Baseline b0affda passed CI 47597446698 (516 audited declarations, 66 build jobs, 19 Python tests). Added CO01–CO03 candidate sharp joint missingness/misclassification bounds, belief/evaluator separation and checked history interface. See [research note](../research/CONSOLIDATION.md). CO01–CO03 verified at f02001f by [CI 47598773896](https://github.com/dwijayuda/frt/actions/runs/47598773896): 72 Lake jobs, 563 audited declarations, 23 Python tests, 3,640 small missingness/error count configurations matched exhaustive contingency tables, new evaluator and history fixtures matched Lean and Python, and prior archives/tests passed. The initial proof projection and decidability issues were repaired without weakening the statements or audit.
+
+
+Added PT01–PT04 candidates for sharp paired-change identification, controlled belief/evaluator dynamics, decentralized information obstruction, and exact calibrated sensitivity. See [paired transformation](../research/PAIRED-TRANSFORMATION.md). PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof.
+
+
+Added the v0.3 working research note and a four-experiment static evidence laboratory with independent JavaScript model and Lean fixture checks; full CI 47599932325 passed. No deployment.
+
+## Probabilistic preference formation
+
+Baseline 793211f passed CI 47599932325 including five JS tests. Added PP01–PP04 candidate finite Bayesian comparator, stochastic evaluator formation, conditional report path countermodel and exact finite-grid inference. See [research](../research/PROBABILISTIC-PREFERENCE.md) and [inference](GRID-INFERENCE.md). PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit.
+
+
+PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
+
+## Heterogeneous and reciprocal dynamics
+
+HR01–HR03 candidate moment diagnostic, calibration drift counterexample/retention bounds, reciprocal stochastic joint transition and separate opt-in inputs. See [research note](../research/HETEROGENEOUS-RECIPROCAL.md). Verified in the subsequent full research workflow.
+
+Added HR04–HR05 normalized local stochastic process and selection countermodel, and finite-grid dyad-level inference (analytic coverage argument, Python tests). HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
+
+
+Added three browser lessons on probabilistic order effects, heterogeneous mixtures, and reciprocal dynamics/selection. Selected JS–Lean fixture comparisons and independent coin enumeration; separate CI pending. No browser rendering or deployment claimed.
+
+## Multidimensional continuation
+
+Baseline `457fb22` built from a fresh clone and passed on GitHub. Work proceeded on `research/frt-multidimensional-preferences`. The [handoff](CONTINUATION-HANDOFF.md) tracks verified model facts, tested software and open scientific questions. The [critical review](../research/CONTINUATION-EVALUATION.md) ranks calibration and held-out testing ahead of expanding latent psychological vocabulary.
+
+## Communication continuation
+
+A [nine-experiment laboratory](../playground/README.md#communication), Lean proofs CI01–CI03, a practitioner research matrix and a source-restricted review have been produced. The prioritized research gates are recorded in the [communication roadmap](research-roadmap.md#communication-subtheory).
+
+## Integrated communication release
+
+Implemented CI04–CI07, archived exact synthetic comparisons with baselines, added a tenth lab experiment, and integrated the local reasoning interface and validation design. See the [acceptance record](RELEASE-ACCEPTANCE.md) for the scope of the integrated research candidate and boundaries of the empirical and application gates.
+
+## Unified identifiability continuation
+
+On the separate research branch, AH01–AH03 implement a Lean closure obligation and exact rational Python reference algorithms with independent exhaustive tests. See [research note](../research/ALL-HORIZON.md). Exact branch verification is required; no empirical validation is claimed.
+
+AH04 adds an executable two-mechanism comparison and calibrated-anchor sensitivity diagnostic. See the [research note](../research/ALL-HORIZON.md#ah04-a-concrete-rival-mechanism-anchor-experiment); Python tests and exact-head CI establish implementation evidence, not empirical validity.
+
+## Integration review
+
+The AH01–AH04 head `9d2c60a` passed both Lean and browser jobs in [CI 47613499615](https://github.com/dwijayuda/frt/actions/runs/47613499615). Prepared a history-preserving integration candidate with main's exact product vision, documentation links and verification recipe. The separate Vite learning branch has overlapping UI paths and is not overwritten or declared integrated. Scientific validation and stable release remain open.

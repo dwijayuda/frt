@@ -48,8 +48,14 @@ T09 Mutual agreement and valid consent requirements in an explicit normative pro
 T10 Robust decision sets under a set of admissible models and objectives; characterize dominance and abstention, not universally optimal partners. Optional later.
 For every theorem: ID, precise statement, quantified domain, assumptions, proof/countermodel, source/novelty status, interpretation, limitations, axiom audit. Report negative results.
 
+## Multi-round follow-up
+
+T11 characterizes exact report-law equality for finite open-loop schedules with a known symmetric binary channel. T12 gives a calibration-ambiguity countermodel. Adaptive policies, unobserved-seed mixtures and measurement misspecification remain open. See the [formal follow-up](../research/NOISY-IDENTIFICATION.md).
+
 ## Milestones (scope gates, not dates)
-M0 Research bootstrap: search protocol, annotated references, glossary, scope, comparison matrix, research questions, model specification, AGENTS.md, CHANGELOG.md, explicit license decision pending owner.
+
+See the [M0–M5 acceptance record](M5-ACCEPTANCE.md) and [status log](PROGRESS.md) for the completed artifacts, evidence and open empirical work.
+M0 Research bootstrap: search protocol, annotated references, glossary, scope, comparison matrix, research questions, model specification, AGENTS.md, CHANGELOG.md, maintainer-approved Apache 2.0 and CC BY 4.0 licensing.
 M1 Core Lean 4 library: pinned reproducible Lake setup and CI; minimal agents/histories/observation semantics; T01–T03 at minimum, T04–T07 when appropriately scoped. Finite models, tests, no sorry/admit or new axioms. All modules in public import and built. Include proof audit and docs.
 M2 Dynamics: transition semantics, choices and optional preference axioms; T04–T08, synthetic discovery vs co-evolution cases. Implement finite model checking with soundness/completeness for supported fragment. Compare against baseline fixed models.
 M3 Simulation: reproducible seeded synthetic dyads/networks, optional probabilistic layer, baseline comparisons, sensitivity and identifiability checks. If using Python for plotting/simulation, label outside Lean trust boundary and verify shared finite cases via tests; avoid unproved equivalence claims.
@@ -62,3 +68,17 @@ FRT.lean; FRT/Core/{History,Transition,Observation}.lean; FRT/Epistemic/{Knowled
 
 ## Success criteria for v0.1
 A fresh clone builds with lake build under pinned Lean and dependencies; no sorry/admit/new axioms; audited theorem registry; executable finite countermodels with checked properties; research and assumptions registries; examples demonstrating limits rather than overconfident inference; CI configured and actual status reported; reproducible instructions; no private or restricted datasets. Publish open issues and unresolved hypotheses rather than inflating theorem counts.
+
+## Continuation priorities after the multidimensional slice
+
+The [evaluation and ranked next work](../research/CONTINUATION-EVALUATION.md) prioritize independent anchor validation, heterogeneous bounds under drift, local authorization over stochastic histories, and a Controlled-to-automata correspondence. The historical milestone roadmap remains an account of the completed initial phases.
+
+## Communication subtheory
+
+1. Establish the distinct personal, relational, epistemic and authorization variables and their measures. Use the [communication matrix](../research/COMMUNICATION.md) to review hypotheses.
+2. Validate hand-labeled semantic graphs and perceived response measures on original scripts. Compare known-consequence, recall and reporting alternatives.
+3. Model shared provenance and modality switches with explicitly correlated observations, then add separate, voluntary access controls.
+4. Study budgeted dyadic attention and dynamic matching with local decisions, observable selection and revocation. Preserve autonomy and allow multiple kinds of relationships.
+5. Require independent scientific and ethics review before prospective participant work.
+
+Review the [product vision](product-vision.md) and [integrated gate evidence](RELEASE-ACCEPTANCE.md) before assigning a release label. Empirical evaluation and a broader optional-application safety assessment remain separate work packages.
