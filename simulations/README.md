@@ -21,3 +21,5 @@ Reproduce the full archived output with `python -m simulations.m5 --check paper/
 ## v0.2 controlled-law reproduction
 
 Run `python -m simulations.v02 --check paper/results/v02-synthetic.json`. The code performs exact integer enumeration of the controlled binary families and their anchors at 24 condition settings, checks 908 binary-table interval cases, and reproduces 12 weak-signal simulation cells. To verify cross-language finite agreement, export `FRT_V02_FIXTURES` as JSON from `lake env lean --run tests/V02.lean` before running the Python suite. Numeric weights in the JSON compare exact integers. The bounded simulation does not decide equivalence for all transcript lengths.
+
+Run `python -m simulations.attributes --check paper/results/attributes-synthetic.json` from the root. This exact deterministic archive covers anchored comparison feasibility, the quadratic vanishing of a normalized mixture determinant, and assigned-cohort difference bounds with unrestricted missing outcomes. It contains no participant data. The grid checks and fixture comparison run through `tests/test_attributes.py`.

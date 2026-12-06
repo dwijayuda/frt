@@ -25,3 +25,7 @@ The executable [finite checker](../FRT/Finite/Formula.lean) covers Boolean atoms
 ## Claims
 
 See [assumptions](ASSUMPTIONS.md), the [theorem registry](THEOREMS.md) and [research questions](../research/QUESTIONS.md).
+
+## Finite preference and heterogeneous moment extension
+
+The [mathematical continuation](../research/MULTIDIMENSIONAL-PREFERENCES.md) defines the observation interfaces, weak identified sets, unit and scale assumptions, exposure restrictions, and exact moment identity. Private belief, preference, observed behavior and authorization remain distinct state and observation components.

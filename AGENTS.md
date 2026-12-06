@@ -7,3 +7,5 @@ Record hypotheses beside proofs and source access beside scientific claims. Keep
 Keep the progress log, assumptions, theorem inventory, and changelog current. Prefer a small tested module to an empty architectural placeholder. Follow the maintainer-approved split in LICENSING.md when adding or attributing material.
 
 Preserve the v0.1 manuscript and its archived results as historical artifacts. For v0.2 probability results, state the policy information, scales, forcing and observation law. Distinguish structural identified sets, finite sample inference, and empirical outcomes.
+
+Keep gains, delivered attributes and evaluative weights explicit. Separate anchored behavioral comparisons from latent parameters. In mixture reports, label the amplitude scale and identify components with zero contribution. Run the browser smoke tests when changing interactive routes or controls. Record exactly what fixture parity covers.

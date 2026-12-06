@@ -177,3 +177,5 @@ Denise Haunani Solomon and Leanne K. Knobloch (2004). *A Model of Relational Tur
 ## v0.2 targeted register
 
 The [v0.2 structured register](V02-LITERATURE.md) covers probabilistic trace equivalence, adaptive sensing, latent HMM and mixture identification, sharp bounds, response shift and formalization precedents. The v0.1 entries above retain their original screening scope.
+
+The [continuation reading and methodological comparisons](CONTINUATION-LITERATURE.md) cover trade-offs, belief identification, exact moments and candidate automata correspondence.

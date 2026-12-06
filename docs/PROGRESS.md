@@ -80,3 +80,7 @@ Added HR04–HR05 normalized local stochastic process and selection countermodel
 
 
 Added three browser lessons on probabilistic order effects, heterogeneous mixtures, and reciprocal dynamics/selection. Selected JS–Lean fixture comparisons and independent coin enumeration; separate CI pending. No browser rendering or deployment claimed.
+
+## Multidimensional continuation
+
+Baseline `457fb22` built from a fresh clone and passed on GitHub. Work proceeded on `research/frt-multidimensional-preferences`. The [handoff](CONTINUATION-HANDOFF.md) tracks verified model facts, tested software and open scientific questions. The [critical review](../research/CONTINUATION-EVALUATION.md) ranks calibration and held-out testing ahead of expanding latent psychological vocabulary.

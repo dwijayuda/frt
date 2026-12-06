@@ -88,3 +88,13 @@ PP05: reported_swap_gap, retention_identified_from_two_lags, copy_ratio_of_reten
 HR01–HR03: [heterogeneous and reciprocal dynamics](../research/HETEROGENEOUS-RECIPROCAL.md), verified as recorded below.
 
 HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_masses. HR05 analytic and computational inference, not Lean formalized. HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
+
+## Attribute, recall and mixture continuation
+
+| ID | Representative Lean statements | Scope |
+|---|---|---|
+| MA01 | [`best_iff_of_coefficients`, `anchored_coefficients_iff`, `anchored_scale_best`, `strict_reversal_with_anchor_split`](../FRT/Research/Multidimensional.lean) | Equal separable coefficients preserve best sets in all menus. A stipulated guarantee distinguishes the concrete rivals, and positive common scale remains observationally irrelevant. |
+| MA02 | [`compatible_iff_anchored_scores`, `mem_candidates_iff`, `candidates_no_gaps`, `candidates_refine`](../FRT/Research/Multidimensional.lean) | Exact known-consequence weak comparison filter, contiguous feasibility and refinement. Executable interval, singleton and contradiction witnesses. |
+| MA03 | [`opposing_bundles_incomparable`, `lex_secondary_cannot_compensate`](../FRT/Research/Multidimensional.lean) | Illustrates two alternatives to additive evaluation. |
+| MA04 | [`recall_choice_path_eq`, `guaranteed_delivery_separates`](../FRT/Research/Recall.lean) | All finite ordinary signal–choice paths agree in the restricted rivals and the demonstrated intervention separates. |
+| HM01 | [`determinant_eq_dispersion`, `dispersion_eq_zero_iff`, `strict_iff_heterogeneous`, `log_convex`](../FRT/Research/MixtureMoments.lean) | Finite positive-mixture moment determinant equals pair dispersion. Strictness characterizes separation among contributing rates at lag zero. |

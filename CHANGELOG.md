@@ -50,3 +50,10 @@
 - Verified two-lag stationary calibration and rate identification (e24caec, CI 47601544376).
 - Verified HR01–HR03: mixture determinant, reporting-drift ambiguity and reciprocal stochastic tasks (a8dcdad, CI 47602732016).
 - Verified HR04 local stochastic kernel/selection example; HR05 tested dyadic inference. Added three browser experiments with independent JS fixture checks pending separate CI.
+
+## Multidimensional research continuation
+
+- Verified menu-wide belief/weight confounding, exact anchored candidate sets, and incomplete and lexicographic preference constructions.
+- Constructed an all-finite-path ordinary-choice equivalence for a fixed evaluator with imperfect recall and the copy-or-retain model, with a separating known-consequence observation.
+- Proved the finite positive-mixture determinant identity, exact strictness criterion and all-lag log-convexity.
+- Added the eighth evidence lab experiment, cross-language fixtures, browser checks, exact synthetic sensitivity and missingness archive, critical evaluation, empirical protocol and literature comparisons.

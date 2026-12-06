@@ -60,3 +60,7 @@ See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVAT
 ## Heterogeneous and reciprocal dynamics
 
 [HR01–HR05](research/HETEROGENEOUS-RECIPROCAL.md) address heterogeneous geometric decay, nonstationary measurement, reciprocal stochastic updates, local participation and selection, and [dyadic finite-grid inference](docs/DYADIC-INFERENCE.md). The static [Evidence Laboratory](playground/README.md) now has seven experiments. The research extensions are verified at a8dcdad; the subsequent browser changes require their own CI. No deployment or human evidence claimed.
+
+## Multidimensional research continuation
+
+The [continuation evaluation](research/CONTINUATION-EVALUATION.md) reviews the relational-dynamics baseline. [The mathematical note](research/MULTIDIMENSIONAL-PREFERENCES.md) connects the verified menu, recall and finite mixture extensions to the [known-consequence protocol](docs/ATTRIBUTE-EMPIRICAL.md) and eight-experiment [evidence laboratory](playground/README.md).

@@ -19,3 +19,5 @@ The manuscript and original accompanying prose are licensed under CC BY 4.0. Sim
 ## v0.2 companion
 
 The original M5 manuscript and its archived grids are retained. See the separate [v0.2 manuscript](identifiability-v02.md), [exact and seeded results](results/v02-synthetic.json), and [measurement addendum](../docs/V02-EMPIRICAL.md).
+
+The [continuation results](results/attributes-synthetic.json) archive exact synthetic sensitivity to retention separation and missing outcomes. The [critical evaluation](../research/CONTINUATION-EVALUATION.md) gives the consolidation decision. The earlier manuscript results retain their historical archives.

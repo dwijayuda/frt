@@ -77,3 +77,7 @@ PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/ac
 
 HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
 Reproduce `lake env lean --run tests/Heterogeneous.lean`. The subsequent browser extension has separate CI. See Playground README for fixture commands; no general JS/Lean equivalence or browser UX validation.
+
+## Attribute and moment continuation
+
+Run `lake build`, `lake env lean tests/Audit.lean` and `lake env lean --run tests/Attributes.lean`. CI uses the JSON stdout as `FRT_ATTRIBUTES_FIXTURES` for Python and JS tests, and also checks `python -m simulations.attributes --check paper/results/attributes-synthetic.json`. The strict audit traverses imported declarations and permits only the existing kernel axioms. The browser job uses a locked npm install and Playwright Chromium. The mobile smoke includes keyboard actions and automated axe checks, with scope recorded in the [browser guide](../playground/README.md).

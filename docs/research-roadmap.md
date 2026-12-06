@@ -68,3 +68,7 @@ FRT.lean; FRT/Core/{History,Transition,Observation}.lean; FRT/Epistemic/{Knowled
 
 ## Success criteria for v0.1
 A fresh clone builds with lake build under pinned Lean and dependencies; no sorry/admit/new axioms; audited theorem registry; executable finite countermodels with checked properties; research and assumptions registries; examples demonstrating limits rather than overconfident inference; CI configured and actual status reported; reproducible instructions; no private or restricted datasets. Publish open issues and unresolved hypotheses rather than inflating theorem counts.
+
+## Continuation priorities after the multidimensional slice
+
+The [evaluation and ranked next work](../research/CONTINUATION-EVALUATION.md) prioritize independent anchor validation, heterogeneous bounds under drift, local authorization over stochastic histories, and a Controlled-to-automata correspondence. The historical milestone roadmap remains an account of the completed initial phases.

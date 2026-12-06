@@ -6,3 +6,5 @@
 4. How do choices, directed attraction, commitment intentions and preferences diverge in permissible histories? What evidence could warrant adding connecting assumptions?
 5. When do interactions commute, and when can changing their order change outcomes?
 6. Which longitudinal measurements could discriminate restricted mechanisms? How sensitive are those tests to context, selection and measurement drift?
+
+New questions include whether a known delivered task induces stable attribute units across delays, whether response shift or recall can pass the same held-out anchors, and what rate functionals remain sharp when some classes contribute zero contrast. See the [multidimensional continuation](MULTIDIMENSIONAL-PREFERENCES.md).
