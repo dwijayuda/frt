@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · unified relational dynamics
+
+- Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. CI pending at submission.
+
 ## Unreleased · relational dynamics continuation
 
 - Added candidate finite preference, commitment, counterfactual, rank-descent, directed-copying and scoped authorization modules and executable examples. Verified at f029292, CI 47573802762; empirical validation remains open.

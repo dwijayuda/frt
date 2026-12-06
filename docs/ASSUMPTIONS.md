@@ -39,3 +39,10 @@ Theorems and countermodels are indexed separately. Perfect recall, complete pref
 | RD-A3 | Mathematical | Counterfactual outcomes require a specified structural model and alternative action. Robust compatibility quantifies over a nonempty model class. |
 | RD-A4 | Mathematical | Every nonfixed step strictly decreases a natural rank for finite settling; synchronous directed copying uses one declared predecessor. |
 | RD-A5 | Normative | Grant events are assumed explicit and voluntary; scoped revocation and exit are always defined. Rejoining does not restore authorization. No legal or psychological inference is made. |
+
+## Unified dynamics assumptions
+
+- UD-A1: the kernel's required participants and scope must correctly represent affected agents and action meaning; the list is nonempty for joint action. Feasibility and willingness are stipulated Boolean signals.
+- UD-A2: actor identity and voluntariness are supplied by a trusted external boundary; events are serialized and atomic. The model is not an authentication system.
+- UD-A3: blocked proposals stutter in the world abstraction; control events change only the authorization ledger. Observations of attempts, changed psychological states after refusal, and stochastic transitions need explicit extensions.
+- UD-A4: finite robust plans use a common open-loop action list and nonempty admissible session class. Future authorization is not guaranteed by past commitments.

@@ -57,3 +57,8 @@ run_cmd do
 #print axioms FRT.Continuation.fixed_ranking_matches_trace
 #print axioms FRT.Continuation.changes_plus_final_rank_le
 #print axioms FRT.Continuation.Authorization.denied_history_blocks_joint_action
+
+#print axioms FRT.Continuation.authorized_iff
+#print axioms FRT.Continuation.RelationalKernel.replay_denial_blocks
+#print axioms FRT.Continuation.RelationalKernel.no_robust_plan_with_blocked_first
+#print axioms FRT.Continuation.RelationalKernel.permission_not_identified
