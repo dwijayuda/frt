@@ -86,19 +86,25 @@ theorem step_closed_monotone (s : Ledger) (e : Event) :
     s.closedThrough ≤ (step s e).closedThrough := by
   cases e with
   | propose id =>
-    unfold step propose
-    split <;> simp
+    change s.closedThrough ≤ (propose s id).closedThrough
+    unfold propose
+    split <;> exact Nat.le_refl _
   | approve id left =>
-    unfold step approve
+    change s.closedThrough ≤ (approve s id left).closedThrough
+    unfold approve
     split
-    · cases left <;> simp
-    · simp
+    · cases left <;> exact Nat.le_refl _
+    · exact Nat.le_refl _
   | form id =>
-    unfold step form
-    split <;> simp
+    change s.closedThrough ≤ (form s id).closedThrough
+    unfold form
+    split <;> exact Nat.le_refl _
   | close id =>
-    unfold step close
-    split <;> simp
+    change s.closedThrough ≤ (close s id).closedThrough
+    unfold close
+    split
+    · exact Nat.le_succ _
+    · exact Nat.le_refl _
 
 theorem history_closed_monotone (s : Ledger) (events : List Event) :
     s.closedThrough ≤ (run s events).closedThrough := by
