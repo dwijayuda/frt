@@ -47,3 +47,14 @@ test('Living World preserves an alternative future and compares histories',async
  await page.getByLabel('Active history').selectOption('1');
  await expect(page.getByText('In relationship',{exact:true})).toBeVisible();
 });
+
+test('Researcher can inspect and change the effort policy; observer cannot see ranks',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await expect(page.getByRole('heading',{name:/Effort trade-offs/})).toBeVisible();
+ await page.getByLabel('Decision policy').selectOption('tradeoff');
+ await expect(page.getByLabel('Decision policy')).toHaveValue('tradeoff');
+ await page.getByRole('button',{name:'Autonomous turn',exact:true}).click();
+ await page.getByRole('button',{name:'Observer',exact:true}).click();
+ await expect(page.getByRole('heading',{name:/Effort trade-offs/})).toHaveCount(0);
+});

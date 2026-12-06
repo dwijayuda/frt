@@ -95,3 +95,23 @@ test('personal goal revision costs resources and never alters another agent or r
  assert.deepEqual(b.relations,a.relations);
  assert.throws(()=>lifeStep(b,{kind:'motive',actor:'mira',motive:'family',delta:2}),/Invalid/);
 });
+
+test('tradeoff policy ranks feasible local actions and does not read hidden counterpart data',async()=>{
+ const {rankEffort}=await import('../src/life.ts');
+ const a=createLife(),before=rankEffort(a,'mira');
+ const other=person(a,'sol'),b=lifeStep(a,{kind:'edit',actor:'sol',profile:{...other,quality:{...other.quality,health:0},motive:{...other.motive,autonomy:10}}});
+ assert.deepEqual(rankEffort(b,'mira'),before);
+ assert.ok(before.length>1);assert.ok(before.every((c,i)=>i===0||before[i-1].score>=c.score));
+ for(const c of before)assert.doesNotThrow(()=>lifeStep(a,c.move));
+});
+test('policy intervention is explicit and autonomous execution uses the top feasible attempt',async()=>{
+ const {rankEffort}=await import('../src/life.ts');
+ const a=lifeStep(createLife(),{kind:'policy',actor:'mira',policy:'tradeoff'});
+ assert.equal(person(a,'sol').policy,'priority');
+ const chosen=rankEffort(a,'mira')[0].move,b=autonomous(a);
+ const expected=lifeStep({...a,actorIndex:1},chosen);
+ assert.deepEqual(b,expected);
+ let w=a;
+ for(let i=0;i<150;i++){w=autonomous(w);for(const p of w.people)assert.ok(p.time>=0&&p.energy>=0&&p.money>=0);}
+ assert.throws(()=>lifeStep(a,{kind:'policy',actor:'mira',policy:'invalid'}),/Unknown/);
+});
