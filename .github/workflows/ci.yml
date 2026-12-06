@@ -59,7 +59,9 @@ jobs:
           node --check playground/communication-ui.mjs
           node --check playground/release-models.mjs
           node --check playground/release-ui.mjs
-          node --test playground/model.test.mjs
+          node --check playground/shell.mjs
+          node --check playground/anchor-lab.mjs
+          node --test playground/model.test.mjs playground/anchor-model.test.mjs
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
 
