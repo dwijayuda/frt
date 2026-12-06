@@ -63,7 +63,7 @@ def norm_bound(matrix):
 
 def distance_envelope(initial_distance, steps):
     """Exact recursive sup-norm distance bound for two trajectories.
-    
+
     Steps are (shared matrix, bound on difference in exogenous shocks).
     Clipping at a shared threshold is nonexpansive. Does not apply when
     the matrix depends on the state differently in the two trajectories.

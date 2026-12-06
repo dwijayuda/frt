@@ -32,3 +32,37 @@ The release remains an integrated research candidate under [the product vision](
 5. Integrate the alternative Vite application separately if desired, with no regression of verified fixtures or browser behavior.
 
 The theory remains primary; downstream applications are optional and cannot infer private feelings or consent from behavior alone.
+
+## Consolidating the v0.4 and Fieldwork research
+
+The observed main parent is `1de392c6d3ead3a67f09ec948bb2b3f23da547d5`. The cumulative input `8ce50b26b7edb259153cd7cc6054e8d4de812994` had 26 unique commits, with main as an ancestor. [Input verification](https://github.com/dwijayuda/frt/actions/runs/47698370614). A clean three-way merge produced the input tree. Integration uses a merge commit to preserve the individual research commits and both originally divergent parent histories.
+
+| Pull requests | Evidence retained |
+| --- | --- |
+| [#3](https://github.com/dwijayuda/frt/pull/3), [#4](https://github.com/dwijayuda/frt/pull/4), [#5](https://github.com/dwijayuda/frt/pull/5) | Autonomous Fieldwork, v0.4 conditional identification and dynamics, venue scheduling repair, and anchored preference change. The prior merge reconciled four overlapping source and register files. |
+| [#6](https://github.com/dwijayuda/frt/pull/6) | Conditional relocation bounds and unilateral episode closure with a separate physical outcome. |
+| [#7](https://github.com/dwijayuda/frt/pull/7) | Held-out prediction on a licensed school proximity archive, executable baselines and scoped ontology evidence. |
+| [#8](https://github.com/dwijayuda/frt/pull/8), [#9](https://github.com/dwijayuda/frt/pull/9) | Fresh scoped relationship episodes, versioned replay, earlier authorization and willingness corrections, and observer, resident and research views. |
+
+The alternative [Vite Playground](https://github.com/dwijayuda/frt/tree/research/frt-playground-v0.3) has two patch-distinct commits. Its alternate application overlaps with the maintained lab. The branch remains a preserved prototype for a separate migration and comparison. Existing main's static Fieldwork bundle under `worlds/play` is an earlier publication and has no diff in this consolidation. The build and CI artifact cover the current source tree.
+
+The consolidation keeps the software and proof semantics at the input head. Its changes correct two whitespace findings and stale evidence descriptions and preserve a reproducible exploratory allocation audit. The verification gate checks ancestry, the whitespace-free main diff, pinned Lean and axiom audit, cross-language episode fixtures, Python archives, lab browser tests, and Worlds engine and browser suites on the exact candidate. The main head is checked after merging.
+
+### Allocation audit
+
+Run `node worlds/scripts/allocation-pilot.mjs`. The default mixed population derives policy, group and routine from resident ID modulo six, three and two respectively. Every joint group-and-routine stratum therefore has one policy. The pilot compares that allocation to a diversified assignment with the same global policy counts, matched seeds, and no changes to resident profiles or venue rules. It uses eight seeds at 120 slots. Within each design both access rules share their seed and initial assignment.
+
+| Allocation | Open formations | Grouped formations | Open separations | Grouped separations |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 93 | 105 | 37 | 51 |
+| Diversified within context | 102 | 106 | 49 | 50 |
+
+The formation contrast depends on the distribution of policies across context strata. The current synthetic results establish composition sensitivity in the tested worlds. The diversified assignment is an offline research intervention, with no calibration or replay claim for that arm. Residents within a world interfere through opportunities and slot capacity, so the replicate unit here is the world.
+
+### Remaining problems and evidence boundaries
+
+- **Inference and proofs.** Market bounds depend on exposure and reporting premises. Additive rejection excludes a model class, while alternate dynamics can remain observationally equivalent. Full correspondence among Lean, Python and TypeScript and unbounded probabilistic checking remain open. The exact transition comparison concerns 7,200 episode cases.
+- **Measurement and empirical work.** Observed proximity is selective and spans one school and two held-out days. Repeated choices under real measurement drift, long-term dyadic development, willingness and constraints on ending remain unvalidated. Candidate US and Indonesian datasets cover different constructs and access conditions.
+- **Ontology.** The register has 332 entries. Of those, 298 remain at intake. There are 52 benchmark records with distinct evidence levels. Most phenomena lack independently operationalized longitudinal measures.
+- **Fieldwork.** Co-residence, shared housing constraints, independent life goals beyond the existing routines, uncertainty in contact, and moral and intellectual transformations remain incomplete. Access, group and policy correlations need explicit experimental factors. Resident knowledge is a stipulated audience display. Browser checks cover behavior and accessibility. Learner transfer and real relationship evidence require separate studies.
+- **Research status.** There is no independent empirical validation or external scholarly review accompanying this checkpoint. These open questions carry forward without making full theoretical completion a merge criterion.
