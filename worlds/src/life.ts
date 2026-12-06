@@ -9,7 +9,7 @@ export type Vector<K extends string> = Record<K,number>;
 export type Profile = {quality:Vector<Axis>; preference:Vector<Axis>; motive:Vector<Motive>; values:'A'|'B'; sameValues:boolean};
 export const policies = ['priority','tradeoff'] as const;
 export type Policy = typeof policies[number];
-export type Person = Profile & {id:Id; time:number; energy:number; money:number; seeking:boolean; recovery:number; policy:Policy; known:Partial<Record<Id,{quality:Vector<Axis>; values:Profile['values']}>>};
+export type Person = Profile & {id:Id; time:number; energy:number; money:number; seeking:boolean; recovery:number; policy:Policy; spent:{time:number;energy:number;money:number}; known:Partial<Record<Id,{quality:Vector<Axis>; values:Profile['values']}>>};
 export const dimensions = ['interest','trust','satisfaction','commitment','strain'] as const;
 export type Dimension = typeof dimensions[number];
 export type Directed = Vector<Dimension>;
@@ -24,7 +24,7 @@ const weights = [[1,2,1,3,1],[2,1,3,1,1],[1,3,1,2,0],[2,1,1,3,1],[1,1,3,2,3]];
 const motivations = [[8,6,4,5,8,5,4,3],[7,9,8,8,4,4,7,5],[5,3,3,4,10,8,3,4],[9,7,6,6,6,4,5,5],[4,5,2,9,5,9,9,10]];
 function record(n=0):Record<Id,number>{return Object.fromEntries(ids.map(id=>[id,n])) as Record<Id,number>}
 export function createLife():World{
-  const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,recovery:0,policy:'priority',known:{}}));
+  const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,recovery:0,policy:'priority',spent:{time:0,energy:0,money:0},known:{}}));
   return {turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[],discussionDeclined:[],repairDeclined:[],disagreements:0,repairs:0,directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
 }
 export function person(w:World,id:Id):Person{const p=w.people.find(x=>x.id===id);if(!p)throw Error('Unknown agent');return p}
@@ -53,7 +53,7 @@ function validProfile(p:Profile){
   const valid=(x:unknown)=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=10;
   if(!axes.every(a=>valid(p.quality[a])&&valid(p.preference[a]))||!motives.every(m=>valid(p.motive[m]))||!['A','B'].includes(p.values)||typeof p.sameValues!=='boolean')throw Error('Profile values must be integers 0–10 and valid categories');
 }
-function pay(p:Person,t:number,e:number,m=0){if(p.time<t||p.energy<e||p.money<m)throw Error('Insufficient time, energy or money');p.time-=t;p.energy-=e;p.money-=m}
+function pay(p:Person,t:number,e:number,m=0){if(p.time<t||p.energy<e||p.money<m)throw Error('Insufficient time, energy or money');p.time-=t;p.energy-=e;p.money-=m;p.spent.time+=t;p.spent.energy+=e;p.spent.money+=m}
 function affordable(p:Person,t:number,e:number,m=0){return p.time>=t&&p.energy>=e&&p.money>=m}
 function log(w:World,s:string){w.turn++;w.events.push(s)}
 const pairName=(r:Relation)=>r.a+' / '+r.b;

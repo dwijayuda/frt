@@ -116,3 +116,5 @@ LW05–LW07: added directed experience, independent commitment actions, syntheti
 LW09 adds an inspectable local one-step effort policy with a priority baseline, resource-scarcity costs, and recorded policy intervention. Reference tests and browser verification required; no empirical utility or optimality claim.
 
 LW10 adds voluntary goal discussion, conflict and scoped repair with distinct refusal states and unchanged personal motives. Exact-head CI required.
+
+LW11 adds cumulative cost accounting and a deterministic fixed-event policy experiment with equal initial state and unchanged active history. Verification is conditional on exact-head CI.

@@ -1,5 +1,5 @@
-import {createLife,lifeStep,autonomous} from './life.ts';
-import type {World,Move} from './life.ts';
+import {createLife,lifeStep,autonomous,person,axes,active} from './life.ts';
+import type {World,Move,Id,Policy} from './life.ts';
 
 export type LifeInput = Move | {kind:'auto'};
 export type LifeBranch = {id:number; parent:number|null; forkAt:number; frames:World[]; inputs:LifeInput[]};
@@ -35,4 +35,28 @@ export function replayLife(inputs:LifeInput[]):World{
 export function comparisonSummary(w:World){
  return {day:w.day,event:w.turn,active:w.relations.filter(r=>r.phase==='in').length,ended:w.relations.filter(r=>r.phase==='post').length,meetings:w.relations.reduce((s,r)=>s+r.meetings,0),
  time:w.people.reduce((s,p)=>s+p.time,0),energy:w.people.reduce((s,p)=>s+p.energy,0),money:w.people.reduce((s,p)=>s+p.money,0),recovery:w.people.reduce((s,p)=>s+p.recovery,0)};
+}
+
+/** Same snapshot, same selected actor, same deterministic schedule and equal
+ * autonomous event count; only the selected agent's assigned policy differs. */
+export function policyExperiment(initial:World,id:Id,horizon:number){
+ if(!Number.isInteger(horizon)||horizon<1||horizon>60||initial.turn+horizon+1>300)throw Error('Choose 1–60 autonomous events within the remaining event budget.');
+ const start=person(initial,id);
+ const run=(policy:Policy)=>{
+   let w=lifeStep(initial,{kind:'policy',actor:id,policy});
+   for(let i=0;i<horizon;i++)w=autonomous(w);
+   const p=person(w,id);
+   return {policy,world:w,metrics:{
+     days:w.day-initial.day,
+     spentTime:p.spent.time-start.spent.time,
+     spentEnergy:p.spent.energy-start.spent.energy,
+     spentMoney:p.spent.money-start.spent.money,
+     moneyChange:p.money-start.money,
+     qualityChange:axes.reduce((s,a)=>s+p.quality[a]-start.quality[a],0),
+     recoveryChange:p.recovery-start.recovery,
+     activeTie:active(w,id)?1:0,
+     meetings:w.relations.filter(r=>r.a===id||r.b===id).reduce((s,r)=>s+r.meetings,0)-initial.relations.filter(r=>r.a===id||r.b===id).reduce((s,r)=>s+r.meetings,0),
+   }};
+ };
+ return {horizon,actor:id,initialTurn:initial.turn,priority:run('priority'),tradeoff:run('tradeoff')};
 }

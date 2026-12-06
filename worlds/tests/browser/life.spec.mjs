@@ -69,3 +69,14 @@ test('Living World: mutual discussion and repair are actual state transitions',a
  await page.getByRole('button',{name:'Offer repair · 1/1',exact:true}).click();
  await expect(page.getByText('1 repairs.', {exact:false})).toBeVisible();
 });
+
+test('controlled policy comparison does not advance active history',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await page.getByLabel('Autonomous event horizon').selectOption('5');
+ await page.getByRole('button',{name:'Compare policies',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Policy experiment results'})).toBeVisible();
+ await expect(page.getByText('Day 1 · Event 0',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Autonomous turn',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Policy experiment results'})).toHaveCount(0);
+});
