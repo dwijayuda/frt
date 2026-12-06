@@ -50,3 +50,5 @@ Theorems and countermodels are indexed separately. Perfect recall, complete pref
 ## Finite horizon
 
 FH-A1: finite initial list covers all modeled possibilities, action enumeration complete for completeness, deterministic guarded transitions and exact observation projection. FH-A2: no exogenous authorization events during the planned horizon; actual execution must check permission, feasibility and willingness anew. FH-A3: exact action count and terminal Boolean goal, not expected welfare or guaranteed cooperation. Empty model class rejected.
+
+BS-A1: bounded stopping allows variable action counts, with success only when the declared terminal goal holds. Stopping itself is not disallowed by a failed goal. BS-A2: actual permission must be checked on the actual current session before each proposed action. Last-moment revocation is modeled as a serialized control event; no guarantee across arbitrary unmodeled future events.

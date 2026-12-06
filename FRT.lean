@@ -29,3 +29,4 @@ import FRT.Research.Policy
 import FRT.Research.Synthesis
 import FRT.Research.Horizon
 import FRT.Research.HorizonExample
+import FRT.Research.Stopping

@@ -57,4 +57,9 @@ See [US01–US03](../research/FINITE-POLICY-SYNTHESIS.md). US01–US03 verified 
 
 ## Finite-horizon observation policies
 
-See [FH01–FH04](../research/FINITE-HORIZON.md). Initial candidate implementation pending CI.
+See [FH01–FH04](../research/FINITE-HORIZON.md). FH01–FH04 verified at 681b734 by [CI 47596337479](https://github.com/dwijayuda/frt/actions/runs/47596337479): 62 Lake jobs, 471 audited theorem declarations, 13 Python tests and both archived simulation grids. The horizon fixture returned informative=[false,false,true,false], blind=[false,false,false,false], policy=[ask,left,right,none], revoked=false. Two initial build failures were repaired by renaming reserved binders and using explicit safe action equality; no proof statement or audit was weakened.
+
+
+## Bounded stopping
+
+See [BS01–BS04](../research/BOUNDED-STOPPING.md). Candidate, CI pending.

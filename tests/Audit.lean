@@ -71,3 +71,7 @@ run_cmd do
 
 #print axioms FRT.Continuation.RelationalKernel.canHorizon_iff_robustPolicy
 #print axioms FRT.Continuation.RelationalKernel.horizonPolicy_sound
+
+#print axioms FRT.Continuation.RelationalKernel.canWithin_iff_robustStopping
+#print axioms FRT.Continuation.RelationalKernel.canCellWithin_monotone
+#print axioms FRT.Continuation.RelationalKernel.revoke_at_execution_aborts

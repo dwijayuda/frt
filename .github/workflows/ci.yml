@@ -32,6 +32,10 @@ jobs:
           export FRT_LEAN_FIXTURES
           FRT_V02_FIXTURES="$(lake env lean --run tests/V02.lean)"
           export FRT_V02_FIXTURES
+          FRT_HORIZON_FIXTURES="$(lake env lean --run tests/Horizon.lean)"
+          export FRT_HORIZON_FIXTURES
+          FRT_STOPPING_FIXTURES="$(lake env lean --run tests/Stopping.lean)"
+          export FRT_STOPPING_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
@@ -48,3 +52,5 @@ jobs:
         run: lake env lean --run tests/Synthesis.lean
       - name: Verify finite-horizon observation policies
         run: lake env lean --run tests/Horizon.lean
+      - name: Verify bounded stopping and withdrawal
+        run: lake env lean --run tests/Stopping.lean

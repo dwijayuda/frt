@@ -44,4 +44,7 @@ Added US01–US03, executable finite one-step synthesis with soundness and compl
 
 ## Finite-horizon continuation
 
-Added FH01–FH04 candidate deterministic belief-state search, executable observation-history policy, correctness equivalence and cooperative task counterexample. See [finite horizon](../research/FINITE-HORIZON.md). Baseline 6d6eba4 CI passed; new verification pending.
+Added FH01–FH04 candidate deterministic belief-state search, executable observation-history policy, correctness equivalence and cooperative task counterexample. See [finite horizon](../research/FINITE-HORIZON.md). FH01–FH04 verified at 681b734 by [CI 47596337479](https://github.com/dwijayuda/frt/actions/runs/47596337479): 62 Lake jobs, 471 audited theorem declarations, 13 Python tests and both archived simulation grids. The horizon fixture returned informative=[false,false,true,false], blind=[false,false,false,false], policy=[ask,left,right,none], revoked=false. Two initial build failures were repaired by renaming reserved binders and using explicit safe action equality; no proof statement or audit was weakened.
+
+
+Added BS01–BS04 candidates for branch-specific stopping, monotone budgets, explicit decision outcomes, runtime withdrawal, and independent Python verification. See [bounded stopping](../research/BOUNDED-STOPPING.md). New CI pending.
