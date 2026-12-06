@@ -6,5 +6,5 @@
 
 .comm-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:.7rem;margin:1rem 0}
 .comm-fields select{display:block;width:100%;font:inherit;background:white;color:#182825;border:1px solid #82978f;border-radius:5px;padding:.4rem;margin-top:.2rem}
-.comm-history{padding-inline-start:1.5rem}
+.comm-history{list-style:none;padding-inline-start:0}
 .comm-history li{padding:.45rem .15rem;border-bottom:1px solid #dce4df}

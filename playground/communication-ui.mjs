@@ -1,10 +1,12 @@
-import {consistentCommunicationWorlds, traceCommunication} from "./communication.mjs";
+import {
+  consistentCommunicationWorlds, sameCommunicationEvidence, traceCommunication,
+} from "./communication.mjs";
 
 const $ = id => document.getElementById(id);
 const topics = [
-  "Nia asks whether the community telescope is assembled.",
-  "Rafi describes the tools available at the workshop.",
-  "Nia checks when the courtyard can be used.",
+  "Nia asks about the telescope. Rafi says the mount is ready.",
+  "Nia asks which tools are needed. Rafi says the workshop has a spare wrench.",
+  "Nia asks when the courtyard is free. Rafi says the schedule is on the noticeboard.",
 ];
 const detail = "Rafi volunteers that they are comfortable helping with the equipment.";
 let turns = [];
@@ -48,8 +50,10 @@ function update() {
   });
   $("comm-history").replaceChildren(...history);
   const candidates = consistentCommunicationWorlds(past, a.events);
+  const agree = a.events.every((event, i) => sameCommunicationEvidence(event, b.events[i]));
+  const comparison = agree ? "Both rival histories agree." : "The rival histories differ.";
   $("comm-result").textContent = past.length
-    ? "Both rival histories agree. " + candidates + " initial-state and rule combinations fit this trace."
+    ? comparison + " " + candidates + " initial-state and rule combinations fit this trace."
     : "Choose a topic and try a turn.";
   if (withdrawn) $("comm-result").textContent += " " + withdrawn + " ended participation.";
   $("comm-cursor").max = turns.length;

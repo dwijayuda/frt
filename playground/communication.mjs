@@ -25,13 +25,21 @@ export function traceCommunication(turns, mechanism, initial = worlds[mechanism]
   return {events, state};
 }
 
+export function sameCommunicationEvidence(expected, actual) {
+  if (expected === null || actual === null) return expected === actual;
+  return expected.topic === actual.topic && expected.parent === actual.parent &&
+    expected.channel === actual.channel && expected.delayed === actual.delayed &&
+    expected.disclosed === actual.disclosed;
+}
+
 export function consistentCommunicationWorlds(turns, observed) {
-  const expected = JSON.stringify(observed);
+  if (turns.length !== observed.length) return 0;
   let count = 0;
   for (let mask = 0; mask < 16; mask++) {
     const bits = [0, 1, 2, 3].map(i => Boolean(mask & (1 << i)));
     for (let mechanism = 0; mechanism < 2; mechanism++) {
-      if (JSON.stringify(traceCommunication(turns, mechanism, bits).events) === expected) count++;
+      const {events} = traceCommunication(turns, mechanism, bits);
+      if (events.every((event, i) => sameCommunicationEvidence(observed[i], event))) count++;
     }
   }
   return count;
