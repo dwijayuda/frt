@@ -40,3 +40,7 @@ Software is available under Apache 2.0. The original FRT documentation and paper
 ## Relational dynamics continuation
 
 See the [RD01–RD09 research registry](research/RELATIONAL-DYNAMICS.md) and [verification guide](docs/VERIFICATION.md) for the verified preference, commitment, counterfactual, stability, network and authorization extension. Reproduce the additional finite examples with `lake env lean --run tests/RelationalDynamics.lean`. These are conditional mathematical results, not empirical conclusions about human relationships.
+
+## Unified relational dynamics and executable decision synthesis
+
+See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVATION-POLICIES.md), and [US01–US03](research/FINITE-POLICY-SYNTHESIS.md). Reproduce the new finite fixtures with `lake env lean --run tests/Unified.lean`, `lake env lean --run tests/Policy.lean`, and `lake env lean --run tests/Synthesis.lean`. These results separate modeled relational changes, revocable authorization, worldwise feasibility and common observation-based policies. The finite synthesis algorithm is sound and complete for its declared finite model class and complete action enumeration. It is not a classifier of real people or a general multi-step solver. See [verification](docs/VERIFICATION.md).

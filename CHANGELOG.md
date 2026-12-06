@@ -28,4 +28,4 @@
 - Licensed code under Apache 2.0 and the original FRT documentation and paper under CC BY 4.0. Empirical validation remains pending.
 
 - Observation-contingent plans verified: one-step cellwise characterization, finite history-based viability and future revocation impossibility (21a8cf2, CI 47595229844).
-- Added constructive finite one-step policy synthesis with candidate correctness and complete-enumeration equivalence; CI pending.
+- Added constructive finite one-step policy synthesis with candidate correctness and complete-enumeration equivalence; verified at e24285b, CI 47595545805.

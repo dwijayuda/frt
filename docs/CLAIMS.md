@@ -23,3 +23,7 @@ The [theorem inventory](THEOREMS.md) provides exact declaration names, assumptio
 - V02-S01 is exact finite enumeration and seeded synthetic testing. The archive has bounded horizons and a specified weak-signal design. These outputs cannot identify actual relationship mechanisms.
 - V02-E01 tests a narrowed fixed-prevalence account after independent calibration and randomized offers. Empirical data and statistical uncertainty are unresolved. See the [measurement addendum](V02-EMPIRICAL.md).
 - V02-Q01 covers unknown or correlated channels, privately informed policies, weighted automata reductions, and approved empirical validation.
+
+## Unified relational continuation
+
+RD01–RD09, UD01–UD06, UP01–UP04 and US01–US03 are conditional mathematical results, with executable finite countermodels. They do not establish empirical behavioral regularities. The authorization layer is a normative protocol with externally stipulated identity and voluntary grants, correct participant and scope mappings, and serialized events. The policy solver is exact only for the enumerated worlds, complete action list, specified Boolean goal and observation projection; no future authorization is inferred. See the research notes and verification guide. Real-world validation and external review remain open.
