@@ -7,7 +7,8 @@ test('effort is costly and a real change does not update another agent’s obser
  assert.equal(person(b,'mira').quality.health,7);assert.equal(person(b,'mira').time,3);
  assert.equal(person(b,'sol').known.mira.quality.health,6);assert.equal(person(a,'mira').quality.health,6);
  const c=move(b,'meet');assert.equal(person(c,'sol').known.mira.quality.health,7);
- assert.throws(()=>lifeStep(c,{kind:'develop',actor:'mira',axis:'health'}),/Insufficient/);
+ const d=lifeStep(c,{kind:'develop',actor:'mira',axis:'health'});
+ assert.throws(()=>lifeStep(d,{kind:'develop',actor:'mira',axis:'health'}),/Insufficient/);
 });
 test('relationship transitions require reciprocal eligibility, remain monogamous, and exit keeps history',()=>{
  const w=createLife();assert.throws(()=>move(w,'form'),/Meet/);
@@ -31,4 +32,16 @@ test('autonomous schedule is deterministic and preserves budgets and relationshi
 test('zero preference weights and unknown profiles abstain',()=>{
  const w=move(createLife(),'meet'),p=person(w,'mira');assert.equal(localEvaluation({...p,preference:{health:0,skills:0,resources:0,communication:0}},'sol').score,null);
  assert.equal(localEvaluation(p,'ren').score,null);
+});
+
+test('reflection changes only the actor preference and support refusal closes its own scope',()=>{
+ const a=move(createLife(),'meet'),b=move(a,'form'),p=person(b,'sol');
+ const c=lifeStep(b,{kind:'reflect',actor:'sol',axis:'health'});
+ assert.equal(person(c,'sol').preference.health,p.preference.health+1);
+ assert.deepEqual(person(c,'mira'),person(b,'mira'));
+ const d=lifeStep(c,{kind:'edit',actor:'sol',profile:{...person(c,'sol'),motive:{...p.motive,autonomy:10,affection:0}}});
+ const e=move(d,'support');assert.deepEqual(relation(e,'mira','sol').supportDeclined,['sol']);
+ assert.equal(relation(e,'mira','sol').phase,'in');assert.throws(()=>move(e,'support'),/closed/);
+ assert.throws(()=>move(e,'reopen-support'),/Only/);
+ const f=move(e,'reopen-support','sol','mira');assert.deepEqual(relation(f,'mira','sol').supportDeclined,[]);
 });

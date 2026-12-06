@@ -37,3 +37,7 @@ LW04: autonomous turns rotate actors. Depending on locally held profiles and the
 Future: finite Lean resource conservation and pair-state transition invariants; map to guarded kernels; explicit preference and motive dynamics, goal congruence and directional attraction; independent measurement and uncertain perception, qualified autonomy/consent, multi-period cost optimization, financial vs perceived economic properties, alternative opportunities, calibrated relationship quality, recovery and identity changes, preserved counterfactual branches and uncertainty-aware output. No real-person data or empirical claims.
 
 Run `cd worlds && npm test && npm run build && npm run test:e2e`. Tests cover accounting, stale beliefs, formation, refusal/reopen, maintenance, unilateral exit, deterministic replay and browser interaction.
+
+## Narrow formal bridge
+
+`FRT/Research/LivingWorld.lean` formalizes a single resource debit, the minimal pair lifecycle, and the observation-only evaluator invariance. These are elementary conditional lemmas; they do not establish full TypeScript/Lean correspondence, psychological validity or novelty. Voluntary reflection spends one time and one energy to increment a preference weight; shared-support refusal has a distinct scope and may be reopened only by the declining participant. The seeking flag is publicly available in this toy model; autonomous formation ranks locally remembered profiles, not actual hidden partner properties. Post-relationship recovery remains ordinary rest/development rather than a validated breakup process.

@@ -59,3 +59,5 @@ import FRT.Research.VoluntaryScheduling
 import FRT.Research.CompatibleClaims
 
 import FRT.Stochastic.AllHorizon
+
+import FRT.Research.LivingWorld
