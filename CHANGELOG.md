@@ -98,3 +98,5 @@
 - RM02b: censored joint-willingness sensitivity bounds and exhaustive tests.
 
 - V0.4 assumption audit: uncertain willingness intervals, bidimensional evaluation fibers, additive rectangle diagnostics, gauge nonidentifiability, sparse observation graph checks and partial matching with abstention.
+
+- DA03: sparse uncertain additive score feasibility via difference constraints and minimum compatible integer error budget; partial assignment equivalence candidate.

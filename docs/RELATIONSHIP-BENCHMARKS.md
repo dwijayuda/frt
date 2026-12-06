@@ -1,6 +1,6 @@
 # Relationship benchmark intake
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB37 have new executable benchmarks (newest checks pending CI) in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
+The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB38 have new executable benchmarks (newest checks pending CI) in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -41,3 +41,4 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB35 | Relationship-specific score contrasts exclude pure additive model | restricted executable benchmark; CI pending |
 | RB36 | Sparse six-cycle contradicts additivity without observed rectangle | restricted executable benchmark; CI pending |
 | RB37 | Opportunity and willingness restrictions preserve partial matching set | restricted executable benchmark; CI pending |
+| RB38 | Sparse graph with bounded measurement error | restricted executable benchmark; CI pending |

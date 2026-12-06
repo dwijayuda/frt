@@ -140,3 +140,5 @@ RM02b candidate `censored_right_count_iff`: exact lattice identified set under a
 ## Assumption audit continuation
 
 RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — candidate interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Pending exact-head CI. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.
+
+DA03: exact sparse interval feasibility is Python only; `partial_assignment_equivalence` is a Lean candidate extending feasible-edge equivalence to arbitrary common capacity and abstention.

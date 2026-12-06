@@ -104,4 +104,15 @@ theorem rectangle_error_bound (e11 e12 e21 e22 k : Int)
     -(4*k) ≤ e11 + e22 - e12 - e21 ∧ e11 + e22 - e12 - e21 ≤ 4*k := by
   omega
 
+/-- Abstention is permitted: the common assignment restriction can encode
+unit capacity, unequal populations, or other mechanism-independent rules. -/
+theorem partial_assignment_equivalence {A B : Type}
+    (sameType : A → B → Bool) (assignment : A → Option B)
+    (capacity : Prop) :
+    (capacity ∧ ∀ a b, assignment a = some b →
+      feasible sameType (fun _ _ => true) a b = true) ↔
+    (capacity ∧ ∀ a b, assignment a = some b →
+      feasible (fun _ _ => true) sameType a b = true) := by
+  simp [feasible]
+
 end FRT.Continuation.RelationalMeasurement

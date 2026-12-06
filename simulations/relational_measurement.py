@@ -102,3 +102,49 @@ def partial_matchings(left_size, right_size, exposed, willing):
             if j not in used and exposed(i,j) and willing(i,j):
                 yield from walk(i+1, used|{j}, prefix+[j])
     yield from walk(0,set(),[])
+
+
+def additive_intervals(intervals):
+    """Exact integer feasibility for lo <= actor[a]+partner[b] <= hi.
+
+    The graph may be sparse or disconnected; each edge has its own interval.
+    Standard difference constraints solved by Bellman-Ford from an implicit
+    zero-cost super-source. Return potentials or None on a negative cycle.
+    """
+    edges = []
+    dist = {}
+    for (a,b), (lo,hi) in intervals.items():
+        _ints(lo,hi)
+        if lo > hi:
+            raise ValueError("reversed observation interval")
+        l,r = (0,a),(1,b)
+        dist[l] = dist[r] = 0
+        # Set x_l=actor[a], x_r=-partner[b].
+        edges.extend([(r,l,hi),(l,r,-lo)])
+    for _ in range(len(dist)):
+        changed = False
+        for u,v,w in edges:
+            if dist[v] > dist[u] + w:
+                dist[v] = dist[u] + w
+                changed = True
+        if not changed:
+            break
+    else:
+        if dist:
+            return None
+    return ({a:v for (side,a),v in dist.items() if side==0},
+            {b:-v for (side,b),v in dist.items() if side==1})
+
+
+def minimum_uniform_error(observed):
+    """Smallest nonnegative integer absolute-error budget admitting additivity."""
+    _ints(*observed.values())
+    lo,hi = 0,max((abs(v) for v in observed.values()),default=0)
+    while lo < hi:
+        mid = (lo+hi)//2
+        intervals = {k:(v-mid,v+mid) for k,v in observed.items()}
+        if additive_intervals(intervals) is None:
+            lo = mid+1
+        else:
+            hi = mid
+    return lo

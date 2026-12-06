@@ -144,3 +144,5 @@ RM01 and expanded registry passed all CI jobs at 171be0c (47673835373). RM02–R
 RM02b adds sharp bounds for observed formations with a bounded number of missed jointly willing exposures. Five focused local tests pass. The first RM02–RM03 CI failed because omega did not reduce constructor projections; fixed in 03525b2 without changing statements. Full latest-head CI required.
 
 All jobs passed at bd64115 (47674609796), 938 audited theorem declarations, 72 Python tests. Assumption audit adds RM04, AM01, DA01–DA02 candidate formal results and partial matching with abstention; see [audit](../research/ASSUMPTION-AUDIT-V04.md). New exact-head CI required.
+
+The initial RM04/AM01/DA01 CI encountered unknown min lemma and unreduced lambda expressions; corrected at 4b4b00e. DA03 adds exact sparse interval feasibility and minimum error budget, with independent brute-force tests; latest CI pending.

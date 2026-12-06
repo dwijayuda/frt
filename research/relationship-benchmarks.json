@@ -435,6 +435,24 @@
       },
       "expected": true,
       "empiricalValidation": false
+    },
+    {
+      "id": "RB38",
+      "name": "Incomplete observation graph can reject additive evaluation even with bounded errors",
+      "status": "restricted executable benchmark; CI pending",
+      "reference": "research/ASSUMPTION-AUDIT-V04.md",
+      "initialConditions": {
+        "cycle": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ]
+      },
+      "expectedMinimumError": 2,
+      "empiricalValidation": false
     }
   ]
 }

@@ -2,7 +2,7 @@ import unittest
 from itertools import product
 from simulations.relational_measurement import (
     interval_willingness, evaluation_fiber, rectangle_diagnostics,
-    additive_graph, partial_matchings,
+    additive_graph, partial_matchings, additive_intervals, minimum_uniform_error,
 )
 
 
@@ -60,3 +60,38 @@ class RelationalMeasurementTest(unittest.TestCase):
         self.assertTrue(all(len([x for x in m if x is not None]) ==
                             len({x for x in m if x is not None}) for m in a))
         self.assertEqual(list(partial_matchings(2,0,yes,yes)),[(None,None)])
+
+
+    def test_interval_graph(self):
+        obs = {(0,0):8,(0,1):2,(1,0):2,(1,1):8}
+        self.assertEqual(minimum_uniform_error(obs),3)
+        for e in range(5):
+            intervals = {k:(v-e,v+e) for k,v in obs.items()}
+            witness = additive_intervals(intervals)
+            self.assertEqual(witness is not None,e>=3)
+            if witness is not None:
+                a,b = witness
+                self.assertTrue(all(lo<=a[i]+b[j]<=hi for (i,j),(lo,hi) in intervals.items()))
+        # Six-cycle with no rectangles: mismatch too large for error 1.
+        cycle = {(0,0):0,(0,1):0,(1,1):0,(1,2):0,(2,2):0,(2,0):7}
+        self.assertEqual(rectangle_diagnostics(cycle,1),[])
+        self.assertEqual(minimum_uniform_error(cycle),2)
+        self.assertEqual(additive_intervals({}),({},{}))
+        self.assertEqual(minimum_uniform_error({}),0)
+        with self.assertRaises(ValueError):
+            additive_intervals({(0,0):(2,1)})
+
+    def test_interval_graph_against_brute(self):
+        keys = [(0,0),(0,1),(1,0),(1,1)]
+        # Anchor actor 0 at zero. b0,b1 in [-1,1]; a1 in [-2,2].
+        choices = [(-1,-1),(-1,0),(-1,1),(0,0),(0,1),(1,1)]
+        for iv in product(choices,repeat=4):
+            intervals = dict(zip(keys,iv))
+            possible = any(all(lo<=a[i]+b[j]<=hi for (i,j),(lo,hi) in intervals.items())
+                           for a1,b0,b1 in product(range(-2,3),range(-1,2),range(-1,2))
+                           for a,b in [((0,a1),(b0,b1))])
+            witness = additive_intervals(intervals)
+            self.assertEqual(witness is not None,possible)
+            if witness is not None:
+                a,b = witness
+                self.assertTrue(all(lo<=a[i]+b[j]<=hi for (i,j),(lo,hi) in intervals.items()))
