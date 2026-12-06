@@ -86,3 +86,13 @@ The integrated research candidate includes the verified static ten-experiment la
 ## FRT Worlds
 
 [FRT Worlds](worlds/README.md) turns the research into playable worlds with public observations, private perspectives, seeded branches, voluntary coordination and calibrated comparisons. Start with the paired signal station, then explore the [scenario registry](docs/FRT-WORLDS-SCENARIOS.md) and [verification guide](docs/FRT-WORLDS-VERIFICATION.md). The existing evidence experiments are available from the Research Lab.
+
+### Play the Living World
+
+```sh
+cd worlds
+npm ci
+npm run dev
+```
+
+Choose Living World to explore five autonomous fictional agents through pre-, in- and post-relationship phases, costed self-development, motivations, directed experiences, conflict and repair, alternative histories, rotating meeting opportunities and reproducible policy experiments. See [Living World research](research/LIVING-WORLD.md) and [initial release acceptance](docs/FRT-WORLDS-ACCEPTANCE.md). All relationship-life coefficients are synthetic; this is not a validated human predictor. For static distribution run `npm run build` and serve `worlds/dist/` with its bundled evidence directory.

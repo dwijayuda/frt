@@ -122,3 +122,7 @@ LW11 adds cumulative cost accounting and a deterministic fixed-event policy expe
 LW12 implements a public rotating meeting network alongside the open baseline, with explicit opportunity guards and a recorded environment intervention. Exact-head CI required.
 
 LW13 adds versioned, validated single-prefix experiment interchange, public projection export and ten-event progression. Exact-head CI required.
+
+## FRT Worlds initial integrated candidate
+
+LW01–LW13 and the seven original model types are documented in the [acceptance record](FRT-WORLDS-ACCEPTANCE.md). Verification must be confirmed at the final branch head and after merge. No stable release tag or empirical validation implied.

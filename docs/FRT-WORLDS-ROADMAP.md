@@ -20,3 +20,7 @@ Priorities for a subsequent cycle are a dedicated decentralized-policy game, pai
 LW01–LW04 adds a separate playable deterministic relationship-life scenario. See [research and model assumptions](../research/LIVING-WORLD.md). Scientific Journey remains intact; empirical validation and formal correspondence remain open.
 
 Living World LW05–LW07 extends the finite scenario with directional interest and trust, distinct satisfaction/commitment/strain, autonomous unilateral dissolution and costed recovery/goal revision. Next: retained counterfactual branches, explicit conflict/repair, strategic policy comparisons and formal correspondence.
+
+## Initial integrated release scope
+
+LW08–LW13 complete retained histories, local effort tradeoffs, scoped goal conflict and repair, cumulative debits, policy experiments, public rotating opportunities and versioned replay records. See [release acceptance](FRT-WORLDS-ACCEPTANCE.md). Later work includes richer long-horizon decisions, dynamic matching and motivation, calibrated stochastic models, larger populations, human evaluation and formal correspondence. These are research priorities, not preconditions for the initial playable candidate.

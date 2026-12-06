@@ -105,3 +105,15 @@ test('Living World researcher file import and public export are scoped',async({p
  await page.getByRole('button',{name:'Run 10 events',exact:true}).click();
  await expect(page.getByText(/Day \d+ · Event 11/)).toBeVisible();
 });
+
+test('Living World responsive navigation in all three perspectives',async({page})=>{
+ await page.goto('./#living');
+ for(const mode of ['Observer','Agent','Researcher']){
+   await page.getByRole('button',{name:mode,exact:true}).click();
+   for(const width of [320,375,768,1024,1440]){
+     await page.setViewportSize({width,height:850});
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),mode+' at '+width).toBe(true);
+     await expect(page.getByRole('button',{name:'Autonomous turn',exact:true})).toBeVisible();
+   }
+ }
+});

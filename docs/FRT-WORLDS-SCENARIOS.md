@@ -13,3 +13,5 @@ This registry states what the first release implements and what the mathematical
 | circle | Three- or five-agent autonomous synthetic cooperative network with local choices, exact eligibility gates, limited availability and withdrawal | CI06 for allocation semantics. Local stochastic rules and added memory are illustrative extensions; independently tested. |
 
 The broader catalogue stays a backlog. Research lab entry points preserve the existing counterexamples for distributed decisions, mixtures, paired transformations and reciprocal dynamics. A browser bridge, when shown, does not confer a formal correspondence beyond the cases tested.
+
+| Living World (`#living`) | Five fictional agents with resource-limited development, bilateral formation, directional experience, voluntary maintenance/repair, exit/recovery, two policies and a rotating network | LW01–LW13; six narrow Lean lemmas, separately tested TypeScript transitions and replay. No empirical calibration or full formal correspondence. See [model assumptions](../research/LIVING-WORLD.md). |
