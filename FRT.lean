@@ -73,3 +73,5 @@ import FRT.Research.EndogenousDynamics
 import FRT.Research.RelationshipEpisodes
 
 import FRT.Research.PopularityDynamics
+
+import FRT.Research.NetworkOpportunity

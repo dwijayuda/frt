@@ -150,3 +150,5 @@ ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — a
 ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) candidate fresh-episode protocol and stale-ID history invariants. Await exact-head verification; not a proof of existing Worlds lifecycle or real-world authorization.
 
 EN01–EN02: [PopularityDynamics](../FRT/Research/PopularityDynamics.lean) candidate urn numerator identity, valid mass normalization, opposite response ranks, equal observation mass and all-horizon adaptive trace equality; common-exposure separation. Python distributions are tested separately, not correspondence-proved.
+
+EN03: [NetworkOpportunity](../FRT/Research/NetworkOpportunity.lean) candidate partition invariance for both ties and structural opportunities across arbitrary time-varying admissible histories. Python finite bridge experiment is not correspondence-proved.

@@ -99,3 +99,5 @@ See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
 
 - EN01: one impression, equal stationary conditional response probabilities, visibility depends on cumulative positive counts plus positive seeds. No real-world human law or universal ranking.
 - EN02: two targets plus no impression; common observed state update, fixed response rates, hidden adaptive impression weights, truthful positive response observations. No consent inference, no hidden private history, no general causal identification.
+
+- EN03: fixed partition, within-partition initial ties and contextual opportunities, new ties only from external opportunity or existing two-step paths and both approvals. Arbitrary deletion. No guarantee of actual formation, no inference of preferences or consent, no cross-group ties absent a cross-group opportunity in this model.

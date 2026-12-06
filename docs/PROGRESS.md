@@ -152,3 +152,5 @@ At c9e8671 all jobs passed (47675688280), 969 theorem declarations audited, 79 P
 ED05 extends the one-episode lifecycle with a fresh-ID protocol, unilateral closure, independent grants and replay/stale-ID tests. See [research note](../research/RELATIONSHIP-EPISODES.md). Exact-head CI required.
 
 ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumulative visibility and opposite-response adaptive observation-law witnesses; latest verification pending. See [popularity dynamics](../research/POPULARITY-DYNAMICS.md).
+
+EN03 adds arbitrary time-varying network partition invariance and a bridge experiment with independently supplied approvals, removal and blocked opportunities. See [network opportunity](../research/NETWORK-OPPORTUNITY.md). Corrected EN01 two-sided tail count at ebc6edf; latest CI pending.

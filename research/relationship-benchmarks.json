@@ -574,6 +574,45 @@
       },
       "expected": "identical ordinary laws at every finite horizon",
       "empiricalValidation": false
+    },
+    {
+      "id": "RB46",
+      "name": "Closure alone cannot bridge disconnected social groups; shared focus enables new opportunities",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/NETWORK-OPPORTUNITY.md",
+      "initialConditions": {
+        "groups": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        "bridge": [
+          2,
+          3
+        ]
+      },
+      "expectedCrossGroupTies": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          5,
+          9
+        ]
+      ],
+      "empiricalValidation": false
     }
   ]
 }

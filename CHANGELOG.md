@@ -106,3 +106,5 @@
 - ED05: distinct relationship episodes and fresh formation grants with irreversible closure per ID.
 
 - EN01–EN02: exact reinforcement distributions and adaptive visibility/response nonidentification witnesses.
+
+- EN03: dynamic structural opportunity invariant and exact bridge experiment with mutual approvals and deletion.

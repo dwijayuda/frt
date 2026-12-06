@@ -24,3 +24,5 @@ python -m simulations.popularity_dynamics
 python -m unittest discover -s tests -p test_popularity_dynamics.py
 
 Tests compare exact finite distributions, total mass, symmetry, expectation, no response, adaptive trace laws, and invalid input. Lean candidates: normalized observation weights, reversed response rank, all-horizon trace equivalence, common-exposure separation, urn numerator. No Lean–Python correspondence yet.
+
+Continuation: [EN03 dynamic network opportunity](NETWORK-OPPORTUNITY.md).

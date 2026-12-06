@@ -51,3 +51,4 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 
 | RB44 | Cumulative visibility with equal response rates | restricted candidate benchmark; CI pending |
 | RB45 | Opposite response ranks under adaptive visibility | restricted candidate benchmark; CI pending |
+| RB46 | Dynamic social opportunity and partition invariant | restricted candidate benchmark; CI pending |

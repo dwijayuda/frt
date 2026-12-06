@@ -368,23 +368,23 @@
       "definition": "Context limits who can encounter whom and when",
       "domain": "K",
       "classification": "research construct",
-      "repositoryLead": "research/LIVING-WORLD.md",
-      "nextResearch": "Compare open and rotating environments; extend to overlapping networks.",
+      "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
+      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "candidate; CI pending",
       "domains": [
         "K"
       ],
-      "coverageScope": "Candidate mapping only"
+      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics"
     },
     {
       "id": "L01",
@@ -1957,20 +1957,20 @@
         "C"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
+      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
+      "status": "candidate; CI pending"
     },
     {
       "id": "C05",
@@ -6829,20 +6829,20 @@
         "K"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
+      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
+      "status": "candidate; CI pending"
     },
     {
       "id": "K05",
@@ -6877,20 +6877,20 @@
         "K"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
+      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
+      "status": "candidate; CI pending"
     },
     {
       "id": "K07",
@@ -7381,20 +7381,20 @@
         "K"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
+      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
+        "computationallyImplemented": true,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
+      "status": "candidate; CI pending"
     },
     {
       "id": "K28",
