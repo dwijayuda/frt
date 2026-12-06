@@ -8,14 +8,14 @@ Open **Research desk** to reveal synthetic private state, compare contextual mea
 
 ## Overview, design concepts and details
 
-This is an ODD description for model `frt-town-v1`. [ODD protocol](https://doi.org/10.18564/jasss.4259)
+This is an ODD description for model `frt-town-v2`. Imports of `frt-town-v1` continue using the v1 rules. [ODD protocol](https://doi.org/10.18564/jasss.4259)
 
 | Section | Specification |
 | --- | --- |
 | Purpose | Examine how opportunity, selective memory, preferences and reciprocal participation jointly affect synthetic relationship histories. |
 | Entities and scales | A slot is one of four parts of a day. Agents have seven trait values, private weights, value requirements, social/growth/autonomy motives, energy, money, recovery and cached impressions. A sparse dyad stores familiarity, friendship, trust, strain, directional interest, responses, satisfaction, commitment and refusal. There is at most one active romantic partner per agent. |
 | Initialization | A keyed generator creates heterogeneous residents without romantic pairs or previously observed traits. The opening displays the second simulated slot to show more than the morning commute. Seed 73 is the default. Names and age are fictional labels with no gender rules. |
-| Process and scheduling | Each resident chooses a feasible activity from their routine, energy, recovery and optional opportunities. Rest replenishes energy; work earns resources; training spends money and energy and may increase a quality. Existing partners independently allocate relationship effort and may leave. Remaining social contacts are paired without replacement by venue, optionally within a public group. A contact updates both participants’ memories. |
+| Process and scheduling | Each resident chooses a feasible activity from their routine, energy, recovery and optional opportunities. Rest replenishes energy, work earns resources, and training spends money and energy and may increase a quality. Existing partners independently allocate relationship effort and may leave. Contacts are paired without replacement by venue, optionally within a public group. This includes residents training at a public venue. A contact updates both participants’ memories. |
 | Design concepts | Local evaluation uses the actor’s weights, own traits and remembered target traits. Response evidence is delivered through a modeled invitation. The actor has a strict value requirement only if generated with one. Ordinary contact can create friendship. Romantic bids spend energy, current refusal closes further pursuit in that direction, and formation requires both participants to be available and willing in the slot. Separate local exit decisions can end the partnership and preserve its history. |
 | Observation | The map shows public activity, public relationship status and public events. In researcher view, the inspector exposes private motives and interest, including the number of stale impressions. This interface boundary protects the learning exercise. The entire synthetic state is available to an inspecting browser user. |
 | Collectives | Open venues allow all attendees to be paired. Group-constrained venues partition by three arbitrary groups. Home is a private context and has no public encounter lottery. Social opportunities are therefore time dependent. |

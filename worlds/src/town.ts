@@ -1,5 +1,7 @@
-/** Autonomous town v1. All scales and behavioral parameters are synthetic. */
-export const MODEL = 'frt-town-v1';
+/** Autonomous town. All scales and behavioral parameters are synthetic. */
+export const MODEL = 'frt-town-v2';
+export const LEGACY_MODEL = 'frt-town-v1';
+export type TownModel = typeof MODEL | typeof LEGACY_MODEL;
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
 export const policies = ['mixed', 'similarity', 'preference', 'upward', 'reciprocal', 'exchange', 'opportunity'] as const;
@@ -30,6 +32,7 @@ export type Intervention =
   | {at: number; agent: number; kind: 'encourage' | 'set'; trait: Trait}
   | {at: number; agent: number; kind: 'opportunity'; venue: number | null};
 export type Town = {
+  model: TownModel;
   config: Config; tick: number; people: Agent[]; ties: Record<string, Edge>; events: Event[];
   totals: Record<string, number>; exposure: Counts; pursuit: Counts; formation: Counts;
   intervention: Intervention[]; encouragement: Record<number, Trait>; opportunities: Record<number, number | null>;
@@ -51,7 +54,8 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
   return (value >>> 0) / 4294967296;
 }
 
-export function createTown(config: Config = defaults): Town {
+export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
+  if (model !== MODEL && model !== LEGACY_MODEL) throw Error('Invalid town model');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
       !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
       !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
@@ -66,7 +70,7 @@ export function createTown(config: Config = defaults): Town {
       energy: 8, money: 8, recovery: 0, partner: null, observations: {},
       venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
   });
-  return {config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
+  return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {}};
 }
 
@@ -120,7 +124,8 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
       p.quality[t] = clamp(p.quality[t] + .5);
       note(w, 'growth', [p.id], p.name + ' developed ' + t + '. Acquaintances update their impressions only at an encounter.', true);
     }
-    return;
+    // Old exports retain the encounter schedule used to generate their history.
+    if (w.model === LEGACY_MODEL) return;
   } else {
     const preferred = w.opportunities[p.id];
     p.venue = preferred != null && r < .65 ? preferred : 2 + Math.floor(4 * sample(w, p.id, 0, 43));
@@ -288,17 +293,18 @@ export function intervene(previous: Town, move: Intervention): Town {
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: MODEL, config: w.config, tick: w.tick, interventions: w.intervention});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention});
 }
 
 export function replayTown(source: string) {
   if (source.length > 65_536) throw Error('Town record too large');
   const record = JSON.parse(source);
-  if (!record || record.model !== MODEL || !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
+  if (!record || (record.model !== MODEL && record.model !== LEGACY_MODEL) ||
+      !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
       record.tick > 2000 || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
         move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
-  let w = createTown(record.config);
+  let w = createTown(record.config, record.model);
   let i = 0;
   while (true) {
     while (record.interventions[i]?.at === w.tick) w = intervene(w, record.interventions[i++]);
@@ -307,11 +313,12 @@ export function replayTown(source: string) {
   }
 }
 
-export function experiment(config: Config, alternate: Partial<Config>, seeds: number[], horizon: number) {
+export function experiment(config: Config, alternate: Partial<Config>, seeds: number[], horizon: number,
+                           model: TownModel = MODEL) {
   return seeds.map(seed => {
     const scenarios = [{...config, seed}, {...config, ...alternate, seed}];
     const results = scenarios.map(scenario => {
-      let w = createTown(scenario);
+      let w = createTown(scenario, model);
       for (let i = 0; i < horizon; i++) w = advanceTown(w);
       return {formations: w.totals.formation ?? 0, separations: w.totals.separation ?? 0,
         exposure: w.exposure, pursuit: w.pursuit, formation: w.formation};

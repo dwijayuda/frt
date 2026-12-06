@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
-import {advanceTown, createTown, defaults, evaluate, experiment, intervene, replayTown, townRecord} from '../src/town.ts';
+import {advanceTown, createTown, defaults, evaluate, experiment, intervene, LEGACY_MODEL, MODEL,
+  replayTown, townRecord} from '../src/town.ts';
 
 function tick(world, n) {
   for (let i = 0; i < n; i++) world = advanceTown(world);
@@ -66,6 +68,36 @@ test('local evaluation abstains without memory and ignores a private change', ()
   assert.equal(score, evaluate(next.people[a.id], b, 0, 0));
 });
 
+test('public training venues admit contacts while home and group boundaries exclude them', () => {
+  function trainingSlot(trait, access, model = MODEL) {
+    let world = tick(createTown({...defaults, seed:6, population:2, access}, model), 1);
+    for (const agent of [0, 1]) {
+      world = intervene(world, {at:world.tick, agent, kind:'encourage', trait});
+    }
+    world = advanceTown(world);
+    assert.ok(world.people.every(p => p.activity === 'Developing ' + trait));
+    return world;
+  }
+  for (const trait of ['fitness', 'education']) {
+    const world = trainingSlot(trait, 'open');
+    assert.equal(world.ties['0:1'].meetings, 1);
+    assert.ok(world.people.every(p => p.observations[1 - p.id]?.seen === 2));
+    assert.deepEqual(trainingSlot(trait, 'grouped').ties, {});
+    assert.deepEqual(trainingSlot(trait, 'open', LEGACY_MODEL).ties, {});
+  }
+  assert.deepEqual(trainingSlot('income', 'open').ties, {});
+});
+
+test('legacy replay preserves the historical 48-slot state', () => {
+  const record = JSON.stringify({model:LEGACY_MODEL, config:defaults, tick:48, interventions:[]});
+  const {model, ...state} = replayTown(record);
+  assert.equal(model, LEGACY_MODEL);
+  assert.equal(townRecord({model, ...state}), record);
+  // Captured from the v1 engine before the scheduling correction.
+  assert.equal(createHash('sha256').update(JSON.stringify(state)).digest('hex'),
+    '044941e2b080d6fbcfdc3fa2b4b51362222ce0869153b0aa36efa07b9b2062ae');
+});
+
 test('fork interventions replay without changing the reference history', () => {
   const reference = tick(createTown(),10);
   const baseline = townRecord(reference);
@@ -78,7 +110,7 @@ test('fork interventions replay without changing the reference history', () => {
   assert.throws(() => replayTown('{"model":"frt-town-v1","tick":2,"interventions":[]}'));
   assert.throws(() => replayTown(townRecord(fork).replace('"agent":0','"agent":404')));
   assert.throws(() => replayTown(townRecord(fork).replace('"at":10','"at":2001')));
-  assert.throws(() => replayTown(townRecord(fork).replace('frt-town-v1','frt-town-v0')));
+  assert.throws(() => replayTown(townRecord(fork).replace(MODEL, 'frt-town-v0')));
 });
 
 test('matched seeds cancel under identical mechanisms and differ under changed rules', () => {

@@ -21,7 +21,7 @@ Evolutionary accounts address possible reasons patterns evolved. The application
 
 ## Results
 
-Reproduce from `worlds/` with `node scripts/town-study.mjs`. The study runs eight paired seeds, 73–80, for 48 slots with 32 residents per world, then contrasts each rival against a mixed-policy open reference. Incoming attention can concentrate under heterogeneous opportunity and preference rules even when there is no explicit upward policy. The table gives descriptive statistics for these eight runs and the pooled proportion of status-directed attempts going to a higher observed status.
+Reproduce these v1 results from `worlds/` with `node scripts/town-study.mjs --legacy`. The study runs eight paired seeds, 73–80, for 48 slots with 32 residents per world, then contrasts each rival against a mixed-policy open reference. Incoming attention can concentrate under heterogeneous opportunity and preference rules even when there is no explicit upward policy. The table gives descriptive statistics for these eight runs and the pooled proportion of status-directed attempts going to a higher observed status. Use `--legacy --benchmark` for the earlier v1 profiling configuration.
 
 | Rival | Mean formations | Formations range | Mean separations | Upward pursuit |
 | --- | ---: | ---: | ---: | ---: |
@@ -38,6 +38,21 @@ Reproduce from `worlds/` with `node scripts/town-study.mjs`. The study runs eigh
 Rounding uses two decimal places for means. The higher-status exposure comparator is 43.8% for the upward rule and 43.9% for the mixed reference. The difference in pursuit proportions coexists with fewer simulated formations under the upward rule in this run. The increased formation counts under grouping are consistent with repeated contact among fewer people, which is a candidate explanation to test by matching the number of unique encounters and measuring repeat rates. Disabling adaptation yielded the same aggregate outcomes over this short horizon. Longer runs and a targeted treatment contrast are needed to distinguish weak effects from insufficient exposure.
 
 After 160 slots, seed 73 produced 459 first contacts, 209 friendships, 21 mutual-interest events, 18 formations, 11 conflicts, 8 repairs and 12 separations. No relationship was initialized. Synthetic headless timings from one machine were approximately 0.4 s, 2.1 s and 4.8 s for 32, 100 and 200 residents over 160 slots. They measure simulation and state copying, excluding rendering and startup. Encountered pair counts rose from 459 to 3,083 and 8,003, so larger and longer worlds need memory profiling. No population above 40 is offered on the map.
+
+## Venue scheduler audit and v2 replay
+
+In v1, training assigned residents to a venue and returned before registering them for that venue's encounter lottery. This removed every resident training at a public venue from the stated matching pool. In v2, education and fitness training use the same venue and optional group eligibility as other activities. Home still has no encounter lottery. Matching can leave an eligible resident unmatched. An encounter and its measured attributes do not create authorization or establish romantic willingness. Existing v1 replay records and experiments on them use their original scheduler.
+
+Run `node scripts/town-study.mjs --venue-audit` from `worlds/` for both versions. The table sums runs for eight prespecified seeds 73–80, open access, mixed policies and 32 residents per world. Each unique-pair count is per world before pooling. The two horizons share the same prefixes.
+
+| Slots | Version | Encounters, including repeats | Distinct pairs | Growth events | Formations | Separations |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 48 | v1 | 3,813 | 2,361 | 831 | 25 | 4 |
+| 48 | v2 | 4,114 | 2,463 | 815 | 25 | 2 |
+| 160 | v1 | 13,164 | 3,691 | 2,111 | 122 | 65 |
+| 160 | v2 | 13,972 | 3,759 | 2,116 | 118 | 61 |
+
+Encounters rose in all eight seeds at both horizons. In one seed the 48-slot count of distinct pairs fell by eight. At 160 slots, formations decreased in four seeds, increased in two and were equal in two. These are coupled trajectory comparisons. Extra eligible residents change which partners get matched and later change budget and availability, so the difference cannot be attributed to one mediator. The two-resident seed-6 fixture isolates the scheduling rule in one slot with matched training activities.
 
 ## Research gaps and evaluation
 

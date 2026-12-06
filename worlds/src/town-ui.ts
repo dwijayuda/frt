@@ -1,4 +1,4 @@
-import {advanceTown, createTown, DAYS, direction, intervene, MODEL, policies, replayTown,
+import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown,
   townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
@@ -369,6 +369,7 @@ export function mountTown(root: HTMLElement) {
         adaptation: data.has('adaptation')};
       const horizon = 48;
       const referenceConfig = {...world.config};
+      const model = world.model;
       experimentWorker?.terminate();
       const worker = new TownWorker();
       experimentWorker = worker;
@@ -382,13 +383,13 @@ export function mountTown(root: HTMLElement) {
         if (!target.isConnected || experimentWorker !== worker) return;
         experimentWorker = undefined;
         status('Eight paired runs complete.');
-        const blob = new Blob([JSON.stringify({model: MODEL, reference: referenceConfig, rival, horizon, results}, null, 2)], {type: 'application/json'});
+        const blob = new Blob([JSON.stringify({model, reference: referenceConfig, rival, horizon, results}, null, 2)], {type: 'application/json'});
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = 'frt-town-experiment.json';
         link.textContent = 'Download experiment inputs and results';
         link.addEventListener('click', () => window.setTimeout(() => URL.revokeObjectURL(link.href), 1000), {once: true});
-        by(target, '[data-town-results]').innerHTML = `<p><strong>${policyLabel[referenceConfig.policy]} vs. ${policyLabel[rival.policy]}</strong> · ${horizon} slots · ${MODEL}</p>
+        by(target, '[data-town-results]').innerHTML = `<p><strong>${policyLabel[referenceConfig.policy]} vs. ${policyLabel[rival.policy]}</strong> · ${horizon} slots · ${model}</p>
         <p>Reference access: ${referenceConfig.access}, adaptation ${referenceConfig.adaptation ? 'on' : 'off'}.
         Rival access: ${rival.access}, adaptation ${rival.adaptation ? 'on' : 'off'}. Counts are conditional on this model.</p>
         <table><thead><tr><th>Seed</th><th>Formed<br>Ref / Rival</th><th>Ended<br>Ref / Rival</th><th>Upward status pursuit<br>Ref / Rival</th></tr></thead><tbody>
@@ -397,7 +398,7 @@ export function mountTown(root: HTMLElement) {
           distribution(alternate.pursuit.status) + '</td></tr>').join('')}</tbody></table>`;
         by(target, '[data-town-results]').append(link);
       };
-      worker.postMessage({config: referenceConfig, rival, seeds, horizon});
+      worker.postMessage({config: referenceConfig, rival, seeds, horizon, model});
     }
   };
 }
