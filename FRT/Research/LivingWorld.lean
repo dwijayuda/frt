@@ -22,17 +22,24 @@ theorem spend_impossible {budget cost : Nat} (h : budget < cost) :
     of the same closed pair in this restricted model. -/
 inductive Phase where
   | pre | together | post
-  deriving DecidableEq, Repr
 
 def form (phase : Phase) (left right : Bool) : Phase :=
-  if phase = .pre ∧ left = true ∧ right = true then .together else phase
+  match phase, left, right with
+  | .pre, true, true => .together
+  | _, _, _ => phase
 
 def finish (phase : Phase) : Phase :=
-  if phase = .together then .post else phase
+  match phase with
+  | .together => .post
+  | _ => phase
 
 theorem refusal_blocks_formation (left right : Bool)
     (h : left = false ∨ right = false) : form .pre left right = .pre := by
-  rcases h with h | h <;> simp [form, h]
+  rcases h with h | h
+  · subst left
+    cases right <;> rfl
+  · subst right
+    cases left <;> rfl
 
 theorem closed_pair_stays_closed (left right : Bool) :
     form .post left right = .post := by simp [form]
