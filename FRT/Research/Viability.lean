@@ -120,7 +120,11 @@ theorem same_world_different_permission :
 
 theorem stable_blocked_state_not_goal :
     (kernel.attempt initial true).world.count = 0 ∧
-    ¬ kernel.Viable (fun w => w.count = 1) initial [true] := by decide
+    ¬ kernel.Viable (fun w => w.count = 1) initial [true] := by
+  refine ⟨by decide, ?_⟩
+  intro viable
+  have denied : kernel.allowed initial true = false := by decide
+  exact Bool.noConfusion (denied.symm.trans viable.1)
 
 theorem refreshed_grant_enables_new_interaction :
     (kernel.attempt restored true).world.count = 2 := by decide
