@@ -74,6 +74,9 @@ PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/ac
 
 ## Heterogeneous and reciprocal dynamics
 
-HR01–HR03 candidate moment diagnostic, calibration drift counterexample/retention bounds, reciprocal stochastic joint transition and separate opt-in inputs. See [research note](../research/HETEROGENEOUS-RECIPROCAL.md). CI pending.
+HR01–HR03 candidate moment diagnostic, calibration drift counterexample/retention bounds, reciprocal stochastic joint transition and separate opt-in inputs. See [research note](../research/HETEROGENEOUS-RECIPROCAL.md). Verified in the subsequent full research workflow.
 
-Added HR04–HR05 candidate normalized local stochastic process and selection countermodel, and finite-grid dyad-level inference (analytic coverage argument, Python tests). Separate CI pending.
+Added HR04–HR05 normalized local stochastic process and selection countermodel, and finite-grid dyad-level inference (analytic coverage argument, Python tests). HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
+
+
+Added three browser lessons on probabilistic order effects, heterogeneous mixtures, and reciprocal dynamics/selection. Selected JS–Lean fixture comparisons and independent coin enumeration; separate CI pending. No browser rendering or deployment claimed.

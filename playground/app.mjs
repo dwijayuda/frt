@@ -1,4 +1,4 @@
-import {latentInterval,pairedRange,pairedCells,trace,decentralized} from "./models.mjs";
+import {latentInterval,pairedRange,pairedCells,trace,decentralized,bayesMass,formationMass,mixtureContrast,reciprocalMass,selectedMass} from "./models.mjs";
 const $=id=>document.getElementById(id);
 const value=id=>Number($(id).value);
 const write=(id,s)=>{$(id).textContent=String(s)};
@@ -64,3 +64,65 @@ function updateCoordination(){
 }
 for(const id of ["share-a","share-b"])$(id).addEventListener("change",updateCoordination);
 updateMechanisms();updateMeasurement();updatePaired();updateCoordination();
+
+
+const percent=x=>(100*x).toFixed(2)+"%";
+const fraction=w=>w[0]/(w[0]+w[1]);
+function updateOrder(){
+  const c=value("order-rate"),r=10-c,k=value("order-lag");
+  const suffix=Array.from({length:k},(_,i)=>i%2===0);
+  const seqs=[[true,false,...suffix],[false,true,...suffix]];
+  for(let i=0;i<2;i++){
+    const b=fraction(bayesMass(seqs[i])),e=fraction(formationMass(seqs[i],c,r));
+    write("order-seq-"+i,seqs[i].map(v=>v?"+":"−").join(" "));
+    write("order-belief-"+i,percent(b));write("order-eval-"+i,percent(e));
+  }
+  write("order-rate-v",percent(c/10));write("order-lag-v",k);
+  write("order-result",(100*.8*(c/10)**2*(r/10)**k).toFixed(3)+" percentage points of report contrast");
+  const first=.8*(c/10)**2,next=first*r/10;
+  write("order-ratio",first>0?"With stationary gain, the two-lag ratio recovers "+percent(1-next/first)+".":"The zero initial contrast makes the ratio undefined.");
+}
+for(const id of ["order-rate","order-lag"])$(id).addEventListener("input",updateOrder);
+function updateMixture(){
+  const p=value("mix-a")/10,q=value("mix-b")/10,s=value("mix-share")/10;
+  for(const [id,v] of [["mix-a",p],["mix-b",q],["mix-share",s]])write(id+"-v",percent(v));
+  const ds=Array.from({length:6},(_,k)=>mixtureContrast(p,q,s,.8,k));
+  const inferred=ds[0]>0?1-ds[1]/ds[0]:null;
+  const rows=ds.map((d,k)=>{
+    const tr=document.createElement("tr");
+    [k,percent(d),inferred===null?"—":percent(ds[0]*(1-inferred)**k)].forEach(v=>{
+      const td=document.createElement("td");td.textContent=String(v);tr.append(td);
+    });return tr;
+  });
+  $("mix-table").replaceChildren(...rows);
+  write("mix-result","Population mean "+percent(s*p+(1-s)*q)+"; single-rate estimate "+(inferred===null?"undefined":percent(inferred))+".");
+  write("mix-gap","Three-lag determinant: "+(ds[0]*ds[2]-ds[1]**2).toFixed(7)+".");
+}
+for(const id of ["mix-a","mix-b","mix-share"])$(id).addEventListener("input",updateMixture);
+let joint=[0,1,0,0],rounds=0,acceptedRounds=0;
+function updateJoint(){
+  const total=joint.reduce((a,b)=>a+b,0);
+  write("joint-rounds",rounds+" offers; "+acceptedRounds+" jointly accepted.");
+  for(let i=0;i<4;i++){
+    write("joint-v-"+i,percent(joint[i]/total));
+    $("joint-bar-"+i).style.width=100*joint[i]/total+"%";
+  }
+  write("joint-result",percent((joint[0]+joint[3])/total)+" modeled agreement");
+  write("joint-a-v",percent(value("joint-a")/10));write("joint-b-v",percent(value("joint-b")/10));
+  $("joint-step").disabled=rounds>=6;
+}
+$("joint-step").addEventListener("click",()=>{
+  if(rounds>=6)return;
+  const a=value("joint-a"),c=value("joint-b"),accept=[$("joint-accept-a").checked,$("joint-accept-b").checked];
+  joint=reciprocalMass(joint,a,10-a,c,10-c,accept);
+  rounds++;if(accept.every(Boolean))acceptedRounds++;updateJoint();
+});
+$("joint-reset").addEventListener("click",()=>{joint=[0,1,0,0];rounds=0;acceptedRounds=0;updateJoint()});
+for(const id of ["joint-a","joint-b"])$(id).addEventListener("input",updateJoint);
+function updateSelection(){
+  const w=[0,0,1,1],a=$("selection-offer-a").checked,b=$("selection-offer-b").checked;
+  const chosen=selectedMass(w,[a,b],x=>x,x=>x),n=chosen.reduce((x,y)=>x+y,0);
+  write("selection-result",n?"Agreement among selected dyads: "+percent((chosen[0]+chosen[3])/n):"No participating dyads; conditional proportion is undefined.");
+}
+for(const id of ["selection-offer-a","selection-offer-b"])$(id).addEventListener("change",updateSelection);
+updateOrder();updateMixture();updateJoint();updateSelection();

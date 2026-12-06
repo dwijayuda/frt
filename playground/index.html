@@ -11,7 +11,7 @@
 <body>
 <header><div class="wrap"><p class="eyebrow">FORMAL RELATIONSHIP THEORY</p><h1>Evidence laboratory</h1><p>Play with possible worlds. Discover what observations establish — and what they leave uncertain.</p><p class="small">Abstract teaching models · conditional Lean results · not an assessment of real people</p></div></header>
 <main class="wrap">
-<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a></nav>
+<nav aria-label="Experiments"><a href="#mechanisms">01 Mechanisms</a><a href="#measurement">02 Measurement</a><a href="#paired">03 Transformation</a><a href="#coordination">04 Coordination</a><a href="#order">05 Order</a><a href="#mixtures">06 Mixtures</a><a href="#reciprocal">07 Reciprocity</a></nav>
 <section id="mechanisms">
 <p class="eyebrow">01 / COMPETING EXPLANATIONS</p><h2>Same choices, different worlds</h2>
 <p>Two modeled agents receive the same abstract task inputs. In one world, an evaluator stays fixed and beliefs update; in the other, belief orientation stays fixed and the evaluator updates. Predict whether their chosen acts will agree.</p>
@@ -46,6 +46,39 @@
 <div class="worlds"><article><h3>Agent A</h3><div class="agent" aria-hidden="true">A</div><p id="see-a"></p></article><article><h3>Agent B</h3><div class="agent other" aria-hidden="true">B</div><p id="see-b"></p></article></div>
 <p class="metric" id="coord-result" aria-live="polite"></p><p id="coord-explain"></p>
 <details><summary>Model assumptions and proof</summary><p>All four bit pairs possible, simultaneous deterministic local policies, specified joint task, no implication of common goals or entitlement to information. Choosing to withhold information or stop is legitimate.</p><a href="https://github.com/dwijayuda/frt/blob/802d031d1c5bfcd3a6c0a599e954aedd5a960558/FRT/Research/Decentralized.lean">PT03 · verified local feasibility examples</a></details>
+</section>
+<section id="order">
+<p class="eyebrow">05 / BAYESIAN LEARNING</p><h2>Same information, different order</h2>
+<p>Reverse two task signals, then append the same later inputs. The fixed-state Bayesian posterior agrees; the stipulated stochastic evaluator can differ.</p>
+<div class="slider"><label for="order-rate">Modeled evaluator-update probability</label><output id="order-rate-v"></output><input id="order-rate" type="range" min="0" max="10" value="5"></div>
+<div class="slider"><label for="order-lag">Identical later inputs</label><output id="order-lag-v"></output><input id="order-lag" type="range" min="0" max="6" value="1"></div>
+<div class="worlds"><article><h3>History A</h3><p id="order-seq-0"></p><p>Posterior: <strong id="order-belief-0"></strong></p><p>Positive evaluator: <strong id="order-eval-0"></strong></p></article><article><h3>History B</h3><p id="order-seq-1"></p><p>Posterior: <strong id="order-belief-1"></strong></p><p>Positive evaluator: <strong id="order-eval-1"></strong></p></article></div>
+<p id="order-result" class="metric" aria-live="polite"></p><p id="order-ratio"></p>
+<details><summary>Model assumptions and proofs</summary><p>Equal prior, fixed hidden task fact, independent signals with 3:1 likelihoods, initial positive evaluator, stationary reporting gain 0.8. A known-consequence measurement is stipulated; a tied uncertain choice is not that measurement. No psychological parameter has been estimated.</p><a href="https://github.com/dwijayuda/frt/blob/e24caeca87216c0fbec1448b17bc1840c37f4970/FRT/Research/LagIdentification.lean">PP05 · verified calibrated order contrast</a></details>
+</section>
+<section id="mixtures">
+<p class="eyebrow">06 / HETEROGENEITY</p><h2>One average can conceal different rates</h2>
+<p>Two hypothetical population types have distinct rates and a common stationary report gain of 0.8. The single-rate approximation fits the first two contrasts; compare what happens later.</p>
+<div class="slider"><label for="mix-a">Type A update probability</label><output id="mix-a-v"></output><input id="mix-a" type="range" min="0" max="10" value="2"></div>
+<div class="slider"><label for="mix-b">Type B update probability</label><output id="mix-b-v"></output><input id="mix-b" type="range" min="0" max="10" value="8"></div>
+<div class="slider"><label for="mix-share">Population share of A</label><output id="mix-share-v"></output><input id="mix-share" type="range" min="0" max="10" value="5"></div>
+<p class="metric" id="mix-result" aria-live="polite"></p><p id="mix-gap"></p>
+<div class="scroll"><table><thead><tr><th>Delay</th><th>Mixture contrast</th><th>Single-rate fit</th></tr></thead><tbody id="mix-table"></tbody></table></div>
+<details><summary>Why three observations can help — and when they cannot</summary><p>With positive contributing amplitudes, different rates give a strictly positive three-lag determinant under stationary measurement. A changing gain can mimic another mechanism. Example: rate 0.5 with gain 0.8 at all delays and rate 0.6 with gains 5/9, 25/36, 125/144 both give contrasts 0.2, 0.1, 0.05. These are synthetic exact examples, not claims about people.</p><a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/Heterogeneous.lean">HR01–HR02 · verified moment and drift results</a></details>
+</section>
+<section id="reciprocal">
+<p class="eyebrow">07 / RECIPROCAL DYNAMICS</p><h2>Two agents, separate decisions</h2>
+<p>Start in task state XY. For each offer, decide separately whether A and B participate. If both accept, they independently copy or retain the previous task state. These controls model hypothetical participation, not actual consent.</p>
+<div class="slider"><label for="joint-a">A's modeled copy probability</label><output id="joint-a-v"></output><input id="joint-a" type="range" min="0" max="10" value="5"></div>
+<div class="slider"><label for="joint-b">B's modeled copy probability</label><output id="joint-b-v"></output><input id="joint-b" type="range" min="0" max="10" value="5"></div>
+<div class="controls"><label><input id="joint-accept-a" type="checkbox" checked> A accepts</label><label><input id="joint-accept-b" type="checkbox" checked> B accepts</label><button id="joint-step">Next offer</button><button id="joint-reset" class="secondary">Reset</button></div>
+<p id="joint-rounds"></p><p class="small">Up to six rounds keep integer mass calculations exact. Try both rates at 100% to see alternating XY and YX.</p>
+<div class="worlds"><article><h3>XX</h3><p id="joint-v-0"></p><div class="bar" aria-hidden="true"><div id="joint-bar-0"></div></div></article><article><h3>XY</h3><p id="joint-v-1"></p><div class="bar" aria-hidden="true"><div id="joint-bar-1"></div></div></article><article><h3>YX</h3><p id="joint-v-2"></p><div class="bar" aria-hidden="true"><div id="joint-bar-2"></div></div></article><article><h3>YY</h3><p id="joint-v-3"></p><div class="bar" aria-hidden="true"><div id="joint-bar-3"></div></div></article></div>
+<p id="joint-result" class="metric" aria-live="polite"></p>
+<h3>Selection without transformation</h3><p>Initially half the dyads are YX and half YY. Each accepts only when its own bit is Y; copying is disabled. Change which offers are available.</p>
+<div class="controls"><label><input id="selection-offer-a" type="checkbox" checked> Offer available to A</label><label><input id="selection-offer-b" type="checkbox" checked> Offer available to B</label></div>
+<p id="selection-result" aria-live="polite"></p><p>Original agreement remains 50%; no evaluator changes. A missing selected group does not mean zero agreement.</p>
+<details><summary>Model assumptions and proofs</summary><p>Independent synchronous copy coins, separate participation, unchanged task state on refusal. Real refusals can have other effects. Agreement is not welfare, attraction or relationship quality. The local-choice model assumes a truthful public joint-acceptance report; no disclosure is required.</p><p><a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/Reciprocal.lean">HR03 · joint transition and contraction</a> · <a href="https://github.com/dwijayuda/frt/blob/a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c/FRT/Research/LocalStochastic.lean">HR04 · selection counterexample</a></p></details>
 </section>
 <footer><p>FRT prototype · <a href="https://github.com/dwijayuda/frt">Source and research</a>. No registration, external analytics or data transmission. Illustrative, not a relationship prediction tool.</p></footer>
 </main></body></html>

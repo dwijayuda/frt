@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {latentInterval,pairedRange,pairedCells,strictChoice,decodeEvaluator,trace,reportDistance,decentralized} from "./models.mjs";
+import {latentInterval,pairedRange,pairedCells,strictChoice,decodeEvaluator,trace,reportDistance,decentralized,bayesMass,formationMass,mixtureMoments,mixtureContrast,reciprocalMass,selectedMass} from "./models.mjs";
 test("CO01 and all small paired lattices",()=>{
   assert.deepEqual(latentInterval(100,80,40,5),[35,65]);
   assert.throws(()=>latentInterval(5,6,1,0));
@@ -43,4 +43,52 @@ test("Lean-generated paired dynamics fixture",()=>{
   assert.deepEqual(a.map(x=>x.anchor),f.anchor_learning);
   assert.deepEqual(b.map(x=>x.anchor),f.anchor_transforming);
   assert.deepEqual([[9,1],[6,4],[5,5]].map(([s,f])=>reportDistance(100,30,70,s,f)),f.calibration);
+});
+
+
+test("probabilistic preference fixture from Lean",()=>{
+  assert.ok(process.env.FRT_PROBABILISTIC_FIXTURES,"Lean fixture required");
+  const f=JSON.parse(process.env.FRT_PROBABILISTIC_FIXTURES);
+  const paths=[[true,true,false],[false,true,true]];
+  assert.deepEqual(paths.map(x=>bayesMass(x)),f.beliefs);
+  assert.deepEqual(paths.map(x=>formationMass(x)),f.evaluators);
+  assert.deepEqual(paths.map(x=>formationMass(x)[0]),f.reported_true);
+  assert.deepEqual([[],[true],[true,false]].map(s=>8*(formationMass([false,true,...s])[0]-formationMass([true,false,...s])[0])),f.lag_gap_mass);
+});
+test("heterogeneous and reciprocal fixture from Lean",()=>{
+  assert.ok(process.env.FRT_HETEROGENEOUS_FIXTURES,"Lean fixture required");
+  const f=JSON.parse(process.env.FRT_HETEROGENEOUS_FIXTURES),w=[0,1,0,0];
+  assert.deepEqual(mixtureMoments(1,1,1,3,4),f.moments);
+  assert.deepEqual(reciprocalMass(w,1,1,1,1),f.balanced);
+  assert.deepEqual(reciprocalMass(w,2,1,1,3),f.asymmetric);
+  assert.deepEqual(reciprocalMass(w,1,0,1,0),f.swap);
+  assert.deepEqual(reciprocalMass(w,1,1,1,1,[true,false]),f.refusal);
+  assert.deepEqual(reciprocalMass(f.refusal,1,1,1,1),f.two_round);
+  const s=selectedMass([0,0,1,1],[true,true],x=>x,x=>x);
+  assert.deepEqual([s[3],s[2],1-s[2]],f.selected);
+});
+test("independent coin enumeration verifies exact reciprocal mass",()=>{
+  const states=[[false,false],[false,true],[true,false],[true,true]];
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(let d=0;d<3;d++){
+    if((a+b)*(c+d)===0)continue;
+    for(let i=0;i<4;i++){
+      const w=[0,0,0,0];w[i]=1;
+      const result=[0,0,0,0],[x,y]=states[i];
+      for(const ca of [false,true])for(const cb of [false,true]){
+        const n=2*Number(ca?y:x)+Number(cb?x:y);
+        result[n]+=(ca?a:b)*(cb?c:d);
+      }
+      assert.deepEqual(reciprocalMass(w,a,b,c,d),result);
+      assert.deepEqual(reciprocalMass(w,a,b,c,d,[false,true]),w.map(v=>v*(a+b)*(c+d)));
+    }
+  }
+});
+test("mixture determinant, drift example and zero initial contrast",()=>{
+  const m=[0,1,2].map(k=>mixtureContrast(.2,.8,.5,.8,k));
+  assert.ok(m[0]*m[2]>m[1]**2);
+  for(let k=0;k<3;k++){
+    const x=mixtureContrast(.5,.5,.5,.8,k),y=mixtureContrast(.6,.6,.5,[5/9,25/36,125/144][k],k);
+    assert.ok(Math.abs(x-y)<1e-12);
+  }
+  assert.equal(mixtureContrast(0,0,.5,.8,0),0);
 });

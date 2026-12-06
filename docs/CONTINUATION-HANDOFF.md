@@ -1,20 +1,22 @@
-# Continuation handoff — probabilistic preference formation
+# Continuation handoff — heterogeneous and reciprocal dynamics
 
-PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit.
+HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
 
-PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
-
-Latest mathematically verified commit: e24caeca87216c0fbec1448b17bc1840c37f4970 on research/frt-relational-dynamics-v0.3. Subsequent documentation has separate CI. Inspect the current branch before editing. Main and independent Playground branch are preserved.
+Latest verified research commit a8dcdade3ba5dd4d82aeab426ba848bbbfe05d2c on research/frt-relational-dynamics-v0.3. Subsequent browser/documentation commit requires separate CI. Main and independent Playground branches remain unchanged.
 
 ## Completed
-CO01–CO03 and PT01–PT04 remain verified. PP01–PP03 add exact finite Bayesian posterior weights, permutation invariance, stochastic evaluator normalization, exact adjacent-swap/suffix decay, strict choice/tie handling, and conditional response-shift equivalence. PP04 implements exact finite-grid binomial acceptance sets for interval-constrained latent counts (analytic coverage argument plus finite tests). PP05 links stationary reporting gain to order effects and proves two-lag ratio identification. Three working research drafts and four existing browser experiments remain. No empirical data.
+- PP01–PP05: Bayesian comparator, stochastic evaluator updates, order effects, stationary gain ratio identification, and initial finite-grid inference.
+- HR01–HR03: two-component moment determinant and lag-shift proof, drift counterexample and bounded-gain grid, normalized reciprocal copy/retain dynamics with separate opt-ins and oscillation counterexample.
+- HR04: normalized local-policy stochastic kernel with public offer versus participation distinction and selection-only apparent agreement.
+- HR05: exact dyadic count-law grid procedure and coverage tests, analytic argument, not formalized in Lean.
+- Browser: seven lessons, three new lessons with separate JS fixture tests. No deployment or real browser validation.
 
-## Priority research
-1. Develop heterogeneous-rate and nonstationary-reporting competitors and sharp partial identification under uncertain gains; examine geometric versus mixture decay and testable restrictions. Do not assume the copy/retain model is true of people.
-2. Bridge controlled stochastic kernels to guarded independent agent decisions, distinguishing offers, actual participation and recorded reports. Start with a small decentralized stochastic task.
-3. Extend inference to clustered sampling and uncertain calibration, with a justified coverage argument; distinguish finite-grid inference from continuous parameters.
-4. Specify a prospective randomized order-and-delay experiment with independently validated belief/measurement anchors and alternative mechanisms, then obtain independent scientific and ethics review before any collection.
-5. Review all-horizon weighted-automata equivalence and prior identification results; compare novelty carefully.
-6. Add browser order-effects lesson, checked planning history, smoke and accessibility tests; release/deploy only after approval. Preserve earlier branches and archives.
+## Next priorities
+1. Formalize general finite positive moment mixtures and derive sharp heterogeneous-rate bounds under partial calibration. Compare Hausdorff moment constraints and Prony conditioning. Include uncertain orientation and zero-amplitude invisible types.
+2. Study multidimensional and nonlinear evaluators, forgetting and nonstationary Bayesian likelihoods as rivals. Develop discriminating tests and negative results rather than universal human laws.
+3. Extend stochastic local policies to histories, authorization ledger and possible revocations. Do not let an offer force participation. Distinguish actual transition from selection and report.
+4. Develop continuous or justified grid approximation inference, time-dependent and clustered design, calibration failure budgets; formalize coverage if possible. Compare established APIM and longitudinal measurement methods.
+5. Review all-horizon weighted automata algorithms before implementation, then prove correspondence to Controlled transcript weights. Preserve strict audit and earlier archives.
+6. Review proposed order/delay study with independent experts, measurement validation and ethics approval before data collection. Improve Playground browser tests, accessibility and checked planning lessons; deployment only with maintainer approval.
 
-The theorem count is not a scientific originality metric. The model parameters and hypothetical interventions describe abstract tasks, not a person's feelings, autonomy or worth.
+Do not claim original scientific priority, empirical validation, or general real-person prediction. Read current branch and CI before proceeding.

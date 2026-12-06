@@ -85,6 +85,6 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 PP05: reported_swap_gap, retention_identified_from_two_lags, copy_ratio_of_retention. PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
 
-HR01–HR03: [heterogeneous and reciprocal dynamics](../research/HETEROGENEOUS-RECIPROCAL.md), candidate pending CI.
+HR01–HR03: [heterogeneous and reciprocal dynamics](../research/HETEROGENEOUS-RECIPROCAL.md), verified as recorded below.
 
-HR04 candidate: localMove_norm, selection_accepts_only_agreement, selection_transcript_masses. HR05 analytic and computational inference, not Lean formalized. CI pending.
+HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_masses. HR05 analytic and computational inference, not Lean formalized. HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.

@@ -55,4 +55,8 @@ See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVAT
 
 ## Probabilistic preference formation
 
-[PP01–PP05 research](research/PROBABILISTIC-PREFERENCE.md) compares a proper restricted Bayesian learner, stochastic evaluator change and reporting shift. Includes exact order-effect decay, two-lag identification with unknown stationary calibration, and [finite-grid inference](docs/GRID-INFERENCE.md). Run `lake env lean --run tests/ProbabilisticPreference.lean` to reproduce the selected fixtures. These are synthetic conditional models, not validated human behavior. The existing four-experiment static laboratory is unchanged.
+[PP01–PP05 research](research/PROBABILISTIC-PREFERENCE.md) compares a proper restricted Bayesian learner, stochastic evaluator change and reporting shift. Includes exact order-effect decay, two-lag identification with unknown stationary calibration, and [finite-grid inference](docs/GRID-INFERENCE.md). Run `lake env lean --run tests/ProbabilisticPreference.lean` to reproduce the selected fixtures. These are synthetic conditional models, not validated human behavior. The static laboratory now also explores these order effects.
+
+## Heterogeneous and reciprocal dynamics
+
+[HR01–HR05](research/HETEROGENEOUS-RECIPROCAL.md) address heterogeneous geometric decay, nonstationary measurement, reciprocal stochastic updates, local participation and selection, and [dyadic finite-grid inference](docs/DYADIC-INFERENCE.md). The static [Evidence Laboratory](playground/README.md) now has seven experiments. The research extensions are verified at a8dcdad; the subsequent browser changes require their own CI. No deployment or human evidence claimed.

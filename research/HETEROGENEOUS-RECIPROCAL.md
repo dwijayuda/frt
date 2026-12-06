@@ -1,6 +1,8 @@
 # Heterogeneous rates, calibration drift, and reciprocal stochastic tasks
 
-Candidate HR01–HR03; baseline c9a6ec8 passed CI 47601730301. No human data, novelty or psychological validity claim.
+HR01–HR04 verified at a8dcdad by [CI 47602732016](https://github.com/dwijayuda/frt/actions/runs/47602732016): 90 Lake jobs, 721 audited theorem declarations, 44 Python tests, five existing JS tests, matching Lean/Python fixtures and both archived grids. HR05 dyadic finite-grid inference passed independent exact distribution/coverage tests; the coverage argument is analytic, not Lean-formalized. Initial strict lint and arithmetic proof failures were repaired without weakening the statements.
+
+HR01–HR03; baseline c9a6ec8 passed CI 47601730301. No human data, novelty or psychological validity claim.
 
 ## HR01: heterogeneous rates and a three-lag diagnostic
 
@@ -16,10 +18,10 @@ Two binary task evaluations have a joint four-state law. Given separately suppli
 
 ## Next
 
-General finite-moment proofs, heterogeneous-rate identification under independently calibrated channels, interval/finite-sample tests of determinant restrictions, endogenous local acceptance policies with separately observed facts, multidimensional evaluators, and controlled stochastic-kernel bridge. Source access: abstracts and indexed publisher excerpts reviewed 2026-12-06; not systematic. Reproduce with lake env lean --run tests/Heterogeneous.lean and exact Python fixtures. CI pending.
+General finite-moment proofs, heterogeneous-rate identification under independently calibrated channels, interval/finite-sample tests of determinant restrictions, endogenous local acceptance policies with separately observed facts, multidimensional evaluators, and controlled stochastic-kernel bridge. Source access: abstracts and indexed publisher excerpts reviewed 2026-12-06; not systematic. Reproduce with lake env lean --run tests/Heterogeneous.lean and exact Python fixtures. Verified by the workflow above.
 
 ## HR04–HR05: local policies and dyadic inference
 
 HR04 embeds separate local acceptances, synchronous stochastic task updates, and truthful public participation reports into the existing normalized Controlled stochastic kernel. Public actions are offers; local choices depend on each agent's own task bit. The observation is only joint acceptance, not the two private bits. An executable selection example has two equally weighted initial states TF and TT, no copying, and local acceptance iff own bit is true. The accepted subset has only TT although the population's evaluations never change. This is a selection effect, not a causal transformation; it illustrates why conditioning on participation can mislead. Local policies are stipulated, not estimated, and no assertion of genuine consent is made. The generic Controlled transcript results can now be applied to this task kernel, but this is not a bridge to the full revocable authorization ledger or a multiround decentralized equilibrium solver.
 
-HR05 implements [dyadic exact grid inference](../docs/DYADIC-INFERENCE.md), allowing arbitrary dependence within an iid dyad via a three-cell count law. Coverage is an analytic argument on the joint fixed grid, with independent exact small-case tests, not Lean-verified. Candidate pending CI.
+HR05 implements [dyadic exact grid inference](../docs/DYADIC-INFERENCE.md), allowing arbitrary dependence within an iid dyad via a three-cell count law. Coverage is an analytic argument on the joint fixed grid, with independent exact small-case tests, not Lean-verified. Verified by the workflow above.

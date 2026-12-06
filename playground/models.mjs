@@ -51,3 +51,39 @@ export function decentralized(shareA,shareB) {
   }
   return {successful,total:ps.length*qs.length};
 }
+
+
+// Integer mass models on deliberately short histories; reject unsafe arithmetic.
+function safeMass(values){ensure(values.every(count)&&count(values.reduce((a,b)=>a+b,0)),"Mass exceeds exact integer range.");return values;}
+export function bayesMass(signals,m=3,f=1){
+  ensure(count(m)&&count(f)&&m>0&&f>0,"Positive likelihood weights required.");
+  let w=[1,1];
+  for(const s of signals){ensure(typeof s==="boolean","Binary input required.");
+    w=safeMass(s?[w[0]*m,w[1]*f]:[w[0]*f,w[1]*m]);}
+  return w;
+}
+export function formationMass(signals,c=1,r=1){
+  ensure(count(c)&&count(r)&&c+r>0,"Positive transition weights required.");
+  let w=[1,0];
+  for(const s of signals){ensure(typeof s==="boolean","Binary input required.");
+    const t=w[0]+w[1];w=safeMass([w[0]*r+(s?t*c:0),w[1]*r+(s?0:t*c)]);}
+  return w;
+}
+export function mixtureMoments(a,b,x,y,n=3){
+  ensure([a,b,x,y,n].every(count)&&n<=10,"Invalid integer moment parameters.");
+  return safeMass(Array.from({length:n},(_,k)=>a*x**k+b*y**k));
+}
+export function mixtureContrast(p,q,share,g,k){
+  ensure([p,q,share,g].every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&count(k),"Invalid mixture parameters.");
+  return g*(share*p*p*(1-p)**k+(1-share)*q*q*(1-q)**k);
+}
+export function reciprocalMass(w,a,b,c,d,accept=[true,true]){
+  ensure(w.length===4&&[...w,a,b,c,d].every(count)&&(a+b)*(c+d)>0&&accept.length===2&&accept.every(v=>typeof v==="boolean"),"Invalid joint mass or action weights.");
+  const t=(a+b)*(c+d),[ff,ft,tf,tt]=w;
+  if(!accept.every(Boolean))return safeMass(w.map(v=>v*t));
+  return safeMass([ff*t+ft*b*c+tf*a*d,ft*b*d+tf*a*c,tf*b*d+ft*a*c,tt*t+ft*a*d+tf*b*c]);
+}
+export function selectedMass(w,offer,policyA,policyB){
+  ensure(w.length===4&&w.every(count),"Invalid joint masses.");
+  return w.map((v,i)=>offer[0]&&offer[1]&&policyA(i>=2)&&policyB(i%2===1)?v:0);
+}
