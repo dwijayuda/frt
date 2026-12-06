@@ -5,6 +5,8 @@
 - Open FRT Worlds in an autonomous town with 32 fictional adults, selectable residents and observer-safe public events.
 - Add seeded replay, forked development and opportunity interventions, paired policy experiments and contextual measures.
 - Preserve guided and research environments, rename the Online App, and document simulation assumptions, evidence and verification.
+- Include public training venues in Fieldwork's encounter scheduler, retain v1 replay and experiment semantics, and reproduce the matched-seed v1–v2 comparison.
+- Verify sharp signed change and additive calibration-drift bounds for repeated anchored tradeoff blocks. Record the empirical dataset access and mechanism-identification limits.
 
 
 ## Unreleased · unified relational dynamics

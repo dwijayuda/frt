@@ -352,7 +352,7 @@
     {
       "id": "RB33",
       "name": "Uncertain willingness counts widen identified sets",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "n": 50,
@@ -369,12 +369,16 @@
         10,
         39
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB34",
       "name": "Indifference and simultaneous strong evaluations have identical net scores",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "scale": 10,
@@ -384,12 +388,16 @@
         0,
         10
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB35",
       "name": "Relationship-specific score contrasts exclude pure additive model",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "scores": [
@@ -404,12 +412,16 @@
         ]
       },
       "expected": 12,
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB36",
       "name": "Sparse six-cycle contradicts additivity without observed rectangle",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "cycle": [
@@ -422,24 +434,32 @@
         ]
       },
       "expected": false,
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB37",
       "name": "Opportunity and willingness restrictions preserve partial matching set",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "left": 3,
         "right": 2
       },
       "expected": true,
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB38",
       "name": "Incomplete observation graph can reject additive evaluation even with bounded errors",
-      "status": "restricted executable benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ASSUMPTION-AUDIT-V04.md",
       "initialConditions": {
         "cycle": [
@@ -452,12 +472,16 @@
         ]
       },
       "expectedMinimumError": 2,
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB39",
       "name": "Endogenous exposure hides influence versus common cause",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ENDOGENOUS-DYNAMICS.md",
       "initialConditions": {
         "readiness": [
@@ -467,12 +491,16 @@
         ]
       },
       "expected": "identical ordinary traces, different hypothetical outcome",
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB40",
       "name": "Positive observational contrast does not identify causal sign",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ENDOGENOUS-DYNAMICS.md",
       "initialConditions": {
         "counts": [
@@ -486,12 +514,16 @@
         "-1/5",
         "4/5"
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB41",
       "name": "Stable individual regimes produce unstable switching",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ENDOGENOUS-DYNAMICS.md",
       "initialConditions": {
         "initial": [
@@ -504,12 +536,16 @@
         0,
         64
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB42",
       "name": "Denied joint action permits autonomous local reaction",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/ENDOGENOUS-DYNAMICS.md",
       "initialConditions": {
         "local": false,
@@ -520,24 +556,32 @@
         true,
         false
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB43",
       "name": "Renewal requires independently authorized fresh episode; stale approval does not transfer",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/RELATIONSHIP-EPISODES.md",
       "initialConditions": {
         "firstEpisode": 1,
         "newEpisode": 2
       },
       "expected": "old grants inert; both fresh grants required",
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB44",
       "name": "Equal response propensity produces unequal attention under cumulative visibility",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/POPULARITY-DYNAMICS.md",
       "initialConditions": {
         "rounds": 20,
@@ -551,12 +595,16 @@
         "12392/1048576",
         "10/21"
       ],
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB45",
       "name": "Opposite response ranks yield identical adaptive positive-response histories",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/POPULARITY-DYNAMICS.md",
       "initialConditions": {
         "visibility": [
@@ -573,12 +621,16 @@
         ]
       },
       "expected": "identical ordinary laws at every finite horizon",
-      "empiricalValidation": false
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
     },
     {
       "id": "RB46",
       "name": "Closure alone cannot bridge disconnected social groups; shared focus enables new opportunities",
-      "status": "restricted candidate benchmark; CI pending",
+      "status": "restricted executable benchmark",
       "reference": "research/NETWORK-OPPORTUNITY.md",
       "initialConditions": {
         "groups": [
@@ -612,6 +664,71 @@
           9
         ]
       ],
+      "empiricalValidation": false,
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      }
+    },
+    {
+      "id": "RB47",
+      "name": "Different repeated anchored choices can admit a stable weight",
+      "status": "restricted executable benchmark",
+      "reference": "research/MULTIDIMENSIONAL-PREFERENCES.md#ma05-when-do-two-anchored-blocks-require-change",
+      "assumptions": [
+        "Common integer grid",
+        "Guaranteed consequences",
+        "Weak choices with ties permitted"
+      ],
+      "baseline": "One stable weight across both blocks",
+      "expected": {
+        "gridTotal": 12,
+        "before": [
+          6,
+          7,
+          8
+        ],
+        "after": [
+          8
+        ],
+        "changeBounds": [
+          0,
+          2
+        ]
+      },
+      "scope": "Changes in a specified relative task weight. No causal attribution or confidence interval.",
+      "formal": [
+        "FRT.Continuation.Attributes.candidate_change_iff",
+        "FRT.Continuation.Attributes.bounded_drift_iff"
+      ],
+      "implementation": "simulations/attributes.py",
+      "test": "tests/test_attributes.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB48",
+      "name": "Training at public venues affects exposure and historical replay",
+      "status": "restricted executable benchmark",
+      "reference": "research/AUTONOMOUS-TOWN.md#venue-scheduler-audit-and-v2-replay",
+      "initialConditions": {
+        "seed": 6,
+        "population": 2,
+        "slot": 2,
+        "publicTraining": [
+          "fitness",
+          "education"
+        ]
+      },
+      "expected": {
+        "publicOpenEncountersV1": 0,
+        "publicOpenEncountersV2": 1,
+        "allowAtHome": false,
+        "allowAcrossGroupsWithGroupedAccess": false
+      },
+      "baseline": "v1 historical scheduler",
+      "scope": "Venue eligibility and exact model replay. An eligible encounter gives no romantic authorization.",
+      "implementation": "worlds/src/town.ts",
+      "test": "worlds/tests/town.test.mjs",
       "empiricalValidation": false
     }
   ]

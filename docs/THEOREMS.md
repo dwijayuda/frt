@@ -127,32 +127,38 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 
 LW01 resource accounting: `spend_conserves`, `spend_impossible`. LW02 observation-only invariance: `stale_observation_invariant`. LW03 minimal pair phase transitions: `refusal_blocks_formation`, `closed_pair_stays_closed`, `end_is_unilateral`. See [Lean module](../FRT/Research/LivingWorld.lean) and [research assumptions](../research/LIVING-WORLD.md). Machine-check status depends on exact-head CI. Full executable correspondence is open; LW04 autonomous policy is illustrative.
 
-## Market identification candidate
+The v0.4 statements RM01–RM04, AM01, DA01–DA03 (where formalized), ED01–ED05 and EN01–EN03 were built by [push CI at db4e3c4](https://github.com/dwijayuda/frt/actions/runs/47677634788). The runtime comparisons and scope appear below.
 
-RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cross-multiplied share comparison, valid equal-observation witnesses with opposite conditional contrasts, and no sign decoder. Await exact-head CI. The Python sharp endpoint calculation is supported by a separate analytic argument and tests, not a Lean correspondence proof.
+## Market identification
 
-## Reciprocal selection candidates
+RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cross-multiplied share comparison, valid equal-observation witnesses with opposite conditional contrasts, and no sign decoder. The Python sharp endpoint calculation is supported by a separate analytic argument and tests, not a Lean correspondence proof.
 
-RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. New results await CI. Python matching distributions are not Lean correspondence proofs.
+## Reciprocal selection
 
-RM02b candidate `censored_right_count_iff`: exact lattice identified set under an externally specified missed-joint-event budget; generalizes RM02. Verification pending.
+RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. Python matching distributions are not Lean correspondence proofs.
+
+RM02b `censored_right_count_iff`: exact lattice identified set under an externally specified missed-joint-event budget. This generalizes RM02.
 
 ## Assumption audit continuation
 
-RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — candidate interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Pending exact-head CI. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.
+RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.
 
-DA03: exact sparse interval feasibility is Python only; `partial_assignment_equivalence` is a Lean candidate extending feasible-edge equivalence to arbitrary common capacity and abstention.
+DA03: exact sparse interval feasibility is Python only; `partial_assignment_equivalence` extends feasible-edge equivalence to arbitrary common capacity and abstention.
 
-## Endogenous dynamics candidates
+## Endogenous dynamics
 
-ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — all finite ordinary trace equivalence under endogenous exposure, separating hypothetical regime, sharp finite-cohort causal effect bounds, time-varying invariant envelope, and refusal/joint-effect separation. Exact-head CI pending. Matrix simulation and its norm bound are not Lean correspondence proofs.
+ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — all finite ordinary trace equivalence under endogenous exposure, separating hypothetical regime, sharp finite-cohort causal effect bounds, time-varying invariant envelope, and refusal/joint-effect separation. Matrix simulation and its norm bound are not Lean correspondence proofs.
 
-ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) candidate fresh-episode protocol and stale-ID history invariants. Await exact-head verification; not a proof of existing Worlds lifecycle or real-world authorization.
+ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) gives a fresh-episode protocol and stale-ID history invariants. Its scope is the specified episode protocol.
 
-EN01–EN02: [PopularityDynamics](../FRT/Research/PopularityDynamics.lean) candidate urn numerator identity, valid mass normalization, opposite response ranks, equal observation mass and all-horizon adaptive trace equality; common-exposure separation. Python distributions are tested separately, not correspondence-proved.
+EN01–EN02: [PopularityDynamics](../FRT/Research/PopularityDynamics.lean) proves an urn numerator identity, valid mass normalization, opposite response ranks, equal observation mass and all-horizon adaptive trace equality; common-exposure separation. Python distributions are tested separately, not correspondence-proved.
 
-EN03: [NetworkOpportunity](../FRT/Research/NetworkOpportunity.lean) candidate partition invariance for both ties and structural opportunities across arbitrary time-varying admissible histories. Python finite bridge experiment is not correspondence-proved.
+EN03: [NetworkOpportunity](../FRT/Research/NetworkOpportunity.lean) establishes partition invariance for both ties and structural opportunities across arbitrary time-varying admissible histories. Python finite bridge experiment is not correspondence-proved.
 
 ## AW01–AW03: observation under a fixed contact trace
 
 AW01 preserves observations of an unseen target during a slot. AW02 gives equal deterministic decisions when two worlds agree on the recorded contact and the actor’s prior memory. AW03 extends unchanged impressions of an unobserved target to finite contact traces. The propositions condition on the contact sequence. They do not rule out information carried by differences in who is encountered. [Lean source](../FRT/Research/AutonomousTown.lean)
+
+## MA05. Repeated anchored comparisons
+
+[`signed_change_iff`, `candidate_change_iff`, `bounded_drift_iff`](../FRT/Research/Multidimensional.lean) give sharp signed changes over two nonempty integer intervals, connect them to MA02's verified candidates, and cover a supplied additive drift budget. The Python analysis is cross-checked against a finite Lean example and an independent small-grid oracle. No participant data or cross-language theorem is supplied.

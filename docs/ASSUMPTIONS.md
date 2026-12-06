@@ -105,3 +105,5 @@ See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
 ## Autonomous town
 
 Activity, opportunity, preference, directed pursuit and partner choice are separate events. On contact the model copies a complete quality vector into the observer’s memory. One slot supports one primary activity and additional energy-limited social and relationship effort. Demographics do not determine a resident’s policy. Model parameters, motives, resource units and cutoffs are synthetic. [Model specification](FRT-TOWN.md)
+
+MA05 requires a positive common tradeoff grid, comparable independently guaranteed quantities and weak maximizing choices under a stable weight within each block. No cross-block constraint is imposed on the weight endpoints. Drift is an externally supplied additive difference budget, with all integer values in the budget feasible for the sensitivity calculation. Absent, refused or infeasible choices need a separate observation model. [Research note](../research/MULTIDIMENSIONAL-PREFERENCES.md#ma05-when-do-two-anchored-blocks-require-change)

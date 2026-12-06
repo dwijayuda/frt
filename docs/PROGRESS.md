@@ -155,6 +155,10 @@ ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumula
 
 EN03 adds arbitrary time-varying network partition invariance and a bridge experiment with independently supplied approvals, removal and blocked opportunities. See [network opportunity](../research/NETWORK-OPPORTUNITY.md). Corrected EN01 two-sided tail count at ebc6edf; latest CI pending.
 
+The v0.4 checkpoint db4e3c4 passed the [pull-request suite](https://github.com/dwijayuda/frt/actions/runs/47677639234) and [push suite](https://github.com/dwijayuda/frt/actions/runs/47677634788). These supersede the pending verification entries immediately above. CI covers Lean construction and audits, executable reference tests, the static lab and Worlds. It gives no empirical validation or blanket cross-language correspondence.
+
 ## Autonomous town
 
 Introduced Fieldwork as the default FRT Worlds experience with 32 autonomous residents, contextual activities, observation-limited policies and voluntary relationship transitions. Preserved existing tutorial routes and record types. Added town replays, paired experiments, contextual metrics, browser and engine regression checks and AW01–AW03. See the [player and operator guide](FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md) for reproduction commands, trial outcomes and limitations.
+
+The autonomous-town checkpoint 4b0ebe6 passed its [pull-request suite](https://github.com/dwijayuda/frt/actions/runs/47671145713). The integration resolves conflicts in the root Lean imports, assumptions, theorem inventory and progress log while retaining both sets of changes. The scoped [adversarial review](../research/ASSUMPTION-AUDIT-V04.md#town-integration-and-co-evolution-audit) records the scheduler fix, check boundaries and remaining weaknesses. MA05 adds sharp signed change and drift sensitivity for calibrated task choices. Archive screening covers US speed-dating, US persistence and Indonesian marriage histories. See [MA05](../research/MULTIDIMENSIONAL-PREFERENCES.md#ma05-when-do-two-anchored-blocks-require-change) and [data sources](DATA-SOURCES.md#initial-attraction-marriage-and-persistence-screen).

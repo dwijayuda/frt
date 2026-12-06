@@ -111,6 +111,9 @@ run_cmd do
 #print axioms FRT.Continuation.Attributes.best_iff_of_coefficients
 #print axioms FRT.Continuation.Attributes.compatible_iff_anchored_scores
 #print axioms FRT.Continuation.Attributes.candidates_no_gaps
+#print axioms FRT.Continuation.Attributes.signed_change_iff
+#print axioms FRT.Continuation.Attributes.candidate_change_iff
+#print axioms FRT.Continuation.Attributes.bounded_drift_iff
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
 #print axioms FRT.Continuation.Probabilistic.Mixtures.strict_iff_heterogeneous
 

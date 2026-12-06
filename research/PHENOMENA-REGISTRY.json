@@ -1181,26 +1181,29 @@
     {
       "id": "B10",
       "name": "Preference formation",
-      "definition": null,
+      "definition": "Development or revision of the evaluative relations used to compare consequences or alternatives over time.",
       "domain": "B",
       "domains": [
         "B"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/MULTIDIMENSIONAL-PREFERENCES.md",
+      "nextResearch": "Test repeated anchored task choices with independent calibration, varying information and preregistered rival mechanisms.",
       "coverage": {
-        "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
-        "mathematicallyVerified": null,
-        "computationallyImplemented": null,
-        "executablyTested": null,
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": true,
+        "mathematicallyVerified": true,
+        "computationallyImplemented": true,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "MA01–MA05 cover restricted task weights, learning confounding and calibrated change bounds. Formation of real-world preferences and causal effects of relationships remain open.",
+      "status": "restricted task model verified; mechanism and empirical validation open",
+      "benchmarks": [
+        "RB47"
+      ]
     },
     {
       "id": "B11",
