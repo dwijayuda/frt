@@ -12,7 +12,7 @@ def moment (a b x y k : Nat) : Nat := a*x^k + b*y^k
 theorem moment_gap (a b x d : Nat) :
     moment a b x (x+d) 0 * moment a b x (x+d) 2 =
       moment a b x (x+d) 1 * moment a b x (x+d) 1 + a*b*d*d := by
-  simp only [moment, Nat.pow_zero, Nat.pow_one, Nat.pow_succ, Nat.mul_one,
+  simp only [moment, Nat.pow_zero, Nat.pow_succ, Nat.mul_one,
     Nat.mul_add, Nat.add_mul]
   ac_rfl
 
