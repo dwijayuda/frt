@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {defaultConfig} from '../src/domain.ts';
+import {journey, lessons, theories} from '../src/scenarios.ts';
 import {available, inspect, project, signalTransition} from '../src/models.ts';
 import {actions, branch, current, divergence, exportRecord, FRAME_LIMIT, importExperiment, position,
   replay, start, step, switchBranch} from '../src/runtime.ts';
@@ -154,4 +155,19 @@ test('changed sandbox preferences cannot be recovered from the same observer fra
   assert.deepEqual(project(initial,'observer'),project(rival,'observer'));
   assert.deepEqual(inspect(initial.state,'mira','observer'),inspect(rival.state,'mira','observer'));
   assert.notDeepEqual(inspect(initial.state,'mira','mira'),inspect(rival.state,'mira','mira'));
+});
+
+test('the registered journeys link to theory and anchored choices separate the stated rivals', () => {
+  assert.equal(new Set(journey).size,journey.length);
+  for (const id of journey) {
+    const theory = theories.find(t => t.id===lessons[id].theory);
+    assert.ok(theory?.assumptions && theory.path);
+    assert.ok(project(current(start({...defaultConfig,scene:id})),'observer').length>0);
+  }
+  const cfg = {...defaultConfig,scene:'priorities'};
+  const changed = replay(cfg,['shift']);
+  assert.equal(divergence(changed),undefined);
+  assert.ok(current(changed).events.every(events=>events[0].text.endsWith('A.')));
+  const guaranteed = step(changed,'guarantee');
+  assert.deepEqual(current(guaranteed).events.map(events=>events[0].text.slice(-2)),['A.','B.']);
 });
