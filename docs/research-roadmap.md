@@ -72,3 +72,11 @@ A fresh clone builds with lake build under pinned Lean and dependencies; no sorr
 ## Continuation priorities after the multidimensional slice
 
 The [evaluation and ranked next work](../research/CONTINUATION-EVALUATION.md) prioritize independent anchor validation, heterogeneous bounds under drift, local authorization over stochastic histories, and a Controlled-to-automata correspondence. The historical milestone roadmap remains an account of the completed initial phases.
+
+## Communication subtheory
+
+1. Establish the distinct personal, relational, epistemic and authorization variables and their measures. Use the [communication matrix](../research/COMMUNICATION.md) to review hypotheses.
+2. Validate hand-labeled semantic graphs and perceived response measures on original scripts. Compare known-consequence, recall and reporting alternatives.
+3. Model shared provenance and modality switches with explicitly correlated observations, then add separate, voluntary access controls.
+4. Study budgeted dyadic attention and dynamic matching with local decisions, observable selection and revocation. Preserve autonomy and allow multiple kinds of relationships.
+5. Require independent scientific and ethics review before prospective participant work.

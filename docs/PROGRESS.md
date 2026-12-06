@@ -84,3 +84,7 @@ Added three browser lessons on probabilistic order effects, heterogeneous mixtur
 ## Multidimensional continuation
 
 Baseline `457fb22` built from a fresh clone and passed on GitHub. Work proceeded on `research/frt-multidimensional-preferences`. The [handoff](CONTINUATION-HANDOFF.md) tracks verified model facts, tested software and open scientific questions. The [critical review](../research/CONTINUATION-EVALUATION.md) ranks calibration and held-out testing ahead of expanding latent psychological vocabulary.
+
+## Communication continuation
+
+A [nine-experiment laboratory](../playground/README.md#communication), Lean proofs CI01–CI03, a practitioner research matrix and a source-restricted review have been produced. The prioritized research gates are recorded in the [communication roadmap](research-roadmap.md#communication-subtheory).

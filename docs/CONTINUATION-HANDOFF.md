@@ -16,3 +16,7 @@ This slice branches from `457fb222c3e47917f83a23da9bbd2772f8dda377` on `research
 Run the [verification recipe](VERIFICATION.md) and [browser recipe](../playground/README.md). The local proof audit traversed 792 theorem declarations with the existing kernel-axiom allowlist. The number records audit coverage.
 
 Open priorities are external validation of task units, continuous and calibrated uncertainty, sharp heterogeneous bounds with unknown contribution, explicit history-scoped stochastic withdrawal and commitment, and an all-horizon correspondence for the Controlled formalism. The [critical evaluation](../research/CONTINUATION-EVALUATION.md) contains the detailed priorities and publication decision. The [formal note](../research/MULTIDIMENSIONAL-PREFERENCES.md) lists assumptions, rival models and proof locations. No public deployment or merge was performed.
+
+## Communication branch
+
+The [communication slice](../research/COMMUNICATION.md) branches from verified multidimensional commit `e528d31`. CI01–CI03 add exact trace ambiguity, duplicate evidence and scoped permission results. Only original fictional dialogue and derived research abstractions are versioned. Empirical measurement, statistical correlation and autonomous network matching remain research gates.

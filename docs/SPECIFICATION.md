@@ -29,3 +29,5 @@ See [assumptions](ASSUMPTIONS.md), the [theorem registry](THEOREMS.md) and [rese
 ## Finite preference and heterogeneous moment extension
 
 The [mathematical continuation](../research/MULTIDIMENSIONAL-PREFERENCES.md) defines the observation interfaces, weak identified sets, unit and scale assumptions, exposure restrictions, and exact moment identity. Private belief, preference, observed behavior and authorization remain distinct state and observation components.
+
+The [communication specification](../research/COMMUNICATION.md#implemented-slice) separates a private state, explicit round choices, the evidence channel and deterministic adaptive control. Trust, intimacy and multidimensional personal characteristics remain research constructs requiring independent measurement.

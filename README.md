@@ -64,3 +64,7 @@ See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVAT
 ## Multidimensional research continuation
 
 The [continuation evaluation](research/CONTINUATION-EVALUATION.md) reviews the relational-dynamics baseline. [The mathematical note](research/MULTIDIMENSIONAL-PREFERENCES.md) connects the verified menu, recall and finite mixture extensions to the [known-consequence protocol](docs/ATTRIBUTE-EMPIRICAL.md) and eight-experiment [evidence laboratory](playground/README.md).
+
+## Interpersonal communication
+
+The [communication research matrix](research/COMMUNICATION.md) evaluates practitioner-generated hypotheses against primary research. The verified [communication model](FRT/Research/Communication.lean) and ninth [laboratory experiment](playground/README.md#communication) use original fictional agents to examine what a conversation trace can reveal.

@@ -21,3 +21,5 @@ The initial prediction results and the shared-activity experiments are compatibl
 The [comparison matrix for adaptive interaction and measurement uncertainty](V02-LITERATURE.md) contrasts FRT's results with trace-equivalence algorithms, controlled sensing and HMM identification as well as misclassification methods and cross-cultural measurement. Equality under common public feedback is an adaptation of path-law factorization. Whether the combination of such results with this reporting ontology is original requires further independent review.
 
 [Detailed continuation matrix](CONTINUATION-LITERATURE.md) distinguishes task-specific anchors, proxy identification, incomplete preferences, finite moment tests and decentralized control.
+
+See the [communication comparison](COMMUNICATION.md#research-matrix) for practitioner leads mapped to evidence and independently motivated countermodels.

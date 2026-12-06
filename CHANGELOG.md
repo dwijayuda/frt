@@ -57,3 +57,9 @@
 - Constructed an all-finite-path ordinary-choice equivalence for a fixed evaluator with imperfect recall and the copy-or-retain model, with a separating known-consequence observation.
 - Proved the finite positive-mixture determinant identity, exact strictness criterion and all-lag log-convexity.
 - Added the eighth evidence lab experiment, cross-language fixtures, browser checks, exact synthetic sensitivity and missingness archive, critical evaluation, empirical protocol and literature comparisons.
+
+## Interpersonal communication slice
+
+- Verified adaptive response-history equivalence under hidden changes in inclination or context, a mirrored-observation equivalence and scoped authorization counterexamples.
+- Added a ninth experiment with original fictional dialogue, perspective switching, replay and branching, voluntary disclosure and withdrawal.
+- Added a practitioner evidence matrix, academic literature screen and future research gates.

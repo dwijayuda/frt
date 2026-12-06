@@ -41,3 +41,5 @@ HR01–HR05: two-component moment diagnostic and drift bounds, reciprocal stocha
 ## Continuation claim status
 
 MA01–MA04 and HM01 are conditional mathematical results. Baseline and supplied trace simulations are computational reproductions. The known-consequence and recall-support interventions are testable experimental proposals with unvalidated measurement assumptions. Zero-amplitude invisibility and ordinary-choice equivalence are formal limits in their stated models. No empirical observation, external review or general automated all-horizon checker is established by these results.
+
+CI01–CI03 are conditional mathematical theorems. The original fictional telescope interaction and exhaustive finite grid are synthetic. The communication matrix distinguishes empirically motivated measurement hypotheses from unsupported practitioner generalizations. The public and private observations in the app are teaching constructs.

@@ -98,3 +98,11 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 | MA03 | [`opposing_bundles_incomparable`, `lex_secondary_cannot_compensate`](../FRT/Research/Multidimensional.lean) | Illustrates two alternatives to additive evaluation. |
 | MA04 | [`recall_choice_path_eq`, `guaranteed_delivery_separates`](../FRT/Research/Recall.lean) | All finite ordinary signal–choice paths agree in the restricted rivals and the demonstrated intervention separates. |
 | HM01 | [`determinant_eq_dispersion`, `dispersion_eq_zero_iff`, `strict_iff_heterogeneous`, `log_convex`](../FRT/Research/MixtureMoments.lean) | Finite positive-mixture moment determinant equals pair dispersion. Strictness characterizes separation among contributing rates at lag zero. |
+
+## Communication
+
+| ID | Lean statements | Scope |
+|---|---|---|
+| CI01 | [`adaptive_trace_eq`, `opposed_attraction_same_adaptive_evidence`, `evolving_rivals_same_evidence`](../FRT/Research/Communication.lean) | Matched-factor dynamics give equal finite observed histories under any common deterministic observation-based policy. Two concrete rivals have distinct starting attraction, friendliness, availability and comfort. |
+| CI02 | [`mirrored_observations_same_partition`](../FRT/Research/Communication.lean) | An exact duplicate signal adds no distinctions between worlds. |
+| CI03 | [`refusal_has_no_message`, `out_of_scope_no_disclosure`, `meeting_and_commitment_do_not_extend_scope`, `grant_on_other_scope_cannot_undo_withdrawal`](../FRT/Research/Communication.lean) | Protected protocol choices, current scope, meeting agreement and commitment are represented by different operations. |
