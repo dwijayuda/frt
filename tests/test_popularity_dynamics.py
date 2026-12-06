@@ -11,7 +11,7 @@ class PopularityDynamicsTest(unittest.TestCase):
             self.assertEqual(urn_distribution(n),{(a,n-a):Fraction(1,n+1) for a in range(n+1)})
             self.assertEqual(urn_distribution(n,reinforcement=0),{(a,n-a):Fraction(comb(n,a),2**n) for a in range(n+1)})
         self.assertEqual(dominance_probability(urn_distribution(20)),Fraction(10,21))
-        self.assertEqual(dominance_probability(urn_distribution(20,reinforcement=0)),Fraction(6196,1048576))
+        self.assertEqual(dominance_probability(urn_distribution(20,reinforcement=0)),Fraction(12392,1048576))
 
     def test_mass_symmetry_and_mean(self):
         for n,r,p in product(range(7),(0,Fraction(1,2),1),(0,Fraction(1,3),1)):

@@ -548,7 +548,7 @@
         "response": 1
       },
       "expectedDominance": [
-        "6196/1048576",
+        "12392/1048576",
         "10/21"
       ],
       "empiricalValidation": false
