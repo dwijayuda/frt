@@ -102,7 +102,8 @@ test("all experiments, keyboard, and mobile layout in a browser", async () => {
 test("question-first navigation, anchor lab and focused accessibility", async () => {
   const browser = await chromium.launch({executablePath});
   try {
-    const page = await browser.newPage({viewport:{width:1280,height:820},reducedMotion:"reduce"});
+    const context = await browser.newContext({viewport:{width:1280,height:820},reducedMotion:"reduce"});
+    const page = await context.newPage();
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(url);
     assert.equal(await page.locator("#home").isVisible(),true);
