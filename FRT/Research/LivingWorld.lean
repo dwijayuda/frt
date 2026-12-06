@@ -20,21 +20,24 @@ theorem spend_impossible {budget cost : Nat} (h : budget < cost) :
 
 /-- Minimal lifecycle of a specific pair. End is unilateral; no re-formation
     of the same closed pair in this restricted model. -/
-inductive Phase where
-  | pre | together | post
+abbrev Phase := Option Bool
+
+def Phase.pre : Phase := none
+def Phase.together : Phase := some true
+def Phase.post : Phase := some false
 
 def form (phase : Phase) (left right : Bool) : Phase :=
   match phase, left, right with
-  | .pre, true, true => .together
+  | none, true, true => Phase.together
   | _, _, _ => phase
 
 def finish (phase : Phase) : Phase :=
   match phase with
-  | .together => .post
+  | some true => Phase.post
   | _ => phase
 
 theorem refusal_blocks_formation (left right : Bool)
-    (h : left = false ∨ right = false) : form .pre left right = .pre := by
+    (h : left = false ∨ right = false) : form Phase.pre left right = Phase.pre := by
   rcases h with h | h
   · subst left
     cases right <;> rfl
@@ -42,9 +45,9 @@ theorem refusal_blocks_formation (left right : Bool)
     cases left <;> rfl
 
 theorem closed_pair_stays_closed (left right : Bool) :
-    form .post left right = .post := by simp [form]
+    form Phase.post left right = Phase.post := by rfl
 
-theorem end_is_unilateral : finish .together = .post := by simp [finish]
+theorem end_is_unilateral : finish Phase.together = Phase.post := by rfl
 
 /-- An unchanged observed profile cannot reveal a direct change to actual
     properties if the evaluator reads only the observation. -/
