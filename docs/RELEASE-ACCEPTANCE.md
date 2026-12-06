@@ -33,3 +33,7 @@ The [CI configuration](../.github/workflows/ci.yml) exports each Lean fixture be
 - The release preserves model ambiguity about real-world attraction, stable preferences or authorization. Scientific novelty, comparative human validity and external peer review are open.
 
 [Theorem inventory](THEOREMS.md) · [Manuscript and archives](../paper/README.md) · [Empirical and annotation protocol](COMMUNICATION-VALIDATION.md) · [Licensing](../LICENSING.md).
+
+## AH01–AH04 continuation
+
+[Research note](../research/ALL-HORIZON.md). The exact research head `9d2c60a428e3632514a3e8887ea8a56567b08555` passed [CI 47613499615](https://github.com/dwijayuda/frt/actions/runs/47613499615). AH01 is Lean-checked; AH02–AH04 are exact Python reference implementations with automated tests, not verified Python/Lean equivalence. The integrated candidate is subject to checks at the integration and main heads; empirical, novelty, and general model adequacy gates remain open. No stable tag or public application launch is implied.

@@ -87,3 +87,7 @@ The communication exporter is `lake env lean --run tests/Communication.lean`. CI
 ## Integrated communication release
 
 Generate `FRT_COMMUNICATION_RELEASE_FIXTURES` with `lake env lean --run tests/CommunicationRelease.lean`. For the exact annotation, calibration and allocation archive, run `python -m simulations.communication_release --check paper/results/communication-release.json`. The browser test also confirms that the workbench hides unseen links, distinguishes source dependence, and reacts to scoped withdrawal. [Release verification recipe](RELEASE-ACCEPTANCE.md).
+
+## All-horizon identifiability continuation
+
+From the root, run `lake env lean tests/Audit.lean`, `python -m unittest discover -s tests -p 'test_all_horizon.py'`, `python -m unittest discover -s tests -p 'test_transformation_anchor.py'`, and `python -m simulations.transformation_anchor`. AH01 is in the root Lean import graph and axiom audit. AH02–AH04 are exact Python reference code, checked on rational and exhaustive small cases; full Lean correspondence remains open. These focused Python tests need no Lean fixture environment variables. For the complete cross-language suite follow the CI workflow's fixture export commands.

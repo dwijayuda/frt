@@ -28,3 +28,7 @@ The research branch now targets the integrated research gate through the [releas
 ## Unified identifiability handoff
 
 The branch research/frt-unified-identifiability extends the integrated release with [AH01–AH04](../research/ALL-HORIZON.md). Check exact-head CI. Prioritize Lean rational certificate correspondence, shared semantics instantiations, model uncertainty and empirical anchor calibration over more application features. Keep the product vision, beneficiary use cases and scientific limits intact. No merge or human study is authorized by this slice.
+
+## Integration handoff
+
+The AH01–AH04 research head passed [full verification](https://github.com/dwijayuda/frt/actions/runs/47613499615). Preserve both main's original product-vision document and all research history. See [integration review](INTEGRATION-REVIEW.md) for scope and open gates. The alternative Vite branch is deliberately separate.

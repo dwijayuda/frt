@@ -30,6 +30,8 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 
 ## Read the project
 
+- [Product vision and definition of completion](docs/product-vision.md)
+
 - [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
 - [Research roadmap](docs/research-roadmap.md), [M0–M5 acceptance record](docs/M5-ACCEPTANCE.md), [search log](research/SEARCH-LOG.md) and [related-work matrix](research/RELATED-WORK-MATRIX.md)
 - [Research and implementation brief](docs/codex-prompt.md), [progress](docs/PROGRESS.md) and [changelog](CHANGELOG.md)
@@ -75,4 +77,8 @@ The [product vision](docs/product-vision.md) defines the release gates. The [acc
 
 ## Unified identifiability continuation
 
-[AH01–AH03](research/ALL-HORIZON.md) add a closure proof obligation for controlled traces, exact rational all-horizon equivalence certificates and witnesses, and finite-horizon optimal public-policy distinguishability in a tested reference implementation. The Python algorithms are not Lean verified. The research note explains the existing semantics, limitations and remaining correspondence obligations.
+[AH01–AH04](research/ALL-HORIZON.md) add a closure proof obligation for controlled traces, exact rational all-horizon equivalence certificates and witnesses, and finite-horizon optimal public-policy distinguishability in a tested reference implementation, including a calibrated synthetic rival-mechanism experiment. The Python algorithms are not Lean verified. The research note explains the existing semantics, limitations and remaining correspondence obligations.
+
+## Research candidate integration
+
+The integrated research candidate includes the verified static ten-experiment laboratory. The alternative Vite learning application remains on [its separate branch](https://github.com/dwijayuda/frt/tree/research/frt-playground-v0.3) pending UI integration. This is a research software candidate, not an empirically validated relationship advisor or a tagged stable release. See the [integration record](docs/INTEGRATION-REVIEW.md).

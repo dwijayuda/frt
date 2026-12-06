@@ -98,3 +98,7 @@ Implemented CI04–CI07, archived exact synthetic comparisons with baselines, ad
 On the separate research branch, AH01–AH03 implement a Lean closure obligation and exact rational Python reference algorithms with independent exhaustive tests. See [research note](../research/ALL-HORIZON.md). Exact branch verification is required; no empirical validation is claimed.
 
 AH04 adds an executable two-mechanism comparison and calibrated-anchor sensitivity diagnostic. See the [research note](../research/ALL-HORIZON.md#ah04-a-concrete-rival-mechanism-anchor-experiment); Python tests and exact-head CI establish implementation evidence, not empirical validity.
+
+## Integration review
+
+The AH01–AH04 head `9d2c60a` passed both Lean and browser jobs in [CI 47613499615](https://github.com/dwijayuda/frt/actions/runs/47613499615). Prepared a history-preserving integration candidate with main's exact product vision, documentation links and verification recipe. The separate Vite learning branch has overlapping UI paths and is not overwritten or declared integrated. Scientific validation and stable release remain open.

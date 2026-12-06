@@ -1,9 +1,7 @@
 # Formal Relationship Theory — Product vision and definition of completion
 
-**Date:** 2026-12-06
-
-**Status:** proposed long-term project vision; not a report of completed implementation, empirical validation or demonstrated novelty.
-
+**Date:** 2026-12-06  
+**Status:** proposed long-term project vision; not a report of completed implementation, empirical validation or demonstrated novelty.  
 **Companion:** [Research roadmap](research-roadmap.md).
 
 ## 1. Mission
