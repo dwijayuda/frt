@@ -134,3 +134,5 @@ RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cros
 ## Reciprocal selection candidates
 
 RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. New results await CI. Python matching distributions are not Lean correspondence proofs.
+
+RM02b candidate `censored_right_count_iff`: exact lattice identified set under an externally specified missed-joint-event budget; generalizes RM02. Verification pending.

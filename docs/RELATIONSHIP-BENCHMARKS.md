@@ -1,6 +1,6 @@
 # Relationship benchmark intake
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB31 have new executable benchmarks in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
+The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB32 have new executable benchmarks in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -35,3 +35,4 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB29 | Identical formation counts conceal opposite conditional formation contrasts | restricted executable benchmark |
 | RB30 | Reciprocal willingness ambiguity | restricted executable benchmark |
 | RB31 | Opportunity versus willingness sorting | restricted executable benchmark |
+| RB32 | Censored joint willingness | restricted executable benchmark |

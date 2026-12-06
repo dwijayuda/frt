@@ -34,6 +34,38 @@ theorem right_count_iff (n a j b : Nat) :
     · change j + (b - j) = b
       omega
 
+/-- Formation is a subset of joint willingness, with at most k missed
+joint events. This is an exact integer identified set under that budget. -/
+theorem censored_right_count_iff (n a f k b : Nat) :
+    (∃ t : Table, t.total = n ∧ t.left = a ∧ t.right = b ∧
+      f ≤ t.both ∧ t.both ≤ f + k) ↔
+      f ≤ a ∧ a ≤ n ∧ f ≤ b ∧ b ≤ n ∧ b ≤ f + k + (n - a) := by
+  constructor
+  · rintro ⟨t, ht, ha, hb, hf, hk⟩
+    obtain ⟨hja, han, hjb, hbound⟩ :=
+      (right_count_iff n a t.both b).mp ⟨t, ht, ha, rfl, hb⟩
+    omega
+  · rintro ⟨hfa, han, hfb, hbn, hbound⟩
+    let j := f + (b - (f + (n - a)))
+    have hja : j ≤ a := by
+      dsimp [j]
+      omega
+    have hjb : j ≤ b := by
+      dsimp [j]
+      omega
+    have hjbound : b ≤ j + (n - a) := by
+      dsimp [j]
+      omega
+    obtain ⟨t, ht, ha, hj, hb⟩ :=
+      (right_count_iff n a j b).mpr ⟨hja, han, hjb, hjbound⟩
+    refine ⟨t, ht, ha, hb, ?_, ?_⟩
+    · rw [hj]
+      dsimp [j]
+      omega
+    · rw [hj]
+      dsimp [j]
+      omega
+
 /-- An exposure restriction and a willingness restriction produce exactly
 the same feasible edge set for arbitrary agent and type spaces. -/
 def feasible {A B : Type} (exposed willing : A → B → Bool) (a : A) (b : B) : Bool :=

@@ -1,6 +1,6 @@
 # RM02–RM03: reciprocal willingness and opportunity-induced sorting
 
-Baseline 171be0c; all three jobs passed in CI 47673835373. Candidate new Lean results pending exact-head CI. Four isolated Python tests passed locally. No empirical calibration.
+Baseline 171be0c; all three jobs passed in CI 47673835373. Candidate new Lean results pending exact-head CI. Five isolated Python tests passed locally. No empirical calibration.
 
 ## Research comparison
 
@@ -15,6 +15,12 @@ The four cells are (J, A-J, B-J, N-A-B+J). Nonnegative cells are equivalent to J
 Example: upward exposures N=50, A=30, J=12, right willingness range 12–32; downward exposures N=50, A=20, J=8, right willingness range 8–38. The upward-minus-downward right willingness rate can be anywhere on its discrete lattice with extrema -52 and +48 percentage points. Joint rates are 24% vs 16%; observed left willingness rates 60% vs 40%. Neither sign implies the unobserved counterpart contrast. A counterfactual willingness bit on an exposure where the other declines is a model construct, not an entitlement to solicit or a real-world inference about consent.
 
 Lean candidate right_count_iff establishes the complete integer identified set. Python computes exact rate extrema across separately feasible strata. Tests exhaustively enumerate four-cell nonnegativity through N=12 and all paired strata through N=5.
+
+## RM02b — censored joint willingness
+
+Observed formation count F is not necessarily joint willingness J. Assume F<=J<=F+K, where K bounds the number of jointly willing exposures that do not form a relationship. The mechanism producing the missed events is unrestricted. Then the exact integer identified set for counterpart willingness B is [F, min(A,F+K)+N-A], provided 0<=F<=A<=N. Proof: the earlier table bounds imply B>=F and B<=min(N,F+K+N-A). For the converse choose J=F+max(0,B-F-(N-A)), construct the four cells using RM02, and label any F of J joint events as formations. No probability, causal interpretation, or assumption that formation counts are independent is required. K=0 recovers RM02; K>=A-F yields [F,N]. Without a justified budget, a positive empirical estimate of willingness cannot be inferred from this interval.
+
+With N=50, A=30 and F=12, K=0 gives [12,32], K=5 gives [12,37], and K>=18 gives [12,50]. The new Python test exhaustively enumerates all tables and possible J through N=8. Lean candidate censored_right_count_iff proves the count characterization. This is a sensitivity analysis; the researcher must justify K independently. It does not authorize probing or pressure after refusal.
 
 ## RM03 — opportunity versus preference sorting
 

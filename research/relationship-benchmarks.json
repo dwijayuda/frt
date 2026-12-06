@@ -317,6 +317,37 @@
         "1"
       ],
       "empiricalValidation": false
+    },
+    {
+      "id": "RB32",
+      "name": "Observed formations undercount jointly willing exposures",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "N": 50,
+        "A": 30,
+        "F": 12,
+        "K": [
+          0,
+          5,
+          18
+        ]
+      },
+      "expectedRightBounds": [
+        [
+          12,
+          32
+        ],
+        [
+          12,
+          37
+        ],
+        [
+          12,
+          50
+        ]
+      ],
+      "empiricalValidation": false
     }
   ]
 }

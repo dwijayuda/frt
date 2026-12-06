@@ -19,6 +19,14 @@ def contingency(n, left, joint, right):
     return joint, left - joint, right - joint, n - left - right + joint
 
 
+def censored_willingness_bounds(n, left, formed, missed_budget):
+    """Formation is a subset of joint willingness, with at most K missed joint events."""
+    willingness_bounds(n, left, formed)
+    if type(missed_budget) is not int or missed_budget < 0:
+        raise ValueError('invalid missed budget')
+    return formed, min(left, formed + missed_budget) + n - left
+
+
 def contrast_bounds(up, down):
     """Sharp right-willingness rate contrast across independent nonempty strata."""
     ulo, uhi = willingness_bounds(*up)
