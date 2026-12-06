@@ -46,6 +46,8 @@ jobs:
           export FRT_PROBABILISTIC_FIXTURES
           FRT_HETEROGENEOUS_FIXTURES="$(lake env lean --run tests/Heterogeneous.lean)"
           export FRT_HETEROGENEOUS_FIXTURES
+          FRT_ATTRIBUTES_FIXTURES="$(lake env lean --run tests/Attributes.lean)"
+          export FRT_ATTRIBUTES_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs

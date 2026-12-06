@@ -43,3 +43,6 @@ import FRT.Research.LagIdentification
 import FRT.Research.Heterogeneous
 import FRT.Research.Reciprocal
 import FRT.Research.LocalStochastic
+
+import FRT.Research.Multidimensional
+import FRT.Research.MixtureMoments

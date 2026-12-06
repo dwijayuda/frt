@@ -107,3 +107,9 @@ run_cmd do
 #print axioms FRT.Continuation.Probabilistic.strict_disagreement_contraction
 #print axioms FRT.Continuation.Probabilistic.localMove_norm
 #print axioms FRT.Continuation.Probabilistic.selection_accepts_only_agreement
+
+#print axioms FRT.Continuation.Attributes.best_iff_of_coefficients
+#print axioms FRT.Continuation.Attributes.compatible_iff_anchored_scores
+#print axioms FRT.Continuation.Attributes.candidates_no_gaps
+#print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
+#print axioms FRT.Continuation.Probabilistic.Mixtures.strict_iff_heterogeneous
