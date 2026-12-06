@@ -744,6 +744,22 @@
       "implementation": "simulations/persistence_exit.py",
       "test": "tests/test_persistence_exit.py",
       "empiricalValidation": false
+    },
+    {
+      "id": "RB50",
+      "name": "Class and lagged contacts predict held-out recorded encounters",
+      "status": "reproducible held-out empirical comparison",
+      "reference": "research/TEMPORAL-CONTACT-BASELINES.md",
+      "data": "https://sociopatterns.org/datasets/high-school-contact-and-friendship-networks/",
+      "dataArchiveSha256": "ecf4a90312c8d72057f72e936c366b470e63876da7db846300044795f045e2ea",
+      "scope": "Next-day sensor proximity in one school, with two held-out days and a fixed observed roster",
+      "baseline": "Smoothed prevalence, same class and previous-day contact",
+      "result": {"testPairDays": 106602, "positivePairDays": 4237, "crossClassPositivePairDays": 852,
+        "logLossClassAndLag": 0.106600, "logLossWithCommonNeighbor": 0.105207},
+      "implementation": "simulations/contact_baselines.py",
+      "test": "tests/test_contact_baselines.py",
+      "empiricalEvaluation": true,
+      "empiricalValidation": false
     }
   ]
 }

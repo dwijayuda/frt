@@ -1,6 +1,6 @@
 # Relationship benchmark intake
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers the requested situations plus RM01. RB29–RB38 have new executable benchmarks (newest checks pending CI) in this increment; the others need baseline coverage review and formal scenario specifications before being declared implemented. Some may already have existing examples. Distinguish existential countermodels from calibrated predictions.
+The [machine-readable index](../research/relationship-benchmarks.json) covers intake, formal countermodels, executable synthetic comparisons and one empirical contact prediction task. RB29–RB46 were checked at the [v0.4 baseline](https://github.com/dwijayuda/frt/actions/runs/47677634788). RB47–RB49 are restricted formal and synthetic results. RB50 reports held-out prediction in one archive. Intake entries still need coverage review and formal scenario specifications.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -36,19 +36,21 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB30 | Reciprocal willingness ambiguity | restricted executable benchmark |
 | RB31 | Opportunity versus willingness sorting | restricted executable benchmark |
 | RB32 | Censored joint willingness | restricted executable benchmark |
-| RB33 | Uncertain willingness counts widen identified sets | restricted executable benchmark; CI pending |
-| RB34 | Indifference and simultaneous strong evaluations have identical net scores | restricted executable benchmark; CI pending |
-| RB35 | Relationship-specific score contrasts exclude pure additive model | restricted executable benchmark; CI pending |
-| RB36 | Sparse six-cycle contradicts additivity without observed rectangle | restricted executable benchmark; CI pending |
-| RB37 | Opportunity and willingness restrictions preserve partial matching set | restricted executable benchmark; CI pending |
-| RB38 | Sparse graph with bounded measurement error | restricted executable benchmark; CI pending |
-
-| RB39 | Endogenous exposure hides influence versus common cause | restricted candidate benchmark; CI pending |
-| RB40 | Positive observational contrast does not identify causal sign | restricted candidate benchmark; CI pending |
-| RB41 | Stable individual regimes produce unstable switching | restricted candidate benchmark; CI pending |
-| RB42 | Denied joint action permits autonomous local reaction | restricted candidate benchmark; CI pending |
-| RB43 | Fresh episode and stale grant rejection | restricted candidate benchmark; CI pending |
-
-| RB44 | Cumulative visibility with equal response rates | restricted candidate benchmark; CI pending |
-| RB45 | Opposite response ranks under adaptive visibility | restricted candidate benchmark; CI pending |
-| RB46 | Dynamic social opportunity and partition invariant | restricted candidate benchmark; CI pending |
+| RB33 | Uncertain willingness counts widen identified sets | restricted executable benchmark |
+| RB34 | Indifference and simultaneous strong evaluations have identical net scores | restricted executable benchmark |
+| RB35 | Relationship-specific score contrasts exclude pure additive model | restricted executable benchmark |
+| RB36 | Sparse six-cycle contradicts additivity without observed rectangle | restricted executable benchmark |
+| RB37 | Opportunity and willingness restrictions preserve partial matching set | restricted executable benchmark |
+| RB38 | Sparse graph with bounded measurement error | restricted executable benchmark |
+| RB39 | Endogenous exposure hides influence versus common cause | restricted executable benchmark |
+| RB40 | Positive observational contrast does not identify causal sign | restricted executable benchmark |
+| RB41 | Stable individual regimes produce unstable switching | restricted executable benchmark |
+| RB42 | Denied joint action permits autonomous local reaction | restricted executable benchmark |
+| RB43 | Fresh episode and stale grant rejection | restricted executable benchmark |
+| RB44 | Cumulative visibility with equal response rates | restricted executable benchmark |
+| RB45 | Opposite response ranks under adaptive visibility | restricted executable benchmark |
+| RB46 | Dynamic social opportunity and partition invariant | restricted executable benchmark |
+| RB47 | Different time-block choices admit a stable task weight | restricted executable benchmark |
+| RB48 | Public training changes eligible encounter opportunities | restricted executable benchmark |
+| RB49 | Identical physical persistence admits conflicting relocation intentions | restricted executable benchmark |
+| RB50 | Forecasting next-day school sensor proximity | held-out empirical comparison |

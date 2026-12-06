@@ -1973,7 +1973,7 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
+      "coverageScope": "EN03 verifies a conditional partition invariant. RB50 evaluates next-day recorded proximity in one school. Availability and friendship dynamics remain open.",
       "status": "candidate; CI pending"
     },
     {

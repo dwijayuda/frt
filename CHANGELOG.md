@@ -8,6 +8,7 @@
 - Include public training venues in Fieldwork's encounter scheduler, retain v1 replay and experiment semantics, and reproduce the matched-seed v1–v2 comparison.
 - Verify sharp signed change and additive calibration-drift bounds for repeated anchored tradeoff blocks. Record the empirical dataset access and mechanism-identification limits.
 - Prove and cross-check sharp bounds for physical moves after removing feasibility barriers under fixed intent. Compose the episode ledger's unilateral revocation with a separate relocation outcome.
+- Add a reproducible time-held-out empirical benchmark for recorded contact in a public SocioPatterns archive and compare five opportunity-prediction baselines.
 
 
 ## Unreleased · unified relational dynamics

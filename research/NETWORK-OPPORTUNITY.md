@@ -20,3 +20,5 @@ python -m simulations.network_opportunity
 python -m unittest discover -s tests -p test_network_opportunity.py
 
 Four focused tests cover exact bridge counts, no unilateral creation, blocking/removal, exhaustive small partition configurations and invalid inputs. Lean theorem abstracts arbitrary directed relations; Python is a symmetric finite special case with no correspondence proof. Need multiplex edge types, heterogeneous timing/availability, endogenous participation in foci, degree/capacity constraints, observation/permission layers and calibrated longitudinal datasets. The two-clique experiment is a possibility demonstration, not a normative suggestion to expand any person's social network.
+
+EN04 adds a [held-out empirical contact benchmark](TEMPORAL-CONTACT-BASELINES.md). The class-only hard-boundary baseline would exclude 852 of 4,237 recorded one-window positive pair-days in one school's two held-out days. The records identify proximity within the sensor window. They do not establish the tie or approval assumptions of EN03.

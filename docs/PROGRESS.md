@@ -166,3 +166,5 @@ The autonomous-town checkpoint 4b0ebe6 passed its [pull-request suite](https://g
 Integration commit 32a6a4a passed all jobs in both the [pull-request CI](https://github.com/dwijayuda/frt/actions/runs/47682374698) and the [push CI](https://github.com/dwijayuda/frt/actions/runs/47682323816), with draft review tracked in [PR #5](https://github.com/dwijayuda/frt/pull/5).
 
 PE01–PE02 extend the work on commitment and persistence. Sharp synthetic bounds separate completed moves from mechanically blocked intentions under fixed willingness. The formal episode transition closes independently of available relocation resources. The town lifecycle and empirical data remain separate work. See [persistence and exit](../research/PERSISTENCE-AND-EXIT.md).
+
+The PE01–PE02 commit 86f667c passed all jobs in [PR #6 CI](https://github.com/dwijayuda/frt/actions/runs/47683350224). EN04 now evaluates a licensed real proximity archive with held-out days, five simple predictors, three contact thresholds and a fit-window sensitivity analysis. The results pertain to recorded exposure in one school. See [reproduction, findings and limits](../research/TEMPORAL-CONTACT-BASELINES.md).
