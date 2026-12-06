@@ -59,4 +59,6 @@ FH01–FH04 verified at 681b734 by [CI 47596337479](https://github.com/dwijayuda
 Reproduce via `lake env lean --run tests/Horizon.lean`. BS01–BS04 verified at ff275bd by [CI 47596787961](https://github.com/dwijayuda/frt/actions/runs/47596787961): 64 Lake jobs, 492 audited declarations, 18 Python tests, 12,288 exhaustive-oracle comparisons across 4,096 binary models, matching Lean/Python horizon and stopping fixtures, prior archives and all executable tests. Initial constructor/syntax/linter failures were repaired without weakening statements.
 
 
-Exogenous control-history extension requires separate CI. Reproduce with `lake env lean --run tests/ControlGame.lean`.
+CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification. Reproduce with `lake env lean --run tests/ControlGame.lean`.
+
+The control-history Python fixture comparison added subsequently needs its own CI. Prior exhaustive exact-horizon oracle comparisons remain 12,288; the control fixture is a selected comparison, not an exhaustive cross-language proof.

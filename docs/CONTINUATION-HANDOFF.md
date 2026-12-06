@@ -1,20 +1,22 @@
-# Continuation handoff
+# Continuation handoff — finite-horizon reasoning
 
-Verified implementation: `e24285b7d1d03d80076d0c03400b85daf5b8dfff`, branch `research/frt-relational-dynamics-v0.3`. CI 47595545805 passed. The independent Playground branch has not been modified. Neither branch has been merged to main.
+Verified implementation: `9d25208abd35a9514cf2453607e861a557aa6d05` on `research/frt-relational-dynamics-v0.3`. CI [47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658) passed: 66 build jobs, 516 audited declarations, 18 Python tests, 12,288 exhaustive exact-horizon oracle comparisons, both archived experiment grids, and all Lean executable suites. The subsequent control-history Python fixture check has its own CI. Inspect latest branch/CI before further work.
 
 ## Completed
 
-- RD01–RD09: preference, commitment, counterfactual, rank, network and authorization foundations.
-- UD01–UD06: guarded deterministic relational transition interface, owner-checked control events, mixed histories and finite robust plans.
-- UP01–UP04: observation-contingent policy existence, exact cellwise characterization, finite observation-history policy semantics and future revocation impossibility.
-- US01–US03: constructive finite one-step synthesis and correctness.
+- RD01–RD09: preference, commitment, counterfactual, stability, network and authorization foundations.
+- UD01–UD06: guarded relational transitions, owner-checked events, mixed histories and robust finite plans.
+- UP01–UP04 and US01–US03: observation-contingent policy existence and executable one-step synthesis.
+- FH01–FH04: exact finite-horizon AND/OR solver, executable observation-history policy and soundness/completeness.
+- BS01–BS04: bounded variable stopping, monotonicity, explicit model/goal/plan decision categories, guard rechecking and independent deterministic Python oracle.
+- CH01–CH04: bounded robust observation-based synthesis under declared finite exogenous authorization histories, including no change and withdrawal. Soundness/completeness proved relative to the finite semantics, not all real-world events.
 
 ## Next vertical slice
 
-1. Verify current branches and preserve new work. Integrate the relational branch into a Playground development branch only after reviewing any divergence and obtaining maintainer approval for integration. Do not merge main or deploy without authorization.
-2. Build finite-horizon synthesis for observation-history policies with a finite set of possible current sessions. Partition the successor set by the next observation; require a common authorized action within each inhabited cell. Prove soundness and completeness relative to the enumerated possible worlds, complete actions, deterministic transition and fixed horizon. Explicitly separate stopping/abstention from failing to achieve the goal. Handle empty cells and horizon zero. Do not expose hidden world state to the policy.
-3. Extend with adversarial or declared exogenous control histories, including withdrawal, without treating all future permissions as fixed. Keep the ability to refuse/exit unconditional. State what can be guaranteed when some goals are impossible without voluntary future cooperation.
-4. Use the emitted JSON from tests/RelationalDynamics.lean, tests/Unified.lean, tests/Policy.lean, tests/Synthesis.lean to add cross-language tests and educational visualizations. Fixture agreement does not prove general cross-language equivalence. Start with counterfactual compatibility, observation cells, changed preferences versus commitment, and revocation/rejoin.
-5. Continue mathematical depth: explicit evolving preference models, time-indexed evaluators, stochastic controlled transitions, stability under changing environments, and multi-agent interaction schedules. No real-person profiling, psychological validation claims or human data collection without approval.
+1. Prioritize a working Playground vertical slice on a new reviewed branch from the verified relational research head. Preserve the independent existing Playground branch and its potential local work. Do not merge main or deploy publicly without authorization.
+2. Export the JSON from tests/Horizon.lean, tests/Stopping.lean and tests/ControlGame.lean, and implement a browser lesson showing possible worlds, observation partitions, the conditional plan tree, early stopping and withdrawal. Use the decision statuses explicitly; unknown/out-of-model observations should lead to inconsistency/abstention rather than an arbitrary action. A proposed action always requires a fresh actual guard check. Link immutable Lean sources and document all assumptions.
+3. Implement browser model tests against the Lean fixtures and Python reference, then a reproducible static production build. Fixture checks are not a general proof of cross-language equivalence.
+4. Continue deeper research by integrating explicit time-indexed preference evaluators, stochastic controlled transitions and multi-agent reciprocal dynamics. Consider environment-dependent action schedules and joint policies with different local observations; the current model uses a single observation-history policy, deterministic transitions, and a fixed finite menu of control histories. Study partial identification, robust stopping and limits of guarantees in those richer models. Avoid replacing research with generic optimization or real-person profiling.
+5. Maintain the pinned Lean toolchain, strict audit, previous manuscripts and reproduction archives. No real participant data without approval. Report proof scope, known prior work, failed attempts, exact results, and limitations.
 
-Research quality: maintain the pinned toolchain and strict audit, existing manuscripts and all archived simulation grids. Report actual build/test output, proof scope, counterexamples and unresolved problems. Prioritize mathematical significance and educational clarity over theorem count.
+The public main branch and independent Playground branch remain unchanged; no deployment or merge was performed.

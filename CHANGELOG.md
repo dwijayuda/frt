@@ -34,4 +34,6 @@
 
 - Added verified bounded stopping search, runtime withdrawal check and independent Python reference with fixture/oracle tests (ff275bd, CI 47596787961).
 
-- Added candidate robust bounded planning with exogenous owner-checked control histories and withdrawal examples.
+- Added verified robust bounded planning with exogenous owner-checked control histories and withdrawal examples (9d25208, CI 47597220658).
+
+- Added a control-history cross-language fixture check; final test CI pending at submission.

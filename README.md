@@ -44,3 +44,7 @@ See the [RD01–RD09 research registry](research/RELATIONAL-DYNAMICS.md) and [ve
 ## Unified relational dynamics and executable decision synthesis
 
 See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVATION-POLICIES.md), and [US01–US03](research/FINITE-POLICY-SYNTHESIS.md). Reproduce the new finite fixtures with `lake env lean --run tests/Unified.lean`, `lake env lean --run tests/Policy.lean`, and `lake env lean --run tests/Synthesis.lean`. These results separate modeled relational changes, revocable authorization, worldwise feasibility and common observation-based policies. The finite synthesis algorithm is sound and complete for its declared finite model class and complete action enumeration. It is not a classifier of real people or a general multi-step solver. See [verification](docs/VERIFICATION.md).
+
+## Finite-horizon relational reasoning
+
+[FH01–FH04](research/FINITE-HORIZON.md) prove correctness of exact-horizon observation-history synthesis. [BS01–BS04](research/BOUNDED-STOPPING.md) add bounded stopping and guard rechecking; [CH01–CH04](research/CONTROL-HISTORIES.md) consider declared finite exogenous authorization histories. Reproduce using `lake env lean --run tests/Horizon.lean`, `lake env lean --run tests/Stopping.lean`, and `lake env lean --run tests/ControlGame.lean`. These are finite conditional planning models, not psychological predictions. The action budget is not a recommendation to continue an interaction. Stopping or withdrawing remains available even if the modeled goal cannot be achieved.

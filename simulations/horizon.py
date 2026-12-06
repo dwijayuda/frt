@@ -3,7 +3,7 @@ from collections import defaultdict
 from itertools import product
 
 
-def solve(worlds, actions, observe, allowed, transition, goal, horizon, *, early=False):
+def solve(worlds, actions, observe, allowed, transition, goal, horizon, *, early=False, control=None):
     """Return {observation-history: action}, or None for failure.
     An empty dict denotes successful completion; absent terminal entries stop.
     The observation and transition functions are deterministic. A nonempty
@@ -28,7 +28,14 @@ def solve(worlds, actions, observe, allowed, transition, goal, horizon, *, early
             if not all(allowed(state, action) for state in states):
                 continue
             result = {(): action}
-            for obs, successors in groups(transition(state, action) for state in states).items():
+            def outcomes():
+                for state in states:
+                    moved = transition(state, action)
+                    yield moved
+                    if control is not None:
+                        yield from control(moved)
+
+            for obs, successors in groups(outcomes()).items():
                 child = cell(successors, remaining - 1)
                 if child is None:
                     break
@@ -124,4 +131,27 @@ def stopping_fixture():
         "decisions": [decide_cell((), 2), decide_cell(WORLDS, 0),
                       decide_cell(WORLDS, 2), decide_cell(MIXED[:1], 1)],
         "withdrawal": spec[1]((True, True, False, False), "right"),
+    }
+
+
+def control_fixture():
+    spec = task(True)
+
+    def withdraw(state):
+        return (state[:3] + (False,),)
+
+    def unchanged(state):
+        return (state,)
+
+    def succeeds(worlds, n, control=None):
+        return solve(worlds, ACTIONS, *spec, n, early=True, control=control) is not None
+
+    ready = ((True, True, False, True),)
+    done = ((True, True, True, True),)
+    return {
+        "unchanged": succeeds(WORLDS, 2),
+        "withdrawal": [succeeds(WORLDS, n, withdraw) for n in range(4)],
+        "unrelated": succeeds(WORLDS, 2, unchanged),
+        "ready": succeeds(ready, 1, withdraw),
+        "already_done": succeeds(done, 0, withdraw),
     }

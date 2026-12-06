@@ -4,7 +4,7 @@ import os
 import unittest
 
 from simulations.horizon import (
-    ACTIONS, WORLDS, brute_force_exists, horizon_fixture, solve, stopping_fixture, task
+    ACTIONS, WORLDS, brute_force_exists, control_fixture, horizon_fixture, solve, stopping_fixture, task
 )
 
 
@@ -50,3 +50,8 @@ class HorizonTests(unittest.TestCase):
         self.assertEqual(fixture["mixed_exact"], [False, False])
         self.assertTrue(fixture["mixed_within"])
         self.assertEqual(fixture["bounded"], [False, False, True, True, True])
+
+    def test_lean_control_fixture(self):
+        if "FRT_CONTROL_FIXTURES" not in os.environ:
+            self.skipTest("Lean fixture not provided")
+        self.assertEqual(control_fixture(), json.loads(os.environ["FRT_CONTROL_FIXTURES"]))

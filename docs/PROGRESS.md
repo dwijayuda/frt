@@ -50,4 +50,7 @@ Added FH01–FH04 candidate deterministic belief-state search, executable observ
 Added BS01–BS04 candidates for branch-specific stopping, monotone budgets, explicit decision outcomes, runtime withdrawal, and independent Python verification. See [bounded stopping](../research/BOUNDED-STOPPING.md). BS01–BS04 verified at ff275bd by [CI 47596787961](https://github.com/dwijayuda/frt/actions/runs/47596787961): 64 Lake jobs, 492 audited declarations, 18 Python tests, 12,288 exhaustive-oracle comparisons across 4,096 binary models, matching Lean/Python horizon and stopping fixtures, prior archives and all executable tests. Initial constructor/syntax/linter failures were repaired without weakening statements.
 
 
-Added CH01–CH04 candidates for declared exogenous control histories, robust bounded policy synthesis, soundness/completeness and withdrawal countermodels. See [control histories](../research/CONTROL-HISTORIES.md). CI pending.
+Added CH01–CH04 candidates for declared exogenous control histories, robust bounded policy synthesis, soundness/completeness and withdrawal countermodels. See [control histories](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification.
+
+
+Added an independent Python control-history fixture comparison; separate CI required for this test-only extension.

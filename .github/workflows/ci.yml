@@ -36,6 +36,8 @@ jobs:
           export FRT_HORIZON_FIXTURES
           FRT_STOPPING_FIXTURES="$(lake env lean --run tests/Stopping.lean)"
           export FRT_STOPPING_FIXTURES
+          FRT_CONTROL_FIXTURES="$(lake env lean --run tests/ControlGame.lean)"
+          export FRT_CONTROL_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json

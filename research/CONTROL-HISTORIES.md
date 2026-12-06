@@ -1,6 +1,6 @@
 # Finite robust planning with exogenous authorization histories
 
-Candidate implementation; CI pending. Builds on the verified bounded stopping solver.
+CH01–CH04 verified at 9d25208 by [CI 47597220658](https://github.com/dwijayuda/frt/actions/runs/47597220658): 66 Lake jobs, 516 audited theorem declarations including helpers, 18 Python tests, both archived grids, all prior Lean executable suites and the new control-history suite. The fixture reports unchanged=true, unrelated=true, withdrawal=[false,false,false,false], ready=true, already_done=true. Two unnecessary equality assumptions were removed without weakening verification. Builds on the verified bounded stopping solver.
 
 ## Temporal order
 
@@ -8,7 +8,7 @@ At each round, the policy reads an observation of the current session. If it cho
 
 The read projection is explicit and may expose only legitimately available records, not arbitrary private information. All listed schedules are alternatives at each round; they are not assigned probabilities. Including a sequence assumes it is possible, not likely. The list is not a claim to exhaust real-world events. Authenticated identity and voluntariness remain external assumptions. Exogenous control events change the authorization ledger only; real refusals may also affect preferences, feelings or relational state, which requires a richer model.
 
-## Candidate results
+## Verified results
 
 | ID | Result |
 |---|---|
