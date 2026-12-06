@@ -138,6 +138,7 @@ jobs:
           npm ci
           npm run build
           npm test
+          node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
           npm run test:e2e
           FRT_BROWSER_NAME=firefox npm run test:e2e

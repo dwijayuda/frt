@@ -9,7 +9,7 @@ export const setting:Record<Context,{title:string;detail:string;members:Id[];ver
  campus:{title:'University',detail:'Adult students in a shared study group.',members:['mira','ren','ika'],verb:'Say hello'},
  work:{title:'Workplace',detail:'Colleagues share a project. Ordinary contact is not romantic interest.',members:['mira','sol','jo'],verb:'Say hello'},
  community:{title:'Community club',detail:'A shared neighborhood activity brings all five people together.',members:[...ids],verb:'Say hello'},
- app:{title:'Dating app',detail:'Only people open to dating appear in this toy online introduction space.',members:['mira','sol','ren','ika'],verb:'Request introduction'},
+ app:{title:'Online App',detail:'Only people open to dating appear in this toy online introduction space.',members:['mira','sol','ren','ika'],verb:'Request introduction'},
 };
 export type Social={world:World;context:Context;round:number;finished:boolean;events:string[];lastEdges:{a:Id;b:Id;accepted:boolean}[]};
 export const startSocial=():Social=>({world:createLife(),context:'community',round:0,finished:false,events:[],lastEdges:[]});

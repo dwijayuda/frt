@@ -152,3 +152,7 @@ ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) candidat
 EN01–EN02: [PopularityDynamics](../FRT/Research/PopularityDynamics.lean) candidate urn numerator identity, valid mass normalization, opposite response ranks, equal observation mass and all-horizon adaptive trace equality; common-exposure separation. Python distributions are tested separately, not correspondence-proved.
 
 EN03: [NetworkOpportunity](../FRT/Research/NetworkOpportunity.lean) candidate partition invariance for both ties and structural opportunities across arbitrary time-varying admissible histories. Python finite bridge experiment is not correspondence-proved.
+
+## AW01–AW03: observation under a fixed contact trace
+
+AW01 preserves observations of an unseen target during a slot. AW02 gives equal deterministic decisions when two worlds agree on the recorded contact and the actor’s prior memory. AW03 extends unchanged impressions of an unobserved target to finite contact traces. The propositions condition on the contact sequence. They do not rule out information carried by differences in who is encountered. [Lean source](../FRT/Research/AutonomousTown.lean)

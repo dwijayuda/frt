@@ -75,3 +75,4 @@ import FRT.Research.RelationshipEpisodes
 import FRT.Research.PopularityDynamics
 
 import FRT.Research.NetworkOpportunity
+import FRT.Research.AutonomousTown

@@ -1,0 +1,321 @@
+/** Autonomous town v1. All scales and behavioral parameters are synthetic. */
+export const MODEL = 'frt-town-v1';
+export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
+export type Trait = typeof traits[number];
+export const policies = ['mixed', 'similarity', 'preference', 'upward', 'reciprocal', 'exchange', 'opportunity'] as const;
+export type Policy = typeof policies[number];
+export const venues = ['University', 'Workplace', 'Community', 'Recreation', 'Public Square', 'Online App', 'Home'] as const;
+export const DAYS = ['Morning', 'Afternoon', 'Evening', 'Night'];
+export const names = 'Ada,Amir,Bea,Cam,Dara,Eli,Fern,Gio,Hana,Inez,Jules,Kai,Lea,Milo,Noor,Oli,Paloma,Quinn,Rafi,Sana,Teo,Uma,Vera,Wren,Xavi,Yara,Zuri,Ari,Kit,Luz,Nico,Remy'.split(',');
+export type Config = {seed: number; population: number; policy: Policy; access: 'open' | 'grouped'; adaptation: boolean};
+export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
+type Vector = Record<Trait, number>;
+type Memory = {quality: Vector; seen: number; value: number};
+export type Agent = {
+  id: number; name: string; age: number; quality: Vector; weights: Vector; value: number; sameValues: boolean;
+  social: number; growth: number; autonomy: number; group: number; routine: number; policy: Policy;
+  energy: number; money: number; recovery: number; partner: number | null; venue: number;
+  exposure: number[]; attention: number[];
+  activity: string; mood: string; rationale: string; observations: Record<number, Memory>;
+};
+type Direction = {responses: number; interest: number; satisfaction: number; commitment: number; declined: boolean};
+type Edge = {
+  a: number; b: number; meetings: number; friendship: number; trust: number; strain: number;
+  phase: 'open' | 'together' | 'ended'; fromA: Direction; fromB: Direction;
+  lastShared: number; rounds: number; prior: number; endedAt?: number;
+};
+export type Event = {tick: number; kind: string; people: number[]; text: string; private: boolean};
+type Counts = Record<Trait, [number, number, number]>;
+export type Intervention =
+  | {at: number; agent: number; kind: 'encourage' | 'set'; trait: Trait}
+  | {at: number; agent: number; kind: 'opportunity'; venue: number | null};
+export type Town = {
+  config: Config; tick: number; people: Agent[]; ties: Record<string, Edge>; events: Event[];
+  totals: Record<string, number>; exposure: Counts; pursuit: Counts; formation: Counts;
+  intervention: Intervention[]; encouragement: Record<number, Trait>; opportunities: Record<number, number | null>;
+};
+const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
+const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
+const counts = () => Object.fromEntries(traits.map(t => [t, [0, 0, 0]])) as Counts;
+const key = (a: number, b: number) => a < b ? a + ':' + b : b + ':' + a;
+export const direction = (e: Edge, a: number) => a === e.a ? e.fromA : e.fromB;
+const outward = (): Direction => ({responses: 0, interest: 0, satisfaction: 0, commitment: 0, declined: false});
+
+// Addressed draws keep exogenous schedules and shocks coupled across policies.
+function draw(seed: number, tick: number, a: number, b: number, channel: number) {
+  let value = seed | 0;
+  for (const n of [tick, a, b, channel]) {
+    value = Math.imul(value ^ (n + 1), 0x45d9f3b);
+    value ^= value >>> 16;
+  }
+  return (value >>> 0) / 4294967296;
+}
+
+export function createTown(config: Config = defaults): Town {
+  if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
+      !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
+      !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
+      typeof config.adaptation !== 'boolean') throw Error('Invalid town configuration');
+  const people = Array.from({length: config.population}, (_, id): Agent => {
+    const r = (channel: number) => draw(config.seed, 0, id, 0, channel);
+    return {id, name: names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length))),
+      age: 20 + Math.floor(r(0) * 25), quality: vector(i => 2 + Math.floor(7 * r(10 + i))),
+      weights: vector(i => 1 + Math.floor(4 * r(20 + i))), value: Math.floor(r(30) * 3),
+      sameValues: r(31) < .25, social: r(32), growth: r(33), autonomy: r(34),
+      group: id % 3, routine: id % 2, policy: config.policy === 'mixed' ? policies[1 + id % (policies.length - 1)] : config.policy,
+      energy: 8, money: 8, recovery: 0, partner: null, observations: {},
+      venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
+  });
+  return {config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
+    pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {}};
+}
+
+function note(w: Town, kind: string, people: number[], text: string, privateEvent = false) {
+  w.totals[kind] = (w.totals[kind] ?? 0) + 1;
+  w.events.push({tick: w.tick, kind, people, text, private: privateEvent});
+}
+const sample = (w: Town, a: number, b: number, channel: number) => draw(w.config.seed, w.tick, a, b, channel);
+
+export function evaluate(p: Agent, target: number, receivedResponses: number, ownInterest: number) {
+  const seen = p.observations[target];
+  if (!seen || (p.sameValues && p.value !== seen.value)) return null;
+  const match = traits.reduce((sum, t) => sum + p.weights[t] * seen.quality[t], 0) /
+    traits.reduce((sum, t) => sum + p.weights[t], 0);
+  const similarity = 10 - traits.reduce((sum, t) => sum + Math.abs(p.quality[t] - seen.quality[t]), 0) / traits.length;
+  if (p.policy === 'similarity') return similarity;
+  if (p.policy === 'upward') return clamp(match + .8 * (seen.quality.status - p.quality.status));
+  if (p.policy === 'reciprocal') return clamp(match + .35 * receivedResponses - .18 * ownInterest);
+  if (p.policy === 'exchange') return clamp(.55 * match + .45 * (seen.quality.income + seen.quality.education) / 2);
+  if (p.policy === 'opportunity') return .65 * match + .35 * similarity;
+  return match;
+}
+
+function activity(w: Town, p: Agent, places: Agent[][]) {
+  const slot = (w.tick - 1) % DAYS.length;
+  const r = sample(w, p.id, 0, 40);
+  p.mood = 'calm';
+  if (slot === 0 || p.energy < 2) {
+    if (slot === 0 && p.energy >= 2) {
+      p.venue = p.routine;
+      p.activity = p.routine ? 'Working' : 'Studying';
+      p.rationale = 'Following a regular morning routine';
+      p.energy -= 2;
+      if (p.routine) p.money += 3;
+    } else {
+      p.venue = 6; p.activity = 'Resting'; p.mood = 'tired';
+      p.rationale = 'Low energy makes rest the feasible choice';
+      p.energy = clamp(p.energy + 3);
+    }
+  } else if (slot === 3) {
+    p.venue = 6; p.activity = p.recovery ? 'Taking time to recover' : 'Resting';
+    p.rationale = 'Rest restores energy and leaves time for recovery';
+    p.energy = clamp(p.energy + 5); p.recovery = Math.max(0, p.recovery - 1);
+  } else if (p.money > 0 && r < .07 + .19 * p.growth + (w.encouragement[p.id] ? .22 : 0)) {
+    const t = w.encouragement[p.id] ?? traits[Math.floor(sample(w, p.id, 0, 41) * traits.length)];
+    p.venue = t === 'fitness' ? 3 : t === 'education' ? 0 : 6;
+    p.activity = 'Developing ' + t;
+    p.rationale = 'Development competes with other uses of this time and energy';
+    p.energy -= 2; p.money--;
+    if (sample(w, p.id, 0, 42) < .7 && p.quality[t] < 10) {
+      p.quality[t] = clamp(p.quality[t] + .5);
+      note(w, 'growth', [p.id], p.name + ' developed ' + t + '. Acquaintances update their impressions only at an encounter.', true);
+    }
+    return;
+  } else {
+    const preferred = w.opportunities[p.id];
+    p.venue = preferred != null && r < .65 ? preferred : 2 + Math.floor(4 * sample(w, p.id, 0, 43));
+    p.activity = ['Studying', 'Working', 'At a community event', 'Recreation', 'Visiting the square', 'Checking the Online App'][p.venue];
+    p.rationale = preferred === p.venue ? 'Using an available opportunity' : 'Choosing a social setting within the current routine';
+    p.energy--;
+  }
+  if (p.activity === 'Working' || p.activity === 'Studying') p.mood = 'focused';
+  if (p.venue !== 6) places[p.venue].push(p);
+}
+
+function observe(w: Town, actor: Agent, target: Agent) {
+  const prior = actor.observations[target.id];
+  if (prior && traits.some(t => prior.quality[t] !== target.quality[t])) {
+    note(w, 'updated', [actor.id, target.id], actor.name + ' encountered ' + target.name + ' after a quality changed.', true);
+  }
+  actor.observations[target.id] = {quality: {...target.quality}, seen: w.tick, value: target.value};
+}
+
+function tally(counter: Counts, actor: Agent, other: Vector) {
+  for (const t of traits) counter[t][Math.sign(other[t] - actor.quality[t]) + 1]++;
+}
+
+function encounter(w: Town, p: Agent, q: Agent) {
+  const pair = key(p.id, q.id);
+  const e = w.ties[pair] ??= {a: p.id, b: q.id, meetings: 0, friendship: 0, trust: 0, strain: 0,
+    phase: 'open', fromA: outward(), fromB: outward(), lastShared: 0, rounds: 0, prior: 0};
+  e.meetings++;
+  observe(w, p, q); observe(w, q, p);
+  if (e.meetings === 1) note(w, 'meeting', [p.id, q.id], p.name + ' met ' + q.name + ' at ' + venues[p.venue] + '.');
+  if (e.meetings > 1 && sample(w, p.id, q.id, 50) < .65) {
+    e.friendship++;
+    if (e.friendship === 2) {
+      p.mood = q.mood = 'happy';
+      note(w, 'friendship', [p.id, q.id], p.name + ' and ' + q.name + ' became friends.');
+    }
+  }
+  if (e.phase !== 'open' || p.partner !== null || q.partner !== null || p.recovery || q.recovery) return;
+  p.exposure[p.venue]++; q.exposure[q.venue]++;
+  tally(w.exposure, p, q.quality); tally(w.exposure, q, p.quality);
+  const left = e.fromA.interest >= 2 && e.fromB.interest >= 2;
+  const eligible = (a: Agent, b: Agent) => {
+    const d = direction(e, a.id);
+    return d.declined ? null : evaluate(a, b.id, d.responses, d.interest);
+  };
+  const pScore = eligible(p, q), qScore = eligible(q, p);
+  const willing = (a: Agent, score: number | null) => score !== null && score >= 4.2 + a.autonomy * 1.2;
+  const pWilling = willing(p, pScore), qWilling = willing(q, qScore);
+  const pursue = (a: Agent, b: Agent, want: boolean) => {
+    const d = direction(e, a.id);
+    if (!want || direction(e, b.id).declined || a.energy < 1) return;
+    if (sample(w, a.id, b.id, 51) >= .3 + a.social * .45) return;
+    a.energy--; d.interest++; b.attention[b.venue]++;
+    tally(w.pursuit, a, a.observations[b.id].quality);
+    if (d.interest === 1) note(w, 'interest', [a.id, b.id], a.name + ' showed private interest in ' + b.name + '.', true);
+    if (d.interest % 2 === 0) {
+      if (a.id === p.id ? qWilling : pWilling) d.responses++;
+      else {
+        direction(e, b.id).declined = true;
+        note(w, 'refusal', [a.id, b.id], b.name + ' declined a romantic invitation from ' + a.name + '.', true);
+      }
+    }
+  };
+  pursue(p, q, pWilling); pursue(q, p, qWilling);
+  const mutual = e.fromA.interest >= 2 && e.fromB.interest >= 2;
+  if (mutual && !left) note(w, 'mutual', [p.id, q.id], p.name + ' and ' + q.name + ' both developed private interest.', true);
+  if (mutual && pWilling && qWilling && p.energy && q.energy &&
+      sample(w, p.id, q.id, 52) < .55) {
+    p.energy--; q.energy--;
+    p.partner = q.id; q.partner = p.id; p.mood = q.mood = 'happy'; e.phase = 'together'; e.lastShared = w.tick;
+    e.trust = 3; e.fromA.satisfaction = e.fromB.satisfaction = 5;
+    tally(w.formation, p, q.quality); tally(w.formation, q, p.quality);
+    note(w, 'formation', [p.id, q.id], p.name + ' and ' + q.name + ' agreed to start a relationship.');
+  }
+}
+
+function relationship(w: Town, e: Edge) {
+  const p = w.people[e.a], q = w.people[e.b];
+  if (w.tick - e.lastShared < 3 || (w.tick - 1) % DAYS.length === 0) return;
+  const pExit = e.strain >= 6 && e.fromA.satisfaction + e.fromA.commitment < 4 + 4 * p.autonomy;
+  const qExit = e.strain >= 6 && e.fromB.satisfaction + e.fromB.commitment < 4 + 4 * q.autonomy;
+  if (pExit || qExit) {
+    e.phase = 'ended'; e.endedAt = w.tick;
+    p.partner = q.partner = null;
+    p.mood = e.fromA.satisfaction < 2 ? 'calm' : 'upset';
+    q.mood = e.fromB.satisfaction < 2 ? 'calm' : 'upset';
+    p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
+    q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
+    note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
+      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.');
+    return;
+  }
+  const pEffort = p.energy >= 1 && sample(w, p.id, q.id, 60) > p.autonomy * .7;
+  const qEffort = q.energy >= 1 && sample(w, q.id, p.id, 60) > q.autonomy * .7;
+  if (!pEffort || !qEffort) {
+    if (w.tick - e.lastShared > 6) {
+      e.strain = clamp(e.strain + 1);
+      e.fromA.satisfaction = clamp(e.fromA.satisfaction - .5);
+      e.fromB.satisfaction = clamp(e.fromB.satisfaction - .5);
+    }
+    return;
+  }
+  p.energy--; q.energy--; e.lastShared = w.tick; e.rounds++;
+  observe(w, p, q); observe(w, q, p);
+  if (sample(w, p.id, q.id, 61) < .20 + Math.abs(p.autonomy - q.autonomy) * .37) {
+    e.strain = clamp(e.strain + 3);
+    e.fromA.satisfaction = clamp(e.fromA.satisfaction - 2 - p.autonomy);
+    e.fromB.satisfaction = clamp(e.fromB.satisfaction - 2 - q.autonomy);
+    p.mood = q.mood = 'upset';
+    note(w, 'conflict', [p.id, q.id], p.name + ' and ' + q.name + ' disagreed about how to spend their time.');
+  } else if (e.strain && sample(w, p.id, q.id, 62) < (p.quality.communication + q.quality.communication) / 20) {
+    e.strain = clamp(e.strain - 2); e.trust = clamp(e.trust + 1);
+    e.fromA.satisfaction = clamp(e.fromA.satisfaction + 1);
+    e.fromB.satisfaction = clamp(e.fromB.satisfaction + 1);
+    p.mood = q.mood = 'happy';
+    note(w, 'repair', [p.id, q.id], p.name + ' and ' + q.name + ' agreed to make time to reconnect.');
+  } else {
+    e.trust = clamp(e.trust + .5);
+    e.fromA.satisfaction = clamp(e.fromA.satisfaction + .4);
+    e.fromB.satisfaction = clamp(e.fromB.satisfaction + .4);
+    e.fromA.commitment = clamp(e.fromA.commitment + .25, 4);
+    e.fromB.commitment = clamp(e.fromB.commitment + .25, 4);
+    if (w.config.adaptation && e.rounds % 4 === 0) {
+      p.weights.communication = clamp(p.weights.communication + .25);
+      q.weights.communication = clamp(q.weights.communication + .25);
+    }
+  }
+}
+
+// Immutable entry point. Matching partitions by venue, with independently drawn order each slot.
+export function advanceTown(previous: Town): Town {
+  const w = structuredClone(previous);
+  w.tick++;
+  const places = venues.map((): Agent[] => []);
+  for (const p of w.people) activity(w, p, places);
+  for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);
+  for (const people of places) {
+    const cohorts = w.config.access === 'open' ? [people] : [0, 1, 2].map(group => people.filter(p => p.group === group));
+    for (const cohort of cohorts) {
+      const ordered = cohort.map(p => ({p, order: sample(w, p.id, 0, 70)})).sort((a, b) => a.order - b.order || a.p.id - b.p.id);
+      for (let i = 1; i < ordered.length; i += 2) {
+        const a = ordered[i - 1].p, b = ordered[i].p;
+        encounter(w, a.id < b.id ? a : b, a.id < b.id ? b : a);
+      }
+    }
+  }
+  w.events = w.events.slice(-180);
+  return w;
+}
+
+export function intervene(previous: Town, move: Intervention): Town {
+  if (!Number.isInteger(move.agent) || !previous.people[move.agent] || move.at !== previous.tick ||
+      (move.kind === 'opportunity' ? move.venue !== null && ![2, 3, 4, 5].includes(move.venue) :
+        !['set', 'encourage'].includes(move.kind) || !traits.includes(move.trait)) ||
+      previous.intervention.length >= 200) throw Error('Invalid town intervention');
+  const w = structuredClone(previous);
+  const base = {at: move.at, agent: move.agent};
+  w.intervention.push(move.kind === 'opportunity' ? {...base, kind: move.kind, venue: move.venue} :
+    {...base, kind: move.kind, trait: move.trait});
+  const person = w.people[move.agent];
+  if (move.kind === 'set') person.quality[move.trait] = clamp(person.quality[move.trait] + 1);
+  else if (move.kind === 'encourage') w.encouragement[move.agent] = move.trait;
+  else if (move.kind === 'opportunity') w.opportunities[move.agent] = move.venue;
+  return w;
+}
+
+export function townRecord(w: Town) {
+  return JSON.stringify({model: MODEL, config: w.config, tick: w.tick, interventions: w.intervention});
+}
+
+export function replayTown(source: string) {
+  if (source.length > 65_536) throw Error('Town record too large');
+  const record = JSON.parse(source);
+  if (!record || record.model !== MODEL || !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
+      record.tick > 2000 || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
+      !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
+        move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
+  let w = createTown(record.config);
+  let i = 0;
+  while (true) {
+    while (record.interventions[i]?.at === w.tick) w = intervene(w, record.interventions[i++]);
+    if (w.tick === record.tick) return w;
+    w = advanceTown(w);
+  }
+}
+
+export function experiment(config: Config, alternate: Partial<Config>, seeds: number[], horizon: number) {
+  return seeds.map(seed => {
+    const scenarios = [{...config, seed}, {...config, ...alternate, seed}];
+    const results = scenarios.map(scenario => {
+      let w = createTown(scenario);
+      for (let i = 0; i < horizon; i++) w = advanceTown(w);
+      return {formations: w.totals.formation ?? 0, separations: w.totals.separation ?? 0,
+        exposure: w.exposure, pursuit: w.pursuit, formation: w.formation};
+    });
+    return {seed, reference: results[0], alternate: results[1]};
+  });
+}
