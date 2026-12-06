@@ -245,23 +245,24 @@
       "definition": "Persistence associated with obstacles to leaving",
       "domain": "F",
       "classification": "research construct",
-      "repositoryLead": "research/RELATIONAL-DYNAMICS.md",
-      "nextResearch": "Separate dedication, available alternatives and practical exit.",
+      "repositoryLead": "research/PERSISTENCE-AND-EXIT.md",
+      "nextResearch": "Measure dedication, relocation intent and feasibility separately in a suitable longitudinal design.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
-        "mathematicallyVerified": null,
-        "computationallyImplemented": null,
-        "executablyTested": null,
+        "explicitlyFormalized": true,
+        "mathematicallyVerified": true,
+        "computationallyImplemented": true,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "restricted physical-constraint mechanism checked; commitment construct remains open",
       "domains": [
         "F"
       ],
-      "coverageScope": "Candidate mapping only"
+      "coverageScope": "One mechanical relocation constraint, distinct from dedication, felt constraint or authorization.",
+      "benchmarks": ["RB49"]
     },
     {
       "id": "G01",

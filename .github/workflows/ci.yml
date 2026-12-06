@@ -52,6 +52,8 @@ jobs:
           export FRT_COMMUNICATION_FIXTURES
           FRT_COMMUNICATION_RELEASE_FIXTURES="$(lake env lean --run tests/CommunicationRelease.lean)"
           export FRT_COMMUNICATION_RELEASE_FIXTURES
+          FRT_PERSISTENCE_FIXTURES="$(lake env lean --run tests/Persistence.lean)"
+          export FRT_PERSISTENCE_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs

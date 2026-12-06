@@ -730,6 +730,20 @@
       "implementation": "worlds/src/town.ts",
       "test": "worlds/tests/town.test.mjs",
       "empiricalValidation": false
+    },
+    {
+      "id": "RB49",
+      "name": "Identical physical persistence admits conflicting relocation intentions",
+      "status": "restricted executable benchmark",
+      "reference": "research/PERSISTENCE-AND-EXIT.md",
+      "assumptions": ["Either willing and feasible participant can move", "Fixed intent under opening", "No joint capacity"],
+      "baseline": "The same observed movement and feasibility for both mechanisms",
+      "expected": {"cohortSize": 100, "observedPhysicalMoves": 15, "additionalMoves": [0, 35]},
+      "formal": ["FRT.Continuation.PersistenceExit.sharp_additions",
+        "FRT.Continuation.PersistenceExit.live_episode_closes_without_resources"],
+      "implementation": "simulations/persistence_exit.py",
+      "test": "tests/test_persistence_exit.py",
+      "empiricalValidation": false
     }
   ]
 }

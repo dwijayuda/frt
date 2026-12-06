@@ -162,3 +162,7 @@ AW01 preserves observations of an unseen target during a slot. AW02 gives equal 
 ## MA05. Repeated anchored comparisons
 
 [`signed_change_iff`, `candidate_change_iff`, `bounded_drift_iff`](../FRT/Research/Multidimensional.lean) give sharp signed changes over two nonempty integer intervals, connect them to MA02's verified candidates, and cover a supplied additive drift budget. The Python analysis is cross-checked against a finite Lean example and an independent small-grid oracle. No participant data or cross-language theorem is supplied.
+
+## PE01–PE02. Constrained physical relocation
+
+[`sharp_additions`, `live_episode_closes_without_resources`](../FRT/Research/PersistenceExit.lean) give the exact finite integer set of added physical moves under fixed intent and prove unilateral episode closure without the resources needed for a separate physical move. Python reproduces finite Lean fixtures and exhaustively checks small cases. See the [research note](../research/PERSISTENCE-AND-EXIT.md) for scope and empirical constraints.
