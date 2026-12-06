@@ -42,3 +42,8 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers th
 | RB36 | Sparse six-cycle contradicts additivity without observed rectangle | restricted executable benchmark; CI pending |
 | RB37 | Opportunity and willingness restrictions preserve partial matching set | restricted executable benchmark; CI pending |
 | RB38 | Sparse graph with bounded measurement error | restricted executable benchmark; CI pending |
+
+| RB39 | Endogenous exposure hides influence versus common cause | restricted candidate benchmark; CI pending |
+| RB40 | Positive observational contrast does not identify causal sign | restricted candidate benchmark; CI pending |
+| RB41 | Stable individual regimes produce unstable switching | restricted candidate benchmark; CI pending |
+| RB42 | Denied joint action permits autonomous local reaction | restricted candidate benchmark; CI pending |

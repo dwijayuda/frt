@@ -87,3 +87,10 @@ AH01 uses the Controlled common initial/step totals and closure under every acti
 - DA02: unrestricted relationship term admits component shifts; identification needs restrictions. Partial matchings assume unit capacity and declared edge eligibility, but permit abstention and unequal sizes. Equality of feasible sets does not imply equal outcomes under different allocation laws.
 
 See [assumption audit](../research/ASSUMPTION-AUDIT-V04.md).
+
+## Endogenous dynamics
+
+- ED01: ordinary exposure equals latent readiness; counterfactual changes exposure only. Perfect confounding is a constructed witness, not a universal claim.
+- ED02: binary outcomes, fixed cohort, well-defined regimes, consistency and no unspecified interference. Missing potential outcomes unrestricted; no exchangeability assumed.
+- ED03: shared matrix schedule and shared clipping for trajectory norm bound; Lean invariant requires explicit step and budget inequalities on common positive scale. State-dependent switches may invalidate the bound. Stability is not welfare.
+- ED04: local reaction separate from denied joint-action effect; no assertion about real-world absence of shared psychological or social changes. Authorization remains separate.

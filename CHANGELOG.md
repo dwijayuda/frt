@@ -100,3 +100,5 @@
 - V0.4 assumption audit: uncertain willingness intervals, bidimensional evaluation fibers, additive rectangle diagnostics, gauge nonidentifiability, sparse observation graph checks and partial matching with abstention.
 
 - DA03: sparse uncertain additive score feasibility via difference constraints and minimum compatible integer error budget; partial assignment equivalence candidate.
+
+- ED01–ED04: endogenous contact countermodel, sharp causal bounds, time-varying signed feedback experiments and invariant envelope, local reaction without joint permission.

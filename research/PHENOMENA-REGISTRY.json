@@ -27,14 +27,14 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted measurement diagnostic; CI pending",
+      "status": "restricted diagnostic verified at c9e8671",
       "domains": [
         "A"
       ],
@@ -54,14 +54,14 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted measurement diagnostic; CI pending",
+      "status": "restricted diagnostic verified at c9e8671",
       "domains": [
         "A"
       ],
@@ -1355,8 +1355,8 @@
         "B"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/ENDOGENOUS-DYNAMICS.md",
+      "nextResearch": "Evaluate restricted causal/dynamic benchmark and operationalize real measures.",
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": null,
@@ -1367,8 +1367,8 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate research mapping only; does not establish a mechanism or empirical coverage",
+      "status": "audit lead"
     },
     {
       "id": "B18",
@@ -2293,8 +2293,8 @@
         "C"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/ENDOGENOUS-DYNAMICS.md",
+      "nextResearch": "Evaluate restricted causal/dynamic benchmark and operationalize real measures.",
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": null,
@@ -2305,8 +2305,8 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate research mapping only; does not establish a mechanism or empirical coverage",
+      "status": "audit lead"
     },
     {
       "id": "C19",
@@ -2437,8 +2437,8 @@
         "C"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/ENDOGENOUS-DYNAMICS.md",
+      "nextResearch": "Evaluate restricted causal/dynamic benchmark and operationalize real measures.",
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": null,
@@ -2449,8 +2449,8 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate research mapping only; does not establish a mechanism or empirical coverage",
+      "status": "audit lead"
     },
     {
       "id": "C25",
@@ -3589,8 +3589,8 @@
         "E"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/ENDOGENOUS-DYNAMICS.md",
+      "nextResearch": "Evaluate restricted causal/dynamic benchmark and operationalize real measures.",
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": null,
@@ -3601,8 +3601,8 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate research mapping only; does not establish a mechanism or empirical coverage",
+      "status": "audit lead"
     },
     {
       "id": "E16",
@@ -5197,8 +5197,8 @@
         "G"
       ],
       "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "repositoryLead": "research/ENDOGENOUS-DYNAMICS.md",
+      "nextResearch": "Evaluate restricted causal/dynamic benchmark and operationalize real measures.",
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": null,
@@ -5209,8 +5209,8 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Candidate research mapping only; does not establish a mechanism or empirical coverage",
+      "status": "audit lead"
     },
     {
       "id": "H02",

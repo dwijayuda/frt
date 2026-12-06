@@ -142,3 +142,7 @@ RM02b candidate `censored_right_count_iff`: exact lattice identified set under a
 RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — candidate interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Pending exact-head CI. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.
 
 DA03: exact sparse interval feasibility is Python only; `partial_assignment_equivalence` is a Lean candidate extending feasible-edge equivalence to arbitrary common capacity and abstention.
+
+## Endogenous dynamics candidates
+
+ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — all finite ordinary trace equivalence under endogenous exposure, separating hypothetical regime, sharp finite-cohort causal effect bounds, time-varying invariant envelope, and refusal/joint-effect separation. Exact-head CI pending. Matrix simulation and its norm bound are not Lean correspondence proofs.

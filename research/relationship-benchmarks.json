@@ -453,6 +453,74 @@
       },
       "expectedMinimumError": 2,
       "empiricalValidation": false
+    },
+    {
+      "id": "RB39",
+      "name": "Endogenous exposure hides influence versus common cause",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "readiness": [
+          true,
+          false,
+          true
+        ]
+      },
+      "expected": "identical ordinary traces, different hypothetical outcome",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB40",
+      "name": "Positive observational contrast does not identify causal sign",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "counts": [
+          40,
+          10,
+          10,
+          40
+        ]
+      },
+      "expected": [
+        "-1/5",
+        "4/5"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB41",
+      "name": "Stable individual regimes produce unstable switching",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "initial": [
+          0,
+          1
+        ],
+        "rounds": 6
+      },
+      "expected": [
+        0,
+        64
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB42",
+      "name": "Denied joint action permits autonomous local reaction",
+      "status": "restricted candidate benchmark; CI pending",
+      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "initialConditions": {
+        "local": false,
+        "joint": false,
+        "allowed": false
+      },
+      "expected": [
+        true,
+        false
+      ],
+      "empiricalValidation": false
     }
   ]
 }
