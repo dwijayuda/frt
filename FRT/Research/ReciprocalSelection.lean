@@ -27,11 +27,11 @@ theorem right_count_iff (n a j b : Nat) :
     omega
   · rintro ⟨hja, han, hjb, hbn⟩
     refine ⟨⟨j, a - j, b - j, n - a - (b - j)⟩, ?_, ?_, rfl, ?_⟩
-    · unfold Table.total
+    · change j + (a - j) + (b - j) + (n - a - (b - j)) = n
       omega
-    · unfold Table.left
+    · change j + (a - j) = a
       omega
-    · unfold Table.right
+    · change j + (b - j) = b
       omega
 
 /-- An exposure restriction and a willingness restriction produce exactly
