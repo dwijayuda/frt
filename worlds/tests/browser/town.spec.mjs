@@ -75,3 +75,19 @@ test('the field guide teaches one-step play and leads to the research desk', asy
   await page.getByRole('button',{name:'Open research desk'}).click();
   await expect(page.getByText('Contextual measures',{exact:true})).toBeVisible();
 });
+
+test('a renewed relationship retains its earlier episode in the public resident view', async ({page}) => {
+  await page.goto('./#town');
+  await page.getByText('Research desk',{exact:true}).click();
+  const record = {model:'frt-town-v3', config:{seed:74, population:32, policy:'mixed', access:'open',
+    adaptation:true}, tick:171, interventions:[]};
+  await page.getByLabel('Import town replay').setInputFiles({
+    name:'renewed.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(record)),
+  });
+  await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
+  await page.getByRole('combobox',{name:'Find a resident'}).selectOption('4');
+  const details = page.locator('[data-town-inspect]');
+  await expect(details).toContainText('Together with Lea');
+  await expect(details).toContainText('Past relationships: Lea');
+  await expect(details).not.toContainText('Synthetic private state');
+});

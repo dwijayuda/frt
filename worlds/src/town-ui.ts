@@ -139,7 +139,12 @@ function inspector(root: HTMLElement) {
   const p = world.people[selected];
   const ties = Object.values(world.ties).filter(t => t.a === p.id || t.b === p.id);
   const friends = ties.filter(t => t.friendship >= 2).map(t => world.people[t.a === p.id ? t.b : t.a].name);
-  const history = ties.filter(t => t.phase === 'ended').map(t => world.people[t.a === p.id ? t.b : t.a].name);
+  const history = ties.flatMap(t => {
+    const ended = t.episodes?.history.filter(episode => episode.endedAt !== undefined).length ??
+      Number(t.phase === 'ended');
+    const name = world.people[t.a === p.id ? t.b : t.a].name;
+    return ended ? [ended === 1 ? name : name + ' (' + ended + ' past episodes)'] : [];
+  });
   const follow = by(root, '[data-town=follow]');
   follow.setAttribute('aria-pressed', String(following));
   follow.textContent = following ? 'Stop following' : 'Follow resident';

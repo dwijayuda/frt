@@ -8,15 +8,15 @@ Open **Research desk** to reveal synthetic private state, compare contextual mea
 
 ## Overview, design concepts and details
 
-This is an ODD description for model `frt-town-v2`. Imports of `frt-town-v1` continue using the v1 rules. [ODD protocol](https://doi.org/10.18564/jasss.4259)
+This is an ODD description for model `frt-town-v3`. Imports of `frt-town-v1` and `frt-town-v2` use their original transition rules. [ODD protocol](https://doi.org/10.18564/jasss.4259)
 
 | Section | Specification |
 | --- | --- |
 | Purpose | Examine how opportunity, selective memory, preferences and reciprocal participation jointly affect synthetic relationship histories. |
-| Entities and scales | A slot is one of four parts of a day. Agents have seven trait values, private weights, value requirements, social/growth/autonomy motives, energy, money, recovery and cached impressions. A sparse dyad stores familiarity, friendship, trust, strain, directional interest, responses, satisfaction, commitment and refusal. There is at most one active romantic partner per agent. |
+| Entities and scales | A slot is one of four parts of a day. Agents have seven trait values, private weights, value requirements, social/growth/autonomy motives, energy, money, recovery and cached impressions. A sparse dyad stores familiarity, friendship, trust, strain, directional interest, responses, satisfaction, commitment, refusal and the numbered episodes it has formed. There is at most one active romantic partner per agent. |
 | Initialization | A keyed generator creates heterogeneous residents without romantic pairs or previously observed traits. The opening displays the second simulated slot to show more than the morning commute. Seed 73 is the default. Names and age are fictional labels with no gender rules. |
 | Process and scheduling | Each resident chooses a feasible activity from their routine, energy, recovery and optional opportunities. Rest replenishes energy, work earns resources, and training spends money and energy and may increase a quality. Existing partners independently allocate relationship effort and may leave. Contacts are paired without replacement by venue, optionally within a public group. This includes residents training at a public venue. A contact updates both participants’ memories. |
-| Design concepts | Local evaluation uses the actor’s weights, own traits and remembered target traits. Response evidence is delivered through a modeled invitation. The actor has a strict value requirement only if generated with one. Ordinary contact can create friendship. Romantic bids spend energy, current refusal closes further pursuit in that direction, and formation requires both participants to be available and willing in the slot. Separate local exit decisions can end the partnership and preserve its history. |
+| Design concepts | Local evaluation uses the actor’s weights, own traits and remembered target traits. Ordinary contact can create friendship. Romantic bids spend energy, and a recorded refusal blocks further romantic pursuit for that pair. Formation requires separate current choices by both participants and current scoped authorization. Either resident can end the active episode on any slot. After an ordinary encounter, two single, recovered residents can independently opt into a fresh opportunity once eight slots have elapsed since ending. The earlier episode stays closed and visible in history. |
 | Observation | The map shows public activity, public relationship status and public events. In researcher view, the inspector exposes private motives and interest, including the number of stale impressions. This interface boundary protects the learning exercise. The entire synthetic state is available to an inspecting browser user. |
 | Collectives | Open venues allow all attendees to be paired. Group-constrained venues partition by three arbitrary groups. Home is a private context and has no public encounter lottery. Social opportunities are therefore time dependent. |
 | Learning | Optional adaptation increments communication weights on some shared maintenance slots. This is a stipulated sensitivity variant. The current model excludes demographic group effects and strategic deception. |
@@ -32,6 +32,8 @@ For each trait, report the ordered counts of targets below, equal to, and above 
 On the resident metrics panel, exposure-adjusted attention is attempts per 100 eligible matched encounters in the selected resident’s current venue. The percentile is the fraction of comparable residents strictly below the selected resident on observed incoming attempts there. Friendship degree counts neighbors with a friendship tie, not all encounters. The inspector shows current ordered traits together with directed interests. Each measure has a separate denominator or definition.
 
 Lean AW01–AW03 establish contact-conditioned memory preservation and deterministic local decision invariance for fixed observation traces. The TypeScript engine tests stale observations and contact scheduling independently. The Lean abstraction does not establish whole-engine correspondence or prove that endogenous contact traces are observationally equivalent. [AutonomousTown.lean](../FRT/Research/AutonomousTown.lean)
+
+The episode protocol checks the current romantic-contact scope before proposal, approval or formation, and checks separate fresh grants at formation. A denial observed while executing a pending attempt discards that attempt. Unilateral closure remains available independently of the contact scope. The town currently handles proposal and formation serially within one slot. [Lean protocol and finite cross-check](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks)
 
 ## Operator guide
 
@@ -49,6 +51,7 @@ npm run test:e2e
 FRT_BROWSER_NAME=firefox npm run test:e2e
 node scripts/town-study.mjs
 node scripts/town-study.mjs --benchmark
+node scripts/town-study.mjs --episode-audit
 ```
 
 Open `worlds/dist/fieldwork.html` directly in a browser to play offline. The file includes the town, in-app routes, fonts and experiment worker. The separate evidence laboratory is available in the hosted build. CI includes the standalone file in the Worlds artifact.

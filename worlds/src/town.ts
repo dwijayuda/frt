@@ -1,7 +1,12 @@
 /** Autonomous town. All scales and behavioral parameters are synthetic. */
-export const MODEL = 'frt-town-v2';
+import {guardedEpisodeStep, idleLedger} from './town-episodes.ts';
+import type {EpisodeEvent, Ledger} from './town-episodes.ts';
+
+export const MODEL = 'frt-town-v3';
+export const VENUE_MODEL = 'frt-town-v2';
 export const LEGACY_MODEL = 'frt-town-v1';
-export type TownModel = typeof MODEL | typeof LEGACY_MODEL;
+const models = [MODEL, VENUE_MODEL, LEGACY_MODEL] as const;
+export type TownModel = typeof models[number];
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
 export const policies = ['mixed', 'similarity', 'preference', 'upward', 'reciprocal', 'exchange', 'opportunity'] as const;
@@ -9,7 +14,10 @@ export type Policy = typeof policies[number];
 export const venues = ['University', 'Workplace', 'Community', 'Recreation', 'Public Square', 'Online App', 'Home'] as const;
 export const DAYS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 export const names = 'Ada,Amir,Bea,Cam,Dara,Eli,Fern,Gio,Hana,Inez,Jules,Kai,Lea,Milo,Noor,Oli,Paloma,Quinn,Rafi,Sana,Teo,Uma,Vera,Wren,Xavi,Yara,Zuri,Ari,Kit,Luz,Nico,Remy'.split(',');
-export type Config = {seed: number; population: number; policy: Policy; access: 'open' | 'grouped'; adaptation: boolean};
+export type Config = {
+  seed: number; population: number; policy: Policy; access: 'open' | 'grouped'; adaptation: boolean;
+  renewal?: boolean;
+};
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
 type Memory = {quality: Vector; seen: number; value: number};
@@ -21,12 +29,14 @@ export type Agent = {
   activity: string; mood: string; rationale: string; observations: Record<number, Memory>;
 };
 type Direction = {responses: number; interest: number; satisfaction: number; commitment: number; declined: boolean};
+type EpisodeHistory = {id: number; formedAt: number; endedAt?: number};
 type Edge = {
   a: number; b: number; meetings: number; friendship: number; trust: number; strain: number;
   phase: 'open' | 'together' | 'ended'; fromA: Direction; fromB: Direction;
   lastShared: number; rounds: number; prior: number; endedAt?: number;
+  episodes?: {ledger: Ledger; history: EpisodeHistory[]};
 };
-export type Event = {tick: number; kind: string; people: number[]; text: string; private: boolean};
+export type Event = {tick: number; kind: string; people: number[]; text: string; private: boolean; episode?: number};
 type Counts = Record<Trait, [number, number, number]>;
 export type Intervention =
   | {at: number; agent: number; kind: 'encourage' | 'set'; trait: Trait}
@@ -55,11 +65,12 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 }
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
-  if (model !== MODEL && model !== LEGACY_MODEL) throw Error('Invalid town model');
+  if (!models.includes(model)) throw Error('Invalid town model');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
       !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
       !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
-      typeof config.adaptation !== 'boolean') throw Error('Invalid town configuration');
+      typeof config.adaptation !== 'boolean' ||
+      (config.renewal !== undefined && typeof config.renewal !== 'boolean')) throw Error('Invalid town configuration');
   const people = Array.from({length: config.population}, (_, id): Agent => {
     const r = (channel: number) => draw(config.seed, 0, id, 0, channel);
     return {id, name: names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length))),
@@ -74,9 +85,10 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {}};
 }
 
-function note(w: Town, kind: string, people: number[], text: string, privateEvent = false) {
+function note(w: Town, kind: string, people: number[], text: string, privateEvent = false, episode?: number) {
   w.totals[kind] = (w.totals[kind] ?? 0) + 1;
-  w.events.push({tick: w.tick, kind, people, text, private: privateEvent});
+  w.events.push({tick: w.tick, kind, people, text, private: privateEvent,
+    ...(episode === undefined ? {} : {episode})});
 }
 const sample = (w: Town, a: number, b: number, channel: number) => draw(w.config.seed, w.tick, a, b, channel);
 
@@ -149,10 +161,29 @@ function tally(counter: Counts, actor: Agent, other: Vector) {
   for (const t of traits) counter[t][Math.sign(other[t] - actor.quality[t]) + 1]++;
 }
 
+const willing = (a: Agent, score: number | null) => score !== null && score >= 4.2 + a.autonomy * 1.2;
+
+function reopen(w: Town, e: Edge, p: Agent, q: Agent) {
+  if (!e.episodes || w.config.renewal === false || e.phase !== 'ended' || e.endedAt === undefined ||
+      w.tick - e.endedAt < 8 || e.fromA.declined || e.fromB.declined) return;
+  // Each resident can opt into a fresh opportunity only during an ordinary encounter.
+  // Earlier effort, assent and relationship satisfaction do not supply either choice.
+  const optsIn = (actor: Agent, other: Agent) =>
+    willing(actor, evaluate(actor, other.id, 0, 0)) &&
+    sample(w, actor.id, other.id, 53) < .18 + .32 * actor.social;
+  if (!optsIn(p, q) || !optsIn(q, p)) return;
+  e.phase = 'open';
+  e.fromA = outward(); e.fromB = outward();
+  e.trust = 0; e.strain = 0; e.rounds = 0; e.lastShared = 0;
+  note(w, 'reopened', [p.id, q.id], p.name + ' and ' + q.name + ' each chose to reopen a romantic possibility.',
+    true, e.episodes.ledger.closedThrough + 1);
+}
+
 function encounter(w: Town, p: Agent, q: Agent) {
   const pair = key(p.id, q.id);
   const e = w.ties[pair] ??= {a: p.id, b: q.id, meetings: 0, friendship: 0, trust: 0, strain: 0,
-    phase: 'open', fromA: outward(), fromB: outward(), lastShared: 0, rounds: 0, prior: 0};
+    phase: 'open', fromA: outward(), fromB: outward(), lastShared: 0, rounds: 0, prior: 0,
+    ...(w.model === MODEL ? {episodes:{ledger:idleLedger(), history:[]}} : {})};
   e.meetings++;
   observe(w, p, q); observe(w, q, p);
   if (e.meetings === 1) note(w, 'meeting', [p.id, q.id], p.name + ' met ' + q.name + ' at ' + venues[p.venue] + '.');
@@ -163,7 +194,10 @@ function encounter(w: Town, p: Agent, q: Agent) {
       note(w, 'friendship', [p.id, q.id], p.name + ' and ' + q.name + ' became friends.');
     }
   }
-  if (e.phase !== 'open' || p.partner !== null || q.partner !== null || p.recovery || q.recovery) return;
+  if (p.partner !== null || q.partner !== null || p.recovery || q.recovery) return;
+  if (e.phase === 'ended') reopen(w, e, p, q);
+  if (e.phase !== 'open') return;
+  if (e.episodes && (e.fromA.declined || e.fromB.declined)) return;
   p.exposure[p.venue]++; q.exposure[q.venue]++;
   tally(w.exposure, p, q.quality); tally(w.exposure, q, p.quality);
   const left = e.fromA.interest >= 2 && e.fromB.interest >= 2;
@@ -172,7 +206,6 @@ function encounter(w: Town, p: Agent, q: Agent) {
     return d.declined ? null : evaluate(a, b.id, d.responses, d.interest);
   };
   const pScore = eligible(p, q), qScore = eligible(q, p);
-  const willing = (a: Agent, score: number | null) => score !== null && score >= 4.2 + a.autonomy * 1.2;
   const pWilling = willing(p, pScore), qWilling = willing(q, qScore);
   const pursue = (a: Agent, b: Agent, want: boolean) => {
     const d = direction(e, a.id);
@@ -192,22 +225,53 @@ function encounter(w: Town, p: Agent, q: Agent) {
   pursue(p, q, pWilling); pursue(q, p, qWilling);
   const mutual = e.fromA.interest >= 2 && e.fromB.interest >= 2;
   if (mutual && !left) note(w, 'mutual', [p.id, q.id], p.name + ' and ' + q.name + ' both developed private interest.', true);
-  if (mutual && pWilling && qWilling && p.energy && q.energy &&
-      sample(w, p.id, q.id, 52) < .55) {
+  if (mutual && p.energy && q.energy && sample(w, p.id, q.id, 52) < .55) {
+    const episodes = e.episodes;
+    // The autonomous policies must affirmatively opt into this exchange.
+    // Pursuit can change evidence used by a reciprocal evaluator in this slot.
+    const leftAgrees = episodes ? willing(p, eligible(p, q)) : pWilling;
+    const rightAgrees = episodes ? willing(q, eligible(q, p)) : qWilling;
+    let episode: number | undefined;
+    const renewed = Boolean(episodes?.history.length);
+    if (episodes) {
+      episode = episodes.ledger.closedThrough + 1;
+      const apply = (event: EpisodeEvent) => {
+        episodes.ledger = guardedEpisodeStep(episodes.ledger, event, leftAgrees, rightAgrees);
+      };
+      apply({kind:'propose', id:episode});
+      if (leftAgrees) apply({kind:'approve', id:episode, side:'left'});
+      if (rightAgrees) apply({kind:'approve', id:episode, side:'right'});
+      apply({kind:'form', id:episode});
+      if (episodes.ledger.phase !== 'active') return;
+      episodes.history.push({id:episode, formedAt:w.tick});
+      if (renewed) w.totals.renewal = (w.totals.renewal ?? 0) + 1;
+    } else if (!leftAgrees || !rightAgrees) return;
     p.energy--; q.energy--;
     p.partner = q.id; q.partner = p.id; p.mood = q.mood = 'happy'; e.phase = 'together'; e.lastShared = w.tick;
     e.trust = 3; e.fromA.satisfaction = e.fromB.satisfaction = 5;
     tally(w.formation, p, q.quality); tally(w.formation, q, p.quality);
-    note(w, 'formation', [p.id, q.id], p.name + ' and ' + q.name + ' agreed to start a relationship.');
+    note(w, 'formation', [p.id, q.id], p.name + ' and ' + q.name +
+      (renewed ? ' agreed to get back together.' :
+        ' agreed to start a relationship.'), false, episode);
   }
 }
 
 function relationship(w: Town, e: Edge) {
   const p = w.people[e.a], q = w.people[e.b];
-  if (w.tick - e.lastShared < 3 || (w.tick - 1) % DAYS.length === 0) return;
+  const maintenanceDue = w.tick - e.lastShared >= 3 && (w.tick - 1) % DAYS.length !== 0;
+  if (!e.episodes && !maintenanceDue) return;
   const pExit = e.strain >= 6 && e.fromA.satisfaction + e.fromA.commitment < 4 + 4 * p.autonomy;
   const qExit = e.strain >= 6 && e.fromB.satisfaction + e.fromB.commitment < 4 + 4 * q.autonomy;
   if (pExit || qExit) {
+    const episode = e.episodes?.history.at(-1);
+    if (e.episodes) {
+      const ledger = e.episodes.ledger;
+      if (!episode || ledger.phase !== 'active' || episode.id !== ledger.closedThrough + 1) {
+        throw Error('Active relationship has no current episode');
+      }
+      e.episodes.ledger = guardedEpisodeStep(ledger, {kind:'close', id:episode.id}, false, false);
+      episode.endedAt = w.tick;
+    }
     e.phase = 'ended'; e.endedAt = w.tick;
     p.partner = q.partner = null;
     p.mood = e.fromA.satisfaction < 2 ? 'calm' : 'upset';
@@ -215,9 +279,10 @@ function relationship(w: Town, e: Edge) {
     p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
     q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
     note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
-      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.');
+      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', false, episode?.id);
     return;
   }
+  if (!maintenanceDue) return;
   const pEffort = p.energy >= 1 && sample(w, p.id, q.id, 60) > p.autonomy * .7;
   const qEffort = q.energy >= 1 && sample(w, q.id, p.id, 60) > q.autonomy * .7;
   if (!pEffort || !qEffort) {
@@ -299,7 +364,7 @@ export function townRecord(w: Town) {
 export function replayTown(source: string) {
   if (source.length > 65_536) throw Error('Town record too large');
   const record = JSON.parse(source);
-  if (!record || (record.model !== MODEL && record.model !== LEGACY_MODEL) ||
+  if (!record || !models.includes(record.model) ||
       !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
       record.tick > 2000 || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&

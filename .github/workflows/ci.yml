@@ -21,6 +21,9 @@ jobs:
           test: false
           use-github-cache: false
           use-mathlib-cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
       - name: Check Lean examples and proof dependencies
         run: |
           lake env lean --run tests/Core.lean
@@ -64,6 +67,11 @@ jobs:
           node --check playground/shell.mjs
           node --check playground/anchor-lab.mjs
           node --test playground/model.test.mjs playground/anchor-model.test.mjs
+      - name: Compare Lean and Worlds episode transitions
+        run: |
+          lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
+          node worlds/scripts/episode-fixture.mjs > "$RUNNER_TEMP/episodes-worlds.csv"
+          diff -u "$RUNNER_TEMP/episodes-lean.csv" "$RUNNER_TEMP/episodes-worlds.csv"
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
 

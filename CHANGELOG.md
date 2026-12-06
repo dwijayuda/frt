@@ -9,6 +9,7 @@
 - Verify sharp signed change and additive calibration-drift bounds for repeated anchored tradeoff blocks. Record the empirical dataset access and mechanism-identification limits.
 - Prove and cross-check sharp bounds for physical moves after removing feasibility barriers under fixed intent. Compose the episode ledger's unilateral revocation with a separate relocation outcome.
 - Add a reproducible time-held-out empirical benchmark for recorded contact in a public SocioPatterns archive and compare five opportunity-prediction baselines.
+- Add fresh Fieldwork episodes guarded by current contact permission and formation grants, preserve v1/v2 replay, reevaluate willingness after bids, and make closure independent of maintenance timing.
 
 
 ## Unreleased · unified relational dynamics

@@ -166,3 +166,5 @@ AW01 preserves observations of an unseen target during a slot. AW02 gives equal 
 ## PE01–PE02. Constrained physical relocation
 
 [`sharp_additions`, `live_episode_closes_without_resources`](../FRT/Research/PersistenceExit.lean) give the exact finite integer set of added physical moves under fixed intent and prove unilateral episode closure without the resources needed for a separate physical move. Python reproduces finite Lean fixtures and exhaustively checks small cases. See the [research note](../research/PERSISTENCE-AND-EXIT.md) for scope and empirical constraints.
+
+ED05 integration: [`guarded_formation_requires_both_scopes`, `blocked_formation_cancels`, `guarded_close_without_contact`, `stale_guarded_events`](../FRT/Research/RelationshipEpisodes.lean) connect fresh episode approval and current romantic-contact scope in FRT's authorization kernel. Closure of a pending attempt on denial precludes replay of its earlier grants. The finite comparison samples the executable TypeScript ledger, while separate tests exercise town scheduling and replay. [Scope and reproduction](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks).

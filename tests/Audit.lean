@@ -151,3 +151,7 @@ run_cmd do
 
 #print axioms FRT.Continuation.PersistenceExit.sharp_additions
 #print axioms FRT.Continuation.PersistenceExit.live_episode_closes_without_resources
+#print axioms FRT.Continuation.RelationshipEpisodes.guarded_formation_requires_both_scopes
+#print axioms FRT.Continuation.RelationshipEpisodes.guarded_close_without_contact
+#print axioms FRT.Continuation.RelationshipEpisodes.blocked_formation_cancels
+#print axioms FRT.Continuation.RelationshipEpisodes.stale_guarded_events

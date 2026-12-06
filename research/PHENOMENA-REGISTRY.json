@@ -353,15 +353,19 @@
         "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
-        "interactivelyDemonstrated": null,
+        "interactivelyDemonstrated": true,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted episode protocol verified at 94f4c62",
+      "status": "restricted episode lifecycle implemented in Fieldwork v3",
       "domains": [
         "J"
       ],
-      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector"
+      "coverageScope": "A fresh synthetic episode may follow separation only after a new encounter and new choices by both participants. The simulation does not measure actual reconciliation or welfare.",
+      "benchmarks": [
+        "RB43",
+        "RB51"
+      ]
     },
     {
       "id": "K01",
@@ -6228,12 +6232,16 @@
         "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
-        "interactivelyDemonstrated": null,
+        "interactivelyDemonstrated": true,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted episode protocol verified at 94f4c62"
+      "coverageScope": "Fieldwork implements closure of an active synthetic episode independently of joint maintenance and relocation. The psychological dissolution mechanism remains open.",
+      "status": "restricted episode lifecycle implemented in Fieldwork v3",
+      "benchmarks": [
+        "RB43",
+        "RB51"
+      ]
     },
     {
       "id": "J04",
@@ -6276,12 +6284,16 @@
         "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
-        "interactivelyDemonstrated": null,
+        "interactivelyDemonstrated": true,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted episode protocol verified at 94f4c62"
+      "coverageScope": "A resident's unilateral synthetic exit closes the active ID and preserves public history. Its causal determinants in actual relationships remain open.",
+      "status": "restricted episode lifecycle implemented in Fieldwork v3",
+      "benchmarks": [
+        "RB43",
+        "RB51"
+      ]
     },
     {
       "id": "J06",
@@ -6540,12 +6552,16 @@
         "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
-        "interactivelyDemonstrated": null,
+        "interactivelyDemonstrated": true,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Candidate normative episode protocol only, no causal model of cycling or consent detector",
-      "status": "restricted episode protocol verified at 94f4c62"
+      "coverageScope": "Fieldwork maintains distinct numbered episodes within one pair. The model offers no clinical or empirical estimate of cycling, distress or attachment.",
+      "status": "restricted episode lifecycle implemented in Fieldwork v3",
+      "benchmarks": [
+        "RB43",
+        "RB51"
+      ]
     },
     {
       "id": "J17",

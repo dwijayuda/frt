@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import {advanceTown, createTown, defaults, evaluate, experiment, intervene, LEGACY_MODEL, MODEL,
-  replayTown, townRecord} from '../src/town.ts';
+  replayTown, townRecord, VENUE_MODEL} from '../src/town.ts';
+import {guardedEpisodeStep, idleLedger} from '../src/town-episodes.ts';
 
 function tick(world, n) {
   for (let i = 0; i < n; i++) world = advanceTown(world);
@@ -30,7 +31,11 @@ test('default seed independently produces the whole lifecycle', () => {
         assert.ok(e.fromA.interest >= 2 && e.fromB.interest >= 2);
         assert.ok(!e.fromA.declined && !e.fromB.declined);
       }
-      if (prior?.phase === 'ended') assert.equal(e.phase, 'ended');
+      if (prior?.phase === 'ended' && e.phase !== 'ended') {
+        assert.deepEqual(e.episodes.history, prior.episodes.history);
+        assert.ok(world.events.some(event => event.kind === 'reopened' && event.tick === world.tick &&
+          event.people[0] === e.a && event.people[1] === e.b));
+      }
       if (prior?.fromA.declined) assert.equal(e.fromB.interest, prior.fromB.interest);
       if (prior?.fromB.declined) assert.equal(e.fromA.interest, prior.fromA.interest);
     }
@@ -89,13 +94,106 @@ test('public training venues admit contacts while home and group boundaries excl
 });
 
 test('legacy replay preserves the historical 48-slot state', () => {
-  const record = JSON.stringify({model:LEGACY_MODEL, config:defaults, tick:48, interventions:[]});
-  const {model, ...state} = replayTown(record);
-  assert.equal(model, LEGACY_MODEL);
-  assert.equal(townRecord({model, ...state}), record);
-  // Captured from the v1 engine before the scheduling correction.
-  assert.equal(createHash('sha256').update(JSON.stringify(state)).digest('hex'),
-    '044941e2b080d6fbcfdc3fa2b4b51362222ce0869153b0aa36efa07b9b2062ae');
+  // Digests were captured before their respective mechanics changed.
+  const snapshots = [
+    [LEGACY_MODEL, '044941e2b080d6fbcfdc3fa2b4b51362222ce0869153b0aa36efa07b9b2062ae'],
+    [VENUE_MODEL, 'fbb1ae680f4d454d607b6420573dd1f1cf40ce5f0b741c100f298a9420e3f5ca'],
+  ];
+  for (const [version, digest] of snapshots) {
+    const record = JSON.stringify({model:version, config:defaults, tick:48, interventions:[]});
+    const {model, ...state} = replayTown(record);
+    assert.equal(model, version);
+    assert.equal(townRecord({model, ...state}), record);
+    assert.equal(createHash('sha256').update(JSON.stringify(state)).digest('hex'), digest);
+  }
+});
+
+test('blocked scope, stale assent and one-sided approval cannot form a new episode', () => {
+  let ledger = idleLedger(1);
+  const apply = (event, left = true, right = true) => {
+    ledger = guardedEpisodeStep(ledger, event, left, right);
+  };
+  apply({kind:'propose', id:2}, true, false);
+  assert.equal(ledger.phase, 'idle');
+  apply({kind:'propose', id:2});
+  apply({kind:'approve', id:1, side:'left'});
+  apply({kind:'approve', id:2, side:'right'});
+  apply({kind:'form', id:2});
+  assert.equal(ledger.phase, 'proposed');
+  apply({kind:'approve', id:2, side:'left'});
+  const fullyApproved = ledger;
+  apply({kind:'form', id:2}, false, true);
+  assert.deepEqual(ledger, idleLedger(2));
+  apply({kind:'form', id:2});
+  assert.deepEqual(ledger, idleLedger(2));
+  ledger = fullyApproved;
+  apply({kind:'close', id:2}, false, false);
+  assert.deepEqual(ledger, idleLedger(2));
+});
+
+test('natural renewal requires two new choices and preserves the closed episode on replay', () => {
+  const config = {...defaults, seed:74};
+  const prior = tick(createTown(config), 157);
+  const historical = {id:1, formedAt:62, endedAt:77};
+  assert.equal(prior.ties['4:12'].phase, 'ended');
+  assert.deepEqual(prior.ties['4:12'].episodes.history, [historical]);
+  // Hold one resident's local eligibility false in the observed reopening slot.
+  const withheld = structuredClone(prior);
+  withheld.people[4].sameValues = true;
+  assert.notEqual(withheld.people[4].value, withheld.people[12].value);
+  assert.equal(advanceTown(withheld).ties['4:12'].phase, 'ended');
+  const refused = structuredClone(prior);
+  refused.ties['4:12'].fromA.declined = true;
+  assert.equal(advanceTown(refused).ties['4:12'].phase, 'ended');
+  const reopened = advanceTown(prior);
+  const edge = reopened.ties['4:12'];
+  assert.equal(edge.phase, 'open');
+  assert.deepEqual(edge.episodes.ledger, idleLedger(1));
+  assert.ok(edge.fromA.interest < 2 && edge.fromB.interest < 2);
+  assert.equal(reopened.people[4].partner, null);
+  const renewed = tick(reopened, 13);
+  assert.equal(renewed.people[4].partner, 12);
+  assert.equal(renewed.ties['4:12'].episodes.ledger.phase, 'active');
+  assert.deepEqual(renewed.ties['4:12'].episodes.history, [historical, {id:2, formedAt:171}]);
+  assert.deepEqual(replayTown(townRecord(renewed)), renewed);
+  assert.equal(tick(createTown({...config, renewal:false}), 171).ties['4:12'].phase, 'ended');
+});
+
+test('a local exit can close an episode on a slot without scheduled maintenance', () => {
+  const before = tick(createTown({...defaults, seed:74}), 76);
+  const edge = before.ties['4:12'];
+  assert.equal(edge.phase, 'together');
+  assert.equal(before.tick % 4, 0); // The next slot is morning.
+  edge.fromB.satisfaction = 10; // Lea's local exit condition is false.
+  const after = advanceTown(before);
+  assert.equal(after.people[4].partner, null);
+  assert.equal(after.people[12].partner, null);
+  assert.deepEqual(after.ties['4:12'].episodes.ledger, idleLedger(1));
+  assert.ok(after.events.some(e => e.kind === 'separation' && e.tick === 77 &&
+    e.text.startsWith('Dara ended the relationship.')));
+});
+
+test('a reciprocal evaluator can withdraw formation eligibility after a new bid', () => {
+  const setup = model => {
+    const world = tick(createTown({...defaults, seed:2, population:2}, model), 1);
+    for (const actor of world.people) {
+      const reciprocal = actor.id === 0;
+      actor.quality = Object.fromEntries(Object.keys(actor.quality).map(key => [key, reciprocal ? 8 : 5]));
+      Object.assign(actor, {policy:reciprocal ? 'reciprocal' : 'preference', autonomy:reciprocal ? 1/3 : 0,
+        social:1, sameValues:false, money:0});
+    }
+    world.opportunities = {0:2, 1:2};
+    const side = () => ({responses:0, interest:2, satisfaction:0, commitment:0, declined:false});
+    world.ties['0:1'] = {a:0, b:1, meetings:1, friendship:0, trust:0, strain:0, phase:'open',
+      fromA:side(), fromB:side(), lastShared:0, rounds:0, prior:0};
+    if (model === MODEL) world.ties['0:1'].episodes = {ledger:idleLedger(), history:[]};
+    return world;
+  };
+  const current = advanceTown(setup(MODEL));
+  assert.equal(current.ties['0:1'].fromA.interest, 3);
+  assert.equal(current.people[0].partner, null);
+  assert.deepEqual(current.ties['0:1'].episodes.ledger, idleLedger());
+  assert.equal(advanceTown(setup(VENUE_MODEL)).people[0].partner, 1);
 });
 
 test('fork interventions replay without changing the reference history', () => {

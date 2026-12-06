@@ -29,3 +29,7 @@ The screen used publisher pages and archive metadata. Participant records were n
 ## Real-data contact benchmark
 
 [SocioPatterns HighSchool2013](https://sociopatterns.org/datasets/high-school-contact-and-friendship-networks/) provides the public five-day, nine-class contact archive under CC BY-NC-SA 3.0. EN04 uses the anonymous proximity file and the class field to compare held-out next-day contact probabilities. The underlying file stays outside the repository. The released result consists of aggregate event counts and model scores. The sensor outcome is selective and covers one school, and the source's separate friendship survey was not used. [Mastrandrea et al. (2015)](https://doi.org/10.1371/journal.pone.0136497), [methods and results](../research/TEMPORAL-CONTACT-BASELINES.md).
+
+## Relationship episode follow-up
+
+The published TARS reconciliation analysis used 792 emerging adults reporting a current or recent relationship. The archive describes several survey waves, with a controlled-access process for wave 5. Access and reuse eligibility for the study's analysis files were not established. The published endpoint can inform how to word questions about prior endings and reconciliation. It leaves the timing of joint willingness, authorization and fresh opportunities unresolved. [Halpern-Meekin et al. (2013)](https://doi.org/10.1177/0743558412464524), [ICPSR series](https://www.icpsr.umich.edu/sites/nacjd/view/collections/252).

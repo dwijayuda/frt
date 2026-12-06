@@ -54,8 +54,19 @@ Run `node scripts/town-study.mjs --venue-audit` from `worlds/` for both versions
 
 Encounters rose in all eight seeds at both horizons. In one seed the 48-slot count of distinct pairs fell by eight. At 160 slots, formations decreased in four seeds, increased in two and were equal in two. These are coupled trajectory comparisons. Extra eligible residents change which partners get matched and later change budget and availability, so the difference cannot be attributed to one mediator. The two-resident seed-6 fixture isolates the scheduling rule in one slot with matched training activities.
 
+## Episode renewal comparison in v3
+
+Run `node scripts/town-study.mjs --episode-audit` from `worlds/`. Eight paired seeds, 73–80, each run for 240 slots with 32 residents and open access. Both arms use v3's current-scope guard and separation schedule. The comparison changes only whether two participants may reopen a romantic possibility.
+
+| Arm | Formations | Separations | Reopened opportunities | Renewed episodes |
+| --- | ---: | ---: | ---: | ---: |
+| Reopening disabled | 165 | 104 | 0 | 0 |
+| Reopening enabled | 167 | 105 | 11 | 2 |
+
+In seed 74, Dara and Lea formed episode 1 at slot 62 and closed it at slot 77, then opted into a new opportunity at 158 and formed episode 2 at 171. With one local value requirement unmet at the reopening slot, the original episode stays closed and the opportunity does not open. The two renewals occurred in distinct worlds, seeds 74 and 75. These totals describe this model and run horizon. Reopening, re-formation, further separation and welfare are different outcomes. Episodes in the same world can compete for time, resources and other partners. [Episode assumptions and verification](RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks).
+
 ## Research gaps and evaluation
 
-Agents treat their most recent observations as exact snapshots. Observation uncertainty, selective disclosure and perceived compatibility should be represented explicitly for studies of identifiability. The current opportunity comparator is pooled. Estimating specific forms of assortative or upward pairing needs declared directional groups, comparable opportunity sets, sensitivity to sorting and inspection of unobserved alternatives. The current exchange and opportunity rules are deliberately small heuristics. Recovery is short, partner development and competing life goals are simplified, and the same pair cannot resume romance after ending in this version. The 48-slot paired study supplies descriptive between-seed variation, with no sampling or causal statement about people.
+Agents treat their most recent observations as exact snapshots. Observation uncertainty, selective disclosure and perceived compatibility should be represented explicitly for studies of identifiability. The current opportunity comparator is pooled. Estimating specific forms of assortative or upward pairing needs declared directional groups, comparable opportunity sets, sensitivity to sorting and inspection of unobserved alternatives. The current exchange and opportunity rules are deliberately small heuristics. Recovery, partner development and competing life goals remain simplified. The v3 episode model allows renewed romance after a mutual reopening, with motivation represented by a narrow synthetic score and draw. It does not model shared physical residence, welfare or reasons for changing one's mind. The paired studies supply descriptive synthetic variation.
 
 For learner evaluation, use pre/post prompts with fictional scenarios. Ask participants to explain why (1) training can change an actual trait while an acquaintance’s impression stays constant, (2) high attention can coexist with low compatibility with a particular person, and (3) mutual interest cannot substitute for reciprocal choice. Counterbalance the guided and autonomous versions and score responses with a preregistered rubric for actual state, perception, preference, opportunities, attraction, choice and transformation. Record time to first discovery and accessibility barriers. No learner evaluation or calibration has been conducted.

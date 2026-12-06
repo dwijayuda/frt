@@ -760,6 +760,19 @@
       "test": "tests/test_contact_baselines.py",
       "empiricalEvaluation": true,
       "empiricalValidation": false
+    },
+    {
+      "id": "RB51",
+      "name": "A new relationship starts with new grants after an earlier closure",
+      "status": "restricted executable benchmark",
+      "reference": "research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks",
+      "assumptions": ["Two current participants", "Authenticated voluntary synthetic choices", "Serial event handling"],
+      "baseline": "Renewal disabled in the otherwise identical v3 town",
+      "expected": {"seed": 74, "firstFormationSlot": 62, "firstClosureSlot": 77, "reopenedSlot": 158,
+        "secondFormationSlot": 171, "transitionFixtureRows": 7200},
+      "implementation": "worlds/src/town.ts",
+      "test": "worlds/tests/town.test.mjs",
+      "empiricalValidation": false
     }
   ]
 }

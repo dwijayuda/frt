@@ -1,4 +1,5 @@
 import FRT.Research.EndogenousDynamics
+import FRT.Research.Consent
 
 namespace FRT.Continuation.RelationshipEpisodes
 
@@ -138,5 +139,65 @@ theorem renewed_requires_fresh :
 
 theorem fresh_mutual_renewal :
     (run secondProposal [.approve 2 true, .approve 2 false, .form 2]).phase = some true := by decide
+
+/-- Both sides must currently permit romantic interaction before an episode
+    can be proposed, approved or formed. Episode approval is a separate grant.
+    Closure remains available when either side denies this scope. -/
+def contactOpen (auth : Authorization Bool Unit) : Bool :=
+  (auth.active true && auth.granted true ()) && (auth.active false && auth.granted false ())
+
+theorem contact_open_iff (auth : Authorization Bool Unit) :
+    contactOpen auth = true ↔ auth.Permits (fun _ => True) () := by
+  simp only [contactOpen, Bool.and_eq_true, Authorization.Permits, true_implies]
+  constructor
+  · rintro ⟨hl, hr⟩
+    exact ⟨⟨true, trivial⟩, fun side => by cases side; exact hr; exact hl⟩
+  · intro h
+    exact ⟨h.2 true, h.2 false⟩
+
+def cancelPending (s : Ledger) (id : Nat) : Ledger :=
+  if s.phase = some false then close s id else s
+
+def guardedStep (auth : Authorization Bool Unit) (s : Ledger) (event : Event) : Ledger :=
+  match event with
+  | .close id => close s id
+  | .propose id => if contactOpen auth then propose s id else cancelPending s id
+  | .approve id side => if contactOpen auth then approve s id side else cancelPending s id
+  | .form id => if contactOpen auth then form s id else cancelPending s id
+
+theorem guarded_formation_requires_both_scopes (auth : Authorization Bool Unit) (s : Ledger)
+    (id : Nat) (proposed : s.phase = some false)
+    (formed : (guardedStep auth s (.form id)).phase = some true) :
+    auth.Permits (fun _ => True) () ∧ id = s.nextId ∧
+      s.leftGrant = true ∧ s.rightGrant = true := by
+  have scope : contactOpen auth = true := by
+    cases h : contactOpen auth
+    · by_cases current : id = s.nextId <;>
+        simp [guardedStep, h, cancelPending, proposed, close, current] at formed
+    · rfl
+  refine ⟨(contact_open_iff auth).mp scope, ?_⟩
+  by_cases ready : id = s.nextId ∧ s.leftGrant = true ∧ s.rightGrant = true
+  · exact ready
+  · simp [guardedStep, scope, form, proposed, ready] at formed
+
+theorem guarded_close_without_contact (auth : Authorization Bool Unit) (s : Ledger)
+    (live : s.phase ≠ none) :
+    guardedStep auth s (.close s.nextId) = ⟨s.closedThrough + 1, none, false, false⟩ :=
+  unilateral_close s live
+
+/-- A scope denial observed at execution ends the pending attempt. Restoring
+    scope later therefore cannot restore this attempt's earlier grants. -/
+theorem blocked_formation_cancels (auth : Authorization Bool Unit) (s : Ledger)
+    (denied : contactOpen auth = false) (proposed : s.phase = some false) :
+    guardedStep auth s (.form s.nextId) = ⟨s.closedThrough + 1, none, false, false⟩ := by
+  simp [guardedStep, denied, cancelPending, proposed, close]
+
+theorem stale_guarded_events (auth : Authorization Bool Unit) (s : Ledger) (id : Nat)
+    (old : id ≤ s.closedThrough) :
+    guardedStep auth s (.propose id) = s ∧
+    (∀ side, guardedStep auth s (.approve id side) = s) ∧
+    guardedStep auth s (.form id) = s ∧ guardedStep auth s (.close id) = s := by
+  obtain ⟨p, a, f, c⟩ := stale_events_inert s id old
+  simp [guardedStep, p, a, f, c, cancelPending]
 
 end FRT.Continuation.RelationshipEpisodes
