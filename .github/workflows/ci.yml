@@ -38,3 +38,31 @@ jobs:
 
       - name: Reproduce the v0.2 controlled-law and bounds grids
         run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
+
+      - name: Compare the exact Playground fixture
+        run: |
+          lake env lean --run tests/Playground.lean > "$RUNNER_TEMP/frt-playground.json"
+          diff -u playground/fixtures/lean.json "$RUNNER_TEMP/frt-playground.json"
+
+  playground:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: playground
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-playground
+          path: playground/dist
+          if-no-files-found: error

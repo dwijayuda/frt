@@ -36,3 +36,7 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 - [Repeated reports and identifiability](research/NOISY-IDENTIFICATION.md), [synthetic experiments](simulations/README.md), [preregistration-ready plan](docs/PREREGISTRATION.md) and [M5 manuscript package](paper/README.md)
 
 Software is available under Apache 2.0. The original FRT documentation and paper are available under CC BY 4.0. See [licensing and attribution](LICENSING.md). The repository includes synthetic examples and bibliographic links. Keep participant records, private communications and restricted data out of the project.
+
+## Playable FRT
+
+The [Playground](playground/README.md) offers seven lessons, an open sandbox, an exact finite laboratory, and a theory reference. The repository contains the static production build configuration and the executable Lean fixture generator.

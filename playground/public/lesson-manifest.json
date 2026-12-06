@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "fixtureGeneratorRevision": "e946bcd1b651fbbc4570a623e08325dd65d7bd3c",
+  "lessons": [
+    {
+      "lessonId": "reciprocity",
+      "modelVersion": 1,
+      "theoremIds": [
+        "T01",
+        "T03"
+      ],
+      "leanDeclarations": [
+        "knows_factive",
+        "mutual_attraction_without_knowledge"
+      ],
+      "assumptions": [
+        "four admissible worlds",
+        "own-directed feeling initially private"
+      ],
+      "fixtureIdentifiers": [
+        "worlds"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "same-signal",
+      "modelVersion": 1,
+      "theoremIds": [
+        "T02"
+      ],
+      "leanDeclarations": [
+        "identifiable_iff_fiberConstant",
+        "no_image_decoder"
+      ],
+      "assumptions": [
+        "constant observed message"
+      ],
+      "fixtureIdentifiers": [
+        "decoder"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "mechanisms",
+      "modelVersion": 1,
+      "theoremIds": [
+        "T08",
+        "T11",
+        "T12",
+        "T13",
+        "V02-T03"
+      ],
+      "leanDeclarations": [
+        "reportMixture_injective",
+        "reporting_shift_matches_transformation",
+        "transformation_shift_adaptively_equivalent"
+      ],
+      "assumptions": [
+        "same public action rule",
+        "binary channel",
+        "optional direct state anchor"
+      ],
+      "fixtureIdentifiers": [
+        "weights",
+        "anchor"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "feedback",
+      "modelVersion": 1,
+      "theoremIds": [
+        "V02-T01",
+        "V02-T02",
+        "V02-T03"
+      ],
+      "leanDeclarations": [
+        "adaptive_equivalence",
+        "fixed_of_all_causal",
+        "latent_policy_separates_equal_marginals"
+      ],
+      "assumptions": [
+        "common public information unless seed-aware comparison chosen",
+        "bounded finite enumerator"
+      ],
+      "fixtureIdentifiers": [
+        "weights",
+        "seedAware"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "bounds",
+      "modelVersion": 1,
+      "theoremIds": [
+        "V02-T06",
+        "V02-T07",
+        "V02-T08"
+      ],
+      "leanDeclarations": [
+        "prevalence_interval",
+        "joint_change_bound"
+      ],
+      "assumptions": [
+        "positive total of ten",
+        "bounded aggregate error",
+        "population grid"
+      ],
+      "fixtureIdentifiers": [
+        "bounds"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "order",
+      "modelVersion": 1,
+      "theoremIds": [
+        "T07"
+      ],
+      "leanDeclarations": [
+        "same_actions_different_outcomes"
+      ],
+      "assumptions": [
+        "same initial state",
+        "deterministic noncommuting actions"
+      ],
+      "fixtureIdentifiers": [
+        "order"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    },
+    {
+      "lessonId": "preferences",
+      "modelVersion": 1,
+      "theoremIds": [
+        "T06",
+        "P03-T01",
+        "P03-T02"
+      ],
+      "leanDeclarations": [
+        "interaction_reverses_preference",
+        "opposite_selections_reverse",
+        "changed_menu_same_ranking",
+        "hidden_preference_change"
+      ],
+      "assumptions": [
+        "two alternatives",
+        "strict-best selection for reversal",
+        "fixed common menu in the theorem"
+      ],
+      "fixtureIdentifiers": [
+        "preference"
+      ],
+      "sourceRevision": "7b9c051aa292669bb703bc940b2569d579ed6b81",
+      "sourceRevisionScope": "immutable inherited research baseline; P03 extensions and fixture generator are tracked on the release commit",
+      "verificationStatus": "Lean theorems plus selected executable browser fixtures",
+      "empiricalStatus": "synthetic; unvalidated"
+    }
+  ]
+}
