@@ -36,7 +36,8 @@ def positive : Table := ⟨30, 70, 12, 8⟩
 def neutral : Table := ⟨60, 40, 12, 8⟩
 def negative : Table := ⟨80, 20, 12, 8⟩
 
-theorem witness_valid : positive.valid ∧ neutral.valid ∧ negative.valid := by decide
+theorem witness_valid : positive.valid ∧ neutral.valid ∧ negative.valid := by
+  simp [Table.valid, positive, neutral, negative]
 
 theorem witness_same_observation :
     positive.observation = neutral.observation ∧
@@ -45,7 +46,8 @@ theorem witness_same_observation :
 theorem witness_contrasts :
     positive.upwardContrast ∧
     neutral.formedDown * neutral.exposedUp = neutral.formedUp * neutral.exposedDown ∧
-    negative.formedUp * negative.exposedDown < negative.formedDown * negative.exposedUp := by decide
+    negative.formedUp * negative.exposedDown < negative.formedDown * negative.exposedUp := by
+  simp [Table.upwardContrast, positive, neutral, negative]
 
 /-- No classifier of the sign works for every valid table if it sees
 only total opportunities and realized formation counts. -/
@@ -59,6 +61,6 @@ theorem no_sign_decoder
     rw [← witness_same_observation.2, ← witness_same_observation.1]
     exact hp
   have h := (correct negative witness_valid.2.2).1 hn
-  exact (by decide : ¬ negative.upwardContrast) h
+  simp [Table.upwardContrast, negative] at h
 
 end FRT.Continuation.MarketIdentification
