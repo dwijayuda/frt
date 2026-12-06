@@ -1,6 +1,6 @@
 {
   "version": "0.4-intake",
-  "scope": "Full requested term intake across twelve domains, with initial candidate mappings and restricted RM01–RM03 results. Intake is not evidence, formal coverage or scientific validation. Null means unaudited. Cross-domain terms share IDs; aliases are recorded. Additional discovered phenomena may be appended after review.",
+  "scope": "Phenomenon intake and scoped coverage across twelve domains. Null means a coverage claim is unaudited or unestablished. Formal, executable, empirical and explanatory scope are separate. Stable IDs and recorded aliases support further review.",
   "domains": {
     "A": "Attraction",
     "B": "Markets",
@@ -374,18 +374,26 @@
       "coverage": {
         "conceptuallyRepresentable": true,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "candidate; CI pending",
+      "status": "restricted opportunity and partition model verified",
       "domains": [
         "K"
       ],
-      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics"
+      "coverageScope": "EN03 verifies a conditional partition invariant for structural opportunities. RB50 evaluates next-day recorded proximity in one school. Feasible alternatives and friendship dynamics remain open.",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB46",
+        "RB50"
+      ]
     },
     {
       "id": "L01",
@@ -1675,16 +1683,23 @@
       "nextResearch": "Distinguish exposure, response, social influence and reciprocal tie formation; generalize to heterogeneous network eligibility.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": true,
+        "explicitlyFormalized": null,
         "mathematicallyVerified": null,
-        "computationallyImplemented": true,
+        "computationallyImplemented": null,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN02 verifies that opposite fixed response rankings can yield identical observed response histories under adaptive exposure. It supplies a visibility rival for apparent desirability change.",
+      "status": "visibility rival checked; desirability mechanism open",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB45"
+      ]
     },
     {
       "id": "B31",
@@ -1700,15 +1715,23 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN01–EN02 verify selected cumulative visibility and adaptive-response results under specified exposure rules. Persistent rank, participant welfare and actual platform behavior require separate evidence.",
+      "status": "restricted visibility mechanism verified",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB44",
+        "RB45"
+      ]
     },
     {
       "id": "B32",
@@ -1797,15 +1820,23 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN01–EN02 verify selected cumulative visibility and adaptive-response results under specified exposure rules. Persistent rank, participant welfare and actual platform behavior require separate evidence.",
+      "status": "restricted visibility mechanism verified",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB44",
+        "RB45"
+      ]
     },
     {
       "id": "B36",
@@ -1962,19 +1993,23 @@
       ],
       "classification": null,
       "repositoryLead": "research/NETWORK-OPPORTUNITY.md",
-      "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
+      "nextResearch": "Use repeated reports of directed friendship onset, independent of contact, and test competing opportunity and selection mechanisms.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": true,
+        "explicitlyFormalized": null,
         "mathematicallyVerified": null,
-        "computationallyImplemented": true,
+        "computationallyImplemented": null,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "EN03 verifies a conditional partition invariant. RB50 evaluates next-day recorded proximity in one school. Availability and friendship dynamics remain open.",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN03 concerns generic ties. RB50 measures sensor proximity. Neither identifies friendship onset.",
+      "status": "opportunity evidence reviewed; friendship formation open",
+      "benchmarks": [
+        "RB46",
+        "RB50"
+      ]
     },
     {
       "id": "C05",
@@ -6837,16 +6872,23 @@
       "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": true,
+        "explicitlyFormalized": null,
         "mathematicallyVerified": null,
-        "computationallyImplemented": true,
+        "computationallyImplemented": null,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN03 takes groups as supplied. It does not model their formation, membership change, or ties specific to the construct.",
+      "status": "fixed-partition assumption checked; construct remains open",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB46"
+      ]
     },
     {
       "id": "K05",
@@ -6885,16 +6927,23 @@
       "nextResearch": "Multiplex graph, changing foci, heterogeneous participation and calibration.",
       "coverage": {
         "conceptuallyRepresentable": null,
-        "explicitlyFormalized": true,
+        "explicitlyFormalized": null,
         "mathematicallyVerified": null,
-        "computationallyImplemented": true,
+        "computationallyImplemented": null,
         "executablyTested": null,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN03 takes groups as supplied. It does not model their formation, membership change, or ties specific to the construct.",
+      "status": "fixed-partition assumption checked; construct remains open",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB46"
+      ]
     },
     {
       "id": "K07",
@@ -7366,15 +7415,23 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted adaptive visibility model only; not an empirical model of desirability or popularity",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN01–EN02 verify selected cumulative visibility and adaptive-response results under specified exposure rules. Persistent rank, participant welfare and actual platform behavior require separate evidence.",
+      "status": "restricted visibility mechanism verified",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB44",
+        "RB45"
+      ]
     },
     {
       "id": "K27",
@@ -7390,15 +7447,23 @@
       "coverage": {
         "conceptuallyRepresentable": null,
         "explicitlyFormalized": true,
-        "mathematicallyVerified": null,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
-        "executablyTested": null,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "Restricted structural opportunity and partition invariant; not full friendship dynamics",
-      "status": "candidate; CI pending"
+      "coverageScope": "EN03 preserves isolation under within-partition initial ties and contextual opportunities, irrespective of the supplied approvals. It does not identify the cause of observed segregation.",
+      "status": "restricted partition mechanism verified",
+      "baselineVerification": {
+        "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
+        "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
+      },
+      "benchmarks": [
+        "RB46",
+        "RB50"
+      ]
     },
     {
       "id": "K28",
