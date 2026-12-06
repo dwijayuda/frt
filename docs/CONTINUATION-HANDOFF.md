@@ -1,27 +1,20 @@
-# Continuation handoff — scientific consolidation
+# Continuation handoff — probabilistic preference formation
 
-Latest mathematically verified commit: 802d031d1c5bfcd3a6c0a599e954aedd5a960558, branch research/frt-relational-dynamics-v0.3; CI 47599422028 passed (80 jobs, 638 audited declarations, 27 Python tests). A subsequent documentation and prototype commit has separate verification. Inspect actual branch/CI before proceeding. Independent original Playground branch and main preserved.
+PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit.
 
-## Completed since the finite-horizon handoff
+PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
 
-- CO01: sharp joint missing-report/misclassification intervals and exact positive contrast test.
-- CO02: full-menu strict-choice ambiguity, belief anchor and interval anchor, explicit expected outcome weights.
-- CO03: checked history interface rejects out-of-model observations/recorded success of a blocked action; conditioning on actual success is not forcing.
-- PT01: exact paired-count overlap characterization, sharp endpoints and minimum under marginal intervals.
-- PT02: explicit controlled belief versus evaluator transitions, all-finite-input choice equivalence and distinguishing known-consequence observation.
-- PT03: independent one-step local choices and information obstruction, with two-agent witness.
-- PT04: exact measurement gain and ambiguity bounds under calibration/drift.
-- Proposed mechanism-specific empirical design and focused v0.3 research note, no human data.
-- Initial static evidence laboratory, four interactive experiments, independent JS model tested with selected Lean fixtures. No deployment.
+Latest mathematically verified commit: e24caeca87216c0fbec1448b17bc1840c37f4970 on research/frt-relational-dynamics-v0.3. Subsequent documentation has separate CI. Inspect the current branch before editing. Main and independent Playground branch are preserved.
 
-## Prioritized next work
+## Completed
+CO01–CO03 and PT01–PT04 remain verified. PP01–PP03 add exact finite Bayesian posterior weights, permutation invariance, stochastic evaluator normalization, exact adjacent-swap/suffix decay, strict choice/tie handling, and conditional response-shift equivalence. PP04 implements exact finite-grid binomial acceptance sets for interval-constrained latent counts (analytic coverage argument plus finite tests). PP05 links stationary reporting gain to order effects and proves two-lag ratio identification. Three working research drafts and four existing browser experiments remain. No empirical data.
 
-1. Review mathematical and scientific novelty against Lu's belief/utility identification, response-shift research, partial identification and coupling bounds. Do not claim new general mathematics. Prioritize a constrained stochastic preference-learning/formation model whose predictions can be distinguished empirically. In particular, specify a feasible Bayesian fixed-evaluator comparator, an endogenous evaluator transition, and a measurement-shift competitor under the same information and choice opportunities.
-2. Construct a verified bridge between v0.2 controlled stochastic kernels and the guarded deterministic planner. Avoid central-policy assumptions where local policies are required. Develop a small decentralized stochastic task model, not a universal solver.
-3. Develop a confidence-set procedure for unknown error/drift budgets, sampling and dyadic clustering, and sensitivity to linked missingness. Distinguish finite cohort bounds, population parameters, and causal effects.
-4. Review all-horizon weighted-automata representation and exact equivalence algorithms; compare Tzeng and subsequent work. Do not reimplement before documenting the required model representation and proof.
-5. Independently review the empirical protocol with a relationship-science/statistics expert, select a narrow validated construct and approve the design before any data collection. No access, registration, or ethics approval exists.
-6. Review the static prototype and browser accessibility, integrate actual checked planning decisions and fixture provenance, add guided lessons and translations, then propose a release and deployment only with maintainer approval. Do not merge main or overwrite other branches.
-7. Optimize planning only with measured benchmarks and proof-preserving canonicalization; the raw solvers retain their specified reachable-history semantics. Public callers use the checked interface.
+## Priority research
+1. Develop heterogeneous-rate and nonstationary-reporting competitors and sharp partial identification under uncertain gains; examine geometric versus mixture decay and testable restrictions. Do not assume the copy/retain model is true of people.
+2. Bridge controlled stochastic kernels to guarded independent agent decisions, distinguishing offers, actual participation and recorded reports. Start with a small decentralized stochastic task.
+3. Extend inference to clustered sampling and uncertain calibration, with a justified coverage argument; distinguish finite-grid inference from continuous parameters.
+4. Specify a prospective randomized order-and-delay experiment with independently validated belief/measurement anchors and alternative mechanisms, then obtain independent scientific and ethics review before any collection.
+5. Review all-horizon weighted-automata equivalence and prior identification results; compare novelty carefully.
+6. Add browser order-effects lesson, checked planning history, smoke and accessibility tests; release/deploy only after approval. Preserve earlier branches and archives.
 
-Preserve the strict audit, archived manuscripts and simulation outputs, no unsupported real-person scoring, and transparent assumptions. Theorem count is not a novelty metric.
+The theorem count is not a scientific originality metric. The model parameters and hypothetical interventions describe abstract tasks, not a person's feelings, autonomy or worth.

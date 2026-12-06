@@ -52,3 +52,7 @@ See [UD01–UD06](research/UNIFIED-DYNAMICS.md), [UP01–UP04](research/OBSERVAT
 ## Scientific consolidation and evidence laboratory
 
 [CO01–CO03](research/CONSOLIDATION.md) and [PT01–PT04](research/PAIRED-TRANSFORMATION.md) develop sharp incomplete-measurement and paired-change bounds, explicit belief/evaluator dynamics, calibrated sensitivity and decentralized task feasibility. Read the [v0.3 working research note](paper/consolidation-v03.md) and [mechanism-specific empirical proposal](docs/CONSOLIDATION-EMPIRICAL.md). The checked history interface rejects inconsistent possible-world histories. An initial static [evidence laboratory](playground/README.md) provides four interactive teaching experiments; run `python -m http.server 8000` and open `/playground/`. No public deployment or empirical validation claimed.
+
+## Probabilistic preference formation
+
+[PP01–PP05 research](research/PROBABILISTIC-PREFERENCE.md) compares a proper restricted Bayesian learner, stochastic evaluator change and reporting shift. Includes exact order-effect decay, two-lag identification with unknown stationary calibration, and [finite-grid inference](docs/GRID-INFERENCE.md). Run `lake env lean --run tests/ProbabilisticPreference.lean` to reproduce the selected fixtures. These are synthetic conditional models, not validated human behavior. The existing four-experiment static laboratory is unchanged.

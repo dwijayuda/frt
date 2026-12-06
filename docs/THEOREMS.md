@@ -80,4 +80,7 @@ See [CH01–CH04](../research/CONTROL-HISTORIES.md). CH01–CH04 verified at 9d2
 
 ## Probabilistic preference formation
 
-[PP01–PP03](../research/PROBABILISTIC-PREFERENCE.md): candidate Lean results pending CI. PP04 is an independently tested statistical procedure and analytic argument, not Lean formalized.
+[PP01–PP03](../research/PROBABILISTIC-PREFERENCE.md): PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit. PP04 is an independently tested statistical procedure and analytic argument, not Lean formalized.
+
+
+PP05: reported_swap_gap, retention_identified_from_two_lags, copy_ratio_of_retention. PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.

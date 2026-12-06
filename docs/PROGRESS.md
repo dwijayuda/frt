@@ -63,8 +63,11 @@ Baseline b0affda passed CI 47597446698 (516 audited declarations, 66 build jobs,
 Added PT01–PT04 candidates for sharp paired-change identification, controlled belief/evaluator dynamics, decentralized information obstruction, and exact calibrated sensitivity. See [paired transformation](../research/PAIRED-TRANSFORMATION.md). PT01–PT04 verified at 802d031 by [CI 47599422028](https://github.com/dwijayuda/frt/actions/runs/47599422028): 80 Lake jobs, 638 audited declarations, 27 Python tests, matching paired/evaluator/calibration fixtures, exhaustive paired-count and calibration tests, and both prior archives. Initial arithmetic simplification was corrected without weakening the proof.
 
 
-Added the v0.3 working research note and a four-experiment static evidence laboratory with independent JavaScript model and Lean fixture checks; separate CI pending. No deployment.
+Added the v0.3 working research note and a four-experiment static evidence laboratory with independent JavaScript model and Lean fixture checks; full CI 47599932325 passed. No deployment.
 
 ## Probabilistic preference formation
 
-Baseline 793211f passed CI 47599932325 including five JS tests. Added PP01–PP04 candidate finite Bayesian comparator, stochastic evaluator formation, conditional report path countermodel and exact finite-grid inference. See [research](../research/PROBABILISTIC-PREFERENCE.md) and [inference](GRID-INFERENCE.md). CI pending.
+Baseline 793211f passed CI 47599932325 including five JS tests. Added PP01–PP04 candidate finite Bayesian comparator, stochastic evaluator formation, conditional report path countermodel and exact finite-grid inference. See [research](../research/PROBABILISTIC-PREFERENCE.md) and [inference](GRID-INFERENCE.md). PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit.
+
+
+PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.

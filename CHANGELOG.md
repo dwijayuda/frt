@@ -45,4 +45,6 @@
 
 - Added v0.3 research note and four-experiment static browser prototype, with JS fixture checks pending CI; no deployment.
 
-- Added candidate Bayesian belief/evaluator comparators, stochastic formation normalization, conditional reporting equivalence, and finite-grid confidence procedure; CI pending.
+- Added verified Bayesian belief/evaluator comparators, stochastic formation normalization, conditional reporting equivalence, and finite-grid confidence procedure (9c6a538, CI 47601074727).
+
+- Verified two-lag stationary calibration and rate identification (e24caec, CI 47601544376).

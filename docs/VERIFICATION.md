@@ -70,4 +70,7 @@ Reproduce `lake env lean --run tests/Consolidation.lean`. PT01–PT04 verified a
 
 Reproduce `lake env lean --run tests/PairedDynamics.lean`. The subsequent static prototype and JS cross-checks have separate CI; see [Playground instructions](../playground/README.md). No claim of general cross-language proof or browser UX validation.
 
-Baseline prototype commit 793211f passed full CI 47599932325 (including five JS tests). Probabilistic preference extension requires separate CI; reproduce with `lake env lean --run tests/ProbabilisticPreference.lean` and `FRT_PROBABILISTIC_FIXTURES` exported for Python tests.
+Baseline prototype commit 793211f passed full CI 47599932325 (including five JS tests). PP01–PP03 verified at 9c6a538 by [CI 47601074727](https://github.com/dwijayuda/frt/actions/runs/47601074727): 82 Lake jobs, 672 audited declarations, 33 Python tests, five JS tests and both archived grids. PP04 exact finite-grid inference tests passed; its coverage argument is analytic, not Lean-formalized. Initial strict syntax/lint errors were repaired without weakening statements or audit. Reproduce: reproduce with `lake env lean --run tests/ProbabilisticPreference.lean` and `FRT_PROBABILISTIC_FIXTURES` exported for Python tests.
+ 
+
+PP05 verified at e24caec by [CI 47601544376](https://github.com/dwijayuda/frt/actions/runs/47601544376): 84 Lake jobs, 679 audited declarations including helpers, 35 Python tests, five existing JavaScript tests, matching Lean/Python probabilistic fixtures and prior reproduction archives. The new tests check exact finite-grid parameter identification and independently enumerate order/lag effects.
