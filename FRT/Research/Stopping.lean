@@ -96,7 +96,8 @@ theorem canCellWithin_complete (K : RelationalKernel World Agent Scope Action Ob
       intro s hs
       rcases viable s hs with done | ⟨b, sel, _, _⟩
       · exact done.2
-      · exact False.elim (Option.noConfusion (stop.1.symm.trans sel))
+      · have impossible : (none : Option Action) = some b := stop.1.symm.trans sel
+        cases impossible
     · apply Or.inr
       have allUse : ∀ s ∈ worlds, K.allowed s a = true ∧
           K.StoppingViable observer
@@ -104,7 +105,8 @@ theorem canCellWithin_complete (K : RelationalKernel World Agent Scope Action Ob
             (fun x => goal x = true) (K.attempt s a) n := by
         intro s hs
         rcases viable s hs with done | ⟨b, sel, allowed, next⟩
-        · exact False.elim (Option.noConfusion (done.1.symm.trans selected))
+        · have impossible : (none : Option Action) = some a := done.1.symm.trans selected
+          cases impossible
         · have eq : a = b := Option.some.inj (selected.symm.trans sel)
           subst b
           exact ⟨allowed, next⟩
@@ -217,9 +219,9 @@ theorem canWithin_iff_robustStopping (K : RelationalKernel World Agent Scope Act
       rw [facts.2] at good
       exact good
 
+set_option genCtorIdx false in
 /-- UI-facing decisions distinguish goal completion from model inconsistency
     and inability to find a successful plan. None alone is ambiguous. -/
-set_option genCtorIdx false in
 inductive Decision (A : Type u) where
   | inconsistent
   | achieved
@@ -241,7 +243,7 @@ theorem execute_rechecks_guard
     (s : Session World Agent Scope) (a : Action) :
     (if K.allowed s a then some (K.attempt s a) else none) = none ↔
       K.allowed s a = false := by
-  cases h : K.allowed s a <;> simp [h]
+  cases K.allowed s a <;> simp
 
 omit [DecidableEq Observation] in
 theorem revoke_at_execution_aborts
