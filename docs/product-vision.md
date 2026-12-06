@@ -145,3 +145,7 @@ For each release, publish the commit/tag, exact build and test commands, CI resu
 FRT draws on existing theories of games, information, decisions, dynamical systems, epistemic logic and interpersonal relationships. It may become a useful distinct framework if it demonstrates rigorous integration, genuinely novel or domain-specific results, explanatory value, empirical adequacy and advantages over relevant alternatives. No equivalence in scientific stature to established disciplines is asserted.
 
 The long-term aspiration is an open and reproducible science of interpersonal relationships (subject to an explicit licensing decision): mathematical foundations, machine-checked proofs, empirical evidence, computational models and responsible practical tools. Its most valuable achievement may be to clarify what can be known, inferred or ethically influenced, and what must remain uncertain when autonomous individuals encounter one another.
+
+## FRT Worlds integration
+
+The [FRT Worlds vision](FRT-WORLDS-VISION.md) describes the playable application and its relationship to this research program. See the [scenario registry](FRT-WORLDS-SCENARIOS.md) and [evaluation protocol](FRT-WORLDS-EVALUATION.md) for implementation scope and research boundaries.

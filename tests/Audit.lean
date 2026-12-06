@@ -134,3 +134,10 @@ run_cmd do
 #print axioms FRT.Continuation.opposed_candidates_force_ambiguity
 
 #print axioms FRT.forced_eq_of_closed
+
+#print axioms FRT.Continuation.LivingWorld.spend_conserves
+#print axioms FRT.Continuation.LivingWorld.spend_impossible
+#print axioms FRT.Continuation.LivingWorld.refusal_blocks_formation
+#print axioms FRT.Continuation.LivingWorld.closed_pair_stays_closed
+#print axioms FRT.Continuation.LivingWorld.end_is_unilateral
+#print axioms FRT.Continuation.LivingWorld.stale_observation_invariant

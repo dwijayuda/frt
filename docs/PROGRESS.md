@@ -102,3 +102,33 @@ AH04 adds an executable two-mechanism comparison and calibrated-anchor sensitivi
 ## Integration review
 
 The AH01–AH04 head `9d2c60a` passed both Lean and browser jobs in [CI 47613499615](https://github.com/dwijayuda/frt/actions/runs/47613499615). Prepared a history-preserving integration candidate with main's exact product vision, documentation links and verification recipe. The separate Vite learning branch has overlapping UI paths and is not overwritten or declared integrated. Scientific validation and stable release remain open.
+
+## FRT Worlds
+
+The flagship app adds paired AH04 play, guided scenarios, an autonomous multi-agent workshop, counterfactual replay, reproducible experiments and a theory explorer. The static lab remains available. The [verification notes](FRT-WORLDS-VERIFICATION.md) distinguish finite fixture checks, conditional Lean results, and open user evaluation.
+
+## Living World continuation
+
+LW01–LW04 adds a costed five-agent model, local profile evaluation, pre/in/post pair states, autonomous scheduling and a researcher editor. See [research note](../research/LIVING-WORLD.md). Exact-head CI required. No new formal proof or empirical claims.
+
+LW05–LW07: added directed experience, independent commitment actions, synthetic neglect/exit and recovery dynamics, voluntary goal revision and perspective-specific displays. See [model assumptions](../research/LIVING-WORLD.md). Exact-head tests required; no new Lean correspondence claimed.
+
+LW09 adds an inspectable local one-step effort policy with a priority baseline, resource-scarcity costs, and recorded policy intervention. Reference tests and browser verification required; no empirical utility or optimality claim.
+
+LW10 adds voluntary goal discussion, conflict and scoped repair with distinct refusal states and unchanged personal motives. Exact-head CI required.
+
+LW11 adds cumulative cost accounting and a deterministic fixed-event policy experiment with equal initial state and unchanged active history. Verification is conditional on exact-head CI.
+
+LW12 implements a public rotating meeting network alongside the open baseline, with explicit opportunity guards and a recorded environment intervention. Exact-head CI required.
+
+LW13 adds versioned, validated single-prefix experiment interchange, public projection export and ten-event progression. Exact-head CI required.
+
+## FRT Worlds initial integrated candidate
+
+LW01–LW13 and the seven original model types are documented in the [acceptance record](FRT-WORLDS-ACCEPTANCE.md). Verification must be confirmed at the final branch head and after merge. No stable release tag or empirical validation implied.
+
+## Learning-first story
+
+Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.
+
+Social World: contextual introduction, independent NPC contact, separate ordinary-contact state, selectable counterpart, original illustrated paper-theatre scene. See [design and assumptions](FRT-WORLDS-SOCIAL.md). Exact-head CI required; no empirical calibration or learner study.

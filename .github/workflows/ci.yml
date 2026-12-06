@@ -59,7 +59,9 @@ jobs:
           node --check playground/communication-ui.mjs
           node --check playground/release-models.mjs
           node --check playground/release-ui.mjs
-          node --test playground/model.test.mjs
+          node --check playground/shell.mjs
+          node --check playground/anchor-lab.mjs
+          node --test playground/model.test.mjs playground/anchor-model.test.mjs
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
 
@@ -116,3 +118,31 @@ jobs:
             sleep 1
           done
           npm run test:browser
+
+  worlds:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regenerate exact AH04 targets
+        run: |
+          python3 -m simulations.worlds_fixture > "$RUNNER_TEMP/ah04.json"
+          diff -u worlds/fixtures/ah04.json "$RUNNER_TEMP/ah04.json"
+      - name: Install and verify Worlds
+        working-directory: worlds
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npx playwright install --with-deps chromium firefox
+          npm run test:e2e
+          FRT_BROWSER_NAME=firefox npm run test:e2e
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-static
+          path: worlds/dist
+          if-no-files-found: error

@@ -76,3 +76,15 @@
 - Added exact rational all-horizon reference checker and finite-horizon optimal public-policy TV diagnostic, with independent exhaustive tests.
 - Recorded semantics mapping, prior work, and next verification and empirical gates.
 - Added AH04 synthetic rival-mechanism and calibrated-anchor sensitivity experiment.
+
+## FRT Worlds first playable candidate
+
+- Added a seeded browser simulation with seven guided worlds, concurrent views, voluntary network interactions and forked histories.
+- Added calibrated exact analyses, Python fixtures, importable experiment records, and a searchable theory atlas.
+- Synchronized the question-first laboratory route and regression assertions. Retained all existing evidence experiments in the static distribution.
+
+## FRT Worlds initial research candidate
+
+- Playable Journey, Living World, Sandbox, Parallel Worlds, Research Lab and Theory.
+- Living World includes LW01–LW13: costed development, motives, reciprocal formation, directed states, voluntary maintenance/repair, unilateral exit, counterfactual histories, decision policy comparison, social opportunities and replay records.
+- Preserved formal research and static evidence laboratory. See docs/FRT-WORLDS-ACCEPTANCE.md for scope and verification gates.

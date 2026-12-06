@@ -26,3 +26,7 @@ The original telescope workshop lets a participant compare rival private states,
 ## Workbench
 
 The tenth experiment uses original fictional tasks to project a conversation to one audience, compare mirrored and independent source reports, and try scoped and voluntary task allocation under different offer orders. An ambiguous provenance example abstains explicitly. The [release record](../docs/RELEASE-ACCEPTANCE.md) gives the model and verification bounds.
+
+## Question-first Playground redesign
+
+See [design research and roadmap](../docs/PLAYGROUND-NEXT-DESIGN.md). The default view is an overview with focused hash routes and eleven experiments. The previous continuous reference is available at `?view=all#mechanisms`. The AH04 anchor experiment uses exact BigInt fractions for the restricted rival pair and is tested against the analytic/Python fixture targets, not a general solver or Lean-extracted code. Run `node --test playground/anchor-model.test.mjs` from the root. The browser suite covers the existing all-view and new navigation, anchor and accessibility smoke paths. No deployment or human learning study claimed.
