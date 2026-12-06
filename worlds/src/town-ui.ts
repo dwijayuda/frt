@@ -2,6 +2,7 @@ import {advanceTown, createTown, DAYS, direction, intervene, MODEL, policies, re
   townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
+import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 
 const openTown = (config?: Town['config']) => advanceTown(advanceTown(createTown(config)));
@@ -11,6 +12,7 @@ let comparison: Town | undefined;
 let selected: number | undefined;
 let research = false;
 let following = false;
+let guide: 'pick' | 'step' | 'watch' | 'done' = 'pick';
 let playing = true;
 let speed = 1;
 let interval: number | undefined;
@@ -27,24 +29,29 @@ const format = (n: number) => number.format(n);
 
 export function townPage() {
   return `<main id="workspace" class="town" tabindex="-1">
-    <div class="town-heading"><div><h1 tabindex="-1">Fieldwork</h1><p>Observe a town as its relationships take shape.</p></div>
+    <div class="town-heading"><div><h1 tabindex="-1">Fieldwork</h1><p>A small town. A different story every day.</p></div>
     <span class="town-badge"><i></i> <span data-town-running>Live simulation</span></span></div>
     <div class="town-toolbar">
       <div class="town-clock"><span aria-hidden="true">◷</span><strong data-town-clock></strong></div>
       <div class="town-controls"><button type="button" data-town="pause"></button>
       <label>Speed <select data-town-speed><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <button type="button" data-town="step">Next moment</button>
       <button type="button" data-town="restart">Restart</button></div>
     </div>
     <div class="town-layout">
       <section class="town-map-panel" aria-labelledby="town-map-title">
-        <div class="town-map-heading"><h2 id="town-map-title">Town map</h2><span data-town-population></span></div>
+        <div class="town-map-heading"><h2 id="town-map-title">Where is everyone?</h2><span data-town-population></span></div>
         <div class="town-map">
           ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> ${name}</h3></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
         </div>
-        <div class="town-map-key"><span><i></i> Residents move as they change activities.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
+        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
+        <section class="town-guide" aria-labelledby="town-guide-title">
+          <h2 id="town-guide-title" data-town-lesson></h2>
+          <p data-town-hint></p><button type="button" data-town="guide"></button>
+        </section>
         <section class="town-inspector" hidden><div class="town-inspect-heading"><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
           <div class="town-inspect-controls"><button type="button" data-town="follow" aria-pressed="false">Follow resident</button></div>
@@ -92,7 +99,7 @@ export function townPage() {
 function residents(root: HTMLElement) {
   by(root, '.town-cast').innerHTML = world.people.map((p, i) =>
     `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
-      style="--skin:${palette[i % palette.length]}"><span class="town-face" aria-hidden="true"><i></i><b></b></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
+      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
   by(root, '[data-town-resident]').innerHTML = '<option value="">Select a resident</option>' +
     world.people.map(p => '<option value="' + p.id + '">' + escape(p.name) + '</option>').join('');
 }
@@ -200,7 +207,18 @@ function metrics(root: HTMLElement) {
       distribution(world.pursuit[t]) + '</td><td>' + distribution(world.formation[t]) + '</td></tr>').join('') + '</tbody></table>';
 }
 
+const hints = {
+  pick: ['Meet someone', 'Pick any face. You can watch the town through one resident’s day.', 'Find a resident'],
+  step: ['See what changes', 'Advance one moment to see where they go. A new meeting gives them new information.', 'Advance one moment'],
+  watch: ['Watch it unfold', 'Meetings create opportunities. Both people still decide for themselves what happens next.', 'Keep watching'],
+  done: ['Try an experiment', 'Give your resident a new opportunity, then compare what follows in two versions of the same town.', 'Open research desk'],
+};
+
 function refresh(root: HTMLElement) {
+  const [lesson, hint, action] = hints[guide];
+  by(root, '[data-town-lesson]').textContent = lesson;
+  by(root, '[data-town-hint]').textContent = hint;
+  by(root, '[data-town=guide]').textContent = action;
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = 'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
   by(root, '[data-town-running]').textContent = playing ? 'Live simulation' : 'Paused';
@@ -241,6 +259,17 @@ export function mountTown(root: HTMLElement) {
       refresh(target);
     }, 1500 / speed);
   };
+  const stepOnce = () => {
+    if (world.tick < 2000) world = advanceTown(world);
+    playing = false;
+    run();
+    if (guide === 'step') guide = 'watch';
+  };
+  const select = (id?: number) => {
+    selected = id;
+    following = false;
+    if (id !== undefined && guide === 'pick') guide = 'step';
+  };
   residents(target);
   refresh(target);
   run();
@@ -250,9 +279,20 @@ export function mountTown(root: HTMLElement) {
     const btn = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!btn) return;
     const action = btn.dataset.town;
-    if (btn.dataset.townAgent !== undefined) { selected = Number(btn.dataset.townAgent); following = false; }
+    if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if (action === 'pause') { playing = !playing; run(); }
-    else if (action === 'restart') {
+    else if (action === 'step') stepOnce();
+    else if (action === 'guide') {
+      if (guide === 'pick') by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      else if (guide === 'step') stepOnce();
+      else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
+      else {
+        const lab = by<HTMLDetailsElement>(target, '.town-lab');
+        lab.open = true;
+        by(lab, 'summary').focus();
+      }
+    } else if (action === 'restart') {
+      guide = selected === undefined ? 'pick' : 'step';
       world = openTown(world.config); alternate = comparison = undefined; playing = true;
       by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';
@@ -291,7 +331,7 @@ export function mountTown(root: HTMLElement) {
     const control = event.target as HTMLInputElement;
     if ('townSpeed' in control.dataset) { speed = Number(control.value); run(); }
     else if ('townResearch' in control.dataset) research = control.checked;
-    else if ('townResident' in control.dataset) { selected = control.value === '' ? undefined : Number(control.value); following = false; }
+    else if ('townResident' in control.dataset) select(control.value === '' ? undefined : Number(control.value));
     else if ('townImport' in control.dataset && control.files?.[0]) {
       try {
         if (control.files[0].size > 65_536) throw Error('Town record too large');
@@ -299,7 +339,7 @@ export function mountTown(root: HTMLElement) {
         if (!target.isConnected) return;
         if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
         world = imported;
-        selected = undefined; following = false; alternate = comparison = undefined;
+        selected = undefined; following = false; guide = 'pick'; alternate = comparison = undefined;
         playing = false; run(); residents(target); status('Replayed the imported town.');
       } catch (error) { status(error instanceof Error ? error.message : 'Could not import town'); }
       control.value = '';
@@ -330,7 +370,7 @@ export function mountTown(root: HTMLElement) {
       const horizon = 48;
       const referenceConfig = {...world.config};
       experimentWorker?.terminate();
-      const worker = new Worker(new URL('./town-worker.ts', import.meta.url), {type: 'module'});
+      const worker = new TownWorker();
       experimentWorker = worker;
       status('Running eight paired seeds…');
       worker.onerror = () => {

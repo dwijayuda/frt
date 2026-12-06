@@ -25,7 +25,7 @@ const pages: [Page, string, string][] = [
   ['lab','Research Lab','flask'], ['theory','Theory','book'],
 ];
 const root = document.querySelector<HTMLElement>('#app')!;
-const labLink = import.meta.env.BASE_URL + 'evidence/';
+const labLink = location.protocol === 'file:' ? '' : import.meta.env.BASE_URL + 'evidence/';
 const repo = 'https://github.com/dwijayuda/frt';
 const sessions = new Map<SceneId, Session>();
 let page: Page = 'town';
@@ -82,7 +82,10 @@ function route(focus: boolean) {
 }
 
 function go(hash: string) {
-  if (location.hash !== hash) window.history.pushState(null, '', hash);
+  if (location.hash !== hash) {
+    if (location.protocol === 'file:') location.hash = hash;
+    else window.history.pushState(null, '', hash);
+  }
   route(true);
 }
 
@@ -199,12 +202,12 @@ function labPage() {
       const r = optimal(lab.horizon,q,lab.enabled);
       return '<tr><th scope="row">' + q + '%</th><td>' + format(r.tv) + '</td><td>' + format(r.error) + '</td></tr>';
     }).join('') + '</tbody></table></section><section class="panel"><h2>Reproduce or explore</h2>' +
-    '<p>Save the paired experiment inputs, load a compatible researcher record, or open the eleven existing evidence experiments.</p>' +
+    '<p>Save the paired experiment inputs, load a compatible researcher record, or explore the evidence exercises in the hosted edition.</p>' +
     '<div class="lab-actions"><button type="button" class="secondary" data-cmd="export-research">Export experiment</button>' +
     (batch ? '<button type="button" class="secondary" data-cmd="export-batch">Export seeded batch</button>' : '') +
     '<label class="file-input">Import researcher experiment<input type="file" accept="application/json,.json" data-input="file"></label></div>' +
-    '<a class="plain-link" href="' + labLink + '">Open the evidence laboratory ' + icon('arrow',16) +
-    '</a></section></div></main>';
+    (labLink ? '<a class="plain-link" href="' + labLink + '">Open the evidence laboratory ' + icon('arrow',16) +
+    '</a>' : '') + '</section></div></main>';
 }
 
 function theoryPage() {
@@ -236,7 +239,7 @@ function render() {
     page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : journeyPage()) +
     '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' +
     '<footer class="site-footer"><span>Fictional agents. Conditional mathematical models.</span>' +
-    '<a href="' + labLink + '">Evidence laboratory</a></footer>';
+    (labLink ? '<a href="' + labLink + '">Evidence laboratory</a>' : '') + '</footer>';
   if (page === 'town') mountTown(root);
   if (focus) {
     const active = [...root.querySelectorAll<HTMLElement>('[data-focus]')].find(el => el.dataset.focus === focus);

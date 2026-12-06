@@ -1,6 +1,6 @@
 # Fieldwork
 
-FRT Worlds opens directly into a town of 32 fictional adults. The simulation starts running as soon as the page loads. Select a face or use **Find a resident** to see their activity, public connections and relationship history. **Follow resident** highlights the person and limits the feed to events involving them. Pause to read, change speed, or restart the current seed. The guided story starts under **Guided tutorial**. The older Living World, evidence laboratory and formal models remain accessible through the research routes.
+FRT Worlds opens directly into a town of 32 fictional adults. The simulation starts running as soon as the page loads. Select a face or use **Find a resident** to see their activity, public connections and relationship history. **Follow resident** highlights the person and limits the feed to events involving them. Pause to read, use **Next moment** to advance one slot, or restart the current seed. The field guide prompts you to pick a resident, watch a change, then try an experiment. The guided story starts under **Guided tutorial**. The older Living World, evidence laboratory and formal models remain accessible through the research routes.
 
 Open **Research desk** to reveal synthetic private state, compare contextual measures or change the selected resident’s opportunities. Encouragement shifts the probability that they voluntarily spend time and resources developing a trait. A direct trait intervention changes the underlying trait immediately, while other residents retain their old impressions until contact. Neither intervention changes another resident’s choice. Fork a paused world, intervene in one branch and compare the next 24 slots. If the branch clocks differ, the comparison advances the earlier copy to the later clock before counting. The visible branches stay where they were.
 
@@ -42,6 +42,7 @@ cd worlds
 npm ci
 npm run dev
 npm run build
+node scripts/package-town.mjs
 npm test
 npx playwright install chromium firefox
 npm run test:e2e
@@ -49,6 +50,8 @@ FRT_BROWSER_NAME=firefox npm run test:e2e
 node scripts/town-study.mjs
 node scripts/town-study.mjs --benchmark
 ```
+
+Open `worlds/dist/fieldwork.html` directly in a browser to play offline. The file includes the town, in-app routes, fonts and experiment worker. The separate evidence laboratory is available in the hosted build. CI includes the standalone file in the Worlds artifact.
 
 Use `FRT_BROWSER_BIN` for an installed Chromium. Browser checks exercise the production preview. The study writes full paired-seed inputs and histograms to stdout. The app runs entirely in the browser. TypeScript owns the discrete state and scheduler, a browser worker runs the paired-seed experiments, and a DOM map uses native buttons for keyboard selection. CSS transitions depict activity changes while simulation time remains driven by discrete slot timers. The browser map accepts up to 40 residents. The headless model supports benchmarks up to 200.
 

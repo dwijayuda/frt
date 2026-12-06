@@ -58,3 +58,20 @@ test('the map fits mobile and desktop widths with keyboard and reduced motion su
   const check = await new AxeBuilder({page}).analyze();
   expect(check.violations).toEqual([]);
 });
+
+test('the field guide teaches one-step play and leads to the research desk', async ({page}) => {
+  await page.goto('./');
+  await page.getByRole('button',{name:'Find a resident',exact:true}).click();
+  const picker = page.getByRole('combobox',{name:'Find a resident'});
+  await expect(picker).toBeFocused();
+  await picker.selectOption('0');
+  const clock = page.locator('[data-town-clock]');
+  const before = await clock.textContent();
+  await page.getByRole('button',{name:'Advance one moment'}).click();
+  await expect(clock).not.toHaveText(before);
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Keep watching'}).click();
+  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Open research desk'}).click();
+  await expect(page.getByText('Contextual measures',{exact:true})).toBeVisible();
+});
