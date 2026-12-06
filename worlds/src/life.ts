@@ -1,4 +1,4 @@
-/** LW01–LW04: finite illustrative relationship-life model; not a calibrated human model. */
+/** LW01–LW07: finite illustrative relationship-life model; not a calibrated human model. */
 export const ids = ['mira','sol','ren','ika','jo'] as const;
 export type Id = typeof ids[number];
 export const axes = ['health','skills','resources','communication','status'] as const;
@@ -7,10 +7,13 @@ export const motives = ['affection','family','spirituality','security','growth',
 export type Motive = typeof motives[number];
 export type Vector<K extends string> = Record<K,number>;
 export type Profile = {quality:Vector<Axis>; preference:Vector<Axis>; motive:Vector<Motive>; values:'A'|'B'; sameValues:boolean};
-export type Person = Profile & {id:Id; time:number; energy:number; money:number; seeking:boolean; known:Partial<Record<Id,{quality:Vector<Axis>; values:Profile['values']}>>};
-export type Relation = {a:Id;b:Id;phase:'pre'|'in'|'post'; meetings:number; investment:Record<Id,number>; support:Record<Id,number>; declined:Id[]; supportDeclined:Id[]};
+export type Person = Profile & {id:Id; time:number; energy:number; money:number; seeking:boolean; recovery:number; known:Partial<Record<Id,{quality:Vector<Axis>; values:Profile['values']}>>};
+export const dimensions = ['interest','trust','satisfaction','commitment','strain'] as const;
+export type Dimension = typeof dimensions[number];
+export type Directed = Vector<Dimension>;
+export type Relation = {a:Id;b:Id;phase:'pre'|'in'|'post'; meetings:number; investment:Record<Id,number>; support:Record<Id,number>; declined:Id[]; supportDeclined:Id[]; directed:Record<Id,Directed>; lastSharedDay:number};
 export type World = {turn:number;day:number; people:Person[]; relations:Relation[]; events:string[]; actorIndex:number};
-export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek';actor:Id}|{kind:'meet'|'form'|'support'|'end'|'reopen'|'reopen-support';actor:Id;target:Id}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
+export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek'|'recover';actor:Id}|{kind:'meet'|'form'|'support'|'end'|'reopen'|'reopen-support'|'reassess'|'renew';actor:Id;target:Id}|{kind:'motive';actor:Id;motive:Motive;delta:1|-1}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
 const vector = <K extends string>(keys:readonly K[], values:number[]) => Object.fromEntries(keys.map((k,i)=>[k,values[i]])) as Vector<K>;
 const clone = <T>(v:T):T => structuredClone(v);
 const cap = (x:number) => Math.min(10,Math.max(0,x));
@@ -19,8 +22,8 @@ const weights = [[1,2,1,3,1],[2,1,3,1,1],[1,3,1,2,0],[2,1,1,3,1],[1,1,3,2,3]];
 const motivations = [[8,6,4,5,8,5,4,3],[7,9,8,8,4,4,7,5],[5,3,3,4,10,8,3,4],[9,7,6,6,6,4,5,5],[4,5,2,9,5,9,9,10]];
 function record(n=0):Record<Id,number>{return Object.fromEntries(ids.map(id=>[id,n])) as Record<Id,number>}
 export function createLife():World{
-  const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,known:{}}));
-  return {turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[]}))),events:[],actorIndex:0};
+  const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,recovery:0,known:{}}));
+  return {turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[],directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
 }
 export function person(w:World,id:Id):Person{const p=w.people.find(x=>x.id===id);if(!p)throw Error('Unknown agent');return p}
 export function relation(w:World,a:Id,b:Id):Relation{const r=w.relations.find(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));if(!r)throw Error('Choose a different agent');return r}
@@ -31,6 +34,18 @@ export function localEvaluation(p:Person,target:Id):{score:number|null;eligible:
   if(!sum)return {score:null,eligible:false};
   const score=axes.reduce((s,a)=>s+p.preference[a]*known.quality[a],0)/sum;
   return {score,eligible:(!p.sameValues||p.values===known.values)&&score>=5};
+}
+/** Stipulated, heterogeneous encounter effect; not an empirical measure of attraction. */
+export function encounterGain(actor:Id,target:Id):number{
+  return 1+(ids.indexOf(actor)*2+ids.indexOf(target))%3;
+}
+export function relationshipDrive(p:Person):number{
+  return Math.max(p.motive.affection,p.motive.family,p.motive.spirituality);
+}
+/** A local illustrative policy, not a predictor. Exit never requires partner permission. */
+export function wantsExit(p:Person,r:Relation):boolean{
+  const d=r.directed[p.id];
+  return r.phase==='in'&&d.satisfaction<=2&&d.strain>=5&&d.strain+p.motive.autonomy>d.satisfaction+d.commitment;
 }
 function validProfile(p:Profile){
   const valid=(x:unknown)=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=10;
@@ -45,6 +60,9 @@ export function lifeStep(previous:World,move:Move):World{
   const w=clone(previous);
   if(move.kind==='day'){
     w.day++; for(const p of w.people){p.time=6;p.energy=cap(p.energy+3)}
+    for(const r of w.relations)if(r.phase==='in'&&w.day-r.lastSharedDay>=2){
+      for(const id of [r.a,r.b]){const d=r.directed[id];d.satisfaction=cap(d.satisfaction-1);d.strain=cap(d.strain+1);}
+    }
     log(w,'Day '+w.day+': time replenished and energy partly recovered.');return w;
   }
   const p=person(w,move.actor);
@@ -65,6 +83,18 @@ export function lifeStep(previous:World,move:Move):World{
     pay(p,1,1);p.preference[move.axis]++;
     log(w,p.id+' voluntarily revises a personal preference weight.');return w;
   }
+  if(move.kind==='motive'){
+    if(!motives.includes(move.motive)||![1,-1].includes(move.delta))throw Error('Invalid motive revision');
+    const value=p.motive[move.motive]+move.delta;
+    if(value<0||value>10)throw Error('Motive at model boundary');
+    pay(p,1,1);p.motive[move.motive]=value;
+    log(w,p.id+' voluntarily revises a personal goal priority.');return w;
+  }
+  if(move.kind==='recover'){
+    if(!p.recovery)throw Error('No recovery load to address');
+    pay(p,1,0);p.recovery=Math.max(0,p.recovery-1);p.energy=cap(p.energy+2);
+    log(w,p.id+' takes time for recovery.');return w;
+  }
   if(move.kind==='work'){pay(p,2,2);p.money+=3;log(w,p.id+' works and earns 3 resource units.');return w;}
   if(move.kind==='rest'){pay(p,1,0);p.energy=cap(p.energy+3);log(w,p.id+' rests.');return w;}
   if(move.kind==='seek'){p.seeking=!p.seeking;log(w,p.id+(p.seeking?' is open to new relationships.':' chooses not to seek new relationships.'));return w;}
@@ -72,7 +102,7 @@ export function lifeStep(previous:World,move:Move):World{
   const q=person(w,move.target),r=relation(w,p.id,q.id);
   if(move.kind==='end'){
     if(r.phase!=='in')throw Error('No active relationship to end');
-    r.phase='post';log(w,p.id+' ends the relationship with '+q.id+'. The history remains.');return w;
+    r.phase='post';p.recovery=cap(p.recovery+3);q.recovery=cap(q.recovery+3);log(w,p.id+' ends the relationship with '+q.id+'. The history remains.');return w;
   }
   if(r.phase==='post')throw Error('This ended relationship is closed in this model. Explore another connection.');
   if(move.kind==='reopen'){
@@ -89,6 +119,8 @@ export function lifeStep(previous:World,move:Move):World{
     pay(q,1,1);r.meetings++;
     p.known[q.id]={quality:clone(q.quality),values:q.values};
     q.known[p.id]={quality:clone(p.quality),values:p.values};
+    for(const [a,b] of [[p,q],[q,p]]){const d=r.directed[a.id];d.interest=cap(d.interest+encounterGain(a.id,b.id));d.trust=cap(d.trust+1);}
+    if(r.phase==='in')r.lastSharedDay=w.day;
     log(w,p.id+' and '+q.id+' both meet and voluntarily exchange a modeled profile observation.');return w;
   }
   if(move.kind==='form'){
@@ -96,10 +128,19 @@ export function lifeStep(previous:World,move:Move):World{
     if(!p.known[q.id]||!q.known[p.id])throw Error('Meet before making a formation offer');
     if(!localEvaluation(p,q.id).eligible)throw Error('Initiating agent’s declared preference rule does not accept this match');
     pay(p,1,1);
-    if(!q.seeking||!localEvaluation(q,p.id).eligible||!affordable(q,1,1)){
+    if(!q.seeking||!localEvaluation(q,p.id).eligible||r.directed[q.id].interest<1||relationshipDrive(q)<q.motive.autonomy||!affordable(q,1,1)){
       r.declined.push(q.id);log(w,q.id+' declines the formation offer. Only '+q.id+' may reopen it.');return w;
     }
-    pay(q,1,1);r.phase='in';log(w,'Mutual formation: '+pairName(r)+'.');return w;
+    pay(q,1,1);r.phase='in';r.lastSharedDay=w.day;
+    for(const id of [p.id,q.id]){r.directed[id].satisfaction=5;r.directed[id].commitment=4;}
+    log(w,'Mutual formation: '+pairName(r)+'.');return w;
+  }
+  if(move.kind==='reassess'||move.kind==='renew'){
+    if(r.phase!=='in')throw Error('No active relationship to reconsider');
+    const d=r.directed[p.id];const value=d.commitment+(move.kind==='renew'?1:-1);
+    if(value<0||value>10)throw Error('Commitment at model boundary');
+    pay(p,1,1);d.commitment=value;
+    log(w,p.id+' voluntarily revises their own commitment.');return w;
   }
   if(move.kind==='reopen-support'){
     if(r.phase!=='in'||!r.supportDeclined.includes(p.id))throw Error('Only the declining person may reopen shared support offers');
@@ -112,7 +153,10 @@ export function lifeStep(previous:World,move:Move):World{
     if(!affordable(q,1,1)||q.motive.autonomy>q.motive.affection+2){
       r.supportDeclined.push(q.id);log(w,q.id+' declines the proposed shared activity. No shared maintenance occurs.');return w;
     }
-    pay(q,1,1);r.investment[p.id]+=1;r.investment[q.id]+=1;r.support[q.id]=cap(r.support[q.id]+1);
+    pay(q,1,1);r.investment[p.id]+=1;r.investment[q.id]+=1;r.support[q.id]=cap(r.support[q.id]+1);r.lastSharedDay=w.day;
+    const from=r.directed[p.id],to=r.directed[q.id];
+    from.satisfaction=cap(from.satisfaction+1);to.satisfaction=cap(to.satisfaction+2);
+    to.trust=cap(to.trust+1);from.strain=cap(from.strain-1);to.strain=cap(to.strain-2);
     log(w,p.id+' offers support; '+q.id+' accepts. Both spend capacity.');return w;
   }
   throw Error('Unsupported move');
@@ -120,13 +164,15 @@ export function lifeStep(previous:World,move:Move):World{
 export function autonomous(w:World):World{
   if(w.turn>=300)throw Error('Event limit reached');
   const p=w.people[w.actorIndex%w.people.length];const next=clone(w);next.actorIndex=(w.actorIndex+1)%w.people.length;
-  if(p.time===0||p.energy===0)return lifeStep(next,{kind:'day'});
   const paired=w.relations.find(r=>r.phase==='in'&&(r.a===p.id||r.b===p.id));
   const other=paired&&(paired.a===p.id?paired.b:paired.a);
-  if(other&&paired&&!paired.supportDeclined.length&&p.motive.affection>=p.motive.growth&&affordable(p,1,2,1))return lifeStep(next,{kind:'support',actor:p.id,target:other});
+  if(other&&paired&&wantsExit(p,paired))return lifeStep(next,{kind:'end',actor:p.id,target:other});
+  if(p.time===0||p.energy===0)return lifeStep(next,{kind:'day'});
+  if(p.recovery>0&&p.motive.growth>=p.motive.affection)return lifeStep(next,{kind:'recover',actor:p.id});
+  if(other&&paired&&!paired.supportDeclined.length&&(p.motive.affection>=p.motive.growth||paired.directed[p.id].satisfaction<=3)&&affordable(p,1,2,1))return lifeStep(next,{kind:'support',actor:p.id,target:other});
   const candidates=w.people.filter(q=>q.id!==p.id&&!active(w,q.id)&&relation(w,p.id,q.id).phase==='pre'&&!relation(w,p.id,q.id).declined.length);
-  const known=candidates.filter(q=>localEvaluation(p,q.id).eligible).sort((a,b)=>(localEvaluation(p,b.id).score??0)-(localEvaluation(p,a.id).score??0));
-  if(p.seeking&&!active(w,p.id)&&known.length&&affordable(p,1,1)&&Math.max(p.motive.affection,p.motive.family,p.motive.spirituality)>p.motive.autonomy)return lifeStep(next,{kind:'form',actor:p.id,target:known[0].id});
+  const known=candidates.filter(q=>localEvaluation(p,q.id).eligible).sort((a,b)=>relation(w,p.id,b.id).directed[p.id].interest-relation(w,p.id,a.id).directed[p.id].interest||(localEvaluation(p,b.id).score??0)-(localEvaluation(p,a.id).score??0));
+  if(p.seeking&&!active(w,p.id)&&known.length&&affordable(p,1,1)&&relationshipDrive(p)>p.motive.autonomy)return lifeStep(next,{kind:'form',actor:p.id,target:known[0].id});
   const unobserved=candidates.find(q=>!p.known[q.id]&&q.seeking);
   if(p.seeking&&!active(w,p.id)&&unobserved&&affordable(p,1,1))return lifeStep(next,{kind:'meet',actor:p.id,target:unobserved.id});
   if(Math.max(p.motive.security,p.motive.material)>=p.motive.growth&&affordable(p,2,2))return lifeStep(next,{kind:'work',actor:p.id});

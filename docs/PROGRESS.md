@@ -110,3 +110,5 @@ The flagship app adds paired AH04 play, guided scenarios, an autonomous multi-ag
 ## Living World continuation
 
 LW01–LW04 adds a costed five-agent model, local profile evaluation, pre/in/post pair states, autonomous scheduling and a researcher editor. See [research note](../research/LIVING-WORLD.md). Exact-head CI required. No new formal proof or empirical claims.
+
+LW05–LW07: added directed experience, independent commitment actions, synthetic neglect/exit and recovery dynamics, voluntary goal revision and perspective-specific displays. See [model assumptions](../research/LIVING-WORLD.md). Exact-head tests required; no new Lean correspondence claimed.

@@ -21,3 +21,15 @@ test('Living World: effort, observation, formation, maintenance and exit',async(
  await page.setViewportSize({width:375,height:812});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('Living World directed states follow the selected perspective',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Agent',exact:true}).click();
+ await page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true}).click();
+ await expect(page.getByRole('heading',{name:/own directed experience/})).toBeVisible();
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Directed experience comparison'})).toBeVisible();
+ await page.getByRole('button',{name:'Observer',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Directed experience comparison'})).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:/own directed experience/})).toHaveCount(0);
+});

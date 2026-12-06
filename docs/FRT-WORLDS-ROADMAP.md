@@ -18,3 +18,5 @@ Priorities for a subsequent cycle are a dedicated decentralized-policy game, pai
 ## Living World continuation
 
 LW01–LW04 adds a separate playable deterministic relationship-life scenario. See [research and model assumptions](../research/LIVING-WORLD.md). Scientific Journey remains intact; empirical validation and formal correspondence remain open.
+
+Living World LW05–LW07 extends the finite scenario with directional interest and trust, distinct satisfaction/commitment/strain, autonomous unilateral dissolution and costed recovery/goal revision. Next: retained counterfactual branches, explicit conflict/repair, strategic policy comparisons and formal correspondence.

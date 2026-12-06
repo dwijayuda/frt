@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createLife,lifeStep,person,relation,localEvaluation,autonomous,active,axes} from '../src/life.ts';
+import {createLife,lifeStep,person,relation,localEvaluation,autonomous,active,axes,wantsExit,encounterGain} from '../src/life.ts';
 const move=(w,kind,actor='mira',target='sol')=>lifeStep(w,{kind,actor,target});
 test('effort is costly and a real change does not update another agent’s observations',()=>{
  const w=createLife(),a=move(w,'meet'),b=lifeStep(a,{kind:'develop',actor:'mira',axis:'health'});
@@ -55,4 +55,43 @@ test('greater qualities cannot overcome a stipulated hard value constraint',()=>
  const d=move(c,'form');
  assert.equal(relation(d,'mira','sol').phase,'pre');
  assert.deepEqual(relation(d,'mira','sol').declined,['sol']);
+});
+
+test('directional interest is distinct from attribute matching',()=>{
+ const a=move(createLife(),'meet'),r=relation(a,'mira','sol');
+ assert.equal(r.directed.mira.interest,encounterGain('mira','sol'));
+ assert.equal(r.directed.sol.interest,encounterGain('sol','mira'));
+ assert.notEqual(r.directed.mira.interest,r.directed.sol.interest);
+ const p=person(a,'mira');
+ const b=lifeStep(a,{kind:'edit',actor:'mira',profile:{...p,quality:{health:10,skills:10,resources:10,communication:10,status:10}}});
+ assert.deepEqual(relation(b,'mira','sol').directed,r.directed);
+});
+test('maintenance updates directed states; commitment and debt cannot prevent exit',()=>{
+ const a=move(move(createLife(),'meet'),'form'),b=move(a,'support');
+ assert.equal(relation(b,'mira','sol').directed.sol.satisfaction,7);
+ assert.equal(relation(b,'mira','sol').directed.mira.satisfaction,6);
+ const c=move(b,'renew');assert.equal(relation(c,'mira','sol').directed.mira.commitment,5);
+ assert.equal(relation(c,'mira','sol').directed.sol.commitment,4);
+ const d=move(c,'end');assert.equal(relation(d,'mira','sol').phase,'post');
+ assert.equal(relation(d,'mira','sol').investment.mira,1);
+ assert.equal(person(d,'mira').recovery,3);
+ const e=lifeStep(lifeStep(d,{kind:'day'}),{kind:'recover',actor:'mira'});
+ assert.equal(person(e,'mira').recovery,2);
+ assert.equal(relation(e,'mira','sol').phase,'post');
+});
+test('neglect produces synthetic strain and autonomous unilateral dissolution',()=>{
+ let w=move(move(createLife(),'meet'),'form');
+ for(let i=0;i<7;i++)w=lifeStep(w,{kind:'day'});
+ assert.equal(wantsExit(person(w,'mira'),relation(w,'mira','sol')),true);
+ w=autonomous(w);
+ assert.equal(relation(w,'mira','sol').phase,'post');
+ assert.throws(()=>move(w,'support'),/closed/);
+});
+test('personal goal revision costs resources and never alters another agent or relationship',()=>{
+ const a=createLife(),b=lifeStep(a,{kind:'motive',actor:'mira',motive:'family',delta:1});
+ assert.equal(person(b,'mira').motive.family,7);
+ assert.equal(person(b,'mira').time,5);
+ assert.deepEqual(person(b,'sol'),person(a,'sol'));
+ assert.deepEqual(b.relations,a.relations);
+ assert.throws(()=>lifeStep(b,{kind:'motive',actor:'mira',motive:'family',delta:2}),/Invalid/);
 });
