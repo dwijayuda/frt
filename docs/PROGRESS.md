@@ -138,3 +138,5 @@ Social World: contextual introduction, independent NPC contact, separate ordinar
 See [ontology seed](../research/PHENOMENA-ONTOLOGY.md) and [market identification](../research/RELATIONSHIP-MARKETS.md). Three isolated Python tests passed; candidate Lean results await exact-head CI. Autonomous town PR #3 remains separate. No empirical or full release claim.
 
 Ontology intake expanded to 332 unique entries across twelve domains and 29 benchmark identifiers. Only sixteen entries have initial mappings; others are explicitly unaudited. RM01 is the new tested restricted executable benchmark. Initial Lean CI detected decidability elaboration errors; commit a360604 unfolds the relevant predicates, with verification pending.
+
+RM01 and expanded registry passed all CI jobs at 171be0c (47673835373). RM02–RM03 add candidate Lean sharp bounds and feasible-edge equivalence, four locally passing Python tests, and new benchmark mappings. Exact-head verification pending.

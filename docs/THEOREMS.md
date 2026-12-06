@@ -130,3 +130,7 @@ LW01 resource accounting: `spend_conserves`, `spend_impossible`. LW02 observatio
 ## Market identification candidate
 
 RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cross-multiplied share comparison, valid equal-observation witnesses with opposite conditional contrasts, and no sign decoder. Await exact-head CI. The Python sharp endpoint calculation is supported by a separate analytic argument and tests, not a Lean correspondence proof.
+
+## Reciprocal selection candidates
+
+RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. New results await CI. Python matching distributions are not Lean correspondence proofs.

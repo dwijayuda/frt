@@ -1,6 +1,6 @@
 {
   "version": "0.4-intake",
-  "scope": "Full requested term intake across twelve domains, with 16 initial candidate mappings. Intake is not evidence, formal coverage or scientific validation. Null means unaudited. Cross-domain terms share IDs; aliases are recorded. Additional discovered phenomena may be appended after review.",
+  "scope": "Full requested term intake across twelve domains, with initial candidate mappings and restricted RM01–RM03 results. Intake is not evidence, formal coverage or scientific validation. Null means unaudited. Cross-domain terms share IDs; aliases are recorded. Additional discovered phenomena may be appended after review.",
   "domains": {
     "A": "Attraction",
     "B": "Markets",
@@ -80,15 +80,15 @@
       "nextResearch": "Separate exposure, pursuit, acceptance and formation; RM01 benchmark.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
-        "mathematicallyVerified": null,
+        "explicitlyFormalized": true,
+        "mathematicallyVerified": true,
         "computationallyImplemented": true,
         "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "restricted exposure benchmark",
+      "status": "restricted RM01 verified; not full hypergamy model",
       "domains": [
         "B"
       ],
@@ -100,23 +100,23 @@
       "definition": "Nonrandom pairing by measured attributes",
       "domain": "B",
       "classification": "research construct",
-      "repositoryLead": "research/RELATIONSHIP-MARKETS.md",
-      "nextResearch": "Compare opportunity-only and preference-driven matching.",
+      "repositoryLead": "research/RECIPROCAL-SELECTION.md",
+      "nextResearch": "Extend to incomplete matching, abstention and measurement error.",
       "coverage": {
         "conceptuallyRepresentable": true,
-        "explicitlyFormalized": null,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
-        "executablyTested": null,
+        "computationallyImplemented": true,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
         "empiricallyValidated": false
       },
-      "status": "audit pending",
+      "status": "restricted RM02–RM03 candidate, CI pending",
       "domains": [
         "B"
       ],
-      "coverageScope": "Candidate mapping only"
+      "coverageScope": "Uniform feasible perfect-matching benchmark, not a general sorting theory"
     },
     {
       "id": "B03",
@@ -1637,26 +1637,26 @@
     {
       "id": "B29",
       "name": "Reciprocal selection",
-      "definition": null,
+      "definition": "Formation feasibility depends on both participants' independently specified current willingness and opportunity constraints.",
       "domain": "B",
       "domains": [
         "B"
       ],
-      "classification": null,
-      "repositoryLead": null,
-      "nextResearch": null,
+      "classification": "research construct",
+      "repositoryLead": "research/RECIPROCAL-SELECTION.md",
+      "nextResearch": "Extend to incomplete matching, abstention and measurement error.",
       "coverage": {
-        "conceptuallyRepresentable": null,
-        "explicitlyFormalized": null,
+        "conceptuallyRepresentable": true,
+        "explicitlyFormalized": true,
         "mathematicallyVerified": null,
-        "computationallyImplemented": null,
-        "executablyTested": null,
+        "computationallyImplemented": true,
+        "executablyTested": true,
         "interactivelyDemonstrated": null,
         "empiricallyOperationalized": null,
-        "empiricallyValidated": null
+        "empiricallyValidated": false
       },
-      "coverageScope": "Not audited",
-      "status": "intake only"
+      "coverageScope": "Sharp willingness bounds when joint willingness is observed",
+      "status": "restricted RM02–RM03 candidate, CI pending"
     },
     {
       "id": "B30",

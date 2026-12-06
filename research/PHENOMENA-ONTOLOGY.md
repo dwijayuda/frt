@@ -5,3 +5,5 @@ The [machine-readable registry](PHENOMENA-REGISTRY.json) contains 332 distinct e
 For each entry add operational definitions, observed patterns, competing mechanisms, measurement instruments, evidence and limitations, formal/test links, scenario and research priority. Audit main and the autonomous town PR #3 separately; do not claim coverage based on generic representability alone. A null field is not proof of absence. No universal human-worth rank or deterministic gender rule.
 
 The [market identification note](RELATIONSHIP-MARKETS.md) supplies the first restricted benchmark. The [benchmark intake](../docs/RELATIONSHIP-BENCHMARKS.md) links scenario IDs to the research backlog. Full literature mapping, formalization, UI integration, empirical calibration and learner validation remain open.
+
+Continuation: RM02–RM03 add restricted candidate mappings for reciprocal selection and assortative mating; RM01 verification recorded. The remaining intake is unaudited.

@@ -1,6 +1,6 @@
 # V0.4 first research increment: exposure and formation
 
-Status: candidate Lean results awaiting exact-head CI; exact rational Python reference and three local tests passed. This is a finite model, not a human predictor or a novelty claim.
+Status: Lean RM01 results verified at 171be0c by CI 47673835373; exact rational Python reference and three local tests passed. This is a finite model, not a human predictor or a novelty claim.
 
 ## Baseline and literature
 
@@ -23,7 +23,7 @@ Consider N focal opportunities, each with exactly one exposed prospective counte
 
 Observe N, U upward formations and D downward formations; upward exposure count x is hidden. Both categories are required positive. Given external bounds L <= x <= H, feasible integers are exactly max(1,L,U) through min(N-1,H,N-D). If empty, observations contradict assumptions. Every feasible x has a constructive allocation of U successes among x opportunities and D among N-x.
 
-Define C(x)=U/x-D/(N-x). It is nonincreasing in x: the first fraction decreases and the subtracted fraction increases. Thus the exact minimum and maximum occur at the feasible endpoints. These are sharp extrema, not a claim that every interior real number is attained. The sign is positive exactly when U*N > (U+D)*x, by positive-denominator cross multiplication. In particular, the formed upward share must be compared against the exposure share. The Lean candidate proves the cross-multiplied comparison and nonexistence of a sign decoder for a concrete valid witness; the endpoint argument is analytic, not Lean-verified.
+Define C(x)=U/x-D/(N-x). It is nonincreasing in x: the first fraction decreases and the subtracted fraction increases. Thus the exact minimum and maximum occur at the feasible endpoints. These are sharp extrema, not a claim that every interior real number is attained. The sign is positive exactly when U*N > (U+D)*x, by positive-denominator cross multiplication. In particular, the formed upward share must be compared against the exposure share. The Lean module proves the cross-multiplied comparison and nonexistence of a sign decoder for a concrete valid witness; the endpoint argument is analytic, not Lean-verified.
 
 With N=100, U=12, D=8, the observed formation count and 60% upward share are identical for x=30,60,80; contrasts are +2/7, 0, -1/4. Without additional exposure bounds, extrema are -20/23 and 10/11. Knowing 40<=x<=60 narrows to [0,1/6]; 70<=x<=90 narrows to [-2/3,-2/21]. Even observed conditional formation differences cannot identify individual preferences because pursuit, reciprocal willingness and selection are still mixed.
 
@@ -34,3 +34,5 @@ Run python -m simulations.market_identification and python -m unittest discover 
 Record eligibility, visibility/exposure, directed attempts, independently accepted offers and realized formations with common denominators, specified time windows and rank dimensions. Include same-rank and unmatched categories, repeat exposure, heterogeneity and changing rank. A design that varies exposure independently of preferences can distinguish some mechanisms; it must not override refusal. Analyze selection and missingness, use uncertainty intervals for sampled counts, and compare simple opportunity-only and preference-driven alternatives. No participant records collected.
 
 Next: extend to reciprocal directed decisions, true population matching with capacity constraints, stratified exposure and missingness; connect to autonomous town event logs after PR #3 integration. Do not conflate aggregate contrast with causal preference or generalize this binary result to all markets.
+
+Continuation: [RM02–RM03](RECIPROCAL-SELECTION.md).

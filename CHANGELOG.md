@@ -92,3 +92,5 @@
 ## V0.4 candidate increment
 
 - Add a seed phenomena registry and restricted exposure/formation identification benchmark, with exact rational bounds, tests and candidate Lean proofs.
+
+- RM02–RM03: reciprocal willingness bounds, exact opportunity/preference sorting witnesses, and candidate Lean results.

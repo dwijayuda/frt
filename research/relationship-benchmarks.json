@@ -274,6 +274,49 @@
         "-1/4"
       ],
       "empiricalValidation": false
+    },
+    {
+      "id": "RB30",
+      "name": "Same joint willingness counts conceal opposite recipient willingness contrasts",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "up": [
+          50,
+          30,
+          12
+        ],
+        "down": [
+          50,
+          20,
+          8
+        ]
+      },
+      "expectedContrast": [
+        "-13/25",
+        "12/25"
+      ],
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB31",
+      "name": "Opportunity and willingness restrictions produce identical perfect-matching distributions",
+      "status": "restricted executable benchmark",
+      "reference": "research/RECIPROCAL-SELECTION.md",
+      "initialConditions": {
+        "types": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "expectedSameTypeShare": [
+        "1/2",
+        "1",
+        "1"
+      ],
+      "empiricalValidation": false
     }
   ]
 }
