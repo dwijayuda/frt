@@ -115,3 +115,9 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 | CI05 | [`signals_of_perm`, `posterior_add_copy`, `conflicting_copies_are_flagged`, `same_bits_different_update`](../FRT/Research/CommunicationProvenance.lean) | Correlated copies reconciled by external lineage. Deduplication, order invariance, conflict status and exact 3:1 vs 9:1 mass under different source assumptions. |
 | CI06 | [`run_only_permitted`, `run_conserves_credits`, `run_uses_at_most`, `exit_blocks_any_later_offer`, `revocation_blocks_same_scope`, `order_can_change_throughput`](../FRT/Research/VoluntaryScheduling.lean) | Finite indivisible tasks, exact multi-agent credits and scoped authorization at execution; queue order can change throughput. |
 | CI07 | [`supported_iff_nonempty_unanimous`, `opposed_candidates_force_ambiguity`](../FRT/Research/CompatibleClaims.lean) | Support requires a nonempty compatible set with unanimous truth. Opposite surviving candidates force ambiguity. |
+
+## Unified identifiability
+
+| AH01 | [forced_eq_of_closed](../FRT/Stochastic/AllHorizon.lean) | Paired backward-function closure and equal output imply equal forced weights for all words under shared positive scales. Verification requires exact branch CI. |
+| AH02 | [rational reference](../simulations/all_horizon.py) | Exact span search and certificate verification; mathematical correctness argument and executable tests, not Lean formalized. |
+| AH03 | [adaptive TV reference](../simulations/all_horizon.py) | Finite public-policy search and binary testing interpretation; analytic and executable, not Lean formalized. |

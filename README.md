@@ -72,3 +72,7 @@ The [communication research matrix](research/COMMUNICATION.md) evaluates practit
 ## Integrated research release
 
 The [product vision](docs/product-vision.md) defines the release gates. The [acceptance record](docs/RELEASE-ACCEPTANCE.md) connects them to the verified theory, [integrated manuscript and archives](paper/README.md), [ten-experiment Playground](playground/README.md), and [local reasoning interface](docs/REASONING-INTERFACE.md). An [empirical protocol](docs/COMMUNICATION-VALIDATION.md) records what has been rehearsed synthetically and which evaluations require independently collected evidence.
+
+## Unified identifiability continuation
+
+[AH01–AH03](research/ALL-HORIZON.md) add a closure proof obligation for controlled traces, exact rational all-horizon equivalence certificates and witnesses, and finite-horizon optimal public-policy distinguishability in a tested reference implementation. The Python algorithms are not Lean verified. The research note explains the existing semantics, limitations and remaining correspondence obligations.

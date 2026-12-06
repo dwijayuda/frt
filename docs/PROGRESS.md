@@ -92,3 +92,7 @@ A [nine-experiment laboratory](../playground/README.md#communication), Lean proo
 ## Integrated communication release
 
 Implemented CI04–CI07, archived exact synthetic comparisons with baselines, added a tenth lab experiment, and integrated the local reasoning interface and validation design. See the [acceptance record](RELEASE-ACCEPTANCE.md) for the scope of the integrated research candidate and boundaries of the empirical and application gates.
+
+## Unified identifiability continuation
+
+On the separate research branch, AH01–AH03 implement a Lean closure obligation and exact rational Python reference algorithms with independent exhaustive tests. See [research note](../research/ALL-HORIZON.md). Exact branch verification is required; no empirical validation is claimed.

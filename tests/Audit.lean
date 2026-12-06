@@ -132,3 +132,5 @@ run_cmd do
 #print axioms FRT.Continuation.Scheduling.exit_blocks_any_later_offer
 #print axioms FRT.Continuation.supported_iff_nonempty_unanimous
 #print axioms FRT.Continuation.opposed_candidates_force_ambiguity
+
+#print axioms FRT.forced_eq_of_closed

@@ -69,3 +69,9 @@
 - Added checked visible conversation graphs, source-aware exact updates, scoped voluntary allocation and ambiguity verdicts.
 - Added a structured local reasoning interface, exact synthetic calibration/annotation/scheduling archive and the tenth Playground workbench.
 - Aligned the exact release evidence and independently required evaluations with the upstream product vision.
+
+## Unified identifiability research
+
+- Added AH01 closure certificate lemma and audited import.
+- Added exact rational all-horizon reference checker and finite-horizon optimal public-policy TV diagnostic, with independent exhaustive tests.
+- Recorded semantics mapping, prior work, and next verification and empirical gates.
