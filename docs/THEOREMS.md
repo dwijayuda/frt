@@ -126,3 +126,7 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 ## Living World conditional lemmas
 
 LW01 resource accounting: `spend_conserves`, `spend_impossible`. LW02 observation-only invariance: `stale_observation_invariant`. LW03 minimal pair phase transitions: `refusal_blocks_formation`, `closed_pair_stays_closed`, `end_is_unilateral`. See [Lean module](../FRT/Research/LivingWorld.lean) and [research assumptions](../research/LIVING-WORLD.md). Machine-check status depends on exact-head CI. Full executable correspondence is open; LW04 autonomous policy is illustrative.
+
+## AW01–AW03: observation under a fixed contact trace
+
+AW01 preserves observations of an unseen target during a slot. AW02 gives equal deterministic decisions when two worlds agree on the recorded contact and the actor’s prior memory. AW03 extends unchanged impressions of an unobserved target to finite contact traces. The propositions condition on the contact sequence. They do not rule out information carried by differences in who is encountered. [Lean source](../FRT/Research/AutonomousTown.lean)

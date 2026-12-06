@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Open FRT Worlds in an autonomous town with 32 fictional adults, selectable residents and observer-safe public events.
+- Add seeded replay, forked development and opportunity interventions, paired policy experiments and contextual measures.
+- Preserve guided and research environments, rename the Online App, and document simulation assumptions, evidence and verification.
+
+
 ## Unreleased · unified relational dynamics
 
 - Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.

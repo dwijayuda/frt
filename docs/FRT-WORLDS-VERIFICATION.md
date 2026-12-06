@@ -23,3 +23,9 @@ The redesign failure at run [47617540388](https://github.com/dwijayuda/frt/actio
 Browser coverage uses actual production builds, checks the static laboratory, and exercises the first playable witness, undo/branching, a multi-agent withdrawal, comparative calibration, import, research sweeps and Theory search. It checks 320, 375, 768, 1024 and 1440 pixel widths. No human usability test, manual assistive-technology audit or deployment is part of passing CI.
 
 Living World tests cover resource accounting, local memories, hard constraints, directed states, voluntary scoped transitions, recovery, alternative histories, local policy scoring, cumulative spending, controlled experiments, rotating opportunities, strict record validation and replay, browser import/export and responsive observer/agent/researcher navigation. The formal library verifies six narrow resource/lifecycle lemmas; the browser engine is independently tested. See [acceptance](FRT-WORLDS-ACCEPTANCE.md) for the exact release gate and nonclaims.
+
+## Autonomous town
+
+Local checks passed for the TypeScript production build, 53 unit tests, 23 Chromium browser tests, the 112-job Lean build and the axiom audit. The three new Lean results use only the usual Lean axioms. The default town tests run seed 73 for 160 slots and exercise resource accounting, encounter eligibility, matching, scoped refusal, local impressions, recovery, fork isolation and validated replay. Browser tests exercise the live clock, selection, pause, following, research disclosure, replay, the experiment worker, reduced motion, axe and widths from 320 to 1440 px. Desktop and mobile captures were inspected. [Player and operator guide](FRT-TOWN.md)
+
+Local Firefox installation was blocked by the cloud network policy at the Playwright browser CDN. The existing GitHub verification workflow retains separate Chromium and Firefox runs. No manual assistive-technology checks or learner study were performed.

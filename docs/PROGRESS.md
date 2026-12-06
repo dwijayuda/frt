@@ -132,3 +132,7 @@ LW01–LW13 and the seven original model types are documented in the [acceptance
 Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.
 
 Social World: contextual introduction, independent NPC contact, separate ordinary-contact state, selectable counterpart, original illustrated paper-theatre scene. See [design and assumptions](FRT-WORLDS-SOCIAL.md). Exact-head CI required; no empirical calibration or learner study.
+
+## Autonomous town
+
+Introduced Fieldwork as the default FRT Worlds experience with 32 autonomous residents, contextual activities, observation-limited policies and voluntary relationship transitions. Preserved existing tutorial routes and record types. Added town replays, paired experiments, contextual metrics, browser and engine regression checks and AW01–AW03. See the [player and operator guide](FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md) for reproduction commands, trial outcomes and limitations.

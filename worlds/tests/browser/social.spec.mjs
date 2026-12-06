@@ -1,15 +1,15 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-test('default starts in a social group, changes contexts and carries Ren into the story',async({page})=>{
+test('tutorial starts in a social group, changes contexts and carries Ren into the story',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('./');await expect(page.getByRole('heading',{name:'Nobody starts with a partner.'})).toBeVisible();
+ await page.goto('./#social');await expect(page.getByRole('heading',{name:'Nobody starts with a partner.'})).toBeVisible();
  await page.getByRole('button',{name:'University',exact:true}).click();
  await expect(page.getByRole('button',{name:/Say hello to Sol/})).toHaveCount(0);
  await page.getByRole('button',{name:/Say hello to Ren/}).click();
  await expect(page.getByRole('status',{name:'Latest events'})).toContainText('Ren');
  await page.getByRole('button',{name:'Workplace',exact:true}).click();
  await page.getByRole('button',{name:/Say hello to Jo/}).click();
- await page.getByRole('button',{name:'Dating app',exact:true}).click();
+ await page.getByRole('button',{name:'Online App',exact:true}).click();
  await expect(page.getByRole('button',{name:/Request introduction to Jo/})).toHaveCount(0);
  await page.getByRole('button',{name:/Request introduction to Ika/}).click();
  await expect(page.getByRole('button',{name:/Get to know Jo/})).toHaveCount(0);

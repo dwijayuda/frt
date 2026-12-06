@@ -1,0 +1,60 @@
+import {expect,test} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('town starts independently, can pause and follow a resident, and preserves tutorial access', async ({page}) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading',{name:'Fieldwork'})).toBeVisible();
+  await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  const clock = page.locator('[data-town-clock]');
+  const time = await clock.textContent();
+  await expect(clock).not.toHaveText(time);
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  const paused = await clock.textContent();
+  await page.waitForTimeout(1600);
+  await expect(clock).toHaveText(paused);
+  await page.getByRole('combobox',{name:'Find a resident'}).selectOption('0');
+  await expect(page.getByRole('heading',{name:/^Ada,/})).toBeVisible();
+  await page.getByRole('button',{name:'Follow resident'}).press('Enter');
+  await expect(page.getByRole('button',{name:'Stop following'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByText('Synthetic private state',{exact:true})).toHaveCount(0);
+  await page.getByRole('link',{name:'Guided tutorial'}).click();
+  await expect(page.getByRole('heading',{name:'Nobody starts with a partner.'})).toBeVisible();
+});
+
+test('researcher mode records a replay, forks without changing the reference and compares seeds', async ({page}) => {
+  await page.goto('./#town');
+  await page.getByRole('combobox',{name:'Find a resident'}).selectOption('0');
+  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('checkbox',{name:'Show synthetic private state'}).check();
+  await expect(page.getByText('Synthetic private state',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Fork current town'}).click();
+  await page.getByRole('button',{name:'Raise actual trait by one unit'}).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export replay'}).click();
+  const path = await (await download).path();
+  await page.getByRole('button',{name:'Switch branch'}).click();
+  await expect(page.getByRole('status').filter({hasText:'Switched branches.'})).toBeVisible();
+  await page.getByLabel('Import town replay').setInputFiles(path);
+  await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
+  await page.getByLabel('Rival policy').selectOption('upward');
+  await page.getByRole('button',{name:'Run eight paired seeds'}).click();
+  await expect(page.locator('[data-town-results] tbody tr')).toHaveCount(8);
+  await expect(page.getByRole('link',{name:'Download experiment inputs and results'})).toBeVisible();
+});
+
+test('the map fits mobile and desktop widths with keyboard and reduced motion support', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  const ada = page.getByRole('button',{name:'Ada',exact:true});
+  await ada.focus();
+  await ada.press('Enter');
+  await expect(ada).toBeFocused();
+  await expect(ada).toHaveCSS('transition-duration','0s');
+  const check = await new AxeBuilder({page}).analyze();
+  expect(check.violations).toEqual([]);
+});
