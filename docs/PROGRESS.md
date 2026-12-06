@@ -118,3 +118,5 @@ LW09 adds an inspectable local one-step effort policy with a priority baseline, 
 LW10 adds voluntary goal discussion, conflict and scoped repair with distinct refusal states and unchanged personal motives. Exact-head CI required.
 
 LW11 adds cumulative cost accounting and a deterministic fixed-event policy experiment with equal initial state and unchanged active history. Verification is conditional on exact-head CI.
+
+LW12 implements a public rotating meeting network alongside the open baseline, with explicit opportunity guards and a recorded environment intervention. Exact-head CI required.

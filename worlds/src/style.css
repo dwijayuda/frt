@@ -269,3 +269,5 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 .life-branches{margin:1.1rem 0}.life-branch-controls{display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin:1rem 0}.life-branch-controls label{display:grid;gap:.3rem;min-width:0;max-width:100%}.life-branches .table-scroll{overflow-x:auto;max-width:100%}.life-branches table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}.life-branches th,.life-branches td{border-bottom:1px solid var(--line);padding:.6rem;white-space:normal}.life-branch-controls button{min-height:44px}
 
 .life-effort{margin:1.1rem 0}.life-effort .table-scroll{overflow-x:auto;max-width:100%;margin-top:.7rem}.life-effort table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}.life-effort th,.life-effort td{border-bottom:1px solid var(--line);padding:.55rem;vertical-align:top}.life-effort th:first-child{min-width:115px}.life-effort select{max-width:100%}
+
+.life-edge.opportunity{stroke:#a7b5ae;stroke-width:.6;stroke-dasharray:1 2;opacity:.8}

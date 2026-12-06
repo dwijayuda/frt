@@ -80,3 +80,14 @@ test('controlled policy comparison does not advance active history',async({page}
  await page.getByRole('button',{name:'Autonomous turn',exact:true}).click();
  await expect(page.getByRole('region',{name:'Policy experiment results'})).toHaveCount(0);
 });
+
+test('rotating environment changes available meetings and is reversible',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Researcher',exact:true}).click();
+ await page.getByLabel('Meeting environment').selectOption('rotating');
+ await expect(page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Next day',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Rewind',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true})).toBeDisabled();
+});

@@ -1,4 +1,4 @@
-/** LW01–LW10: finite illustrative relationship-life model; not a calibrated human model. */
+/** LW01–LW12: finite illustrative relationship-life model; not a calibrated human model. */
 export const ids = ['mira','sol','ren','ika','jo'] as const;
 export type Id = typeof ids[number];
 export const axes = ['health','skills','resources','communication','status'] as const;
@@ -14,8 +14,10 @@ export const dimensions = ['interest','trust','satisfaction','commitment','strai
 export type Dimension = typeof dimensions[number];
 export type Directed = Vector<Dimension>;
 export type Relation = {a:Id;b:Id;phase:'pre'|'in'|'post'; meetings:number; investment:Record<Id,number>; support:Record<Id,number>; declined:Id[]; supportDeclined:Id[]; discussionDeclined:Id[]; repairDeclined:Id[]; disagreements:number; repairs:number; directed:Record<Id,Directed>; lastSharedDay:number};
-export type World = {turn:number;day:number; people:Person[]; relations:Relation[]; events:string[]; actorIndex:number};
-export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek'|'recover';actor:Id}|{kind:'meet'|'form'|'support'|'end'|'reopen'|'reopen-support'|'reassess'|'renew'|'discuss'|'repair'|'reopen-discussion'|'reopen-repair';actor:Id;target:Id}|{kind:'motive';actor:Id;motive:Motive;delta:1|-1}|{kind:'policy';actor:Id;policy:Policy}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
+export const environments=['open','rotating'] as const;
+export type Environment=typeof environments[number];
+export type World = {environment:Environment;turn:number;day:number; people:Person[]; relations:Relation[]; events:string[]; actorIndex:number};
+export type Move = {kind:'develop'|'reflect';actor:Id;axis:Axis}|{kind:'work'|'rest'|'seek'|'recover';actor:Id}|{kind:'meet'|'form'|'support'|'end'|'reopen'|'reopen-support'|'reassess'|'renew'|'discuss'|'repair'|'reopen-discussion'|'reopen-repair';actor:Id;target:Id}|{kind:'motive';actor:Id;motive:Motive;delta:1|-1}|{kind:'policy';actor:Id;policy:Policy}|{kind:'environment';environment:Environment}|{kind:'day'}|{kind:'edit';actor:Id;profile:Profile};
 const vector = <K extends string>(keys:readonly K[], values:number[]) => Object.fromEntries(keys.map((k,i)=>[k,values[i]])) as Vector<K>;
 const clone = <T>(v:T):T => structuredClone(v);
 const cap = (x:number) => Math.min(10,Math.max(0,x));
@@ -25,10 +27,16 @@ const motivations = [[8,6,4,5,8,5,4,3],[7,9,8,8,4,4,7,5],[5,3,3,4,10,8,3,4],[9,7
 function record(n=0):Record<Id,number>{return Object.fromEntries(ids.map(id=>[id,n])) as Record<Id,number>}
 export function createLife():World{
   const people:Person[]=ids.map((id,i)=>({id,quality:vector(axes,levels[i]),preference:vector(axes,weights[i]),motive:vector(motives,motivations[i]),values:i===2||i===4?'B':'A',sameValues:i===1,time:6,energy:6,money:8,seeking:i!==4,recovery:0,policy:'priority',spent:{time:0,energy:0,money:0},known:{}}));
-  return {turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[],discussionDeclined:[],repairDeclined:[],disagreements:0,repairs:0,directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
+  return {environment:'open',turn:0,day:1,people,relations:ids.flatMap((a,i)=>ids.slice(i+1).map(b=>({a,b,phase:'pre' as const,meetings:0,investment:record(),support:record(),declined:[],supportDeclined:[],discussionDeclined:[],repairDeclined:[],disagreements:0,repairs:0,directed:Object.fromEntries(ids.map(id=>[id,vector(dimensions,[0,0,0,0,0])])) as Record<Id,Directed>,lastSharedDay:0}))),events:[],actorIndex:0};
 }
 export function person(w:World,id:Id):Person{const p=w.people.find(x=>x.id===id);if(!p)throw Error('Unknown agent');return p}
 export function relation(w:World,a:Id,b:Id):Relation{const r=w.relations.find(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));if(!r)throw Error('Choose a different agent');return r}
+/** Public opportunity graph: a deterministic round-robin schedule, with one idle agent per day. */
+export function opportunity(w:World,a:Id,b:Id):boolean{
+  if(a===b)return false;
+  if(w.environment==='open')return true;
+  return (ids.indexOf(a)+ids.indexOf(b))%ids.length===(w.day-1)%ids.length;
+}
 export const active = (w:World,id:Id) => w.relations.some(r=>r.phase==='in'&&(r.a===id||r.b===id));
 export function localEvaluation(p:Person,target:Id):{score:number|null;eligible:boolean}{
   const known=p.known[target];if(!known)return {score:null,eligible:false};
@@ -66,6 +74,10 @@ export function lifeStep(previous:World,move:Move):World{
       for(const id of [r.a,r.b]){const d=r.directed[id];d.satisfaction=cap(d.satisfaction-1);d.strain=cap(d.strain+1);}
     }
     log(w,'Day '+w.day+': time replenished and energy partly recovered.');return w;
+  }
+  if(move.kind==='environment'){
+    if(!environments.includes(move.environment))throw Error('Unknown social environment');
+    w.environment=move.environment;log(w,'Researcher selects the '+move.environment+' meeting environment.');return w;
   }
   const p=person(w,move.actor);
   if(move.kind==='policy'){
@@ -117,6 +129,7 @@ export function lifeStep(previous:World,move:Move):World{
     r.declined=r.declined.filter(id=>id!==p.id);log(w,p.id+' voluntarily reopens formation offers with '+q.id+'.');return w;
   }
   if(move.kind==='meet'){
+    if(!opportunity(w,p.id,q.id))throw Error('No public meeting opportunity today');
     if(r.declined.length)throw Error('This connection is closed until the declining participant reopens offers');
     if(!p.seeking&&r.phase==='pre')throw Error('The initiating agent is not seeking');
     pay(p,1,1);
@@ -214,7 +227,7 @@ export function autonomous(w:World):World{
   const candidates=w.people.filter(q=>q.id!==p.id&&!active(w,q.id)&&relation(w,p.id,q.id).phase==='pre'&&!relation(w,p.id,q.id).declined.length);
   const known=candidates.filter(q=>localEvaluation(p,q.id).eligible).sort((a,b)=>relation(w,p.id,b.id).directed[p.id].interest-relation(w,p.id,a.id).directed[p.id].interest||(localEvaluation(p,b.id).score??0)-(localEvaluation(p,a.id).score??0));
   if(p.seeking&&!active(w,p.id)&&known.length&&affordable(p,1,1)&&relationshipDrive(p)>p.motive.autonomy)return lifeStep(next,{kind:'form',actor:p.id,target:known[0].id});
-  const unobserved=candidates.find(q=>!p.known[q.id]&&q.seeking);
+  const unobserved=candidates.find(q=>!p.known[q.id]&&q.seeking&&opportunity(w,p.id,q.id));
   if(p.seeking&&!active(w,p.id)&&unobserved&&affordable(p,1,1))return lifeStep(next,{kind:'meet',actor:p.id,target:unobserved.id});
   if(Math.max(p.motive.security,p.motive.material)>=p.motive.growth&&affordable(p,2,2))return lifeStep(next,{kind:'work',actor:p.id});
   const weakest=p.motive.status>p.motive.growth&&p.quality.status<10?'status':[...axes].sort((a,b)=>p.quality[a]-p.quality[b])[0];
@@ -262,6 +275,7 @@ export function rankEffort(w:World,id:Id):EffortOption[]{
       if(r.phase!=='pre'||r.declined.length||!person(w,target).seeking)continue;
       const local=localEvaluation(p,target);
       if(!p.known[target]){
+        if(!opportunity(w,id,target))continue;
         add({kind:'meet',actor:id,target},'Meet '+target,drive+2,1,1,0,'An open public opportunity; no known profile; response uncertain.');
       }else if(local.eligible&&drive>p.motive.autonomy){
         add({kind:'form',actor:id,target},'Offer relationship to '+target,drive+r.directed[id].interest,1,1,0,'Own local eligibility and interest; acceptance not known.');
