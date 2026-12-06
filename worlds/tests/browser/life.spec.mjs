@@ -33,3 +33,17 @@ test('Living World directed states follow the selected perspective',async({page}
  await expect(page.getByRole('heading',{name:'Directed experience comparison'})).toHaveCount(0);
  await expect(page.getByRole('heading',{name:/own directed experience/})).toHaveCount(0);
 });
+
+test('Living World preserves an alternative future and compares histories',async({page})=>{
+ await page.goto('./#living');
+ await page.getByRole('button',{name:'Agent',exact:true}).click();
+ await page.getByRole('button',{name:'Meet · 1 time, 1 energy',exact:true}).click();
+ await page.getByRole('button',{name:'Offer relationship · 1 time, 1 energy',exact:true}).click();
+ await expect(page.getByText('In relationship',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Rewind',exact:true}).click();
+ await page.getByRole('button',{name:'Work · 2 time, 2 energy',exact:true}).click();
+ await expect(page.getByLabel('Active history')).toHaveValue('2');
+ await expect(page.getByText('Pre-relationship',{exact:true})).toBeVisible();
+ await page.getByLabel('Active history').selectOption('1');
+ await expect(page.getByText('In relationship',{exact:true})).toBeVisible();
+});
