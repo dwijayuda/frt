@@ -261,3 +261,5 @@ td,th{padding:.34rem .52rem;border-bottom:1px solid #e0e6db}
 .site-header{grid-template-columns:218px minmax(0,1fr) 110px}.site-header nav{min-width:0;flex-wrap:wrap}
 @media(max-width:1110px){.site-header{grid-template-columns:160px minmax(0,1fr) auto}}
 @media(max-width:700px){.site-header{grid-template-columns:minmax(0,1fr) auto}.site-header nav{flex-wrap:nowrap;min-width:0;overflow-x:auto}.site-header nav a{flex:none}}
+
+.life-inspect .table-scroll{overflow-x:auto;max-width:100%}.life-inspect table{width:100%;border-collapse:collapse;font-size:.85rem;text-align:left}.life-inspect th,.life-inspect td{border-bottom:1px solid var(--line);padding:.55rem;white-space:nowrap}

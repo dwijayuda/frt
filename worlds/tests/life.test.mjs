@@ -45,3 +45,14 @@ test('reflection changes only the actor preference and support refusal closes it
  assert.throws(()=>move(e,'reopen-support'),/Only/);
  const f=move(e,'reopen-support','sol','mira');assert.deepEqual(relation(f,'mira','sol').supportDeclined,[]);
 });
+
+test('greater qualities cannot overcome a stipulated hard value constraint',()=>{
+ const a=move(createLife(),'meet'),p=person(a,'mira');
+ const b=lifeStep(a,{kind:'edit',actor:'mira',profile:{...p,values:'B',quality:{health:10,skills:10,resources:10,communication:10,status:10}}});
+ const c=move(b,'meet');
+ const e=localEvaluation(person(c,'sol'),'mira');
+ assert.equal(e.score,10);assert.equal(e.eligible,false);
+ const d=move(c,'form');
+ assert.equal(relation(d,'mira','sol').phase,'pre');
+ assert.deepEqual(relation(d,'mira','sol').declined,['sol']);
+});
