@@ -1,3 +1,5 @@
 /.lake/
 /simulations/__pycache__/
 /tests/__pycache__/
+
+/playground/node_modules/

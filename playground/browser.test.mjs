@@ -1,0 +1,61 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+
+const url = process.env.FRT_BROWSER_URL ?? "http://127.0.0.1:4174/playground/";
+const executablePath = process.env.FRT_BROWSER_BIN;
+
+test("all experiments, keyboard, and mobile layout in a browser", async () => {
+  const browser = await chromium.launch({executablePath});
+  try {
+    const context = await browser.newContext({viewport: {width: 1280, height: 820},
+      reducedMotion: "reduce"});
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    assert.equal((await page.goto(url)).status(), 200);
+    assert.equal(await page.getByRole("navigation", {name: "Experiments"}).getByRole("link").count(), 8);
+    await page.getByRole("button", {name: "Send input Y"}).click();
+    assert.match(await page.locator("#mechanism-result").innerText(), /histories agree/);
+    await page.locator("#anchor").check();
+    assert.match(await page.locator("#mechanism-result").innerText(), /distinguishes/);
+    assert.match(await page.locator("#bounds").innerText(), /35% – 65%/);
+    assert.match(await page.locator("#paired-result").innerText(), /50 of 100/);
+    await page.locator("#share-a").check();
+    await page.locator("#share-b").check();
+    assert.match(await page.locator("#coord-result").innerText(), /policy pair exists/);
+    assert.equal(await page.locator("#order-belief-0").innerText(), await page.locator("#order-belief-1").innerText());
+    assert.match(await page.locator("#mix-result").innerText(), /Population mean/);
+    await page.locator("#joint-accept-b").uncheck();
+    await page.getByRole("button", {name: "Next offer"}).click();
+    assert.match(await page.locator("#joint-rounds").innerText(), /0 jointly accepted/);
+    await page.locator("#selection-offer-a").uncheck();
+    assert.match(await page.locator("#selection-result").innerText(), /undefined/);
+
+    await page.setViewportSize({width: 375, height: 812});
+    const step = page.getByRole("button", {name: "Apply the change"});
+    await step.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await step.getAttribute("aria-pressed"), "true");
+    assert.match(await page.locator("#attributes-result").innerText(), /Both worlds choose Bundle A/);
+    await page.keyboard.press("Tab");
+    const guarantee = page.getByLabel("Guarantee the stated amounts");
+    assert.equal(await guarantee.evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press("Space");
+    assert.match(await page.locator("#attributes-result").innerText(), /separates/);
+    const extra = page.getByLabel("Extra comparison");
+    assert.match(await page.locator("#attributes-weights").innerText(), /6, 7, 8/);
+    await extra.selectOption("point");
+    assert.match(await page.locator("#attributes-weights").innerText(), /8 out of 12/);
+    await extra.selectOption("empty");
+    assert.match(await page.locator("#attributes-weights").innerText(), /No weight/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const report = await new AxeBuilder({page})
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    assert.deepEqual(report.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

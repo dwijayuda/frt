@@ -57,6 +57,8 @@ jobs:
 
       - name: Reproduce the v0.2 controlled-law and bounds grids
         run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
+      - name: Reproduce the attribute and mixture sensitivity archive
+        run: python3.12 -m simulations.attributes --check paper/results/attributes-synthetic.json
       - name: Verify relational dynamics continuation
         run: lake env lean --run tests/RelationalDynamics.lean
       - name: Verify unified relational dynamics
@@ -79,3 +81,28 @@ jobs:
         run: lake env lean --run tests/ProbabilisticPreference.lean
       - name: Verify heterogeneous and reciprocal dynamics
         run: lake env lean --run tests/Heterogeneous.lean
+
+  browser:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: playground
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the static laboratory in Chromium
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory .. &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:4174/playground/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:browser

@@ -113,3 +113,6 @@ run_cmd do
 #print axioms FRT.Continuation.Attributes.candidates_no_gaps
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
 #print axioms FRT.Continuation.Probabilistic.Mixtures.strict_iff_heterogeneous
+
+#print axioms FRT.Continuation.Probabilistic.Recall.recall_choice_path_eq
+#print axioms FRT.Continuation.Probabilistic.Recall.guaranteed_delivery_separates

@@ -1,4 +1,4 @@
-import {latentInterval,pairedRange,pairedCells,trace,decentralized,bayesMass,formationMass,mixtureContrast,reciprocalMass,selectedMass} from "./models.mjs";
+import {latentInterval,pairedRange,pairedCells,trace,decentralized,bayesMass,formationMass,mixtureContrast,reciprocalMass,selectedMass,attributeChoice,anchoredCandidates} from "./models.mjs";
 const $=id=>document.getElementById(id);
 const value=id=>Number($(id).value);
 const write=(id,s)=>{$(id).textContent=String(s)};
@@ -126,3 +126,30 @@ function updateSelection(){
 }
 for(const id of ["selection-offer-a","selection-offer-b"])$(id).addEventListener("change",updateSelection);
 updateOrder();updateMixture();updateJoint();updateSelection();
+
+function updateAttributes() {
+  const changed = $("attributes-step").getAttribute("aria-pressed") === "true";
+  const guaranteed = $("attributes-anchor").checked;
+  const factor = changed ? 2 : 1;
+  const weightChoice = attributeChoice([factor, 1], [1, 1]);
+  const gainChoice = attributeChoice([1, 1], [guaranteed ? 1 : factor, 1]);
+  write("attributes-choice-a", weightChoice);
+  write("attributes-choice-b", gainChoice);
+  write("attributes-result", weightChoice === gainChoice ?
+    "Both worlds choose " + weightChoice + "." : "Guaranteed delivery separates the two worlds.");
+  const comparisons = [[1, 1, true], [1, 2, false]];
+  const extra = $("attributes-extra").value;
+  if (extra !== "none") comparisons.push([1, extra === "point" ? 2 : 3, true]);
+  const fits = anchoredCandidates(12, comparisons);
+  write("attributes-weights", fits.length ?
+    "Possible weights for the first outcome: " + fits.join(", ") + " out of 12." :
+    "No weight on this grid fits all three choices.");
+}
+$("attributes-step").addEventListener("click", event => {
+  const button = event.currentTarget;
+  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") === "false"));
+  updateAttributes();
+});
+$("attributes-anchor").addEventListener("change", updateAttributes);
+$("attributes-extra").addEventListener("change", updateAttributes);
+updateAttributes();

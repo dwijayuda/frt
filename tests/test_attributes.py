@@ -4,7 +4,11 @@ import json
 import os
 import unittest
 
-from simulations.attributes import anchored_candidates, moments, pair_dispersion
+from fractions import Fraction
+
+from simulations.attributes import (
+    anchored_candidates, moments, pair_dispersion, randomized_contrast_bounds,
+)
 
 
 class AttributesTest(unittest.TestCase):
@@ -26,6 +30,14 @@ class AttributesTest(unittest.TestCase):
             self.assertEqual(m[0] * m[2] - m[1]**2, pair_dispersion(xs))
             self.assertEqual(pair_dispersion(xs) > 0, len({r for a, r in xs if a}) > 1)
             self.assertTrue(all(m[k] * m[k + 2] >= m[k + 1]**2 for k in range(4)))
+
+    def test_unrestricted_missing_outcomes(self):
+        self.assertEqual(randomized_contrast_bounds((20, 15, 10), (20, 18, 9)),
+                         (Fraction(-1, 20), Fraction(3, 10)))
+        self.assertEqual(randomized_contrast_bounds((1, 0, 0), (2, 0, 0)),
+                         (Fraction(-1), Fraction(1)))
+        with self.assertRaises(ValueError):
+            randomized_contrast_bounds((0, 0, 0), (1, 1, 1))
 
     @unittest.skipUnless(os.getenv("FRT_ATTRIBUTES_FIXTURES"), "requires Lean exporter")
     def test_lean(self):

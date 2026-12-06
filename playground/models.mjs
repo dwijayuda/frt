@@ -87,3 +87,24 @@ export function selectedMass(w,offer,policyA,policyB){
   ensure(w.length===4&&w.every(count),"Invalid joint masses.");
   return w.map((v,i)=>offer[0]&&offer[1]&&policyA(i>=2)&&policyB(i%2===1)?v:0);
 }
+
+export function attributeChoice(weights, gains) {
+  const scores = [2 * weights[0] * gains[0], 3 * weights[1] * gains[1]];
+  return scores[0] === scores[1] ? "Tie" : scores[0] > scores[1] ? "Bundle A" : "Bundle B";
+}
+
+export function anchoredCandidates(total, comparisons) {
+  return Array.from({length: total + 1}, (_, w) => w).filter(w =>
+    comparisons.every(([u, v, leftChosen]) =>
+      leftChosen ? w * u >= (total - w) * v : (total - w) * v >= w * u));
+}
+
+export function ordinaryChoiceMass(path, copy, retain, initial) {
+  let state = [...initial];
+  for (const [signal, choice] of path) {
+    const total = state[0] + state[1];
+    state = [choice ? retain * state[0] + (signal ? copy * total : 0) : 0,
+      choice ? 0 : retain * state[1] + (signal ? 0 : copy * total)];
+  }
+  return state[0] + state[1];
+}

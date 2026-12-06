@@ -156,6 +156,13 @@ theorem strict_iff_heterogeneous (xs : List Component) :
     obtain ⟨x, hx, y, hy, px, py, unequal⟩ := witness
     exact unequal (same x hx y hy px py)
 
+theorem zero_amplitude_invisible (xs : List Component) (rate k : Nat) :
+    moment ((0, rate) :: xs) k = moment xs k := by simp [moment_cons]
+
+theorem later_zero_rate_invisible (xs : List Component) (amplitude k : Nat) :
+    moment ((amplitude, 0) :: xs) (k+1) = moment xs (k+1) := by
+  simp [moment_cons, Nat.pow_succ]
+
 theorem three_component_witness :
     moment [(2, 0), (3, 1), (4, 2)] 0 = 9 ∧
     moment [(2, 0), (3, 1), (4, 2)] 1 = 11 ∧

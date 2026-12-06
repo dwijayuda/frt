@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {latentInterval,pairedRange,pairedCells,strictChoice,decodeEvaluator,trace,reportDistance,decentralized,bayesMass,formationMass,mixtureMoments,mixtureContrast,reciprocalMass,selectedMass} from "./models.mjs";
+import {latentInterval,pairedRange,pairedCells,strictChoice,decodeEvaluator,trace,reportDistance,decentralized,bayesMass,formationMass,mixtureMoments,mixtureContrast,reciprocalMass,selectedMass,anchoredCandidates,attributeChoice,ordinaryChoiceMass} from "./models.mjs";
 test("CO01 and all small paired lattices",()=>{
   assert.deepEqual(latentInterval(100,80,40,5),[35,65]);
   assert.throws(()=>latentInterval(5,6,1,0));
@@ -91,4 +91,17 @@ test("mixture determinant, drift example and zero initial contrast",()=>{
     assert.ok(Math.abs(x-y)<1e-12);
   }
   assert.equal(mixtureContrast(0,0,.5,.8,0),0);
+});
+
+test("multidimensional choices and anchored candidate sets match Lean", () => {
+  assert.ok(process.env.FRT_ATTRIBUTES_FIXTURES, "Lean fixture required");
+  const f = JSON.parse(process.env.FRT_ATTRIBUTES_FIXTURES);
+  for (const row of f.menus) {
+    const comparisons = row.menus.map(([u, [v, left]]) => [u, v, left]);
+    assert.deepEqual(anchoredCandidates(f.total, comparisons), row.candidates);
+  }
+  const worlds = [[[1, 1], [1, 1]], [[2, 1], [1, 1]], [[1, 1], [2, 1]], [[1, 1], [1, 1]]];
+  const labels = f.scores.map(([a, b]) => a === b ? "Tie" : a > b ? "Bundle A" : "Bundle B");
+  assert.deepEqual(worlds.map(([weights, gains]) => attributeChoice(weights, gains)), labels);
+  for (const row of f.recall) assert.equal(ordinaryChoiceMass(row.path, 2, 3, [1, 1]), row.mass);
 });

@@ -1,0 +1,52 @@
+{
+  "candidate_sets": [
+    [
+      6,
+      7,
+      8
+    ],
+    [
+      8
+    ],
+    []
+  ],
+  "missingness": {
+    "assigned_observed_positive": [
+      [
+        20,
+        15,
+        10
+      ],
+      [
+        20,
+        18,
+        9
+      ]
+    ],
+    "observed_only_difference": "1/6",
+    "unrestricted_assigned_difference": [
+      "-1/20",
+      "3/10"
+    ]
+  },
+  "sensitivity": [
+    {
+      "denominator": 20,
+      "equal_amplitudes": true,
+      "normalized_determinant": "1/1600",
+      "retention_separation": "1/20"
+    },
+    {
+      "denominator": 200,
+      "equal_amplitudes": true,
+      "normalized_determinant": "1/160000",
+      "retention_separation": "1/200"
+    },
+    {
+      "denominator": 2000,
+      "equal_amplitudes": true,
+      "normalized_determinant": "1/16000000",
+      "retention_separation": "1/2000"
+    }
+  ]
+}

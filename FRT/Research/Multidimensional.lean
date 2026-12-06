@@ -84,6 +84,14 @@ def lexPreference : Preference (Bundle Bool) where
     · exact Or.inl (by omega)
     · exact Or.inr ⟨h.trans j, Nat.le_trans j' h'⟩
 
+theorem lex_total (x y : Bundle Bool) : lex x y ∨ lex y x := by
+  rcases Nat.lt_trichotomy (x false) (y false) with less | equal | greater
+  · exact Or.inr (Or.inl less)
+  · rcases Nat.le_total (y true) (x true) with first | second
+    · exact Or.inl (Or.inr ⟨equal, first⟩)
+    · exact Or.inr (Or.inr ⟨equal.symm, second⟩)
+  · exact Or.inl (Or.inl greater)
+
 theorem lex_secondary_cannot_compensate (n : Nat) :
     lex (two 1 0) (two 0 n) ∧ ¬ lex (two 0 n) (two 1 0) := by
   simp [lex, two]
