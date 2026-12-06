@@ -39,3 +39,20 @@ Compare controlled sensing (Nitinawarat, Atia and Veeravalli, 2013, https://arxi
 Run python -m unittest discover -s tests -p 'test_all_horizon.py' from the repository root. Tests use known rational examples, seeded finite model comparisons with exhaustive cutoff words, and exhaustive two-step policy trees. No participant data. The exact checker and TV search are Python, not Lean verified. CI must pass the exact branch head before calling AH01 machine-checked. No claim of general Python/Lean equivalence.
 
 Next: verify rational linear algebra/certificate correspondence in Lean; prove finite-dimensional cutoff rather than merely cite it; encode the existing fixed-state/reporting-shift/overwrite rivals directly; add an independently calibrated observation anchor, practical distinguishability under calibration uncertainty and prospective sample-size design. Compare static and evolving models on held-out data when eligible. Keep the three manuscripts and existing release gates; consolidate around a mechanism discrimination paper. The engine should eventually consume typed models and checked certificates, not pretend to know private intentions. Integrate the Playground after the mathematics and synthetic checks are stable. Real empirical and deployment gates remain open.
+
+## AH04: a concrete rival-mechanism anchor experiment
+
+The [synthetic task reference](../simulations/transformation_anchor.py) instantiates a stable hidden task state with an action-dependent report and a rival action-overwrite mechanism. Both begin at zero. Ordinary actions 0 and 1 produce the same noisy report of the action in both worlds; only the overwrite model actually changes its latent state. The exact checker returns an all-horizon certificate for the ordinary alphabet, not just a finite example. An optional anchor action observes the actual task bit without changing it, with separately specified stationary symmetric accuracy q. Both models have the same ordinary reporting accuracy (3/4 by default). The observation interface, action feasibility and measurement assumptions are explicitly stipulated, not learned from people.
+
+Predicted diagnostic table (exact rational targets checked in tests):
+
+| Anchor accuracy q | Maximum TV at h=1 | h=2 | h=3 | h=4 |
+| --- | --- | --- | --- | --- |
+| 1/2 | 0 | 0 | 0 | 0 |
+| 3/5 | 0 | 1/5 | 1/5 | 37/125 |
+| 3/4 | 0 | 1/2 | 1/2 | 11/16 |
+| 1 | 0 | 1 | 1 | 1 |
+
+One ordinary write-to-one followed by an anchor gives a separating word when q>1/2. Without an informative anchor, even unbounded public adaptive questioning cannot separate these specified rivals. For the example, repeated independently noisy anchor observations improve the best achievable error only when enough observations accumulate. The maximum TV values are computed by the exact finite-policy recursion; the independent test expectations use the one- and three-observation binary sensor formula. For q=3/4, equal-prior minimum error at horizon four is 5/32, not zero. This is not an estimate of attraction, trust, actual human prediction, or advice to repeatedly test another person. The protocol must justify anchor accuracy, conditional independence, unchanged state under anchor, and scope-specific voluntary participation before any human interpretation.
+
+Run `python -m simulations.transformation_anchor` for the exact certificate rank, distinguishing witnesses, TV and minimum error table; run `python -m unittest discover -s tests -p 'test_transformation_anchor.py'` for executable checks. The reference is Python, not a Lean-verified instantiation of the existing overwrite or recall model. Next research: formalize the matrix encoding, introduce calibrated gain intervals and anchor-induced state changes, and use the result to choose a narrow preregistered neutral-task experiment. No human data collected.

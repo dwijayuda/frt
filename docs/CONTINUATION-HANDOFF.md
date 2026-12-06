@@ -24,3 +24,7 @@ The [communication slice](../research/COMMUNICATION.md) branches from verified m
 ## Integrated communication handoff
 
 The research branch now targets the integrated research gate through the [release acceptance record](RELEASE-ACCEPTANCE.md). CI04–CI07 extend communication to audience-projected annotation graphs, known shared origins, finite voluntary allocation and compatible-claim ambiguity. The [validation protocol](COMMUNICATION-VALIDATION.md) records external measurement requirements. The [versioned reference interface](REASONING-INTERFACE.md) is synthetic and local.
+
+## Unified identifiability handoff
+
+The branch research/frt-unified-identifiability extends the integrated release with [AH01–AH04](../research/ALL-HORIZON.md). Check exact-head CI. Prioritize Lean rational certificate correspondence, shared semantics instantiations, model uncertainty and empirical anchor calibration over more application features. Keep the product vision, beneficiary use cases and scientific limits intact. No merge or human study is authorized by this slice.

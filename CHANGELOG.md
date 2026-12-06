@@ -75,3 +75,4 @@
 - Added AH01 closure certificate lemma and audited import.
 - Added exact rational all-horizon reference checker and finite-horizon optimal public-policy TV diagnostic, with independent exhaustive tests.
 - Recorded semantics mapping, prior work, and next verification and empirical gates.
+- Added AH04 synthetic rival-mechanism and calibrated-anchor sensitivity experiment.

@@ -121,3 +121,4 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 | AH01 | [forced_eq_of_closed](../FRT/Stochastic/AllHorizon.lean) | Paired backward-function closure and equal output imply equal forced weights for all words under shared positive scales. Verification requires exact branch CI. |
 | AH02 | [rational reference](../simulations/all_horizon.py) | Exact span search and certificate verification; mathematical correctness argument and executable tests, not Lean formalized. |
 | AH03 | [adaptive TV reference](../simulations/all_horizon.py) | Finite public-policy search and binary testing interpretation; analytic and executable, not Lean formalized. |
+| AH04 | [Synthetic anchor experiment](../simulations/transformation_anchor.py) | Exact rival-model equivalence and finite-horizon TV diagnostics; executable reference and analytic test targets, not Lean formalized. |

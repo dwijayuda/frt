@@ -96,3 +96,5 @@ Implemented CI04–CI07, archived exact synthetic comparisons with baselines, ad
 ## Unified identifiability continuation
 
 On the separate research branch, AH01–AH03 implement a Lean closure obligation and exact rational Python reference algorithms with independent exhaustive tests. See [research note](../research/ALL-HORIZON.md). Exact branch verification is required; no empirical validation is claimed.
+
+AH04 adds an executable two-mechanism comparison and calibrated-anchor sensitivity diagnostic. See the [research note](../research/ALL-HORIZON.md#ah04-a-concrete-rival-mechanism-anchor-experiment); Python tests and exact-head CI establish implementation evidence, not empirical validity.
