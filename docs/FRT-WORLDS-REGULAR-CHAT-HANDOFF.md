@@ -14,10 +14,10 @@ Before requesting Stage 1 approval: install all 32 distinct designs, verify all 
 
 ## Checkpoint (2026-12-08 WIB)
 
-- Main 52c0b89; prior exact head 199f898c, PR #22 draft. Run 47885147954 green, visual artifact 16087484340 downloaded and actual runtime sheet, desktop map and mobile directory inspected. 20 illustrated, 12 tokens, no advisory frame warnings in metrics. This is not visual approval.
-- Batch 07 Yara/Nico source and six runtime PNGs prepared and checked locally; manifest and cumulative v8 mapping registered. ZIP frt-stage1-batch-07.zip SHA256 c102575d83add6d3da63d6000b6f5b9069f8118c161d4406350bbea6d38abb1b. Binaries pending maintainer import; recheck current remote head and CI before continuing.
-- Remaining: import Batch 07, then 08 Paloma/Rafi; 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. Read exact registry before generating.
-- Existing issues: walking strides, seated body scale and apparent age/differentiation; actual all-cast gameplay/animation and responsive review still required. No name approval, merge, default switch or Stage 2.
+- Main 52c0b89; Batch 07 import verified at ed78aa1ce57df4f24d35ef493d842279e1359139 (exact seven PNGs). 22/32 installed. CI run 47887125785 pending at inspection; check exact-head CI and artifact. Latest previously inspected artifact 16087484340 covers 20 residents only.
+- Slice K explicitly closes CSS travel cycle and adds deterministic browser frame-selection and reduced-motion checks. New CI pending; art gait, seated scale and apparent ages remain open.
+- Next 08 Paloma/Rafi (IDs 22/23); 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. No Batch 08 manifest or ZIP yet. Read exact registry before generating and verify source, frames, manifest and trusted import.
+- No approval, merge, default switch or Stage 2. Actual all-cast contact sheet, desktop/mobile and animation review still required.
 
 ## Asset import (Windows PowerShell)
 
@@ -29,15 +29,15 @@ git fetch origin
 git switch feature/worlds-coherent-residents
 git pull --ff-only
 $destination = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-Expand-Archive "$HOME\Downloads\frt-stage1-batch-07.zip" -DestinationPath $destination
+Expand-Archive "$HOME\Downloads\frt-stage1-batch-08.zip" -DestinationPath $destination
 node worlds/scripts/import-cast-art.mjs $destination --dry-run
 node worlds/scripts/import-cast-art.mjs $destination
 node worlds/scripts/import-cast-art.mjs --audit
 git status --short
 # Review expected files before committing.
 git add worlds/art/characters
-git commit -m "art(worlds): integrate Yara and Nico sprites"
+git commit -m "art(worlds): integrate Paloma and Rafi sprites"
 git push origin feature/worlds-coherent-residents
 ```
 
-Batch 07 ZIP is prepared locally; import is not yet verified on GitHub. Check actual ZIP hash before extraction.
+Batch 08 ZIP is not yet registered at this checkpoint. These commands apply only once a verified archive and matching trusted manifest are available.

@@ -178,7 +178,8 @@ body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])){backgrou
 .town-riverside-walking .town-event-cue{visibility:hidden;}
 .town-riverside-walking .town-riverside-sprite{animation:town-walk .47s steps(1,end) infinite;}
 @keyframes town-walk {
-  0%{background-position-x:33.333%;}
+  /* Close the cycle explicitly on travel A, not the underlying idle pose. */
+  0%,100%{background-position-x:33.333%;}
   25%,75%{background-position-x:66.666%;}
   50%{background-position-x:100%;}
 }

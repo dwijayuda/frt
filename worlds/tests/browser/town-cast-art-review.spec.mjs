@@ -69,3 +69,31 @@ test('review decoded runtime cast atlases, not generated concept boards',async({
  await writeFile(testInfo.outputPath('reference-review-cast-art-metrics.json'),JSON.stringify(result,null,2)+'\n');
  await page.locator('#cast-asset-review').screenshot({path:testInfo.outputPath('reference-review-cast-art-sheet.png'),timeout:30_000});
 });
+
+// Sample the actual CSS animation at deterministic times, independently of
+// simulation speed. This verifies frame selection, not the artwork's gait.
+test('runtime walk animation selects travel cells and reduced motion uses idle',async({page})=>{
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Coherent Residents preview'}).click();
+ await page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name:'Town',exact:true}).click();
+ const actor=page.locator('.town-riverside-actor[data-art-pending="false"]:visible').first();
+ await expect(actor).toBeVisible();
+ const samples=await actor.evaluate(button=>{
+   button.classList.add('town-riverside-walking');
+   const sprite=button.querySelector('.town-riverside-sprite');
+   const animation=sprite.getAnimations().find(a=>a.animationName==='town-walk');
+   if(!animation)throw Error('Missing walking animation');
+   animation.pause();
+   const duration=Number(animation.effect.getTiming().duration);
+   const positions=[.125,.375,.625,.875].map(f=>{
+     animation.currentTime=duration*f;
+     return parseFloat(getComputedStyle(sprite).backgroundPositionX);
+   });
+   const frames=animation.effect.getKeyframes();
+   return {positions,end:parseFloat(frames.at(-1).backgroundPositionX)};
+ });
+ for(const [i,expected] of [33.333,66.666,100,66.666].entries())expect(samples.positions[i]).toBeCloseTo(expected,2);
+ expect(samples.end).toBeCloseTo(33.333,2);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(()=>actor.locator('.town-riverside-sprite').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
