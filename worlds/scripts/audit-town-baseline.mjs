@@ -6,7 +6,8 @@ const initial=createTown(defaults);
 const residents=initial.people.map(p=>({id:p.id,name:p.name,age:p.age,routine:venues[p.routine],appearance:cast[portraitKey(p.id)]}));
 const runs=[];
 for(const model of [MODEL,SOCIAL_LIFE_MODEL])for(const seed of [73,74,75,76]){
- let world=createTown({...defaults,seed},model);
+ const start=createTown({...defaults,seed},model);
+ let world=start;
  let newMaintenanceRounds=0,crossVenueMaintenance=0,peakTies=0;
  for(let i=0;i<180;i++){
    const next=advanceTown(world);
@@ -21,6 +22,6 @@ for(const model of [MODEL,SOCIAL_LIFE_MODEL])for(const seed of [73,74,75,76]){
    peakTies=Math.max(peakTies,Object.keys(next.ties).length);
    world=next;
  }
- runs.push({seed,model,ticks:world.tick,newMaintenanceRounds,crossVenueMaintenance,peakTies,retainedEvents:world.events.length,ageUnchanged:world.people.every(p=>p.age===createTown({...defaults,seed},model).people[p.id].age),totals:world.totals});
+ runs.push({seed,model,ticks:world.tick,newMaintenanceRounds,crossVenueMaintenance,peakTies,retainedEvents:world.events.length,ageUnchanged:world.people.every(p=>p.age===start.people[p.id].age),totals:world.totals});
 }
 console.log(JSON.stringify({notice:'Synthetic diagnostic, not observed human data. Cross-venue maintenance is a count of unmodeled interaction channel, not proof of physical impossibility if a remote interaction had been intended.',defaultSeed:defaults.seed,residents,studyAge30Plus:residents.filter(p=>p.routine==='University'&&p.age>=30).length,artworkCount:new Set(residents.map(p=>p.appearance)).size,mapPresets:Object.keys(artMaps),runs},null,2));
