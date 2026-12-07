@@ -46,3 +46,7 @@ Choose a profile and policy, fork a history, switch open/rotating meeting opport
 ## Start with the relationship story
 
 **Guided tutorial** opens a three-round Social World. Choose contexts and introductions while other agents act independently. Select an introduced person to carry the world into the seven-chapter story, or finish independently. See the [social design](../docs/FRT-WORLDS-SOCIAL.md) and [story design](../docs/FRT-WORLDS-STORY.md). The Journey remains available at `#journey/signal`.
+
+## Life Journeys — proposed longitudinal expansion
+
+[Research architecture](../research/WORLDS-LIFE-JOURNEYS.md) · [Reference-locked UI/UX](art/LIFE-JOURNEYS-UX.md) · [Design specimen](art/life-journeys-preview.html) · [Reference register](art/LIFE-JOURNEYS-REFERENCES.md). Documentation-only proposal: calendar/aging, commitment, marriage, family, betrayal and conflict, long-run replay and agency. Open the HTML locally from the checkout to see the design specimen using existing assets; it is not a running model. No changes to active Worlds routes or model defaults.
