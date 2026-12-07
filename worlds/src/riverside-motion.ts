@@ -1,5 +1,6 @@
 import {riversideFacings, riversideKeyframes, riversideRoute} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
+import {actorDepth,paintedPersonSize} from './painted-depth.ts';
 
 type Position = {venue: number; point: Point; width: number; height: number; plateUrl:string; animation?: Animation; facing?: Animation};
 const current = new WeakMap<HTMLButtonElement, Position>();
@@ -17,8 +18,6 @@ export function leaveRiverside(button: HTMLButtonElement) {
   delete button.dataset.paintedPath;
 }
 
-// At the atlas aspect ratio, a 22px nominal size gives a touch target at least 24px wide.
-const personSize = (plateWidth: number, y: number) => Math.max(22, plateWidth * (.02 + y / 65000));
 
 const transform = ([x, y]: Point, width: number, height: number, anchor: string, scale: number) =>
   `translate3d(${x * width / 1536}px,${y * height / 1024}px,0) translate(-50%,-${anchor}) scale(${scale})`;
@@ -47,9 +46,9 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   button.classList.remove('town-riverside-walking');
   button.style.setProperty('--x', x * width / 1536 + 'px');
   button.style.setProperty('--y', y * height / 1024 + 'px');
-  const size = personSize(width, y);
+  const size = paintedPersonSize(width, y,!!guardedRoute);
   button.style.setProperty('--person-size', size + 'px');
-  button.style.setProperty('--town-depth', String(Math.round(y)));
+  button.style.setProperty('--town-depth', String(actorDepth(y)));
   const priorFacing = button.dataset.riversideFacing === 'left' ? 'left' : 'right';
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
   if (!before || before.width !== width || before.height !== height || duration === 0
@@ -67,9 +66,9 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   const sprite = button.querySelector('.town-riverside-sprite');
   const anchor = sprite ? '97.222222%' : '100%';
   const frames = keyframes.map(frame => ({
-    transform: transform(frame.point, width, height, anchor, personSize(width, frame.point[1]) / size),
+    transform: transform(frame.point, width, height, anchor, paintedPersonSize(width, frame.point[1],!!guardedRoute) / size),
     offset: frame.offset,
-    zIndex: String(Math.round(frame.point[1])),
+    zIndex: String(actorDepth(frame.point[1])),
   }));
   if (frames.length < 2) return;
   const turns = riversideFacings(keyframes, priorFacing);

@@ -50,7 +50,15 @@ export function onPaintedPath(d:District,p:Point,stepFree:boolean):boolean{
 }
 /** Check every segment interval split by all polygon-boundary intersections.
  * This is a centreline containment check, not a clearance certificate. */
+const segmentCache=new Map<string,boolean>();
 export function paintedSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
+ const p=a.join(','),q=b.join(',');const key=d+':'+Number(stepFree)+':'+(p<q?p+'|'+q:q+'|'+p);
+ const cached=segmentCache.get(key);if(cached!==undefined)return cached;
+ const result=computeSegment(d,a,b,stepFree);
+ if(segmentCache.size>=60000)segmentCache.clear();
+ segmentCache.set(key,result);return result;
+}
+function computeSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
  const corridors=paintedCorridors[d],contains=(p:Point)=>onPaintedPath(d,p,stepFree);
  if(!contains(a)||!contains(b))return false;
  const dx=b[0]-a[0],dy=b[1]-a[1],cuts=[0,1];

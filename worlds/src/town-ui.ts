@@ -499,7 +499,7 @@ function refresh(root: HTMLElement, animate = false) {
   applyTownArt(root, mapStyle, venues);
   by(root,'.town-scene-tools').hidden = mapStyle === 'diagram';
   const campus=mapStyle==='campus'&&!!world.geography;
-  applyLocalScene(root,mapStyle==='riverside'||campus,campus?'campus':'riverside');
+  applyLocalScene(root,mapStyle==='riverside'||campus,campus?'campus':'riverside',!!world.geography);
   const bundled=campus?hasBundledScene('campus'):mapStyle==='riverside'&&hasBundledScene()&&!hasLocalScene();
   by(root, '.town-map-viewport').classList.toggle('town-zoomed', bundled && mapZoom);
   const zoom = by<HTMLButtonElement>(root, '[data-town=zoom]');

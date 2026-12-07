@@ -4,6 +4,7 @@ import {createTown,advanceTown,townRecord,defaults,CONNECTED_MODEL} from '../../
 import {CAST_ART_REVISED,residentCast} from '../../src/town-cast.ts';
 import {residentDistrict,publicLocation} from '../../src/town-geography.ts';
 import {paintedSegment} from '../../src/painted-walkways.ts';
+import {foregroundSlices} from '../../src/painted-depth.ts';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 test('connected district cameras show the same world without changing its replay',async({page},testInfo)=>{
  let w=createTown({...defaults,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
@@ -16,6 +17,11 @@ test('connected district cameras show the same world without changing its replay
  const visible=async(d)=>{
   await page.getByLabel('Map style').selectOption(d);
   await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  await expect(page.locator('.town-map')).toHaveClass(/town-depth-layered/);
+  await expect(page.locator('.town-depth-slice')).toHaveCount(foregroundSlices[d].length);
+  const layers=await page.locator('.town-depth-slice').evaluateAll(images=>images.map(img=>({name:img.dataset.slice,z:Number(getComputedStyle(img).zIndex),pointer:getComputedStyle(img).pointerEvents,same:img.getAttribute('src')===img.parentElement.querySelector('.town-local-plate').getAttribute('src')})));
+  expect(layers).toEqual(foregroundSlices[d].map(s=>({name:s.id,z:s.depth,pointer:'none',same:true})));
+  expect(await page.locator('.town-cast').evaluate(el=>getComputedStyle(el).zIndex)).toBe('auto');
   await expect(page.locator('[data-town-connected-summary]')).toContainText('Travelling');
   if(d==='campus'){
    await expect(page.locator('.town-map')).toHaveClass(/town-campus-plate/);

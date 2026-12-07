@@ -266,3 +266,11 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town[data-town-map-style=campus] .town-campus-plate .town-riverside-actor:has(.town-riverside-sprite) .town-art-face{display:none;}
 .town-campus-plate .town-bridge-foreground:not([hidden]){clip-path:polygon(61.1% 65.8%,61.6% 64.5%,61.5% 68.4%,62.5% 70.3%,65.5% 73.6%,68.1% 76.5%,70.0% 77.2%,70.2% 83.8%,69.1% 83.8%,69.2% 78.2%,65.0% 74.5%,62.0% 71.7%,61.0% 69.5%);}
 @media(max-width:600px){.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5) h3{font-size:.6rem;padding:1px 3px;line-height:1.15;}}
+
+/* Connected preview depth space: the cast is a semantic group, not a
+   stacking context. Background slices are noninteractive and plate-sized. */
+.town-map.town-depth-layered{isolation:isolate;}
+.town-depth-layered .town-cast{z-index:auto;}
+.town-depth-layered .town-depth-slice{display:block;position:absolute;inset:0 auto auto 0;width:100%;height:auto;pointer-events:none;user-select:none;}
+.town-depth-layered .town-room:nth-of-type(-n+5){z-index:1200;}
+.town-depth-layered .town-person.town-riverside-actor:is(:focus-visible,[aria-pressed=true],:hover){z-index:var(--town-depth,1);}
