@@ -16,6 +16,7 @@
 - Verify when qualitative moral priorities can be preserved together, how scoped refusal can change the eligible menu, and what knowledge across competing interpretations requires.
 - Verify when individually attainable projects fit in one history. Add a headless library comparison of shared time, later windows and scoped permission.
 - Verify conditional transfer of learned requests and add headless library counterexamples where a surface cue mimics transfer or pooling a correction degrades earlier practice.
+- Make Library After Hours playable with controlled request changes, scoped clarification, voluntary proposals, and independent practice.
 
 
 ## Unreleased · unified relational dynamics

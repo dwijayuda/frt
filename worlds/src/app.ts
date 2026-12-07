@@ -19,7 +19,8 @@ import {lifePage,lifeCommand,lifeSelect,lifeEdit,lifeImport} from './life-ui.ts'
 import {storyPage,storyCommand} from './story-ui.ts';
 import {socialPage,socialCommand} from './social-ui.ts';
 import {leaveTown, mountTown, townPage} from './town-ui.ts';
-type Page = 'town' | 'social' | 'story' | 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living';
+import {libraryCommand, libraryPage} from './library-ui.ts';
+type Page = 'town' | 'social' | 'story' | 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living' | 'library';
 const pages: [Page, string, string][] = [
   ['journey','Journey','people'], ['living','Living World','people'], ['sandbox','Sandbox','network'], ['parallel','Parallel Worlds','compare'],
   ['lab','Research Lab','flask'], ['theory','Theory','book'],
@@ -54,7 +55,8 @@ const calibrationChoices = (value: number) =>
 
 function resolvedRoute(raw: string) {
   const [part, data] = raw.replace(/^#/, '').split('/');
-  const route:Page = part==='story'?'story':part==='social'?'social':pages.find(([id]) => id === part)?.[0] ?? 'town';
+  const route:Page = part==='story'?'story':part==='social'?'social':part==='library'?'library':
+    pages.find(([id]) => id === part)?.[0] ?? 'town';
   return {route,
     scene: route === 'sandbox' ? 'circle' as const : route === 'parallel' ? 'signal' as const :
       journey.find(id => id === data) ?? 'signal',
@@ -90,7 +92,9 @@ function go(hash: string) {
 }
 
 function menu() {
-  if(page==='town')return '<header class="story-header"><a href="#town" class="identity" data-route><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="World navigation"><a href="#social" data-route>Guided tutorial</a><a href="#lab" data-route>Research Lab</a></nav></header>';
+  if(page==='town'||page==='library')return '<header class="story-header library-navigation"><a href="#town" class="identity" data-route><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="World navigation">'+
+    (page==='library' ? '<a href="#town" data-route>Fieldwork</a>' : '<a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>')+
+    '<a href="#lab" data-route>Research Lab</a></nav></header>';
   if(page==='story'||page==='social')return '<header class="story-header"><a href="#town" data-route class="identity"><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="Story navigation"><a href="#journey/signal" data-route>Explore models</a><a href="#living" data-route>Living World</a></nav></header>';
   return '<header class="site-header"><a href="#town" data-route class="identity"><img src="' +
     import.meta.env.BASE_URL + 'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong>' +
@@ -173,6 +177,7 @@ function labPage() {
   const witness = traceProbability([['one',1],['anchor',0]], lab.calibration);
   return '<main id="workspace" class="workspace standalone lab-page" tabindex="-1">' +
     header('Research Laboratory', 'Test exactly what the chosen sensor and observation budget can distinguish, then reproduce a seeded experiment.', 'Research Lab') +
+    '<p class="field-note"><a href="#library" data-route>Compare learning rules in Library After Hours</a></p>' +
     '<div class="lab-grid"><form id="lab-config" class="panel lab-controls"><h2>Experiment inputs</h2>' +
     '<label>Anchor calibration<select name="calibration">' + calibrationChoices(lab.calibration) + '</select></label>' +
     '<label>Horizon<input name="horizon" type="number" min="0" max="8" value="' + lab.horizon + '" required></label>' +
@@ -236,7 +241,7 @@ function render() {
   const focus = prior?.dataset.focus;
   const caret = prior instanceof HTMLInputElement ? prior.selectionStart : null;
   root.innerHTML = menu() + (page === 'town' ? townPage() : page === 'social' ? socialPage() : page === 'story' ? storyPage() : page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
-    page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : journeyPage()) +
+    page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : page === 'library' ? libraryPage() : journeyPage()) +
     '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' +
     '<footer class="site-footer"><span>Fictional agents. Conditional mathematical models.</span>' +
     (labLink ? '<a href="' + labLink + '">Evidence laboratory</a>' : '') + '</footer>';
@@ -320,6 +325,11 @@ root.addEventListener('click', event => {
   if (!btn) return;
   if(page==='social'&&btn.dataset.social){try{const follow=socialCommand(btn.dataset.social);if(follow){go('#story');return;}render();if(!btn.dataset.social.startsWith('context:'))root.querySelector<HTMLElement>('[aria-label="Social choices"] h2')?.scrollIntoView({block:'nearest'});}catch(error){message(error);}return;}
   if(page==='story'&&btn.dataset.story){try{storyCommand(btn.dataset.story);render();const focus=root.querySelector<HTMLElement>('[data-story-focus]')??root.querySelector<HTMLElement>('h1');focus?.focus();if(btn.dataset.story==='next'||btn.dataset.story==='restart')window.scrollTo(0,0);}catch(error){message(error);}return;}
+  if (page === 'library' && btn.dataset.library) {
+    libraryCommand(btn.dataset.library);
+    render();
+    return;
+  }
   if(page==='living' && btn.dataset.life){lifeCommand(btn.dataset.life);render();return;}
   if(page==='living' && btn.dataset.lifePick){lifeSelect('actor',btn.dataset.lifePick);render();return;}
   const {agent, action, cmd, answer: response, predict, view: perspective} = btn.dataset;
