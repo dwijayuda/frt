@@ -1,0 +1,71 @@
+import {DAYS, townFeed} from './town.ts';
+import type {Event, Town} from './town.ts';
+import {relationshipEpisodes} from './town-lifecycle.ts';
+import {portraitUrl} from './town-art.ts';
+import {escape, icon} from './view.ts';
+import hall from '../art/reference-kit/prototype/buildings/community-hall.png?url';
+
+export const townSections = {
+  town: ['Town', 'home'],
+  residents: ['Residents', 'people'],
+  relationships: ['Relationships', 'network'],
+  events: ['Events', 'history'],
+  research: ['Research Desk', 'book'],
+} as const;
+export type TownSection = keyof typeof townSections;
+
+export function townSectionFromHash(value?: string): TownSection {
+  return value && Object.hasOwn(townSections, value) ? value as TownSection : 'town';
+}
+
+export function townHeader() {
+  return `<header class="town-masthead">
+    <a href="#town" data-route class="town-brand"><img src="${hall}" alt="" width="52" height="45">
+      <span>FRT Worlds <small>Living Town</small></span></a>
+    <nav class="town-game-nav" aria-label="Town navigation">
+      ${Object.entries(townSections).map(([id, [label, mark]]) => `<a href="#town${id === 'town' ? '' : '/' + id}"
+        data-route data-town-nav="${id}">${icon(mark)}<span>${label}</span></a>`).join('')}
+    </nav>
+  </header>`;
+}
+
+export function townDirectory(world: Town) {
+  return world.people.map(p => `<li><button type="button" data-town-pick="${p.id}" aria-pressed="false">
+    <img src="${portraitUrl(p.id)}" alt="" width="44" height="44" loading="lazy"><span>${escape(p.name)}</span></button></li>`).join('');
+}
+
+export function townDate(tick: number) {
+  const slot = Math.max(0, tick - 1);
+  return `Day ${1 + Math.floor(slot / DAYS.length)} · ${DAYS[slot % DAYS.length]}`;
+}
+
+export function townEntries(events: readonly Event[], empty: string) {
+  if (!events.length) return `<p>${empty}</p>`;
+  return `<ol class="town-record-list">${events.map(event => `<li>
+    <span class="town-record-icon">${icon(event.kind === 'meeting' ? 'people' : 'book')}</span>
+    <div><strong>${townDate(event.tick)}</strong><p>${escape(event.text)}</p></div>
+  </li>`).join('')}</ol>`;
+}
+
+export function publicConnections(world: Town, id: number) {
+  const mentioned = townFeed(world, 'observer', id).filter(event => event.people.includes(id))
+    .flatMap(event => event.people);
+  const episodes = relationshipEpisodes(world, id).map(entry => entry.other);
+  return [...new Set([...mentioned, ...episodes])].filter(other => other !== id && world.people[other])
+    .sort((a, b) => world.people[a].name.localeCompare(world.people[b].name));
+}
+
+export function publicRelationship(world: Town, id: number, other: number) {
+  const a = world.people[id], b = world.people[other];
+  const history = relationshipEpisodes(world, id).find(entry => entry.other === other);
+  const events = townFeed(world, 'observer', id)
+    .filter(e => e.people.includes(id) && e.people.includes(other));
+  return `<div class="town-pair-portraits">
+    <figure><img src="${portraitUrl(a.id)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}</figcaption></figure>
+    ${icon('network', 24)}
+    <figure><img src="${portraitUrl(b.id)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}</figcaption></figure>
+    </div>
+    <h3>Recent public moments</h3>${townEntries(events, 'The recent public feed has no entries for this pair.')}
+    ${history ? `<h3>Relationship episodes</h3><ol class="town-episode-list">${history.episodes.map(episode =>
+      `<li><strong>Episode ${episode.id}</strong> · ${episode.formedAt === undefined ? 'Start date unavailable' : townDate(episode.formedAt)} · ${episode.endedAt === undefined ? 'Ongoing' : 'Ended ' + townDate(episode.endedAt)}</li>`).join('')}</ol>` : ''}`;
+}

@@ -20,10 +20,11 @@ function travelFixture(cast = [0, 4]) {
 async function importedScene(page, town) {
   await page.goto('./#town');
   await page.getByRole('button', {name:'Pause', exact:true}).click();
-  await page.getByText('Research desk', {exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   const record = page.getByLabel('Import town replay');
   await record.setInputFiles({name:'town.json', mimeType:'application/json', buffer:Buffer.from(townRecord(town))});
   await expect(page.getByText('Replayed the imported town.', {exact:true})).toBeVisible();
+  await page.getByRole('link', {name:'Town', exact:true}).click();
 }
 
 test('a real town step draws a featured resident along the bridge route', async ({page}) => {
@@ -120,7 +121,6 @@ test('real study, work and public encounters select loaded poses at arrival', as
   const morning = advanceTown(createTown());
   await page.setViewportSize({width:1440,height:900});
   await importedScene(page, morning);
-  await page.getByText('Research desk', {exact:true}).click();
   const actor = id => page.locator(`[data-town-agent="${id}"]`);
   const verifyPose = async (id, scene) => {
     await expect(actor(id)).not.toHaveClass(/town-riverside-walking/);
@@ -158,6 +158,7 @@ test('real study, work and public encounters select loaded poses at arrival', as
   await page.setViewportSize({width:390,height:900});
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path:testInfo.outputPath('reference-review-riverside-encounters-390.png')});
-  await page.getByLabel('Map style').selectOption('diagram');
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
+  await page.getByRole('button',{name:'Open venue diagram'}).click();
   await expect(page.locator('[data-riverside-pose]')).toHaveCount(0);
 });

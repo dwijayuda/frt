@@ -19,6 +19,7 @@ test('town starts independently, can pause and follow a resident, and preserves 
   await page.getByRole('button',{name:'Follow resident'}).press('Enter');
   await expect(page.getByRole('button',{name:'Stop following'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByText('Synthetic private state',{exact:true})).toHaveCount(0);
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   await page.getByRole('link',{name:'Guided tutorial'}).click();
   await expect(page.getByRole('heading',{name:'Nobody starts with a partner.'})).toBeVisible();
 });
@@ -26,7 +27,7 @@ test('town starts independently, can pause and follow a resident, and preserves 
 test('researcher mode records a replay, forks without changing the reference and compares seeds', async ({page}) => {
   await page.goto('./#town');
   await page.getByRole('combobox',{name:'Find a resident'}).selectOption('0');
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   await page.getByRole('checkbox',{name:'Show synthetic private state'}).check();
   await expect(page.getByText('Synthetic private state',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Fork current town'}).click();
@@ -80,13 +81,14 @@ test('the field guide teaches one-step play and leads to the research desk', asy
 
 test('a renewed relationship retains its earlier episode in the public resident view', async ({page}) => {
   await page.goto('./#town');
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   const record = {model:'frt-town-v3', config:{seed:74, population:32, policy:'mixed', access:'open',
     adaptation:true}, tick:171, interventions:[]};
   await page.getByLabel('Import town replay').setInputFiles({
     name:'renewed.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(record)),
   });
   await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
+  await page.getByRole('link',{name:'Town',exact:true}).click();
   await page.getByRole('combobox',{name:'Find a resident'}).selectOption('4');
   const details = page.locator('[data-town-inspect]');
   await expect(details).toContainText('Together with Lea');
@@ -96,7 +98,7 @@ test('a renewed relationship retains its earlier episode in the public resident 
 
 test('restarting an imported town keeps its historical simulator version', async ({page}) => {
   await page.goto('./#town');
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   const record = {model:'frt-town-v2', config:{seed:74, population:2, policy:'mixed', access:'open',
     adaptation:true}, tick:100, interventions:[]};
   await page.getByLabel('Import town replay').setInputFiles({
@@ -117,14 +119,14 @@ test('restarting an imported town keeps its historical simulator version', async
 test('the resident perspective shows own observed impressions and leaves researcher data out', async ({page}) => {
   await page.setViewportSize({width:390, height:900});
   await page.goto('./#town');
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   const record = {model:'frt-town-v3', config:{seed:74, population:32, policy:'mixed', access:'open',
     adaptation:true}, tick:34, interventions:[]};
   await page.getByLabel('Import town replay').setInputFiles({
     name:'observation.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(record)),
   });
   await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
-  await page.getByRole('combobox',{name:'Find a resident'}).selectOption('12');
+  await page.getByRole('combobox',{name:'Research resident'}).selectOption('12');
   await page.getByRole('button',{name:'Follow resident'}).click();
   await expect(page.locator('[data-town-feed] li')).toHaveCount(5);
   await page.getByRole('checkbox',{name:'Show synthetic private state'}).check();
@@ -134,7 +136,7 @@ test('the resident perspective shows own observed impressions and leaves researc
   await expect(page.getByRole('heading',{name:'Last seen impressions'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Known events'})).toBeVisible();
   await expect(page.getByRole('region',{name:'Riverside District'})).toBeHidden();
-  await expect(page.getByText('Research desk',{exact:true})).toBeHidden();
+  await expect(page.getByRole('heading',{name:'Research Desk',exact:true})).toBeHidden();
   await expect(page.getByText('Synthetic private state',{exact:true})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);

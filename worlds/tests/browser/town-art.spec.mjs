@@ -4,10 +4,12 @@ test('art previews switch scenery without changing a paused replay or resident s
   await page.goto('./#town');
   await page.getByRole('button',{name:'Pause',exact:true}).click();
   await page.getByRole('combobox',{name:'Find a resident'}).selectOption('0');
-  await page.getByText('Research desk',{exact:true}).click();
   const record=async()=>{
+    await page.getByRole('link',{name:'Research Desk',exact:true}).click();
     const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
-    return JSON.parse(await readFile(await download.path(),'utf8'));
+    const data = JSON.parse(await readFile(await download.path(),'utf8'));
+    await page.getByRole('link',{name:'Town',exact:true}).click();
+    return data;
   };
   const before=await record();
   const picker=page.getByLabel('Map style');
@@ -36,7 +38,8 @@ test('art previews switch scenery without changing a paused replay or resident s
   await expect(page.locator('[data-town-art-timeline]')).toBeEmpty();
   await page.getByRole('button',{name:'Back to town view'}).click();
   await expect(picker).toHaveValue('campus');
-  await picker.selectOption('diagram');
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
+  await page.getByRole('button',{name:'Open venue diagram'}).click();
   await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(0);
   expect(await record()).toEqual(before);
 });
@@ -45,10 +48,10 @@ test('reference review captures Riverside and Hill Campus without changing the m
   await page.goto('./#town');
   await page.getByRole('button',{name:'Pause',exact:true}).click();
   const record={model:'frt-town-v3',config:{seed:73,population:32,policy:'mixed',access:'open',adaptation:true},tick:42,interventions:[]};
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   await page.getByLabel('Import town replay').setInputFiles({name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(record))});
   await expect(page.getByRole('status').filter({hasText:'Replayed the imported town.'})).toBeVisible();
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Town',exact:true}).click();
   await page.getByRole('combobox',{name:'Find a resident'}).selectOption('0');
   for(const style of ['riverside','campus']){
     await page.getByLabel('Map style').selectOption(style);

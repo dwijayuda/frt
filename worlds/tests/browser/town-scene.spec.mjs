@@ -3,13 +3,12 @@ import {readFile} from 'node:fs/promises';
 test('local plate calibration keeps model replay intact and never requires external assets',async({page})=>{
   await page.goto('./#town');
   await page.getByRole('button',{name:'Pause',exact:true}).click();
-  await page.getByText('Research desk',{exact:true}).click();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   const record=async()=>{
     const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
     return JSON.parse(await readFile(await download.path(),'utf8'));
   };
   const before=await record();
-  await page.getByLabel('Map style').selectOption('riverside');
   const bundled=await page.locator('.town-bundled-plate').count();
   await page.getByText('Painted scene calibration',{exact:true}).click();
   const fixture=await page.evaluate(()=>{
@@ -22,6 +21,7 @@ test('local plate calibration keeps model replay intact and never requires exter
   await page.getByLabel('Scene layout JSON').setInputFiles({name:'layout.json',mimeType:'application/json',buffer:layout});
   await page.getByRole('button',{name:'Preview painted scene'}).click();
   await expect(page.getByText('Local painted scene loaded.',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Town',exact:true}).click();
   await expect(page.locator('.town-local-plate')).toBeVisible();
   await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(0);
   await expect(page.locator('[data-town-agent]')).toHaveCount(32);
@@ -32,9 +32,11 @@ test('local plate calibration keeps model replay intact and never requires exter
   await expect(page.locator('.town-local-plate')).toBeHidden();
   await page.getByLabel('Map style').selectOption('riverside');
   await expect(page.locator('.town-local-plate')).toBeVisible();
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   await page.getByRole('button',{name:'Clear painted scene'}).click();
+  expect(await record()).toEqual(before);
+  await page.getByRole('link',{name:'Town',exact:true}).click();
   if(bundled) await expect(page.locator('.town-local-plate')).toBeVisible();
   else await expect(page.locator('.town-local-plate')).toBeHidden();
   await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(bundled?0:5);
-  expect(await record()).toEqual(before);
 });

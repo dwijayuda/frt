@@ -6,6 +6,7 @@ import { available, inspect, project } from './models.ts';
 import { journey, label, lessons } from './scenarios.ts';
 
 const marks: Record<string, string> = {
+  home: '<path d="m3 11 9-8 9 8M5 10v10h14V10m-9 10v-6h4v6"/>',
   signal: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
   people: '<circle cx="9" cy="8" r="3"/><path d="M3 19v-2c0-2 2-4 6-4s6 2 6 4v2M16 5a3 3 0 0 1 0 6m2 3c2 0 3 2 3 4"/>',
   chat: '<path d="M4 5h16v11H10l-4 3v-3H4zm4 5h8m-8 3h5"/>',

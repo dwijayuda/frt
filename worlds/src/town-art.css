@@ -4,7 +4,6 @@
 .town-art-notice{font-size:.76rem;color:#5b5140;margin:0 0 8px!important;}
 .town-venue-art,.town-art-face{display:none;}
 .town:not([data-town-map-style=diagram]){--line:#d8cdb8;--ink:#343b36;--paper:#fbf6e9;max-width:1440px;}
-.town:not([data-town-map-style=diagram]) .town-heading h1{font-size:clamp(2.8rem,5vw,4.5rem);}
 .town:not([data-town-map-style=diagram]) :is(.town-map-panel,.town-sidebar section,.town-lab){border:1px solid #d8cdb8;border-radius:12px;box-shadow:none;background:#fffdf6;}
 .town:not([data-town-map-style=diagram]) .town-toolbar{border:1px solid #d8cdb8;border-radius:10px;padding:8px;background:#fffdf6;}
 .town:not([data-town-map-style=diagram]) :is(button:not(.town-person),select){border:1px solid #b8ad99;border-radius:8px;background:#fffdf6;box-shadow:none;min-height:36px;}
@@ -65,8 +64,6 @@
 .town-activity-art[data-task=work]{background-position-x:33.333%;}
 .town:not([data-town-map-style=diagram]) .town-feed li{border-top:1px solid #e6ddca;}
 .town:not([data-town-map-style=diagram]) .town-guide{background:#f4f0df;}
-.town:not([data-town-map-style=diagram]) .town-heading{margin-bottom:10px;gap:8px;flex-wrap:wrap;}
-.town:not([data-town-map-style=diagram]) .town-heading h1{font-size:clamp(2.1rem,3.8vw,3.4rem);}
 @media(max-width:850px){.town-layout{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:510px){
   .town:not([data-town-map-style=diagram]) .town-map-style label{flex-wrap:wrap;}
@@ -120,17 +117,7 @@
 
 /* Map-first development shell, based on the approved ivory/sage concept boards. */
 body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])){background:#fbf6e9;}
-body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])) .story-header{background:#fffdf6;border-color:#d8cdb8;}
 .town:not([data-town-map-style=diagram]){max-width:1600px;padding:10px clamp(10px,1.5vw,24px) 24px;}
-.town:not([data-town-map-style=diagram]) .town-heading{align-items:center;margin-bottom:7px;}
-.town:not([data-town-map-style=diagram]) .town-heading-copy{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
-.town:not([data-town-map-style=diagram]) .town-heading h1{font-size:1.8rem;letter-spacing:0;line-height:1.1;}
-.town:not([data-town-map-style=diagram]) .town-heading p{font-size:.8rem;margin:0;}
-.town:not([data-town-map-style=diagram]) .town-badge{background:#e4ebd2;border:1px solid #c6cfb0;border-radius:20px;padding:4px 9px;}
-.town-game-nav{display:none;}
-.town:not([data-town-map-style=diagram]) .town-game-nav{display:flex;gap:4px;flex-wrap:wrap;}
-.town:not([data-town-map-style=diagram]) .town-game-nav button{border-color:transparent;background:transparent;font-weight:600;}
-.town:not([data-town-map-style=diagram]) .town-game-nav button[aria-current=page]{background:#dce4b8;border-color:#b1be8a;}
 .town:not([data-town-map-style=diagram]) .town-toolbar{margin-bottom:9px;gap:6px;flex-wrap:wrap;}
 .town:not([data-town-map-style=diagram]) .town-controls{gap:5px;}
 .town:not([data-town-map-style=diagram]) .town-layout{grid-template-columns:minmax(0,3fr) minmax(265px,1fr);gap:10px;}
@@ -151,12 +138,8 @@ body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])) .story-h
 .town[data-town-map-style=riverside] .town-bundled-plate .town-art-face{box-shadow:0 1px 3px #4b412966;}
 .town:not([data-town-map-style=diagram]) button:focus-visible,.town:not([data-town-map-style=diagram]) select:focus-visible{outline:2px solid #85532d;outline-offset:2px;}
 .town.town-resident-view:not([data-town-map-style=diagram]) .town-layout{grid-template-columns:minmax(0,1fr);}
-@media(max-width:850px){.town:not([data-town-map-style=diagram]) .town-layout{grid-template-columns:minmax(0,1fr);}.town:not([data-town-map-style=diagram]) .town-heading-copy{gap:4px 10px;}}
+@media(max-width:850px){.town:not([data-town-map-style=diagram]) .town-layout{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:510px){
-  .town:not([data-town-map-style=diagram]) .town-heading h1{font-size:1.5rem;}
-  .town:not([data-town-map-style=diagram]) .town-heading p{display:none;}
-  .town:not([data-town-map-style=diagram]) .town-game-nav{width:100%;justify-content:space-between;gap:2px;}
-  .town:not([data-town-map-style=diagram]) .town-game-nav button{padding-inline:6px;font-size:.75rem;min-width:44px;}
   .town:not([data-town-map-style=diagram]) .town-toolbar{padding:5px;}
   .town:not([data-town-map-style=diagram]) .town-sidebar{grid-template-columns:minmax(0,1fr);}
 }
@@ -218,7 +201,6 @@ body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])) .story-h
 .town-inspector-portrait{background:#fff3d9;}
 body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5px;}
 .town:not([data-town-map-style=diagram]) .town-toolbar{padding:5px 7px;}
-.town:not([data-town-map-style=diagram]) .town-heading{margin-bottom:4px;}
 .town-layout>.town-art-timeline{
   margin:0;padding:8px 9px;border:1px solid #d8cdb8;border-radius:10px;min-width:0;background:#fffdf6;
 }
@@ -228,18 +210,7 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
   .town-map-viewport:not(.town-zoomed) .town-bundled-plate .town-local-plate{margin-bottom:-11%;}
 }
 @media(max-width:600px){
-  body:has(.town:not([data-town-map-style=diagram])) .story-header{padding:5px 12px 4px;gap:3px 10px;}
-  body:has(.town:not([data-town-map-style=diagram])) .story-header nav{gap:12px;}
-  body:has(.town:not([data-town-map-style=diagram])) .story-header nav a{min-height:30px;font-size:.7rem;}
   .town:not([data-town-map-style=diagram]){padding:7px 8px 77px;}
-  .town:not([data-town-map-style=diagram]) .town-game-nav{
-    position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 6px max(5px,env(safe-area-inset-bottom));
-    border-top:1px solid #c4b696;background:#fff9ec;box-shadow:0 -3px 12px #4d3c231c;
-  }
-  .town:not([data-town-map-style=diagram]) .town-game-nav button{
-    min-width:0;min-height:44px;padding:6px 2px;font-size:.72rem;
-  }
   .town:not([data-town-map-style=diagram]) .town-controls button,
   .town:not([data-town-map-style=diagram]) .town-controls select,
   .town:not([data-town-map-style=diagram]) .town-map-options button{min-height:44px;}
@@ -249,9 +220,9 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
   .town:not([data-town-map-style=diagram]) .town-map-style select{width:auto;max-width:154px;font-size:.73rem;}
   .town:not([data-town-map-style=diagram]) .town-map-style h2{flex:1 1 118px;font-size:1.35rem;}
   .town:not([data-town-map-style=diagram]):not(.town-resident-view) .town-sidebar{display:contents;}
-  .town:not([data-town-map-style=diagram]) .town-inspector{order:1;}
+  .town:not([data-town-map-style=diagram]) .town-sidebar>.town-inspector{order:1;}
   .town:not([data-town-map-style=diagram]) .town-layout>.town-art-timeline{order:2;}
-  .town:not([data-town-map-style=diagram]) .town-feed{order:3;}
+  .town:not([data-town-map-style=diagram]) .town-sidebar>.town-feed{order:3;}
   .town:not([data-town-map-style=diagram]) .town-guide{order:4;}
   .town:not([data-town-map-style=diagram]) .town-discovery{order:5;}
   .town[data-town-map-style=riverside] .town-map:not(.town-bundled-plate) .town-room{min-width:0;}
