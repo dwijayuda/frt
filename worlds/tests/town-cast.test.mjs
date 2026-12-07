@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTown,advanceTown,defaults,townRecord,replayTown,CURATED_MODEL,MODEL} from '../src/town.ts';
-import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor,castAppearance,CAST_ART_BATCH_01,CAST_ART_BATCH_02,CAST_ART_VERSIONS,castArtKeys} from '../src/town-cast.ts';
+import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor,castAppearance,CAST_ART_BATCH_01,CAST_ART_BATCH_02,CAST_ART_BATCH_03,CAST_ART_VERSIONS,castArtKeys} from '../src/town-cast.ts';
 import {readFileSync,existsSync} from 'node:fs';
 import {audit} from '../scripts/import-cast-art.mjs';
 test('authored identities have stable keys, adult ages, coherent schedules and no borrowed art',()=>{
@@ -55,10 +55,14 @@ test('all art batches are absent or complete, in order, with trusted hashes',()=
  assert.deepEqual(reports.map(r=>r.version),CAST_ART_VERSIONS.slice(1));
 });
 test('cumulative art maps are stable, distinct and behaviorally equivalent',()=>{
- assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12]);
+ assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12,14]);
  assert.equal(castAppearance(10,CAST_ART_BATCH_01),null);
  assert.equal(castAppearance(10,CAST_ART_BATCH_02),'rani');
  assert.equal(castAppearance(11,CAST_ART_BATCH_02),'arden');
+ assert.equal(castAppearance(12,CAST_ART_BATCH_02),null);
+ assert.equal(castAppearance(13,CAST_ART_BATCH_02),null);
+ assert.equal(castAppearance(12,CAST_ART_BATCH_03),'gio');
+ assert.equal(castAppearance(13,CAST_ART_BATCH_03),'vera');
  for(const version of CAST_ART_VERSIONS){
   const keys=castArtKeys(version);assert.equal(new Set(keys).size,keys.length);
   let a=createTown(defaults,CURATED_MODEL),b=createTown({...defaults,castArtVersion:version},CURATED_MODEL);

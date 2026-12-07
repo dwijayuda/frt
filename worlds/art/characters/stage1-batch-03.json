@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v4-preview",
+  "base": "riverside-adults-art-v3-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, extracted poses; Gio and Vera; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "gio-vera-stage1",
+      "file": "source/gio-vera-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "37faa9944bc852bcd8c6bd0724b4fc086e5be1e8f6bcd19e8738b8f5e1057e9f"
+    },
+    {
+      "id": "gio.activities",
+      "file": "production/gio-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "66c1bf483a2f37a69063d32fbca7c57a43ce9407375114c3cd665270a3f4a522"
+    },
+    {
+      "id": "gio.portrait",
+      "file": "production/gio-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "17d9c33a9d0ab7a78ef12e529be6ed45cfe88340b554618b09ff702d2766377d"
+    },
+    {
+      "id": "gio.walk",
+      "file": "production/gio-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "75a26f91c0a60ded784de288219ce2d4cb122356645960f0b8aad9c2958aac35"
+    },
+    {
+      "id": "vera.activities",
+      "file": "production/vera-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "b5e866f14f7d5083375791e4f2e8efa95fa1de18025c7c7aa04dd32af14b150a"
+    },
+    {
+      "id": "vera.portrait",
+      "file": "production/vera-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "3f9d315b2f40643490de16769de47ad971eac8f2e32bf2d6d9d9b69d369e11f1"
+    },
+    {
+      "id": "vera.walk",
+      "file": "production/vera-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "c4a53c3baf269572af2da79d701ac711a8853961d3d4cb63f77b1f6d9048accb"
+    }
+  ]
+}
