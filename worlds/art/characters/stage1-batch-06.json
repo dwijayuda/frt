@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v7-preview",
+  "base": "riverside-adults-art-v6-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, alpha-isolated poses; Oli and Quinn; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "oli.activities",
+      "file": "production/oli-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "20816d8435ed2900a802f553161e5125fd874f1465f5e77d97c10cfa06c1358f"
+    },
+    {
+      "id": "oli.portrait",
+      "file": "production/oli-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "19c7384237e68e5215a776f9dd1ed35a90f779c9a58d035e2b408c40732a8063"
+    },
+    {
+      "id": "oli.walk",
+      "file": "production/oli-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "3254be14fbfa81c6e056fee7e9045ba41f525e1611d333cd6c6804e4e8e473d8"
+    },
+    {
+      "id": "quinn.activities",
+      "file": "production/quinn-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "9e97c4df5936ee248660647cf8509c40726d9c2a8c654041dac753d01fa8bffe"
+    },
+    {
+      "id": "quinn.portrait",
+      "file": "production/quinn-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "87b52c0ac6aed428ca839d05c4b1e17f8bf47304ba6188594828196639e164ca"
+    },
+    {
+      "id": "quinn.walk",
+      "file": "production/quinn-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "e6f5c47a45a50eddd8942b1c5ede7a01bc6f067968791d93a934c27f17fcc35c"
+    },
+    {
+      "id": "oli-quinn-stage1",
+      "file": "source/oli-quinn-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a8a295fa5496e573c41a4f3833cc19e534d3bcdf8e7c6c0f07c41d1fbfbc654c"
+    }
+  ]
+}

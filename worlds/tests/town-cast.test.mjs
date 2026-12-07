@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTown,advanceTown,defaults,townRecord,replayTown,CURATED_MODEL,MODEL} from '../src/town.ts';
-import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor,castAppearance,CAST_ART_BATCH_01,CAST_ART_BATCH_02,CAST_ART_BATCH_03,CAST_ART_BATCH_04,CAST_ART_BATCH_05,CAST_ART_VERSIONS,castArtKeys} from '../src/town-cast.ts';
+import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor,castAppearance,CAST_ART_BATCH_01,CAST_ART_BATCH_02,CAST_ART_BATCH_03,CAST_ART_BATCH_04,CAST_ART_BATCH_05,CAST_ART_BATCH_06,CAST_ART_VERSIONS,castArtKeys} from '../src/town-cast.ts';
 import {readFileSync,existsSync} from 'node:fs';
 import {audit} from '../scripts/import-cast-art.mjs';
 test('authored identities have stable keys, adult ages, coherent schedules and no borrowed art',()=>{
@@ -55,7 +55,7 @@ test('all art batches are absent or complete, in order, with trusted hashes',()=
  assert.deepEqual(reports.map(r=>r.version),CAST_ART_VERSIONS.slice(1));
 });
 test('cumulative art maps are stable, distinct and behaviorally equivalent',()=>{
- assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12,14,16,18]);
+ assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12,14,16,18,20]);
  assert.equal(castAppearance(10,CAST_ART_BATCH_01),null);
  assert.equal(castAppearance(10,CAST_ART_BATCH_02),'rani');
  assert.equal(castAppearance(11,CAST_ART_BATCH_02),'arden');
@@ -71,6 +71,10 @@ test('cumulative art maps are stable, distinct and behaviorally equivalent',()=>
  assert.equal(castAppearance(17,CAST_ART_BATCH_04),null);
  assert.equal(castAppearance(16,CAST_ART_BATCH_05),'teo');
  assert.equal(castAppearance(17,CAST_ART_BATCH_05),'uma');
+ assert.equal(castAppearance(18,CAST_ART_BATCH_05),null);
+ assert.equal(castAppearance(19,CAST_ART_BATCH_05),null);
+ assert.equal(castAppearance(18,CAST_ART_BATCH_06),'oli');
+ assert.equal(castAppearance(19,CAST_ART_BATCH_06),'quinn');
  for(const version of CAST_ART_VERSIONS){
   const keys=castArtKeys(version);assert.equal(new Set(keys).size,keys.length);
   let a=createTown(defaults,CURATED_MODEL),b=createTown({...defaults,castArtVersion:version},CURATED_MODEL);
