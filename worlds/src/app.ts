@@ -18,7 +18,8 @@ import {escape, historyPanel, icon, interactionPanel, sidebar, stage, workspaceV
 import {lifePage,lifeCommand,lifeSelect,lifeEdit,lifeImport} from './life-ui.ts';
 import {storyPage,storyCommand} from './story-ui.ts';
 import {socialPage,socialCommand} from './social-ui.ts';
-import {leaveTown, mountTown, townPage} from './town-ui.ts';
+import {leaveTown, mountTown, showTownSection, townPage} from './town-ui.ts';
+import {townSectionFromHash} from './town-screens.ts';
 import {libraryCommand, libraryPage} from './library-ui.ts';
 type Page = 'town' | 'social' | 'story' | 'journey' | 'sandbox' | 'parallel' | 'lab' | 'theory' | 'living' | 'library';
 const pages: [Page, string, string][] = [
@@ -58,6 +59,7 @@ function resolvedRoute(raw: string) {
   const route:Page = part==='story'?'story':part==='social'?'social':part==='library'?'library':
     pages.find(([id]) => id === part)?.[0] ?? 'town';
   return {route,
+    townSection: route === 'town' ? townSectionFromHash(part === 'town' ? data : undefined) : 'town' as const,
     scene: route === 'sandbox' ? 'circle' as const : route === 'parallel' ? 'signal' as const :
       journey.find(id => id === data) ?? 'signal',
     theory: theories.some(t => t.id === data) ? data : 'AH04'};
@@ -68,6 +70,10 @@ function route(focus: boolean) {
   const key = JSON.stringify(target);
   if (key === routeKey) return;
   routeKey = key;
+  if (page === 'town' && target.route === 'town' && root.querySelector('.town')) {
+    showTownSection(root, target.townSection, focus);
+    return;
+  }
   halt();
   leaveTown();
   page = target.route;
@@ -77,6 +83,10 @@ function route(focus: boolean) {
   selected = 'mira';
   prediction = answer = toast = '';
   render();
+  if (page === 'town') {
+    showTownSection(root, target.townSection, focus);
+    return;
+  }
   if (focus) {
     window.scrollTo(0,0);
     root.querySelector<HTMLElement>('h1')?.focus({preventScroll: true});
@@ -92,9 +102,8 @@ function go(hash: string) {
 }
 
 function menu() {
-  if(page==='town'||page==='library')return '<header class="story-header library-navigation"><a href="#town" class="identity" data-route><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="World navigation">'+
-    (page==='library' ? '<a href="#town" data-route>Fieldwork</a>' : '<a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>')+
-    '<a href="#lab" data-route>Research Lab</a></nav></header>';
+  if(page==='town')return '';
+  if(page==='library')return '<header class="story-header library-navigation"><a href="#town" class="identity" data-route><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="World navigation"><a href="#town" data-route>Living Town</a><a href="#town/research" data-route>Research Desk</a></nav></header>';
   if(page==='story'||page==='social')return '<header class="story-header"><a href="#town" data-route class="identity"><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="Story navigation"><a href="#journey/signal" data-route>Explore models</a><a href="#living" data-route>Living World</a></nav></header>';
   return '<header class="site-header"><a href="#town" data-route class="identity"><img src="' +
     import.meta.env.BASE_URL + 'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong>' +
@@ -244,8 +253,8 @@ function render() {
     page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : page === 'library' ? libraryPage() : journeyPage()) +
     '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' +
     '<footer class="site-footer"><span>Fictional agents. Conditional mathematical models.</span>' +
-    (labLink ? '<a href="' + labLink + '">Evidence laboratory</a>' : '') + '</footer>';
-  if (page === 'town') mountTown(root);
+    (labLink && page !== 'town' ? '<a href="' + labLink + '">Evidence laboratory</a>' : '') + '</footer>';
+  if (page === 'town') mountTown(root, go);
   if (focus) {
     const active = [...root.querySelectorAll<HTMLElement>('[data-focus]')].find(el => el.dataset.focus === focus);
     active?.focus({preventScroll: true});

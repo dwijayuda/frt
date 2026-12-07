@@ -8,6 +8,7 @@ test('a new visitor, changed request and revoked scope give different outcomes',
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('./#town');
+  await page.getByRole('link',{name:'Research Desk',exact:true}).click();
   await page.getByRole('link', {name: 'Library After Hours'}).click();
   await expect(page.getByRole('heading', {name: 'Library After Hours'})).toBeFocused();
   await act(page, 'A new visitor').click();

@@ -173,12 +173,29 @@ jobs:
         working-directory: worlds
         run: |
           npm ci
+          node scripts/verify-riverside-art.mjs
           npm run build
           npm test
           node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
           npm run test:e2e
           FRT_BROWSER_NAME=firefox npm run test:e2e
+      - name: Compare synthetic social-life conditions
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/compare-social-lives.mjs > social-lives-results.json
+      - name: Archive synthetic social-life comparison
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-social-lives-comparison
+          path: worlds/social-lives-results.json
+          if-no-files-found: error
+      - name: Upload illustrated UI review captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-visual-review
+          path: worlds/test-results/**/reference-review-*.png
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: frt-worlds-static

@@ -1,6 +1,17 @@
 # FRT Worlds
 
-Fieldwork opens into a running town of 32 fictional adults. Observe the map, follow a resident, then open the Research desk to fork a replay, offer a development opportunity or compare rival selection rules. See the [player and operator guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md). Open Library After Hours for a guided comparison of learning, clarification, and permission. The relationship story is under Guided tutorial.
+Fieldwork opens into Living Town, a running simulation of 32 fictional adults. Click a resident or open **Residents** to see their activity. Use **Pause** to read and **Next moment** to advance one slot. **Research Desk** gives access to replays, experiments, the Guided tutorial, and Library After Hours. See the [player and operator guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md).
+
+## Play offline
+
+Sign into GitHub and open a successful [FRT verification run](https://github.com/dwijayuda/frt/actions/workflows/ci.yml). Download the **frt-worlds-static** artifact, extract it, and open **fieldwork.html** in your browser. The standalone game includes its art, fonts, and simulation.
+
+To create the same standalone file from a checkout, run these commands from `worlds/`, then open `dist/fieldwork.html`.
+
+```sh
+npm ci
+node scripts/package-town.mjs
+```
 
 ## Run locally
 
@@ -17,15 +28,27 @@ To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm 
 
 [Scenario registry](../docs/FRT-WORLDS-SCENARIOS.md) · [Design](../docs/FRT-WORLDS-DESIGN.md) · [Verification](../docs/FRT-WORLDS-VERIFICATION.md)
 
+[Illustrated asset kit research and production specification](../research/WORLDS-MINIMUM-ART-KIT.md) — proposed art direction, reusable asset inventory, renderer and mobile gates.
+
+[Reference art staging and tested importer](art/README.md) — import the approved reference boards and 78 prototype crops; includes the original SVG UI icons and CSS tokens.
+
+## Illustrated Living Town
+
+Riverside is the default district. The panorama, character art, and bridge foreground are included in the checkout and builds. Open **Research Desk → Open venue diagram** to inspect the original map, then **Return to district** to resume the illustrated view. See [art provenance and limitations](art/maps/production/README.md) and the [playable review](art/RIVERSIDE-PLAYABLE-REVIEW.md).
+
+## Experimental Emotional and Social Lives
+
+Research Desk → Start new Emotional Lives (v4) town or Start new Social Lives (v5) town. These start a new paused town; export first to keep the active history. The v5 optional quiet-time checkbox affects only a new v5 town. Open resident perspective to inspect private synthetic states. v3 remains default. See [v4 research](../research/WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md) and [v5 research](../research/WORLDS-SOCIAL-LIVES-V5.md). Run the matched-seed comparison with `node --experimental-strip-types scripts/compare-social-lives.mjs`.
+
 ## Library After Hours
 
-Open **Library After Hours** from Fieldwork or go to `#library`. Compare the helpers in **Rehearsed request**, **A new visitor**, and **Changed request**. Ask the visitor about the card while conversation is open, then try a proposal. **Audio permission withdrawn** shows what happens to a remembered response when its scope closes. In **A different convention**, record the clarification for the annex or for both workshops, then **Return to the main workshop** and compare again.
+Open **Library After Hours** from Research Desk or go to `#library`. Compare the helpers in **Rehearsed request**, **A new visitor**, and **Changed request**. Ask the visitor about the card while conversation is open, then try a proposal. **Audio permission withdrawn** shows what happens to a remembered response when its scope closes. In **A different convention**, record the clarification for the annex or for both workshops, then **Return to the main workshop** and compare again.
 
 The scenario uses the same learning function as the eight practice-transfer fixtures. Each round has its own specified permissions. You can work on your own recording in every round. The interactive state is separate from the Town timeline. See [model, conditions, and teaching plan](../research/FIELDWORK-CARE.md#playable-library-after-hours).
 
 ## Living World
 
-Open the Living World tab or `#living` to play a five-agent synthetic relationship-life model. Observe autonomous turns, act as a selected agent, edit profiles in Researcher mode, allocate effort, form or maintain a relationship and end it. See [model assumptions](../research/LIVING-WORLD.md). No personal prediction, general Lean correspondence or empirical calibration claimed.
+Open **Living World** from Research Desk or go to `#living` to play a five-agent synthetic relationship-life model. Observe autonomous turns, act as a selected agent, edit profiles in Researcher mode, allocate effort, form or maintain a relationship and end it. See [model assumptions](../research/LIVING-WORLD.md). No personal prediction, general Lean correspondence or empirical calibration claimed.
 
 ### Researcher workflow
 

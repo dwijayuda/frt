@@ -1,0 +1,53 @@
+import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
+import type {Facing, Point} from './riverside-paths.ts';
+import {townFeed} from './town.ts';
+import type {Agent, Town} from './town.ts';
+
+type Pose = 'study' | 'work' | 'greet' | 'listen';
+type StagedResident = {point: Point; pose: Pose; facing: Facing};
+
+// Screen coordinates on the bundled plate. Reserve the approach for traffic.
+const workstations: Readonly<Partial<Record<number, readonly Point[]>>> = {
+  0: [[284, 303], [376, 314]],
+  1: [[797, 383], [893, 383]],
+};
+const rendezvous: readonly Point[] = [[435, 363], [941, 414], [1085, 415], [289, 600], [1250, 742]];
+
+export function riversideTask({venue, activity}: Pick<Agent, 'venue' | 'activity'>) {
+  if (venue === 0 && activity === 'Studying') return 'study';
+  if (venue === 1 && activity === 'Working') return 'work';
+}
+
+/** Staging for the current public slot. The gestures illustrate an encounter
+ * and make no claim about its words, intentions, or emotions. */
+export function riversideStaging(world: Town): ReadonlyMap<number, StagedResident> {
+  const staged = new Map<number, StagedResident>();
+  const occupied = new Set<number>();
+  for (const event of townFeed(world, 'observer')) {
+    if (event.tick !== world.tick || event.kind !== 'meeting' || event.people.length !== 2) continue;
+    const [a, b] = event.people.map(id => world.people[id]);
+    if (!a || !b || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
+    const [x, y] = rendezvous[a.venue];
+    staged.set(a.id, {point: [x - 22, y], pose: 'greet', facing: 'right'});
+    staged.set(b.id, {point: [x + 22, y], pose: 'listen', facing: 'left'});
+    occupied.add(a.venue);
+  }
+
+  const seatUse = new Map<number, number>();
+  for (const person of world.people) {
+    const pose = riversideTask(person);
+    if (!pose || staged.has(person.id)) continue;
+    const index = seatUse.get(person.venue) ?? 0;
+    const point = workstations[person.venue]?.[index];
+    if (!point) continue;
+    staged.set(person.id, {point, pose, facing: index === 0 ? 'right' : 'left'});
+    seatUse.set(person.venue, index + 1);
+  }
+  return staged;
+}
+
+/** Count only waiting residents when laying out the group beside a stage. */
+export function riversideWaiting(venue: number, ids: readonly number[], staged: ReadonlyMap<number, StagedResident>) {
+  const waiting = ids.filter(id => !staged.has(id));
+  return new Map(waiting.map((id, index) => [id, riversidePosition(venue, index, waiting.length)]));
+}

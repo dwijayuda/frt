@@ -1,0 +1,1255 @@
+{
+  "version": "prototype-0.1",
+  "notProductionReady": true,
+  "assetCount": 78,
+  "assets": [
+    {
+      "id": "portraits/rina",
+      "file": "prototype/portraits/rina.png",
+      "width": 98,
+      "height": 95,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        10,
+        268,
+        108,
+        363
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "5ab382543640c1f1f0f05b2ffe7042746979deae13a1acdbbfe09ef4d4dd9d21"
+    },
+    {
+      "id": "portraits/nadia",
+      "file": "prototype/portraits/nadia.png",
+      "width": 94,
+      "height": 95,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        113,
+        268,
+        207,
+        363
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f2ef39d936fecf21f7c48b979a5cb571ea7a6451d7bc2d8c8ddd58c86f31cdf8"
+    },
+    {
+      "id": "portraits/kaito",
+      "file": "prototype/portraits/kaito.png",
+      "width": 90,
+      "height": 95,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        211,
+        268,
+        301,
+        363
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "298e9368e13f2566fb686a460f51a0dfeda082631e8f02ee2305997c5af34a36"
+    },
+    {
+      "id": "portraits/lian",
+      "file": "prototype/portraits/lian.png",
+      "width": 90,
+      "height": 95,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        305,
+        268,
+        395,
+        363
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f7aa29ccc641bc14ba0dd94086f1f48bbca4a59b49aaf15b6eefaf289af0f208"
+    },
+    {
+      "id": "portraits/tessa",
+      "file": "prototype/portraits/tessa.png",
+      "width": 98,
+      "height": 93,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        10,
+        432,
+        108,
+        525
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "68e5bc01e792696eea5c3916a2dea6c51537b1a964cc8f15d3a9949a11aa4ae6"
+    },
+    {
+      "id": "portraits/damar",
+      "file": "prototype/portraits/damar.png",
+      "width": 94,
+      "height": 93,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        113,
+        432,
+        207,
+        525
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "0179559803cf0a6dc24a1cea68ed0729b34b78b95bb2990ffb48e10e53358309"
+    },
+    {
+      "id": "portraits/vera",
+      "file": "prototype/portraits/vera.png",
+      "width": 90,
+      "height": 93,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        211,
+        432,
+        301,
+        525
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "6905a45bb0cc824f9592e9643745a61c17a42f3e17fb168d311a92be67dd9325"
+    },
+    {
+      "id": "portraits/gio",
+      "file": "prototype/portraits/gio.png",
+      "width": 90,
+      "height": 93,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        305,
+        432,
+        395,
+        525
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f169b7228ad8ceb062fb7e5430ff8f4a70cb6241f269e4ea93e6feb67b880130"
+    },
+    {
+      "id": "characters/sample-idle-01",
+      "file": "prototype/characters/sample-idle-01.png",
+      "width": 51,
+      "height": 65,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        467,
+        271,
+        518,
+        336
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "1d46830e95419a509717f72608e66275c15bd0d780113bdd9ed39b8f4a9d962f"
+    },
+    {
+      "id": "characters/sample-idle-02",
+      "file": "prototype/characters/sample-idle-02.png",
+      "width": 50,
+      "height": 65,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        519,
+        271,
+        569,
+        336
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "943e5a779328ff2d38c38c31b0b1869efa239a249a80ff76c0fe1e5e04378bb3"
+    },
+    {
+      "id": "characters/sample-idle-03",
+      "file": "prototype/characters/sample-idle-03.png",
+      "width": 50,
+      "height": 65,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        571,
+        271,
+        621,
+        336
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "d1febfa95b0d48fb28834bfb46d07e5111929ebfd0fe7bec8149adfd7699a56f"
+    },
+    {
+      "id": "characters/sample-idle-04",
+      "file": "prototype/characters/sample-idle-04.png",
+      "width": 55,
+      "height": 65,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        622,
+        271,
+        677,
+        336
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "e1f2c96a0c6c06f39f9aaf9a110a1d94d3fff881a097fb82adc9725bc9f601e2"
+    },
+    {
+      "id": "characters/sample-walk-01",
+      "file": "prototype/characters/sample-walk-01.png",
+      "width": 51,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        467,
+        338,
+        518,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "12e74525a7742193fe486fcbdb79a36192799ddeca5fdd73bc73d6df2a8354b6"
+    },
+    {
+      "id": "characters/sample-walk-02",
+      "file": "prototype/characters/sample-walk-02.png",
+      "width": 50,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        519,
+        338,
+        569,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "1f35620e2492891d672f0d318d592c35bf23e495a45f67449ea7560b323dc3ab"
+    },
+    {
+      "id": "characters/sample-walk-03",
+      "file": "prototype/characters/sample-walk-03.png",
+      "width": 50,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        571,
+        338,
+        621,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "fafb5b4d202ee73390fe2b5103c7622f6f13b09169c6376e844648edde87223e"
+    },
+    {
+      "id": "characters/sample-walk-04",
+      "file": "prototype/characters/sample-walk-04.png",
+      "width": 55,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        622,
+        338,
+        677,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "81be287394f74c74751a324c09271dc4b8fdfa0564d48f1c8c482d6692c4489d"
+    },
+    {
+      "id": "characters/sample-talk-01",
+      "file": "prototype/characters/sample-talk-01.png",
+      "width": 51,
+      "height": 61,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        467,
+        398,
+        518,
+        459
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "d0aab475c33e079469aa99eae7074eea855cde673b3d013c6bdd3601998155b1"
+    },
+    {
+      "id": "characters/sample-talk-02",
+      "file": "prototype/characters/sample-talk-02.png",
+      "width": 50,
+      "height": 61,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        519,
+        398,
+        569,
+        459
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "191f1919086d9c8dbba7a461117fbc01d0864a3953f3f373e46eba3fa739e9ec"
+    },
+    {
+      "id": "characters/sample-talk-03",
+      "file": "prototype/characters/sample-talk-03.png",
+      "width": 50,
+      "height": 61,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        571,
+        398,
+        621,
+        459
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "897abf0b609e67169f8179a28a5c069a80242a5473e3dbaa17490d64315d480c"
+    },
+    {
+      "id": "characters/sample-talk-04",
+      "file": "prototype/characters/sample-talk-04.png",
+      "width": 55,
+      "height": 61,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        622,
+        398,
+        677,
+        459
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "ef0e426786928c3c73dee7f168ca18ec1bd2d0e85647183940b89688114eb564"
+    },
+    {
+      "id": "characters/sample-sit-01",
+      "file": "prototype/characters/sample-sit-01.png",
+      "width": 51,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        467,
+        465,
+        518,
+        519
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "9e16bcb7f03a73ed00cc801f0d4d123a9e06c86e87bd922266b0078b7c47a536"
+    },
+    {
+      "id": "characters/sample-sit-02",
+      "file": "prototype/characters/sample-sit-02.png",
+      "width": 50,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        519,
+        465,
+        569,
+        519
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "0edc7505699c31d3b9499db164a4d72e6ec11318a5ec4bb296bb1e13d0c6bb08"
+    },
+    {
+      "id": "characters/sample-sit-03",
+      "file": "prototype/characters/sample-sit-03.png",
+      "width": 50,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        571,
+        465,
+        621,
+        519
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "0603511f7c23d2c6c67655c1e3368826dd5df89313ba2abfc4c3b49a37f106b5"
+    },
+    {
+      "id": "characters/sample-sit-04",
+      "file": "prototype/characters/sample-sit-04.png",
+      "width": 55,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        622,
+        465,
+        677,
+        519
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "7d292490fc81af361f79b11089aa6a242fb442df911e6e90bb009c1b1e89623f"
+    },
+    {
+      "id": "characters/sample-interact-01",
+      "file": "prototype/characters/sample-interact-01.png",
+      "width": 51,
+      "height": 58,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        467,
+        520,
+        518,
+        578
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "fd72aa10c662ebb3548f9662c48e7615bb9220d0f9ce96ca3c2864aa4b17b3a1"
+    },
+    {
+      "id": "characters/sample-interact-02",
+      "file": "prototype/characters/sample-interact-02.png",
+      "width": 50,
+      "height": 58,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        519,
+        520,
+        569,
+        578
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "19ee012b978bbeb097d3872491e24227ff534c174098d136b1d9e018d584ddc7"
+    },
+    {
+      "id": "characters/sample-interact-03",
+      "file": "prototype/characters/sample-interact-03.png",
+      "width": 50,
+      "height": 58,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        571,
+        520,
+        621,
+        578
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "aede25da1aa81006cee1f2d306c8b542913c3974510b4ecc7f8c03edc59c7602"
+    },
+    {
+      "id": "characters/sample-interact-04",
+      "file": "prototype/characters/sample-interact-04.png",
+      "width": 55,
+      "height": 58,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        622,
+        520,
+        677,
+        578
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "4b87b486c95540481396ccbd59025c59d4c85d3239af97309349d63539e2ddf1"
+    },
+    {
+      "id": "buildings/cafe",
+      "file": "prototype/buildings/cafe.png",
+      "width": 98,
+      "height": 80,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        695,
+        270,
+        793,
+        350
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "517b98bd12e935b856117a9d83725cb0d8b322e286aba6a992c6f1630a58fa97"
+    },
+    {
+      "id": "buildings/library",
+      "file": "prototype/buildings/library.png",
+      "width": 87,
+      "height": 80,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        793,
+        270,
+        880,
+        350
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "7ad7e776a2f8776996ab86fe1ed81be6adb1053765f6aecf05d25db4a6c6c885"
+    },
+    {
+      "id": "buildings/workplace",
+      "file": "prototype/buildings/workplace.png",
+      "width": 86,
+      "height": 80,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        880,
+        270,
+        966,
+        350
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "4e22c6dd24f828c173c7fef9569a6d91b7997e5292a52311919afe0fe0484dfc"
+    },
+    {
+      "id": "buildings/campus-hall",
+      "file": "prototype/buildings/campus-hall.png",
+      "width": 82,
+      "height": 80,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        966,
+        270,
+        1048,
+        350
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "9a663e4f65382f439819935451e047a3853f0af26495d71eaf10ff98061fcab1"
+    },
+    {
+      "id": "buildings/community-hall",
+      "file": "prototype/buildings/community-hall.png",
+      "width": 98,
+      "height": 70,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        695,
+        369,
+        793,
+        439
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "109db5746a91dbe1c28792de2502eb9ce85fe9762517ee0c22446871deb64039"
+    },
+    {
+      "id": "buildings/studio",
+      "file": "prototype/buildings/studio.png",
+      "width": 87,
+      "height": 70,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        793,
+        369,
+        880,
+        439
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f252d0d1a896950f843f1934e55b5a5252630e613c2e4d89e24394cc22f8c1f6"
+    },
+    {
+      "id": "buildings/food-court",
+      "file": "prototype/buildings/food-court.png",
+      "width": 86,
+      "height": 70,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        880,
+        369,
+        966,
+        439
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "c36d7150f25a73519e9472f9efcd7bc3e4888e047746fde7f3de31418a842fc8"
+    },
+    {
+      "id": "buildings/bookshop",
+      "file": "prototype/buildings/bookshop.png",
+      "width": 82,
+      "height": 70,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        966,
+        369,
+        1048,
+        439
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "86a547b067f38933dc9491ebb0a91874af95e6fb13896c9e085ad83537b08ddf"
+    },
+    {
+      "id": "buildings/amphitheater",
+      "file": "prototype/buildings/amphitheater.png",
+      "width": 98,
+      "height": 78,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        695,
+        462,
+        793,
+        540
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "b158b120bc8f7dd8bd30f75407b0ab2bd8fb167af8e1c6fe1704f1784532a3bc"
+    },
+    {
+      "id": "buildings/garden-terrace",
+      "file": "prototype/buildings/garden-terrace.png",
+      "width": 87,
+      "height": 78,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        793,
+        462,
+        880,
+        540
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f17e45fa733e0d5603e216685e4078aae5be3ce3505e5f0403d14eaf04b355cf"
+    },
+    {
+      "id": "buildings/gazebo",
+      "file": "prototype/buildings/gazebo.png",
+      "width": 86,
+      "height": 78,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        880,
+        462,
+        966,
+        540
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "1d6dc108081d0913ce4c2b600c47dfb18653e5871f532deb205d8a5bdefd8eb3"
+    },
+    {
+      "id": "buildings/bridge",
+      "file": "prototype/buildings/bridge.png",
+      "width": 82,
+      "height": 78,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        966,
+        462,
+        1048,
+        540
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "071615c508b84eaab73eb311ed7f4648a6ef85625c840a8946be3d41380208ec"
+    },
+    {
+      "id": "props/tree-green",
+      "file": "prototype/props/tree-green.png",
+      "width": 73,
+      "height": 74,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1062,
+        270,
+        1135,
+        344
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "5e812e82dee41ce1c2933d57107a03c742c022a2d74f6d9a7871eb43bad58da8"
+    },
+    {
+      "id": "props/tree-pink",
+      "file": "prototype/props/tree-pink.png",
+      "width": 60,
+      "height": 74,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1135,
+        270,
+        1195,
+        344
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "62965085cf4ef644cf595708e6c2886ef91b9b6dbd52fcf0aec8152922b3d964"
+    },
+    {
+      "id": "props/tree-slim",
+      "file": "prototype/props/tree-slim.png",
+      "width": 47,
+      "height": 74,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1195,
+        270,
+        1242,
+        344
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "2a7275a4bdb7308dd532a794730ee4d6b5c22cf4ef62f3b58f3cb0d0d1bb144e"
+    },
+    {
+      "id": "props/tree-round",
+      "file": "prototype/props/tree-round.png",
+      "width": 45,
+      "height": 73,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1244,
+        271,
+        1289,
+        344
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "74eed58b8338205a182fc24986895cc90c3063d11bddaa337e390cf8e36a7557"
+    },
+    {
+      "id": "props/flowers-white",
+      "file": "prototype/props/flowers-white.png",
+      "width": 73,
+      "height": 45,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1062,
+        346,
+        1135,
+        391
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "130110aace7085f01eedb554348e43f1bf7dee5e994dbd710fdf0cceb92d27b6"
+    },
+    {
+      "id": "props/flowers-yellow",
+      "file": "prototype/props/flowers-yellow.png",
+      "width": 62,
+      "height": 45,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1136,
+        346,
+        1198,
+        391
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "578d3f2756725be2de398cefbebf5c692f1406c512d8a72adaf8b461e2981ec2"
+    },
+    {
+      "id": "props/potted-leaves",
+      "file": "prototype/props/potted-leaves.png",
+      "width": 49,
+      "height": 49,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1199,
+        345,
+        1248,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "1f0b94180a4fe7f71edb73fd3d6b51436a9f9a6943a12338f75f990b4c4da52f"
+    },
+    {
+      "id": "props/potted-sapling",
+      "file": "prototype/props/potted-sapling.png",
+      "width": 42,
+      "height": 48,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1248,
+        346,
+        1290,
+        394
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "69dadbe57dee2950a008fc036462882ff7b1fe1427303db73a91d57081ef0a53"
+    },
+    {
+      "id": "props/bench",
+      "file": "prototype/props/bench.png",
+      "width": 100,
+      "height": 62,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1060,
+        397,
+        1160,
+        459
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "c7a9dd123b66adcb5fe8aae63a86790e63340822206902d4482fe5490d0b2a62"
+    },
+    {
+      "id": "props/lamp",
+      "file": "prototype/props/lamp.png",
+      "width": 35,
+      "height": 83,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1163,
+        384,
+        1198,
+        467
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "10581f5b902bbcad2c7f484e0ec5f05f6e2adbaf905ac84f1ae0186001534945"
+    },
+    {
+      "id": "props/noticeboard",
+      "file": "prototype/props/noticeboard.png",
+      "width": 44,
+      "height": 67,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1198,
+        399,
+        1242,
+        466
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "0986141eacc28571fd2b048c8adf14cb734fc08d0a62e90f4928983a79d18e8b"
+    },
+    {
+      "id": "props/menu-board",
+      "file": "prototype/props/menu-board.png",
+      "width": 46,
+      "height": 68,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1244,
+        399,
+        1290,
+        467
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "816f0f4d289318f68a0360b96ec4ada86ac425234465c4831befa4bc2a1fd544"
+    },
+    {
+      "id": "props/outdoor-table-set",
+      "file": "prototype/props/outdoor-table-set.png",
+      "width": 93,
+      "height": 70,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1062,
+        465,
+        1155,
+        535
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "23444deb3f2670eeaeabc58a7d9f1493f6d62723b3dfd59b3d6daabfe70b0d61"
+    },
+    {
+      "id": "props/chair",
+      "file": "prototype/props/chair.png",
+      "width": 35,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1155,
+        481,
+        1190,
+        535
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "d1498c1f7ca3749a63d8bd5199980b50c11c82759855c5b4593a43720cf55cc0"
+    },
+    {
+      "id": "props/crate",
+      "file": "prototype/props/crate.png",
+      "width": 40,
+      "height": 53,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1191,
+        477,
+        1231,
+        530
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f549919664a29b50e4fc4b4301eab3f8b219558be86a5b31aa6cf8d4dd5df50c"
+    },
+    {
+      "id": "props/cat",
+      "file": "prototype/props/cat.png",
+      "width": 58,
+      "height": 30,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1231,
+        509,
+        1289,
+        539
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "df4cffe903b39d6b47b5658c15704b06f3b6315d5e622d0c8cc27ce9a804b05a"
+    },
+    {
+      "id": "props/grass-flowers",
+      "file": "prototype/props/grass-flowers.png",
+      "width": 66,
+      "height": 36,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1062,
+        539,
+        1128,
+        575
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "84103dbd1c4f097e68f31b546ad355ed8554c940be6ab009993b72aa45cc2f27"
+    },
+    {
+      "id": "props/pond",
+      "file": "prototype/props/pond.png",
+      "width": 78,
+      "height": 39,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1130,
+        536,
+        1208,
+        575
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "a4a1a77ddd7326df91455e7f4f30cfe58d0410c54362e7926d74f131e77c2e70"
+    },
+    {
+      "id": "terrain/stone-path",
+      "file": "prototype/terrain/stone-path.png",
+      "width": 56,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1310,
+        278,
+        1366,
+        332
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "fa394508f6980026ffd3e17ca41336fc1656517ca72c1e48960dabfac7d52b63"
+    },
+    {
+      "id": "terrain/stone-path-large",
+      "file": "prototype/terrain/stone-path-large.png",
+      "width": 54,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1369,
+        278,
+        1423,
+        332
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "b74b9937b87b611ead90a1fbbdbe24e0e3723ccd1bf18f8b8d41c90a9b1eddc1"
+    },
+    {
+      "id": "terrain/brick-steps",
+      "file": "prototype/terrain/brick-steps.png",
+      "width": 50,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1425,
+        278,
+        1475,
+        332
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "b9c520c5f3014f04e2b8f050bca4499322139690a695efe4850d0fc210ebc750"
+    },
+    {
+      "id": "terrain/wood",
+      "file": "prototype/terrain/wood.png",
+      "width": 44,
+      "height": 54,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1479,
+        278,
+        1523,
+        332
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "2d8ab671ee73ce6a142d48a9b6c3a9d07d9dd30f20c4d725ef97766d8e75aaf8"
+    },
+    {
+      "id": "terrain/grass",
+      "file": "prototype/terrain/grass.png",
+      "width": 56,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1310,
+        339,
+        1366,
+        395
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "5eea908313f6bc97ff71224bbbb8f834e9d56a58acefc9728735638703959eae"
+    },
+    {
+      "id": "terrain/flower-grass",
+      "file": "prototype/terrain/flower-grass.png",
+      "width": 54,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1369,
+        339,
+        1423,
+        395
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "fba7978e4179375ec609e05020930e0bb6a353bd1e0187c2d413481751370dc2"
+    },
+    {
+      "id": "terrain/sand",
+      "file": "prototype/terrain/sand.png",
+      "width": 50,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1425,
+        339,
+        1475,
+        395
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "80f3c2687630c5085c1cdd2d094366ce3128e53ae74ab8848b853b2f7224ffb8"
+    },
+    {
+      "id": "terrain/water",
+      "file": "prototype/terrain/water.png",
+      "width": 44,
+      "height": 56,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1479,
+        339,
+        1523,
+        395
+      ],
+      "alphaMethod": "none",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "02658f1e724d42cd9e7901fd5a9dd13abadbebf71f75801bcc4db8052afa85c5"
+    },
+    {
+      "id": "terrain/wall-flowers",
+      "file": "prototype/terrain/wall-flowers.png",
+      "width": 60,
+      "height": 45,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1309,
+        405,
+        1369,
+        450
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "ba086481703cd5ab7cb499446fbe5d064a7dc671b09fc7809c02482fd084bfda"
+    },
+    {
+      "id": "terrain/stone-arch",
+      "file": "prototype/terrain/stone-arch.png",
+      "width": 57,
+      "height": 45,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1371,
+        405,
+        1428,
+        450
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f03d8eec971bcacba946e7eea984d5b219b7b9966688a512d46960cd2840f7c1"
+    },
+    {
+      "id": "terrain/flower-planter",
+      "file": "prototype/terrain/flower-planter.png",
+      "width": 93,
+      "height": 46,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1431,
+        405,
+        1524,
+        451
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "e5a2f98c4c012c6c6ee886f5a0e102660ffaf9dab2a352e32bd9eeb4a45d20f1"
+    },
+    {
+      "id": "terrain/stone-border",
+      "file": "prototype/terrain/stone-border.png",
+      "width": 82,
+      "height": 62,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1308,
+        455,
+        1390,
+        517
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "ca36d5db46afb59b118d33eb9340c0d495eeba999986a54a5d66299a9625306e"
+    },
+    {
+      "id": "terrain/brick-border",
+      "file": "prototype/terrain/brick-border.png",
+      "width": 58,
+      "height": 57,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1393,
+        459,
+        1451,
+        516
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "2f0c1155efd1e38e9ede26c974bcc27174324dafc2138e40ebc57383001bb6b6"
+    },
+    {
+      "id": "terrain/garden-corner",
+      "file": "prototype/terrain/garden-corner.png",
+      "width": 70,
+      "height": 62,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1454,
+        454,
+        1524,
+        516
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f5b6cbb2f45653f91c9940d0f4b3df05e41a6864d2f3eab3be46af931b24b5f8"
+    },
+    {
+      "id": "expressions/neutral",
+      "file": "prototype/expressions/neutral.png",
+      "width": 67,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1128,
+        102,
+        1195,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "3a45a548c5adf2b4eadd8359a767f4965f27d5aecb465d1b68a306e5b0eeaa75"
+    },
+    {
+      "id": "expressions/happy",
+      "file": "prototype/expressions/happy.png",
+      "width": 64,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1196,
+        102,
+        1260,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "fd51f74a96b1e9ca028e7786c5a753f23d7688d981d22e30c43fd2e90d6a96b5"
+    },
+    {
+      "id": "expressions/curious",
+      "file": "prototype/expressions/curious.png",
+      "width": 66,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1261,
+        102,
+        1327,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "6a301be00159cafde2f5165021481eddefa185a10d94297b2ccbc1b605f18065"
+    },
+    {
+      "id": "expressions/surprised",
+      "file": "prototype/expressions/surprised.png",
+      "width": 65,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1328,
+        102,
+        1393,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "ad29ce6a231ee6a6e8a0abb9246a9f6c8c2d9059faf938465b823228694029af"
+    },
+    {
+      "id": "expressions/thoughtful",
+      "file": "prototype/expressions/thoughtful.png",
+      "width": 65,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1394,
+        102,
+        1459,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "9c8889042fc1389486ddd4b2f5e469699639e5e1a42a3ea22a563aef794761c9"
+    },
+    {
+      "id": "expressions/worried",
+      "file": "prototype/expressions/worried.png",
+      "width": 67,
+      "height": 85,
+      "source": "source/generated-art-board.png",
+      "sourceRect": [
+        1460,
+        102,
+        1527,
+        187
+      ],
+      "alphaMethod": "edge-connected pale paper removal",
+      "status": "prototype-only; visually inspect and redraw at production resolution",
+      "sha256": "f77778408150eb8af81c2857e5f91d99869ce2aae838ec83ef0b565b1a3817e1"
+    }
+  ]
+}

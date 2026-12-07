@@ -1,0 +1,6 @@
+/* Reference-inspired proposed UI tokens; use semantic DOM and tested contrast. */
+:root{--frt-paper:#fbf6e9;--frt-panel:#fffdf6;--frt-ink:#343b36;--frt-muted:#59645a;--frt-border:#d8cdb8;--frt-sage:#dce4b8;--frt-rose:#f0d5d3;--frt-gold:#f5dfa9;--frt-blue:#d7e5e7;--frt-lavender:#e5dceb;--frt-radius:12px;--frt-display:Georgia,serif;--frt-body:system-ui,sans-serif;}
+.frt-panel{background:var(--frt-panel);border:1px solid var(--frt-border);border-radius:var(--frt-radius);color:var(--frt-ink);padding:12px;}
+.frt-button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--frt-border);border-radius:9px;background:var(--frt-panel);color:var(--frt-ink);}
+.frt-button[aria-pressed=true]{background:var(--frt-sage);}
+.frt-button:focus-visible{outline:3px solid #89522c;outline-offset:2px;}
