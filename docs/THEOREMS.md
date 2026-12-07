@@ -186,3 +186,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## FC01–FC02. Individual and joint project capabilities
 
 [`bundle_on`, `all_goals_joint_iff`, `two_tasks_require_two_credits`](../FRT/Research/ProjectCapabilities.lean) characterize when individually attainable predicates always have a joint history over a finite set of agents, and identify a shared-credit obstruction through the existing scheduler. The test fixtures exhibit one-window infeasibility, a feasible expanded schedule, and a counterexample to dropping finite coverage. [Research note](../research/PROJECT-CAPABILITIES.md)
+
+## LT01–LT03. Practice and transfer
+
+[`train_lookup`, `rehearsal_agreement`, `transfer_under_stable_interpretation`, `response_permitted`, `denied_response`](../FRT/Research/PracticeTransfer.lean) characterize an entry after arbitrary finite admitted feedback, agreement under matched rehearsal records, conditional transfer of learned request interpretation, and rechecking the proposed act's current scope. Executable examples give a cue shortcut and negative transfer after pooling incompatible local meanings. [Research note](../research/PRACTICE-TRANSFER.md)
