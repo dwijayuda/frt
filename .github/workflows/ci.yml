@@ -77,6 +77,11 @@ jobs:
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
           node worlds/scripts/episode-fixture.mjs > "$RUNNER_TEMP/episodes-worlds.csv"
           diff -u "$RUNNER_TEMP/episodes-lean.csv" "$RUNNER_TEMP/episodes-worlds.csv"
+      - name: Compare Lean and Worlds project options
+        run: |
+          lake env lean --run tests/ProjectCapabilities.lean > "$RUNNER_TEMP/projects-lean.csv"
+          node worlds/scripts/project-options.mjs > "$RUNNER_TEMP/projects-worlds.csv"
+          diff -u "$RUNNER_TEMP/projects-lean.csv" "$RUNNER_TEMP/projects-worlds.csv"
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
 

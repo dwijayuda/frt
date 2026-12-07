@@ -14,6 +14,7 @@
 - Verify sharp concern-responsiveness bounds from costly-help choices under bounded private-payoff drift. Add a motive countermodel, reproduction archive, philosophical companion and Fieldwork design study.
 - Verify the exact union of concern responses under pooled label errors, including when opposite signs remain possible and zero is excluded.
 - Verify when qualitative moral priorities can be preserved together, how scoped refusal can change the eligible menu, and what knowledge across competing interpretations requires.
+- Verify when individually attainable projects fit in one history. Add a headless library comparison of shared time, later windows and scoped permission.
 
 
 ## Unreleased · unified relational dynamics

@@ -147,6 +147,9 @@ run_cmd do
 #print axioms FRT.Continuation.Scheduling.run_only_permitted
 #print axioms FRT.Continuation.Scheduling.run_conserves_credits
 #print axioms FRT.Continuation.Scheduling.exit_blocks_any_later_offer
+#print axioms FRT.Continuation.Capabilities.bundle_on
+#print axioms FRT.Continuation.Capabilities.all_goals_joint_iff
+#print axioms FRT.Continuation.Scheduling.two_tasks_require_two_credits
 #print axioms FRT.Continuation.supported_iff_nonempty_unanimous
 #print axioms FRT.Continuation.opposed_candidates_force_ambiguity
 

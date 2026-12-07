@@ -1,6 +1,8 @@
 # FRT research roadmap
 Version 0.1 — 2026-12-06. Exploratory scoping review, not a systematic review or a novelty certification.
 
+The [transformation roadmap](TRANSFORMATION-ROADMAP.md) extends this program with coordinated tracks for love, moral agency, virtue formation, flourishing, Lang, empirical validation, Worlds, and integration.
+
 ## Mission
 Develop a reusable, machine-verifiable framework for how agents' states, knowledge, beliefs, preferences and relationships change together under incomplete information. Romantic relationships motivate the initial examples. Keep the core agent- and domain-neutral. Mathematical proofs are conditional; psychological hypotheses require observations; normative choices must be labeled.
 
