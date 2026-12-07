@@ -75,3 +75,19 @@
   .town:not([data-town-map-style=diagram]) .town-lab-body{padding-inline:9px;}
   .town:not([data-town-map-style=diagram]) .town-records label{display:block;}
 }
+
+/* Local art calibration. No baked interface, image is a separate scene layer.
+   Keep a 640px minimum painted scene inside its own scroll viewport on phones. */
+.town-map-viewport{min-width:0;max-width:100%;}
+.town-map-viewport:has(.town-has-plate){overflow-x:auto;border-radius:10px;}
+.town-scene-tools{border:1px solid #d8cdb8;border-radius:8px;padding:8px;margin:0 0 8px;font-size:.76rem;overflow-wrap:anywhere;}
+.town-scene-tools summary{cursor:pointer;font-weight:600;}
+.town-scene-tools label{display:block;margin:5px 0;}
+.town-scene-tools input{display:block;max-width:100%;min-width:0;}
+.town-local-plate{display:none;}
+.town[data-town-map-style=riverside] .town-map.town-has-plate{padding:0;gap:4px;min-width:640px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 116px;background:#f4efdf;overflow:hidden;}
+.town-has-plate .town-local-plate:not([hidden]){display:block;grid-column:1/-1;width:100%;height:auto;object-fit:contain;align-self:start;}
+.town[data-town-map-style=riverside] .town-has-plate .town-room:nth-of-type(-n+5){position:absolute;padding:3px;background:transparent;border:1px dashed #71694d80;border-radius:5px;overflow:hidden;}
+.town[data-town-map-style=riverside] .town-has-plate .town-room:nth-of-type(-n+5) h3{display:inline-block;max-width:100%;padding:3px 5px;background:#fffdf1ed;border:1px solid #a99a78;border-radius:5px;font-size:.7rem;}
+.town[data-town-map-style=riverside] .town-has-plate .town-room-5{grid-column:1;grid-row:2;}
+.town[data-town-map-style=riverside] .town-has-plate .town-room-6{grid-column:2;grid-row:2;min-height:0;}

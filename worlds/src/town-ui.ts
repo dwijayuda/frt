@@ -8,6 +8,7 @@ import './town-art.css';
 import {applyTownArt, portraitUrl} from './town-art.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
+import {applyLocalScene,clearLocalScene,hasLocalScene,loadLocalScene,localSceneTitle,positionLocalRegions} from './town-scene-ui.ts';
 
 const openTown = (config?: Town['config'], model?: Town['model']) =>
   advanceTown(advanceTown(createTown(config, model)));
@@ -50,10 +51,12 @@ export function townPage() {
         <div class="town-map-heading"><h2 id="town-map-title">Where is everyone?</h2><span data-town-population></span></div>
         <div class="town-map-style"><strong data-town-map-name>Venue diagram</strong><label>Map style <select data-town-map-style-picker>${mapStyles.map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select></label></div>
         <p class="town-art-notice" data-town-art-notice hidden>Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.</p>
-        <div class="town-map">
+        <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a clean local landscape and its layout JSON. This is a temporary art preview, not an approved map or part of the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
+        <div class="town-map-viewport"><div class="town-map">
+          <img class="town-local-plate" alt="" hidden>
           ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
-        </div>
+        </div></div>
         <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
         <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline></ol></section>
       </section>
@@ -119,6 +122,7 @@ function residents(root: HTMLElement) {
 
 function placeResidents(root: HTMLElement) {
   if (residentView) return;
+  positionLocalRegions(root);
   const map = by(root, '.town-map');
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
@@ -129,7 +133,7 @@ function placeResidents(root: HTMLElement) {
     .map(t => t.a === selected ? t.b : t.a);
   for (const [venue, people] of groups.entries()) {
     const room = by(root, '.town-room-' + venue).getBoundingClientRect();
-    const header = mapStyle === 'diagram' || venue >= 5 ? 25 : 65;
+    const header = mapStyle === 'diagram' || venue >= 5 || map.classList.contains('town-has-plate') ? 25 : 65;
     const positions = venuePositions(people.length, room.width, room.height, header);
     people.forEach((p, i) => {
       const btn = buttons[p.id];
@@ -279,6 +283,12 @@ function refresh(root: HTMLElement) {
   by(root, '[data-town=compare]').hidden = !alternate;
   by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
   applyTownArt(root, mapStyle, venues);
+  by(root,'.town-scene-tools').hidden = mapStyle === 'diagram';
+  applyLocalScene(root,mapStyle === 'riverside' && hasLocalScene());
+  if(mapStyle === 'riverside' && hasLocalScene()){
+    by(root,'[data-town-map-name]').textContent=localSceneTitle()+' · local calibration';
+    by(root,'[data-town-art-notice]').textContent='Local painted scene · unreviewed artwork and placeholder portraits. Same simulation.';
+  }else by(root,'[data-town-art-notice]').textContent='Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.';
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = mapStyle;
   placeResidents(root);
   inspector(root);
@@ -294,6 +304,7 @@ export function stopTown() {
 export function leaveTown() {
   stopTown();
   stopExperiment();
+  clearLocalScene();
 }
 
 function stopExperiment() {
@@ -334,6 +345,24 @@ export function mountTown(root: HTMLElement) {
     if (!btn) return;
     const action = btn.dataset.town;
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
+    else if(action==='load-plate'){
+      const image=by<HTMLInputElement>(target,'[data-town-plate]').files?.[0];
+      const layout=by<HTMLInputElement>(target,'[data-town-layout]').files?.[0];
+      const message=by(target,'[data-town-plate-status]');
+      if(!image||!layout){message.textContent='Choose both the landscape image and layout JSON.';return;}
+      message.textContent='Validating local artwork…';
+      void loadLocalScene(image,layout).then(ok=>{
+        if(!ok||!target.isConnected)return;
+        mapStyle='riverside';message.textContent='Local painted scene loaded.';
+        refresh(target);
+      }).catch(error=>{if(target.isConnected)message.textContent=error instanceof Error?error.message:'Could not load artwork.';});
+      return;
+    }else if(action==='clear-plate'){
+      clearLocalScene();
+      by(target,'[data-town-plate-status]').textContent='Local painted scene cleared.';
+      by<HTMLInputElement>(target,'[data-town-plate]').value='';
+      by<HTMLInputElement>(target,'[data-town-layout]').value='';
+    }
     else if (action === 'pause') { playing = !playing; run(); }
     else if (action === 'step') stepOnce();
     else if (action === 'guide') {

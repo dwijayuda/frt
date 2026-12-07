@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "Riverside calibration",
+  "width": 1600,
+  "height": 1000,
+  "regions": [
+    {
+      "venue": 0,
+      "x": 0.04,
+      "y": 0.06,
+      "width": 0.27,
+      "height": 0.32
+    },
+    {
+      "venue": 1,
+      "x": 0.36,
+      "y": 0.06,
+      "width": 0.27,
+      "height": 0.32
+    },
+    {
+      "venue": 2,
+      "x": 0.69,
+      "y": 0.06,
+      "width": 0.27,
+      "height": 0.32
+    },
+    {
+      "venue": 3,
+      "x": 0.04,
+      "y": 0.48,
+      "width": 0.41,
+      "height": 0.43
+    },
+    {
+      "venue": 4,
+      "x": 0.52,
+      "y": 0.48,
+      "width": 0.44,
+      "height": 0.43
+    }
+  ]
+}
