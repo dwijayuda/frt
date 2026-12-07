@@ -1,0 +1,82 @@
+{
+  "version": "riverside-adults-art-v10-preview",
+  "base": "riverside-adults-art-v9-preview",
+  "source": "Built-in ImageGen, 2026-12-08 WIB. Sana and Wren, transparent 4x4 source sheet. Packed using worlds/scripts/pack-stage1-pair.py.",
+  "referenceImages": [
+    "worlds/art/reference-kit/references/riverside.webp",
+    "worlds/art/characters/source/paloma-rafi-stage1.png"
+  ],
+  "prompt": "Create a transparent PNG game sprite sheet in an EXACT square 4 columns by 4 rows raster arrangement, exactly 16 isolated FULL BODY sprites with wide clear gutters. The supplied examples include the canonical Riverside concept as style authority and the existing paired atlas as packing example. Produce only the sprite sheet, no text or illustration board. Warm natural watercolor wash, textured pigment and fine drawn ink, adult storybook proportions and expressive simple eyes. Use the same character identity, apparel, apparent maturity, head size and right-facing three-quarter camera throughout all eight images per character. Keep all feet, furniture and hands inside their own cel, with clean alpha all around, no floor, shadow, panels, text, effects, labels or background. Use generous empty ceiling space on the seated rows so that head-to-floor height while seated is about 70-75% of the corresponding standing height, with the same head size and ground baseline. Seated people sit on a small simple wooden stool with horizontal thighs and knees bent, a book or slim work folio on lap, no table. In walking rows the contact poses use genuinely different leading shoes and opposing arm swings; keep both heel/sole designs visible, front knee nearly straight, rear heel raised. Passing pose weight above planted foot, with opposite knee bent and rear foot lifted. Four walk cels left to right: idle feet grounded, near leg front and far arm forward, passing, far leg front and near arm forward. Four activity cels left to right: seated book reading, seated work with small open folio, full-body standing greeting with raised hand, standing attentive listening. Each asset is individual little watercolor line art.\nRows 1 (walk) and 2 (activity) depict the same first person: Sana, adult woman 29, warm medium-brown skin, deep raspberry hijab covering all hair and neck, ivory collared tunic under a muted golden-brown cropped jacket, dark blue tapered trousers, tan slip-ons, narrow indigo crossbody bag.\nRows 3 (walk) and 4 (activity) depict the same second person: Wren, adult 39, medium warm skin with freckles and understated smile lines, cropped copper curls and one pale temple streak, sturdy broad-hip silhouette, moss green gardener dungarees over striped light oat shirt, muddy blue rubber boots.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "sana.activities",
+      "file": "production/sana-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "6426eb69b38922c42761ed3aee5c9807f4bb3bc66afb69ff4eeecf95be165319"
+    },
+    {
+      "id": "sana.portrait",
+      "file": "production/sana-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "c3fd0a23379a3ebcca5c5e0dbff8468a57893ff70da83f6d5369a96f6645e577"
+    },
+    {
+      "id": "sana.walk",
+      "file": "production/sana-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "90c6f7cc353bbb0af3b429a4b7e11b6616ffa7f9c2da8827979df9c68e35a70e"
+    },
+    {
+      "id": "wren.activities",
+      "file": "production/wren-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "985c2d835f93dad4bf5cef3fe93cd039c65f7bcd6a67e6f1d58c87c5e6e3936c"
+    },
+    {
+      "id": "wren.portrait",
+      "file": "production/wren-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "b9ac81b2291530c398e2cea19057cf07e77ecfbb3dca9909576dd028c812ee93"
+    },
+    {
+      "id": "wren.walk",
+      "file": "production/wren-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "8d519de24cef86aca3ad2f8896a36d8e75fd617be024a085c98e58e5c466a7df"
+    },
+    {
+      "id": "sana-wren-stage1",
+      "file": "source/sana-wren-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "634ec722bba2235ba34b88bf60c3c572e7a63c1ee34f3982e49c73c97714d635"
+    }
+  ]
+}

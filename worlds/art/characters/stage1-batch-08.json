@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v9-preview",
+  "base": "riverside-adults-art-v8-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, alpha-isolated poses; Paloma and Rafi; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "paloma.activities",
+      "file": "production/paloma-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "974c6522ce7de0297d1abb1577e5ce73a338d8a340e2dd6f3b6edd261926b41f"
+    },
+    {
+      "id": "paloma.portrait",
+      "file": "production/paloma-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "abed1685bb34c1f8e24497f0ebc4225b976059c20cace602bb5d3c26dc792775"
+    },
+    {
+      "id": "paloma.walk",
+      "file": "production/paloma-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5cba54140dfe98238d176520c4744a264f38e4f5d4183cfa113de28b8a09f6fa"
+    },
+    {
+      "id": "rafi.activities",
+      "file": "production/rafi-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "25e060006277b1fc90570ae454e05a2afde69b91b6cb64f2b36182c3e1841116"
+    },
+    {
+      "id": "rafi.portrait",
+      "file": "production/rafi-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "cfd8d112ec8e97b048fe0340683efaf6e96519f935041300af598915dda54adb"
+    },
+    {
+      "id": "rafi.walk",
+      "file": "production/rafi-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "fc1545edaec63cd4a9da5d68bbf6e2f9a0d2226ec4ad52073d0c4be9fb3b0c39"
+    },
+    {
+      "id": "paloma-rafi-stage1",
+      "file": "source/paloma-rafi-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c32c6d96f282cb67b9eea76f6533f7ee9ca335d7e5deb9f9cf92a20a707afe22"
+    }
+  ]
+}

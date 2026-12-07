@@ -61,3 +61,11 @@ Choose a profile and policy, fork a history, switch open/rotating meeting opport
 ## Maintainer-gated Life Journeys development
 
 [Staged development prompts and acceptance gates](../docs/FRT-WORLDS-STAGED-DEVELOPMENT.md) · [Coherent life audit](../research/WORLDS-COHERENT-LIFE-AUDIT.md). Stage 0 records the current synthetic baseline; run `node --experimental-strip-types scripts/audit-town-baseline.mjs` from `worlds/`. No runtime changes in this checkpoint. Subsequent stages require explicit maintainer approval.
+
+### Coherent Residents (Stage 1 preview)
+
+In Research Desk, choose **Start Coherent Residents preview**. This is a separate `frt-town-curated-v1` model, not a replacement for v1–v5. The 32 authored adults use explicit name, age, occupation, background, pronouns and weekly morning schedule. Eight canonical residents use matching artwork; 24 use explicitly labeled identity tokens until original matching portraits and sprites exist. Aspirations are authored biography, not active goal planning. Romantic eligibility, calendar, travel and family mechanisms remain later stages. Exported curated records pin cast and art preview versions; legacy records unchanged. See [Stage 1 notes](art/COHERENT-RESIDENTS-STAGE1.md).
+
+**Stage 1 art batch 01:** The new optional art version adds Mira and Nara. The manifest is tracked; the seven PNG files must be imported from the supplied archive. Extract at repository root without replacing existing core art. Run `npm test` from worlds to check all-or-none SHA-256 and dimensions. The curated preview automatically selects the newest installed version; older v1 preview exports retain their original mappings. Missing art is not treated as acceptance.
+
+**Cumulative Stage 1 art handoff:** extract the combined archive into a temporary folder (not directly into the repo), then from worlds run `node scripts/import-cast-art.mjs <extracted-root> --dry-run`, followed by the same command without --dry-run, then `node scripts/import-cast-art.mjs --audit` and `npm test`. The importer verifies against committed manifests, rejects partial batches and conflicting files, and never overwrites existing art. Commit only the verified source/runtime PNGs. v3 artwork activates only with both batches installed; v1/v2 remain pinned.

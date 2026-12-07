@@ -1,7 +1,8 @@
 import {DAYS, townFeed} from './town.ts';
 import type {Event, Town} from './town.ts';
 import {relationshipEpisodes} from './town-lifecycle.ts';
-import {portraitUrl} from './town-art.ts';
+import {portraitUrl, actorArt} from './town-art.ts';
+import {profileFor} from './town-cast.ts';
 import {escape, icon} from './view.ts';
 import hall from '../art/reference-kit/prototype/buildings/community-hall.png?url';
 
@@ -31,7 +32,7 @@ export function townHeader() {
 
 export function townDirectory(world: Town) {
   return world.people.map(p => `<li><button type="button" data-town-pick="${p.id}" aria-pressed="false">
-    <img src="${portraitUrl(p.id)}" alt="" width="44" height="44" loading="lazy"><span>${escape(p.name)}</span></button></li>`).join('');
+    <img src="${portraitUrl(p.id,world.model,world.config.castArtVersion)}" alt="" width="44" height="44" loading="lazy"><span>${escape(p.name)}${profileFor(world.model,p.id)&&!actorArt(p.id,world.model,world.config.castArtVersion).atlas?' <small class="town-art-pending">Art pending</small>':''}</span></button></li>`).join('');
 }
 
 export function townDate(tick: number) {
@@ -61,9 +62,9 @@ export function publicRelationship(world: Town, id: number, other: number) {
   const events = townFeed(world, 'observer', id)
     .filter(e => e.people.includes(id) && e.people.includes(other));
   return `<div class="town-pair-portraits">
-    <figure><img src="${portraitUrl(a.id)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}</figcaption></figure>
+    <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}</figcaption></figure>
     ${icon('network', 24)}
-    <figure><img src="${portraitUrl(b.id)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}</figcaption></figure>
+    <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}</figcaption></figure>
     </div>
     <h3>Recent public moments</h3>${townEntries(events, 'The recent public feed has no entries for this pair.')}
     ${history ? `<h3>Relationship episodes</h3><ol class="town-episode-list">${history.episodes.map(episode =>

@@ -1,0 +1,566 @@
+{
+  "version": "riverside-adults-art-v14-preview",
+  "base": "riverside-adults-art-v13-preview",
+  "source": "Built-in ImageGen, 2026-12-08 WIB. Corrective 4x4 worksheets. Each row has passing, reading, working, standing listening. Packed with worlds/scripts/pack-stage1-pair.py --revise-from.",
+  "referenceImages": [
+    "worlds/art/reference-kit/references/riverside.webp",
+    "Each group's four original idle cels, in listed order"
+  ],
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "groups": [
+    {
+      "residents": [
+        "rani",
+        "arden",
+        "gio",
+        "vera"
+      ],
+      "source": "source/stage1-motion-01.png",
+      "travel": [
+        "rani",
+        "arden",
+        "gio",
+        "vera"
+      ],
+      "activity": [
+        "rani",
+        "arden",
+        "gio",
+        "vera"
+      ],
+      "listen": [
+        "rani",
+        "arden",
+        "gio",
+        "vera"
+      ],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Rani, Arden, Gio, Vera. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "milo",
+        "luz",
+        "teo",
+        "uma"
+      ],
+      "source": "source/stage1-motion-02.png",
+      "travel": [
+        "milo",
+        "luz",
+        "teo",
+        "uma"
+      ],
+      "activity": [
+        "milo",
+        "luz",
+        "teo",
+        "uma"
+      ],
+      "listen": [
+        "milo",
+        "luz",
+        "teo",
+        "uma"
+      ],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Milo, Luz, Teo, Uma. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "oli",
+        "quinn",
+        "mira",
+        "nara"
+      ],
+      "source": "source/stage1-motion-03.png",
+      "travel": [
+        "oli",
+        "quinn",
+        "mira",
+        "nara"
+      ],
+      "activity": [
+        "oli",
+        "quinn",
+        "mira",
+        "nara"
+      ],
+      "listen": [
+        "oli",
+        "quinn"
+      ],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Oli, Quinn, Mira, Nara. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "sana",
+        "wren",
+        "remy",
+        "kira"
+      ],
+      "source": "source/stage1-motion-04.png",
+      "travel": [],
+      "activity": [
+        "sana",
+        "wren",
+        "remy",
+        "kira"
+      ],
+      "listen": [],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Sana, Wren, Remy, Kira. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "bram",
+        "elin",
+        "taro",
+        "zuri"
+      ],
+      "source": "source/stage1-motion-05.png",
+      "travel": [],
+      "activity": [
+        "bram",
+        "elin",
+        "taro",
+        "zuri"
+      ],
+      "listen": [],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Bram, Elin, Taro, Zuri. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "yara",
+        "nico",
+        "paloma",
+        "rafi"
+      ],
+      "source": "source/stage1-motion-06.png",
+      "travel": [
+        "yara",
+        "nico",
+        "paloma",
+        "rafi"
+      ],
+      "activity": [
+        "yara",
+        "nico",
+        "paloma",
+        "rafi"
+      ],
+      "listen": [],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Yara, Nico, Paloma, Rafi. Preserve the resident designs in the strip exactly, with one person per row."
+    },
+    {
+      "residents": [
+        "nadia",
+        "kai",
+        "jun",
+        "lian"
+      ],
+      "source": "source/stage1-motion-07.png",
+      "travel": [
+        "kai",
+        "jun",
+        "lian"
+      ],
+      "activity": [],
+      "listen": [],
+      "prompt": "Transparent production PNG, precisely 4×4 equal cells on a square canvas, sixteen isolated FULL-BODY adult character cels. Reference 1 is an ordered identity strip: its four individual existing residents, from left to right, are the identities for rows one through four respectively. Reference 2 is the approved watercolor style authority, ignore its UI and setting. Paint each resident with EXACT clothing, skin, glasses, hair and headwear in the ordered identity strip, at a consistent head size, with the same right-facing three-quarter side camera. Your output is only new isolated character cels, no lettering, headings, grid lines, inset images, ground, shadow, commentary, scenery or UI. Each row uses one different resident for the whole row. All four columns use a common ground baseline about 92% down their cell. Each cel has wide transparent margins, room above and below. Column 1 is an unmistakable close passing position in a walk: the supporting leg is vertical with shoe under body, the trailing leg bends at the knee with shoe lifted off ground, hips over planted ankle, relaxed arms aligned near body. Column 2 reads a small book while seated naturally low on a small wooden chair, knees bent 90 degrees, feet on floor. Column 3 works seated naturally low on same chair with a compact notebook computer on lap, knees bent, feet on floor, no table. For columns 2 and 3, head crest should be LOWER IN THE CELL than in columns 1 and 4 by about 23% of the full standing height, keep head the same drawn size. Ground anchor same for standing and sitting, leave much more empty room above seated cels. Column 4 stands upright listening with both legs clearly straight and both feet flat, hands loosely together, attentive slight head tilt, no chair or prop. Use the subtly textured watercolor and thin warm brown ink of the identity strip. Careful gait, proportions and supplied character designs are the goal. No visual cue marks.\nRow order is Nadia, Kai, Jun, Lian. Preserve the resident designs in the strip exactly, with one person per row."
+    }
+  ],
+  "assets": [
+    {
+      "id": "arden-activities-r2",
+      "file": "production/arden-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "696ca898afbf29304cd4449b2fc47f8a525ce7b3c3a38e7dd6d490bd8f849184"
+    },
+    {
+      "id": "arden-walk-r2",
+      "file": "production/arden-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "39fb4d26e47fa3eaee899b49ddf5af7cedb6fe616dd7806ce7c66b7d131afcb7"
+    },
+    {
+      "id": "bram-activities-r2",
+      "file": "production/bram-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "7323f231b461c6e88b9269ca1738eb68e58d006d0d6eef09f6e84a91f268d1a7"
+    },
+    {
+      "id": "elin-activities-r2",
+      "file": "production/elin-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "26d2c4050542bcbca3a6e53e3d27323dff402831dc7e58a19445f47883e64d74"
+    },
+    {
+      "id": "gio-activities-r2",
+      "file": "production/gio-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "dd0f541f414632b7b392b0e9fbbada3cb79db86bd974724063030c58b912d652"
+    },
+    {
+      "id": "gio-walk-r2",
+      "file": "production/gio-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "219c3aab1ee5fa65d796553295a7734175b0e137caab8604e01ea28aa9b975e4"
+    },
+    {
+      "id": "jun-walk-r2",
+      "file": "production/jun-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "62173081232470a974533da7baa200ef5429fe67b561f0b388ffc13c5e5dd635"
+    },
+    {
+      "id": "kai-walk-r2",
+      "file": "production/kai-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2f146596aece0a25bd6dff890cc5778c0b1ef67c3133aac2fec1728c0f03ddc7"
+    },
+    {
+      "id": "kira-activities-r2",
+      "file": "production/kira-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "d1878873d50894c1ad3154d3d1a2a307315adea5fe3919f5d90ecfe2a0042801"
+    },
+    {
+      "id": "lian-walk-r2",
+      "file": "production/lian-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "fdd64d42ab7baa27f2f2ecd4dc9552c65f68733387a773879b9bd2be0b6481ee"
+    },
+    {
+      "id": "luz-activities-r2",
+      "file": "production/luz-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "40140fce463feea2b705e6be8b5189dc29e678fbcf91d63e79f3ca215c9f4208"
+    },
+    {
+      "id": "luz-walk-r2",
+      "file": "production/luz-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "8152e70bdb453ee6078e881ee1d007d5a7e9da37d6626698ac3197d077610c82"
+    },
+    {
+      "id": "milo-activities-r2",
+      "file": "production/milo-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "76acfa06f9a2b161a68940a99e044af631cd3210cd9d5e90c53cc2450d5be2fa"
+    },
+    {
+      "id": "milo-walk-r2",
+      "file": "production/milo-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "e4a402978cf4e8591e73ba06c0524405422eb6cf26c01203753a498e9ca81325"
+    },
+    {
+      "id": "mira-activities-r2",
+      "file": "production/mira-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "835ac1efcde78e16a22e4e062c84202f2e3859bfe1ba0523e7c0898d24e8273c"
+    },
+    {
+      "id": "mira-walk-r2",
+      "file": "production/mira-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "e4bdde5febfd09874054634bd906e7244dca7a8d42f4aae76cc03b214e64fba3"
+    },
+    {
+      "id": "nadia-walk-r2",
+      "file": "production/nadia-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "30f08e28d62e996993c89f1f7ff1cbd1cbb1832baead34a992f351a73ec2bbaa"
+    },
+    {
+      "id": "nara-activities-r2",
+      "file": "production/nara-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "23862d509920226c1824cdec0dc78bec6d6764493e48cf9a555ee1b3f821e965"
+    },
+    {
+      "id": "nara-walk-r2",
+      "file": "production/nara-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "c0674ef382594abd9a5a13177c554061d949c7934a5951f1b6dd2325fe4ab1f3"
+    },
+    {
+      "id": "nico-activities-r2",
+      "file": "production/nico-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "a5a058835bfc7a87c4009cef1c7e94ee11878f9ac99a5efe2eb9ceb064aa9632"
+    },
+    {
+      "id": "nico-walk-r2",
+      "file": "production/nico-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "bdac9a5d4a845fd205a8296c2eb60b30f0a12f6995132834d8c3cd8c06922ce1"
+    },
+    {
+      "id": "oli-activities-r2",
+      "file": "production/oli-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2128e063e4e741112f3f259775ab9ef27b4e846bd0b0a64435aedddb0cb684fd"
+    },
+    {
+      "id": "oli-walk-r2",
+      "file": "production/oli-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "4de0b71f73bfa26a51f8b42693b88c320fa734f0ef3f56700b430da1b3fa1131"
+    },
+    {
+      "id": "paloma-activities-r2",
+      "file": "production/paloma-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5528ebfdc97a86c2be123d8f06e5ed45502ca367d2cfb397beb43eaa852e95d9"
+    },
+    {
+      "id": "paloma-walk-r2",
+      "file": "production/paloma-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "c32ed8877ffd2120c6fbc20adfe67a094cc631048a85064aae1f2b9f3e7d6ee1"
+    },
+    {
+      "id": "quinn-activities-r2",
+      "file": "production/quinn-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "9cc56175ed419ca101c7727dbf876417ea2e6764a79a434fb7441348a06e1dd8"
+    },
+    {
+      "id": "quinn-walk-r2",
+      "file": "production/quinn-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "149261fc7b21ffaf4e18f636da295ea49e544291950a8de5a711bf1bb69ea83a"
+    },
+    {
+      "id": "rafi-activities-r2",
+      "file": "production/rafi-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "73b6562c09fd5b2c7aeba63d15e51c7d65eebd334cc817879dba51fa9de0707e"
+    },
+    {
+      "id": "rafi-walk-r2",
+      "file": "production/rafi-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "08bf6e71362671c8f8b8588e60a817a930550b9a90a4cd9ff55192f395db9961"
+    },
+    {
+      "id": "rani-activities-r2",
+      "file": "production/rani-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "93407b0f9e8001f11a6b4533a1f2ecd5af52286a01c47a11fd9d107e736ccf85"
+    },
+    {
+      "id": "rani-walk-r2",
+      "file": "production/rani-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "64868c0d903eed5f497fc6471416434104e7bdd8e2ab88b39ca9dcf259f2c688"
+    },
+    {
+      "id": "remy-activities-r2",
+      "file": "production/remy-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "f557ba34d724147d502e910d080f42588ce493a9e25d851e1faeb723daae22d1"
+    },
+    {
+      "id": "sana-activities-r2",
+      "file": "production/sana-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "a8420e4fdaa47d23c4054bd18fbb08109f899be3546b362675a02ad6f9b041b3"
+    },
+    {
+      "id": "taro-activities-r2",
+      "file": "production/taro-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "a9fcdef9f93ab52680a8fe328d7f282e221d6e0ba6390f1543951dd29fc8f351"
+    },
+    {
+      "id": "teo-activities-r2",
+      "file": "production/teo-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "33472666fb166fcd5e84067964701e9e904febb1b8ed010aca4d42f05e4f55fb"
+    },
+    {
+      "id": "teo-walk-r2",
+      "file": "production/teo-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "cef4a34702133b381f139ce6e42a15d5b42f3f63877e496cd3ca175147700c22"
+    },
+    {
+      "id": "uma-activities-r2",
+      "file": "production/uma-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5d45fa6798cb011fa79e6256f7a7588c725694db57e96af740514a4a1ee08817"
+    },
+    {
+      "id": "uma-walk-r2",
+      "file": "production/uma-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2cf4687f6c123877a776e888e0f20bda7db44e6367a53b489a5c3ed4d982436b"
+    },
+    {
+      "id": "vera-activities-r2",
+      "file": "production/vera-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2f9aa984e83a1f46fc39d4b697020dcc74c113b91350ebfc76c62605d742b593"
+    },
+    {
+      "id": "vera-walk-r2",
+      "file": "production/vera-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "63b5cbaa93789c0e4bb94d789b0ba1800bdbf417338d764d0778eed8b96e6654"
+    },
+    {
+      "id": "wren-activities-r2",
+      "file": "production/wren-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "3e60641420199b16b67ec60e2c1063d6b69811701b2b8288e6ae1eaa911f0caf"
+    },
+    {
+      "id": "yara-activities-r2",
+      "file": "production/yara-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "3af483facdc80d9c981a2fa352ed3d5c97b22308da50dad00da9149e34d22b53"
+    },
+    {
+      "id": "yara-walk-r2",
+      "file": "production/yara-walk-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "e59c64d27033d84f19529a48c07f947dbdd2ddb0b16fcd8cd3777b4ca0d3a5f4"
+    },
+    {
+      "id": "zuri-activities-r2",
+      "file": "production/zuri-activities-r2.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2b52d9315954277b865462893c95a0c101d12628ae678979217cb50792ab663b"
+    },
+    {
+      "id": "stage1-motion-01",
+      "file": "source/stage1-motion-01.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "93b4cc00db021ca2f1e5d5eb9f418e0ccf989928a91cc7b295a8649034c25c43"
+    },
+    {
+      "id": "stage1-motion-02",
+      "file": "source/stage1-motion-02.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "43edde37c87e8ed0dbae65547727a35eaf418cca79af803439343f731ff6f47c"
+    },
+    {
+      "id": "stage1-motion-03",
+      "file": "source/stage1-motion-03.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "e3494fa0953bdd7924190498a8ac702cb84512a6bc70c9bbf3cf20b61e1674b1"
+    },
+    {
+      "id": "stage1-motion-04",
+      "file": "source/stage1-motion-04.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "df397fac188b060c2ea8f62e6d0dd500ab7b50abb206e1e8c622dbf6bb7a772c"
+    },
+    {
+      "id": "stage1-motion-05",
+      "file": "source/stage1-motion-05.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "073510308f16f22f9b21109e2a009012ab85313308d1a479268b96220edd8055"
+    },
+    {
+      "id": "stage1-motion-06",
+      "file": "source/stage1-motion-06.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7c7563412324ce1629ef646d5901f2573e4a701f06570965b23b2cc56bc2275a"
+    },
+    {
+      "id": "stage1-motion-07",
+      "file": "source/stage1-motion-07.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "d3025c0eb5a3b6b740ecc24775ccf5c8ea29ee6ab4cc032b40fbac54ee2a3591"
+    },
+    {
+      "id": "stage1-nadia-passing",
+      "file": "source/stage1-nadia-passing.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "cdb48ff8ae1df8519a68fa10692b215c4e2fbf2327a0d89507237c5245402e33"
+    }
+  ],
+  "passingRedraw": {
+    "resident": "nadia",
+    "source": "source/stage1-nadia-passing.png",
+    "cell": "top-left",
+    "references": [
+      "production/nadia-walk.png",
+      "Unreleased first passing redraw in source/stage1-motion-07.png"
+    ],
+    "prompt": "Create a transparent square 2 by 2 sheet containing exactly FOUR isolated hand-painted full-body poses of Nadia ONLY, matching Nadia in the first reference exactly. The second reference shows a passing lower-leg pose; transfer only its lower leg action. In ALL FOUR variants keep the same book hugged to her chest with both arms as in the first reference. Keep head and neck completely covered by the same periwinkle hijab, round glasses, cream sleeves, periwinkle vest, rust skirt, brown shoes, body proportion and right-facing three-quarter side camera. Each cell shows a variant of the CLOSE PASSING pose only: one planted vertical leg, shoe centered under hip, second leg bent knee, shoe lifted behind, no wide stride. Subtle variations in skirt folds and lifted heel. Keep rich textured warm watercolor, fine dark brown ink, expressive simple adult face. This is an isolated sprite asset with genuine alpha outside the character. No words, icons, floor, ground shadow, decorative strokes or background. All four variants fully within their own cell, with generous transparent gutters."
+  }
+}

@@ -6,14 +6,18 @@ import type {AffectState} from './town-affect.ts';
 import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
 import type {SocialLife} from './town-social-life.ts';
 
+import {CURATED_MODEL, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion} from './town-cast.ts';
+export {CURATED_MODEL} from './town-cast.ts';
+import type {CastArtVersion} from './town-cast.ts';
+
 export const MODEL = 'frt-town-v3';
 export const VENUE_MODEL = 'frt-town-v2';
 export const LEGACY_MODEL = 'frt-town-v1';
 export const EMOTIONAL_MODEL = 'frt-town-v4';
 export const SOCIAL_LIFE_MODEL = 'frt-town-v5';
-const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL] as const;
+const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, CURATED_MODEL] as const;
 const hasAffect=(model:TownModel)=>model===EMOTIONAL_MODEL||model===SOCIAL_LIFE_MODEL;
-const hasEpisodes = (model:TownModel) => model===MODEL||hasAffect(model);
+const hasEpisodes = (model:TownModel) => model===MODEL||model===CURATED_MODEL||hasAffect(model);
 export type TownModel = typeof models[number];
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
@@ -28,6 +32,7 @@ export type Config = {
   affectSupport?: boolean;
   lifeChoices?: boolean;
   lossReminders?: boolean;
+  castArtVersion?: CastArtVersion;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -83,6 +88,8 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!models.includes(model)) throw Error('Invalid town model');
+  if(model===CURATED_MODEL&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
+  if(model===CURATED_MODEL&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
       !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
       !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
@@ -92,11 +99,12 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       (model===SOCIAL_LIFE_MODEL && [config.lifeChoices,config.lossReminders].some(v=>v!==undefined&&typeof v!=='boolean'))) throw Error('Invalid town configuration');
   const people = Array.from({length: config.population}, (_, id): Agent => {
     const r = (channel: number) => draw(config.seed, 0, id, 0, channel);
-    return {id, name: names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length))),
-      age: 20 + Math.floor(r(0) * 25), quality: vector(i => 2 + Math.floor(7 * r(10 + i))),
+    const profile=profileFor(model,id);
+    return {id, name: profile?.name ?? (names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length)))),
+      age: profile?.age ?? (20 + Math.floor(r(0) * 25)), quality: vector(i => 2 + Math.floor(7 * r(10 + i))),
       weights: vector(i => 1 + Math.floor(4 * r(20 + i))), value: Math.floor(r(30) * 3),
       sameValues: r(31) < .25, social: r(32), growth: r(33), autonomy: r(34),
-      group: id % 3, routine: id % 2, policy: config.policy === 'mixed' ? policies[1 + id % (policies.length - 1)] : config.policy,
+      group: id % 3, routine: profile?.routine ?? (id % 2), policy: config.policy === 'mixed' ? policies[1 + id % (policies.length - 1)] : config.policy,
       energy: 8, money: 8, recovery: 0, partner: null, observations: {},
       venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
   });
@@ -162,7 +170,9 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
   const r = sample(w, p.id, 0, 40);
   p.mood = 'calm';
   if (slot === 0 || p.energy < 2) {
-    if (slot === 0 && p.energy >= 2) {
+    if (slot===0 && p.energy>=2 && w.model===CURATED_MODEL && !hasMorningCommitment(p.id,Math.floor((w.tick-1)/DAYS.length))) {
+      p.venue=6; p.activity='Personal time'; p.rationale='No scheduled morning commitment'; p.energy=clamp(p.energy+2);
+    } else if (slot === 0 && p.energy >= 2) {
       p.venue = p.routine;
       p.activity = p.routine ? 'Working' : 'Studying';
       p.rationale = 'Following a regular morning routine';
@@ -447,7 +457,7 @@ export function intervene(previous: Town, move: Intervention): Town {
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config)});
 }
 
 export function replayTown(source: string) {
@@ -458,6 +468,7 @@ export function replayTown(source: string) {
       record.tick > 2000 || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
         move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
+  validateCastRecord(record);
   let w = createTown(record.config, record.model);
   let i = 0;
   while (true) {

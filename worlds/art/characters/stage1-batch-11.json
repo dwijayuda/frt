@@ -1,0 +1,82 @@
+{
+  "version": "riverside-adults-art-v12-preview",
+  "base": "riverside-adults-art-v11-preview",
+  "source": "Built-in ImageGen, 2026-12-08 WIB. Bram and Elin, transparent 4x4 source sheet. Packed using worlds/scripts/pack-stage1-pair.py.",
+  "referenceImages": [
+    "worlds/art/reference-kit/references/riverside.webp",
+    "worlds/art/characters/source/paloma-rafi-stage1.png"
+  ],
+  "prompt": "Create a transparent PNG game sprite sheet in an EXACT square 4 columns by 4 rows raster arrangement, exactly 16 isolated FULL BODY sprites with wide clear gutters. The supplied examples include the canonical Riverside concept as style authority and the existing paired atlas as packing example. Produce only the sprite sheet, no text or illustration board. Warm natural watercolor wash, textured pigment and fine drawn ink, adult storybook proportions and expressive simple eyes. Use the same character identity, apparel, apparent maturity, head size and right-facing three-quarter camera throughout all eight images per character. Keep all feet, furniture and hands inside their own cel, with clean alpha all around, no floor, shadow, panels, text, effects, labels or background. Use generous empty ceiling space on the seated rows so that head-to-floor height while seated is about 70-75% of the corresponding standing height, with the same head size and ground baseline. Seated people sit on a small simple wooden stool with horizontal thighs and knees bent, a book or slim work folio on lap, no table. In walking rows the contact poses use genuinely different leading shoes and opposing arm swings; keep both heel/sole designs visible, front knee nearly straight, rear heel raised. Passing pose weight above planted foot, with opposite knee bent and rear foot lifted. Four walk cels left to right: idle feet grounded, near leg front and far arm forward, passing, far leg front and near arm forward. Four activity cels left to right: seated book reading, seated work with small open folio, full-body standing greeting with raised hand, standing attentive listening. Each asset is individual little watercolor line art.\nRows 1 (walk) and 2 (activity) depict the same first person: Bram, adult man 54, broad sturdy shoulders, pale pink-beige skin, salt-and-pepper short hair and trimmed dark-gray moustache, slight brow creases, faded blue zip work jacket over oat shirt, straight umber trousers, sturdy black shoes.\nRows 3 (walk) and 4 (activity) depict the same second person: Elin, adult woman 44, light freckled skin, soft round jaw and fine smile lines, mid-length ash-blond hair in a side braid with silver at temples, dark jade shawl cardigan, light apricot shirt, charcoal long skirt, violet low boots.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "bram.activities",
+      "file": "production/bram-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "10645fc5e71c865566e7e9787e6d221ae23c01b5e9b17a2ca54c5656fc2df218"
+    },
+    {
+      "id": "bram.portrait",
+      "file": "production/bram-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "773d85f24634b5b7ad880380871c1fae04466433b0117c2a0017ded4b6d38644"
+    },
+    {
+      "id": "bram.walk",
+      "file": "production/bram-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "6fae180f6ac928e4b37bda8b7315627a9f2576bcfbfb1bf1d36f9ca8491e2ab0"
+    },
+    {
+      "id": "elin.activities",
+      "file": "production/elin-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "ea9e89cf7dd6ff6f731b57ed01cce8a93f7c14c06133a2b38c5b64f973245a80"
+    },
+    {
+      "id": "elin.portrait",
+      "file": "production/elin-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "ded45c535effa41e1c07274579cf84c539c20676ca20dc77d64d46c8a00aba69"
+    },
+    {
+      "id": "elin.walk",
+      "file": "production/elin-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "6b0cccd952d1e161091b705a8cb5fb28eef1206a2345ad0c915073a7055d7200"
+    },
+    {
+      "id": "bram-elin-stage1",
+      "file": "source/bram-elin-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "8bcbf925f308222856edb1b89839522ffc15cf8278c4bcab57550fee9e5831c2"
+    }
+  ]
+}

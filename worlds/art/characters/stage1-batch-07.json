@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v8-preview",
+  "base": "riverside-adults-art-v7-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, alpha-isolated poses; Yara and Nico; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "nico.activities",
+      "file": "production/nico-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5fb6c8da4d4edb83b44040a0248ac83830f328224abe7607b83c9edcf5f4ba38"
+    },
+    {
+      "id": "nico.portrait",
+      "file": "production/nico-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "c929035df5616d5778bbf3d7b38ceafb1b1870f6ccb80cc7e6088c7026e74411"
+    },
+    {
+      "id": "nico.walk",
+      "file": "production/nico-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "1290a6e98d3e8e2bc1f76f67ff0fa7b50fd819ab7a7d2f2af590779318ba9f4c"
+    },
+    {
+      "id": "yara.activities",
+      "file": "production/yara-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "d2d9c54c8a9c7c10e190d5591ffa0349272a89518fdd2d911f99d306613679f3"
+    },
+    {
+      "id": "yara.portrait",
+      "file": "production/yara-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "821a89cde6134860a4c2d00694137f83c10da233e692120589d6e42b4025eec9"
+    },
+    {
+      "id": "yara.walk",
+      "file": "production/yara-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "9888fa729a20949add9ed84fb299c9e288cb3eccf0226289aacaed1c42d90f0b"
+    },
+    {
+      "id": "yara-nico-stage1",
+      "file": "source/yara-nico-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "152bbf444b10f2b5254f9b891ad2fa5a454679fa03a2dc72fb3eb265e4014edb"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v2-preview",
+  "base": "riverside-adults-art-v1-preview",
+  "source": "ImageGen 2026-12-07; isolated 4×4 source, cropped from actual transparent art, not repainted. Mira and Nara. Pending maintainer visual review.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "mira-nara.source",
+      "file": "source/mira-nara-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "01dc2c385f0b60de5b25f2cb90a9db4c0d08c6f24e4e1e3a8e4bce4949774756"
+    },
+    {
+      "id": "mira.walk",
+      "file": "production/mira-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "193228ab48296f9acc7e001e41ec02bbcbefb01787e7da2fa06ca1e112f0865b"
+    },
+    {
+      "id": "mira.activities",
+      "file": "production/mira-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "520cf34c89869f29b067428471b7789839c3ad0b7b6e6e5ae74f4ea4eb884b8c"
+    },
+    {
+      "id": "mira.portrait",
+      "file": "production/mira-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "ab2decf392b0ab9cf7b527342354ec72ee150557569aaadf8267c9c76cc478a8"
+    },
+    {
+      "id": "nara.walk",
+      "file": "production/nara-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "2c53a83de3fb13c880cee41a95bf8875d3b85b402ecf78921e78e8e73605a849"
+    },
+    {
+      "id": "nara.activities",
+      "file": "production/nara-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5ed031488405ce9928453e42b49e14d5f27b7887e3efd52f12124c443b9b59a7"
+    },
+    {
+      "id": "nara.portrait",
+      "file": "production/nara-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "14a6e7f1081fc20891203b4612915fe4207c41a27157960b1fc18d957f7be529"
+    }
+  ]
+}

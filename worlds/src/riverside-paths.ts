@@ -71,9 +71,12 @@ export function riversideRoute(from: number, to: number): readonly Point[] {
 export function riversidePosition(venue: number, index: number, count: number): Point {
   const [x, y] = riversideNodes[destinations[venue]];
   const columns = Math.min(count, 6);
-  const spacing = venue === 0 || venue === 1 || venue === 3 ? 28 : 38;
-  const offset = ((index % columns) - (columns - 1) / 2) * spacing;
-  return [x + offset, y + Math.floor(index / columns) * 13];
+  const row = Math.floor(index / columns);
+  const rowSize = Math.min(count - row * columns, columns);
+  const spacing = venue === 0 || venue === 1 || venue === 3 ? 32 : 43;
+  const stagger = row % 2 ? spacing / 4 : 0;
+  const offset = ((index % columns) - (rowSize - 1) / 2) * spacing + stagger;
+  return [x + offset, y + row * 22];
 }
 
 export function length([x, y]: Point, [nextX, nextY]: Point) {

@@ -1,0 +1,82 @@
+{
+  "version": "riverside-adults-art-v13-preview",
+  "base": "riverside-adults-art-v12-preview",
+  "source": "Built-in ImageGen, 2026-12-08 WIB. Taro and Zuri, transparent 4x4 source sheet. Packed using worlds/scripts/pack-stage1-pair.py.",
+  "referenceImages": [
+    "worlds/art/reference-kit/references/riverside.webp",
+    "worlds/art/characters/source/paloma-rafi-stage1.png"
+  ],
+  "prompt": "Create a transparent PNG game sprite sheet in an EXACT square 4 columns by 4 rows raster arrangement, exactly 16 isolated FULL BODY sprites with wide clear gutters. The supplied examples include the canonical Riverside concept as style authority and the existing paired atlas as packing example. Produce only the sprite sheet, no text or illustration board. Warm natural watercolor wash, textured pigment and fine drawn ink, adult storybook proportions and expressive simple eyes. Use the same character identity, apparel, apparent maturity, head size and right-facing three-quarter camera throughout all eight images per character. Keep all feet, furniture and hands inside their own cel, with clean alpha all around, no floor, shadow, panels, text, effects, labels or background. Use generous empty ceiling space on the seated rows so that head-to-floor height while seated is about 70-75% of the corresponding standing height, with the same head size and ground baseline. Seated people sit on a small simple wooden stool with horizontal thighs and knees bent, a book or slim work folio on lap, no table. In walking rows the contact poses use genuinely different leading shoes and opposing arm swings; keep both heel/sole designs visible, front knee nearly straight, rear heel raised. Passing pose weight above planted foot, with opposite knee bent and rear foot lifted. Four walk cels left to right: idle feet grounded, near leg front and far arm forward, passing, far leg front and near arm forward. Four activity cels left to right: seated book reading, seated work with small open folio, full-body standing greeting with raised hand, standing attentive listening. Each asset is individual little watercolor line art.\nRows 1 (walk) and 2 (activity) depict the same first person: Taro, adult man 36, warm beige skin, stocky compact silhouette, straight black hair gathered in tiny low knot, short sideburns and tidy chin stubble, cinnamon checked café apron over cream rolled sleeves and dark teal trousers, earth-colored clogs.\nRows 3 (walk) and 4 (activity) depict the same second person: Zuri, adult woman 27, dark brown skin, strong cheekbones, black small twists pulled into a high side puff with copper ties, short muted rose rain jacket, indigo calf-length skirt, mustard low boots, narrow circular gold earrings.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "taro.activities",
+      "file": "production/taro-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "d003338a1c93bf2f4ed6892278d7591837d1dfcddd7237d0dfe502edf0e8db47"
+    },
+    {
+      "id": "taro.portrait",
+      "file": "production/taro-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "b98a14aaf86a28b0fb452c5cf4a72eabdb0c0e12da7204f952f0fe5ad35d7d1b"
+    },
+    {
+      "id": "taro.walk",
+      "file": "production/taro-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "715df6377f8b97914ea930fbfba31f01e4c7b716c42964c68f5f219b29029e1e"
+    },
+    {
+      "id": "zuri.activities",
+      "file": "production/zuri-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "621e6e4c62aa9775c90e48d8c4b41005d10591434851378022b9f2661f0c58c1"
+    },
+    {
+      "id": "zuri.portrait",
+      "file": "production/zuri-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "644a67b187f4edb7e6c6aedd7d013b3359024e46000012a4a4f6b968034e6c08"
+    },
+    {
+      "id": "zuri.walk",
+      "file": "production/zuri-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "4483b0b92484a06f5b64714a495efa55ecfe63f4e27ec4ddf1ce6bb39698b97f"
+    },
+    {
+      "id": "taro-zuri-stage1",
+      "file": "source/taro-zuri-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "40a686f16c9be47facb59a823ba853309d99565bc07ed03da9a34da16d2b6ea2"
+    }
+  ]
+}

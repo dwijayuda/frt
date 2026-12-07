@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v3-preview",
+  "base": "riverside-adults-art-v2-preview",
+  "source": "ImageGen, 2026-12-07; transparent 4x4 source, extracted poses; Rani and Arden; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "rani-arden-stage1",
+      "file": "source/rani-arden-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1351132a1ec13c75fad0b5e1c75530efbc0eceb400f09112789a013398eaa954"
+    },
+    {
+      "id": "arden.activities",
+      "file": "production/arden-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "dd857aeef224464bb28d2fc8627476d0ef1fd22f6394efecb217b6f732e38887"
+    },
+    {
+      "id": "arden.portrait",
+      "file": "production/arden-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "5005c0110f1892515082b20f3575ed5a5762f3ba8e6e8ef45f955db651c6a851"
+    },
+    {
+      "id": "arden.walk",
+      "file": "production/arden-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "06ce27fb5ebc8490eaa45ff717f64be06bfdb478138036b38196c7c1ad1cbf49"
+    },
+    {
+      "id": "rani.activities",
+      "file": "production/rani-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "f1d102e544009543b19413bb516ac79137ea6e93010e982565ce7400db2a33fa"
+    },
+    {
+      "id": "rani.portrait",
+      "file": "production/rani-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "b3d293bf6b4343446f29d070bcaaa44b43ad19a7c0bca3bea6002bbc801b0c21"
+    },
+    {
+      "id": "rani.walk",
+      "file": "production/rani-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "b6e9608171fd35c00321a01de20badd278a1588a5ca3e2b67b3771c355e15de0"
+    }
+  ]
+}

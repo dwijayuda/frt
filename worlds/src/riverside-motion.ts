@@ -15,8 +15,11 @@ export function leaveRiverside(button: HTMLButtonElement) {
   delete button.dataset.riversidePose;
 }
 
-const transform = ([x, y]: Point, width: number, height: number) =>
-  `translate3d(${x * width / 1536}px,${y * height / 1024}px,0) translate(-50%,-100%)`;
+// At the atlas aspect ratio, a 22px nominal size gives a touch target at least 24px wide.
+const personSize = (plateWidth: number, y: number) => Math.max(22, plateWidth * (.02 + y / 65000));
+
+const transform = ([x, y]: Point, width: number, height: number, anchor: string, scale: number) =>
+  `translate3d(${x * width / 1536}px,${y * height / 1024}px,0) translate(-50%,-${anchor}) scale(${scale})`;
 
 export function placeRiverside(button: HTMLButtonElement, venue: number, point: Point,
   plate: HTMLImageElement, duration: number, destinationFacing?: Facing) {
@@ -36,7 +39,8 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   button.classList.remove('town-riverside-walking');
   button.style.setProperty('--x', x * width / 1536 + 'px');
   button.style.setProperty('--y', y * height / 1024 + 'px');
-  button.style.setProperty('--person-size', Math.max(18, width * (.018 + y / 72000)) + 'px');
+  const size = personSize(width, y);
+  button.style.setProperty('--person-size', size + 'px');
   button.style.setProperty('--town-depth', String(Math.round(y)));
   const priorFacing = button.dataset.riversideFacing === 'left' ? 'left' : 'right';
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
@@ -45,8 +49,11 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   const waypoints = before.venue === venue ? [] : riversideRoute(before.venue, venue);
   if (before.venue !== venue && !waypoints.length) return;
   const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
+  const sprite = button.querySelector('.town-riverside-sprite');
+  const anchor = sprite ? '97.222222%' : '100%';
   const frames = keyframes.map(frame => ({
-    transform: transform(frame.point, width, height), offset: frame.offset,
+    transform: transform(frame.point, width, height, anchor, personSize(width, frame.point[1]) / size),
+    offset: frame.offset,
     zIndex: String(Math.round(frame.point[1])),
   }));
   if (frames.length < 2) return;
@@ -55,7 +62,6 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   button.classList.add('town-riverside-walking');
   const animation = button.animate(frames, {duration, easing: 'linear'});
   placed.animation = animation;
-  const sprite = button.querySelector('.town-riverside-sprite');
   placed.facing = sprite?.animate(turns.map(({offset, facing}) => ({
     offset, transform: facing === 'left' ? 'scaleX(-1)' : 'scaleX(1)', easing: 'steps(1, end)',
   })), {duration, easing: 'linear'});
