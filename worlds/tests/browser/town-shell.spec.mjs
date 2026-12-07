@@ -40,6 +40,11 @@ test('one illustrated town navigation keeps the live session across destinations
     await page.setViewportSize({width,height:900});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   }
+  await page.setViewportSize({width:390,height:900});
+  const timeline = page.getByRole('list',{name:'Recent public moments'});
+  await timeline.focus();
+  await expect(timeline).toBeFocused();
+  await expect.poll(() => timeline.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
 });
 
 test('journal shows addressed events while Relationships and Events show public records', async ({page},testInfo) => {

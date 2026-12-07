@@ -95,7 +95,7 @@ export function townPage() {
         <div class="town-panel-anchor" data-town-feed-slot="town"></div>
         <section class="town-discovery" data-town-discovery hidden></section>
       </aside>
-      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline></ol></section>
+      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
     </div>
     <section class="town-screen" data-town-screen="residents" aria-labelledby="town-residents-title" hidden>
       <h2 id="town-residents-title" tabindex="-1" data-town-screen-title>Residents</h2>
