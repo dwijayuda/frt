@@ -25,16 +25,24 @@ export function riversideStaging(world: Town): ReadonlyMap<number, StagedResiden
   const visible=(id:number)=>!world.geography||residentDistrict(world.geography,id)==='riverside';
   const staged = new Map<number, StagedResident>();
   const occupied = new Set<number>();
+  if(world.geography)for(const seat of world.geography.seats){
+    if(!seat.site.startsWith('riverside:'))continue;
+    const person=world.people[seat.resident],point=workstations[person.venue]?.[seat.index];
+    if(!point)throw Error('Missing Riverside seat pad');
+    staged.set(person.id,{point,pose:seat.task,facing:seat.index===0?'right':'left'});
+  }
   for (const event of townFeed(world, 'observer')) {
     if (event.tick !== world.tick || event.kind !== 'meeting' || event.people.length !== 2) continue;
     const [a, b] = event.people.map(id => world.people[id]);
     if (!a || !b || !visible(a.id) || !visible(b.id) || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
+    if(world.geography&&(staged.has(a.id)||staged.has(b.id)||!world.geography.contacts.some(c=>c.channel==='in-person'&&c.place==='riverside:'+a.venue&&c.tick===world.tick&&c.people.includes(a.id)&&c.people.includes(b.id))))continue;
     const [x, y] = rendezvous[a.venue];
     staged.set(a.id, {point: [x - 22, y], pose: 'greet', facing: 'right'});
     staged.set(b.id, {point: [x + 22, y], pose: 'listen', facing: 'left'});
     occupied.add(a.venue);
   }
 
+  if(world.geography)return staged;
   const seatUse = new Map<number, number>();
   for (const person of world.people) {
     const pose = riversideTask(person);

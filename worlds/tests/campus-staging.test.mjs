@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {campusStaging} from '../src/campus-staging.ts';
 import {campusSeatSlots,campusPosition,campusCapacities} from '../src/campus-paths.ts';
 import {createTown,advanceTown,defaults,CONNECTED_MODEL} from '../src/town.ts';
-import {residentDistrict} from '../src/town-geography.ts';
+import {residentDistrict,seatFor} from '../src/town-geography.ts';
 
 test('campus seating and conversational staging are bounded, physical, public and deterministic across seeds',()=>{
  let seats=0,meetings=0;
@@ -22,6 +22,7 @@ test('campus seating and conversational staging are bounded, physical, public an
     assert.deepEqual(scene.point,campusPosition(p.venue,scene.slot));
     if(scene.pose==='study'||scene.pose==='work'){
      seats++;assert.ok(campusSeatSlots[p.venue].includes(scene.slot));
+     assert.equal(scene.slot,campusSeatSlots[p.venue][seatFor(w.geography,p.id).index]);
      assert.ok(w.geography.positions[p.id].available);
      assert.equal(p.activity,scene.pose==='study'?'Studying':'Working');
     }

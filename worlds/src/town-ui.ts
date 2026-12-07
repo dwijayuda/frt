@@ -3,7 +3,7 @@ import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, po
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
-import {residentDistrict,publicLocation} from './town-geography.ts';
+import {residentDistrict,publicLocation,seatFor} from './town-geography.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
@@ -345,7 +345,7 @@ function inspector(root: HTMLElement) {
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
-    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id):venues[p.venue])}</p></div></div>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
     ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>

@@ -8,7 +8,7 @@ import type {SocialLife} from './town-social-life.ts';
 
 import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
 export {CURATED_MODEL, CONNECTED_MODEL} from './town-cast.ts';
-import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite} from './town-geography.ts';
+import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat} from './town-geography.ts';
 import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 
@@ -253,6 +253,7 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  if(!result.intent){p.venue=g.positions[p.id].at?place(g.positions[p.id].at!).venue:6;p.activity=g.positions[p.id].trip?'Travelling':'Arriving';p.rationale='Travel or opening hours leave no activity window';return;}
  const actual=result.intent;
  p.venue=actual.venue;p.activity=actual.activity;p.rationale='Feasible scheduled activity after travel';
+ if(actual.activity==='Studying'||actual.activity==='Working')reserveSeat(g,p.id,actual.activity==='Studying'?'study':'work',w.tick);
  if(actual.growth!==undefined){
   const trait=traits[actual.growth];p.energy=Math.max(0,p.energy-2);p.money=Math.max(0,p.money-1);
   if(sample(w,p.id,0,42)<.7&&p.quality[trait]<10){p.quality[trait]=clamp(p.quality[trait]+.5);note(w,'growth',[p.id],p.name+' developed '+trait+'.',[p.id]);}
@@ -482,7 +483,7 @@ export function advanceTown(previous: Town): Town {
   if(w.socialLife)for(const p of w.people)beginSocialSlot(w.socialLife[p.id],p.social,sample(w,p.id,0,84),w.affect![p.id].retention);
   const places = venues.map((): Agent[] => []);
   const connectedGroups=new Map<string,Agent[]>();
-  if(w.geography){w.geography.contacts=[];for(const p of w.people)connectedActivity(w,p,connectedGroups);}
+  if(w.geography){w.geography.contacts=[];w.geography.seats=[];for(const p of w.people)connectedActivity(w,p,connectedGroups);}
   else for (const p of w.people) activity(w, p, places);
   for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);
   if(w.geography){

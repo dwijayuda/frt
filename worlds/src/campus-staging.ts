@@ -2,7 +2,7 @@
  * A portable chair pose consumes exactly one authored seat pad. No private
  * contact, latent emotion or invented dialogue becomes a public scene. */
 import {campusPosition,campusCapacities,campusSeatSlots} from './campus-paths.ts';
-import {residentDistrict} from './town-geography.ts';
+import {residentDistrict,seatFor} from './town-geography.ts';
 import {townFeed} from './town.ts';
 import type {Town} from './town.ts';
 import type {Facing,Point} from './riverside-paths.ts';
@@ -21,6 +21,14 @@ export function campusStaging(world:Town):ReadonlyMap<number,CampusStage>{
    if(!free.delete(slot)||result.has(id))throw Error('Duplicate campus staging reservation');
    result.set(id,{point:campusPosition(venue,slot),slot,pose,facing});
   };
+  // The model owns seats. A presentation cannot invent or reassign one.
+  for(const p of group){
+   const seat=seatFor(g,p.id);
+   if(!seat||seat.site!=='campus:'+venue)continue;
+   const slot=pads[seat.index];
+   if(slot===undefined)throw Error('Missing Campus seat pad');
+   put(p.id,slot,seat.task,seat.index===0?'right':'left');
+  }
   // A public encounter is depicted only when both participants are in the
   // same physical site and the current feasibility ledger confirms it.
   for(const event of publicMeetings){
@@ -31,12 +39,6 @@ export function campusStaging(world:Town):ReadonlyMap<number,CampusStage>{
    const left=pair.find(i=>pair.includes(i+1)&&Math.abs(campusPosition(venue,i)[1]-campusPosition(venue,i+1)[1])<=25&&campusPosition(venue,i+1)[0]>campusPosition(venue,i)[0]);
    if(left===undefined)continue;
    put(a,left,'greet','right');put(b,left+1,'listen','left');
-  }
-  for(const p of group){
-   if(result.has(p.id)||!g.positions[p.id].available)continue;
-   const pose=venue===0&&p.activity==='Studying'?'study':venue===1&&p.activity==='Working'?'work':undefined;
-   const slot=pads.find(i=>free.has(i));
-   if(pose&&slot!==undefined)put(p.id,slot,pose);
   }
   for(const p of group){
    if(result.has(p.id))continue;

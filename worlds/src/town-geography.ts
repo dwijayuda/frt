@@ -50,7 +50,30 @@ export type Position={at:string|null;trip?:{from:string;to:string;remaining:numb
 export type Contact={people:[number,number];channel:'in-person'|'online';place:string|null;kind:'encounter'|'maintenance'|'invitation';tick:number};
 export type SocialGroup={id:string;site:string;members:number[];kind:'study'|'work'|'community'};
 export type Invitation={from:number;to:number;proposed:number;due:number;site:string;status:'accepted'|'declined'|'met'|'missed'};
-export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[]};
+export type SeatTask='study'|'work';
+export type SeatReservation={resident:number;site:string;index:number;task:SeatTask;tick:number};
+export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[]};
+/** Synthetic portable chairs, separate from building occupancy. No claim of
+ * an accessible desk or extra mobility equipment. Task completion can occur
+ * standing; seating does not change utility, encounters or random draws. */
+export function seatingCapacity(site:string):number {
+ const p=place(site);return p.venue===0||p.venue===1?2:0;
+}
+export function seatFor(g:Geography,id:number):SeatReservation|undefined {
+ return g.seats.find(s=>s.resident===id);
+}
+export function reserveSeat(g:Geography,id:number,task:SeatTask,tick:number):SeatReservation|undefined {
+ const p=g.positions[id];
+ // Damar uses his own mobility device, not an additional portable chair.
+ if(id===6||!p?.available||!p.at||p.trip||p.online||seatFor(g,id))return;
+ const site=p.at,venue=place(site).venue;
+ if((task==='study'?0:1)!==venue||!openAt(site,tick))return;
+ const used=new Set(g.seats.filter(s=>s.site===site).map(s=>s.index));
+ const index=Array.from({length:seatingCapacity(site)},(_,i)=>i).find(i=>!used.has(i));
+ if(index===undefined)return;
+ const seat={resident:id,site,index,task,tick};
+ g.seats.push(seat);return seat;
+}
 export function createGeography():Geography {
  const socialGroups:SocialGroup[]=[
   {id:'campus-study',site:'campus:0',kind:'study',members:residentCast.filter(p=>p.routine===0).map(p=>p.id)},
@@ -59,7 +82,7 @@ export function createGeography():Geography {
    {id:d+'-community',site:d+':2',kind:'community' as const,members:residentCast.filter(p=>homeDistrict(p.id)===d).map(p=>p.id)}
   ])
  ];
- return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[]};
+ return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[],seats:[]};
 }
 export function scheduledGroup(g:Geography,id:number,tick:number):SocialGroup|undefined {
  const day=Math.floor((tick-1)/4)%7,slot=(tick-1)%4;
