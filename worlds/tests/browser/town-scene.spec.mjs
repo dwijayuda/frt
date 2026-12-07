@@ -10,6 +10,7 @@ test('local plate calibration keeps model replay intact and never requires exter
   };
   const before=await record();
   await page.getByLabel('Map style').selectOption('riverside');
+  const bundled=await page.locator('.town-bundled-plate').count();
   await page.getByText('Painted scene calibration',{exact:true}).click();
   const fixture=await page.evaluate(()=>{
     const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1000;
@@ -32,7 +33,8 @@ test('local plate calibration keeps model replay intact and never requires exter
   await page.getByLabel('Map style').selectOption('riverside');
   await expect(page.locator('.town-local-plate')).toBeVisible();
   await page.getByRole('button',{name:'Clear painted scene'}).click();
-  await expect(page.locator('.town-local-plate')).toBeHidden();
-  await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(5);
+  if(bundled) await expect(page.locator('.town-local-plate')).toBeVisible();
+  else await expect(page.locator('.town-local-plate')).toBeHidden();
+  await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(bundled?0:5);
   expect(await record()).toEqual(before);
 });

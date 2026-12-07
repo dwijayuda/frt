@@ -4,8 +4,9 @@ import {readFile} from 'node:fs/promises';
 
 test('town starts independently, can pause and follow a resident, and preserves tutorial access', async ({page}) => {
   await page.goto('./');
-  await expect(page.getByRole('heading',{name:'Fieldwork'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Living Town'})).toBeVisible();
   await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  await expect(page.getByLabel('Map style')).toHaveValue('riverside');
   const clock = page.locator('[data-town-clock]');
   const time = await clock.textContent();
   await expect(clock).not.toHaveText(time);

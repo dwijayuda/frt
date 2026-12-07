@@ -13,7 +13,9 @@ test('art previews switch scenery without changing a paused replay or resident s
   const picker=page.getByLabel('Map style');
   await picker.selectOption('riverside');
   await expect(page.locator('[data-town-map-name]')).toHaveText('Riverside District');
-  await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(5);
+  const bundled=await page.locator('.town-bundled-plate').count();
+  await expect(page.locator('.town-venue-art:not([hidden])')).toHaveCount(bundled?0:5);
+  if(bundled)await expect.poll(()=>page.locator('.town-local-plate').evaluate(i=>i.complete&&i.naturalWidth===1536&&i.naturalHeight===1024)).toBe(true);
   await expect(page.locator('.town-art-face')).toHaveCount(32);
   await expect(page.locator('.town-inspector-portrait')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Current Activity'})).toBeVisible();

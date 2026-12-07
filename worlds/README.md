@@ -21,6 +21,10 @@ To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm 
 
 [Reference art staging and tested importer](art/README.md) — import the approved reference boards and 78 prototype crops; includes the original SVG UI icons and CSS tokens.
 
+## Illustrated Living Town
+
+Riverside is now the default development view, with the original Diagram selectable. To display the new panoramic candidate, install `riverside.webp` from the conversation visual pack into `art/maps/production/riverside.webp`, restart Vite, and run `node scripts/verify-riverside-art.mjs`. See [art candidate and limitations](art/maps/production/README.md). Without the raster file, the app clearly labels the illustrated venue fallback. This is not yet a production art release.
+
 ## Experimental Emotional and Social Lives
 
 Research Desk → Start new Emotional Lives (v4) town or Start new Social Lives (v5) town. These start a new paused town; export first to keep the active history. The v5 optional quiet-time checkbox affects only a new v5 town. Open resident perspective to inspect private synthetic states. v3 remains default. See [v4 research](../research/WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md) and [v5 research](../research/WORLDS-SOCIAL-LIVES-V5.md). Run the matched-seed comparison with `node --experimental-strip-types scripts/compare-social-lives.mjs`.

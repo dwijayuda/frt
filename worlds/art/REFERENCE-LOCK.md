@@ -22,3 +22,6 @@ The boards are art and layout references, NOT factual simulated histories or app
 6. Next production batch: standalone Riverside landscape with clean independent foreground slices; six coherent full-body adult sprites including hijab-wearing residents; café walking/sitting proof. Then reuse in Hill Campus and Night Market. Review art before adding features or alternative themes.
 
 Current implementation uses existing cropped venue assets and eight placeholder portraits; do not enlarge or duplicate them and call them production art. Timeline only projects current public events; no upcoming fictitious events.
+
+## Development default exception (maintainer request, 2026-12-07)
+The maintainer explicitly requested the illustrated town as the default development experience after seeing the old diagram. Default Riverside preview is permitted in this branch; do not label it a final approved production UI. The diagram remains selectable. A standalone 1536×1024 Riverside candidate has been generated and its runtime wiring/geometry committed, but binary transfer requires local import. Full-body artwork, paths, occlusion and human screenshot review remain release gates.

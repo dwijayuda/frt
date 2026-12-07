@@ -1,7 +1,13 @@
 import {parseSceneLayout,regionPixels} from './town-scene.ts';
 import type {SceneLayout} from './town-scene.ts';
+import riversideLayout from '../art/maps/production/riverside-layout.json';
+// Vite handles the optional artwork as a normal bundled URL (including offline builds).
+const plates=import.meta.glob<string>('../art/maps/production/*.webp',{eager:true,query:'?url',import:'default'});
+const riversideUrl=plates['../art/maps/production/riverside.webp'];
 type LocalScene={layout:SceneLayout;url:string};
 let scene:LocalScene|undefined;
+const bundledScene:LocalScene|undefined=riversideUrl?{layout:parseSceneLayout(JSON.stringify(riversideLayout)),url:riversideUrl}:undefined;
+export function hasBundledScene(){return bundledScene!==undefined;}
 let request=0;
 export function clearLocalScene(){
   request++;
@@ -35,7 +41,9 @@ export async function loadLocalScene(image:File, layoutFile:File){
 export function applyLocalScene(root:HTMLElement,enabled:boolean){
   const map=root.querySelector<HTMLElement>('.town-map')!;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
-  const active=enabled&&!!scene;
+  const current=scene??bundledScene;
+  const active=enabled&&!!current;
+  map.classList.toggle('town-bundled-plate',active&&!scene);
   map.classList.toggle('town-has-plate',active);
   plate.hidden=!active;
   for(let venue=0;venue<5;venue++){
@@ -43,18 +51,19 @@ export function applyLocalScene(root:HTMLElement,enabled:boolean){
     if(!active){for(const key of ['left','top','width','height'])room.style.removeProperty(key);}
     else room.querySelector<HTMLImageElement>('.town-venue-art')!.hidden=true;
   }
-  if(active&&scene){
-    plate.style.aspectRatio=scene.layout.width+'/'+scene.layout.height;
-    if(plate.getAttribute('src')!==scene.url)plate.src=scene.url;
+  if(active&&current){
+    plate.style.aspectRatio=current.layout.width+'/'+current.layout.height;
+    if(plate.getAttribute('src')!==current.url)plate.src=current.url;
     positionLocalRegions(root);
   }else{plate.removeAttribute('src');}
 }
 export function positionLocalRegions(root:HTMLElement){
-  if(!scene||!root.querySelector('.town-has-plate'))return;
+  const current=scene??bundledScene;
+  if(!current||!root.querySelector('.town-has-plate'))return;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
   const w=plate.clientWidth,h=plate.clientHeight;
   if(!w||!h)return;
-  for(const region of scene.layout.regions){
+  for(const region of current.layout.regions){
     const room=root.querySelector<HTMLElement>('.town-room-'+region.venue)!;
     const bounds=regionPixels(region,w,h);
     for(const [key,value] of Object.entries(bounds))room.style.setProperty(key,value+'px');

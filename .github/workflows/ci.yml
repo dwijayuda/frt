@@ -173,6 +173,7 @@ jobs:
         working-directory: worlds
         run: |
           npm ci
+          node scripts/verify-riverside-art.mjs
           npm run build
           npm test
           node scripts/package-town.mjs
