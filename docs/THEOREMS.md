@@ -194,3 +194,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## AG01–AG05. Intervention on an actor's proposal
 
 [`performed_allowed`, `replay_eq_iff_no_overrides`, `performedReplay_eq_iff_same_along`, `redirect_preserves_actual_replay`, `redirect_performed_independent_of_proposal`, `redirect_erases_policy_variation`](../FRT/Research/AgencyIntervention.lean) verify preservation of permission, exact full and performed replay criteria, and a dormant controller that preserves the full actual audit while eliminating the effect of policy variation on the performed trajectory. The fixture uses scoped grants and shows that identical-label substitution changes only the audit. [Research note](../research/AGENCY-INTERVENTION.md)
+
+## PC01–PC06. Portable skills and changing projects
+
+[`canPrepare_iff`, `canPrepare_alternative_methods`, `runnable_after_exit_iff`, `runnable_after_revoke_iff`, `runnable_of_more_skills`, `fits_iff`, `canPrepare_permitted_routes`](../FRT/Research/PortableCapability.lean) characterize affordable preparation for alternative projects, the effect of withdrawal on permission, preservation of routes under added skills, and the coverage assumption on finite catalog checking. PC06 combines preparation and later permission scenarios. [Research note and countermodels](../research/PORTABLE-CAPABILITY.md)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Characterize which independent project options a learner can prepare to retain after closing joint scopes, including shared skills across changing goals.
 - Distinguish dormant control, actual substitution and action permission with Lean proofs and a headless Worlds comparison.
 
 - Open FRT Worlds in an autonomous town with 32 fictional adults, selectable residents and observer-safe public events.

@@ -155,6 +155,13 @@ run_cmd do
 #print axioms FRT.Continuation.Scheduling.exit_blocks_any_later_offer
 #print axioms FRT.Continuation.Capabilities.bundle_on
 #print axioms FRT.Continuation.Capabilities.all_goals_joint_iff
+#print axioms FRT.Continuation.PortableCapability.canPrepare_iff
+#print axioms FRT.Continuation.PortableCapability.canPrepare_alternative_methods
+#print axioms FRT.Continuation.PortableCapability.runnable_after_exit_iff
+#print axioms FRT.Continuation.PortableCapability.runnable_after_revoke_iff
+#print axioms FRT.Continuation.PortableCapability.runnable_of_more_skills
+#print axioms FRT.Continuation.PortableCapability.fits_iff
+#print axioms FRT.Continuation.PortableCapability.canPrepare_permitted_routes
 #print axioms FRT.Continuation.Scheduling.two_tasks_require_two_credits
 #print axioms FRT.Continuation.PracticeTransfer.train_lookup
 #print axioms FRT.Continuation.PracticeTransfer.rehearsal_agreement

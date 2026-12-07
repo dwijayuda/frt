@@ -1,0 +1,59 @@
+# What remains possible after assistance ends?
+
+In Library After Hours, a mentor can finish a volunteer's current project or offer supervised practice on tools the volunteer can subsequently use. Finishing a project may be the kindness the person needs now. Practice may expand the projects the person can later choose, including after ending the collaboration. The model measures these two consequences at separate times. It permits either form of assistance, mixed arrangements, or declining the offer.
+
+## Mechanism and results
+
+The preparation period has a finite catalog of practice opportunities and a declared budget. Each listed skill is already possessed or has an independently offered, reliable practice opportunity at a declared cost. One practice can supply a skill used by several later methods. Each scenario specifies a possible later project, alternative routes and the permission ledger then in effect. A route requires a list of skills and current permission from its participants. A sole participant can control an independent route when the relevant equipment, access and skill are under their control. The readiness result quantifies over each later scenario after a single preparation. It leaves the later choice to the recipient and does not require all projects to be performed together.
+
+| Result | Content |
+|---|---|
+| PC01 | A fixed collection of skill requirements can be prepared for exactly when its missing skills are listed, offered and jointly affordable. The cost counts each catalog entry selected. A duplicate-free catalog gives one cost per missing skill. |
+| PC02 | With several possible methods for each project, select one per project before taking the union of missing skills. Some such union fits exactly when one preparation leaves at least one method for each later project. |
+| PC03 | With skills and all other grants fixed, leaving eliminates just the currently runnable routes requiring the departing participant. A scoped withdrawal eliminates just the currently runnable routes that need that participant's permission for the withdrawn scope. |
+| PC04 | Acquiring skills while holding the permission ledger fixed preserves any previously runnable route. |
+| PC05 | The finite checker implements the cost and offer test when the catalog includes all missing required skills. The formal example with an empty catalog and a missing skill demonstrates why this coverage premise is necessary. |
+| PC06 | Filter possible methods by each scenario's future permission, then apply the union calculation. An affordable, offered union from one permitted method per scenario is necessary and sufficient for one preparation to leave a runnable route in every scenario. |
+
+The union calculation is weighted set selection. Its novelty claim is limited to this formal composition with participant-controlled permissions and the corresponding FRT countermodels. The finite method search can grow exponentially with the number of projects. Missing later methods or unmet training requirements can make any budget insufficient. An empty collection of contemplated projects has vacuous feasibility; one contemplated project with no permitted method is infeasible. Extra prerequisites, competition for practice slots, perishable knowledge, incompatible kit or interacting costs require a different preparation model. PC04 only applies to holdings that truly remain usable. A retained password to a former collaborator's account does not create independent authority to use it.
+
+### Countermodels
+
+- In the example, a recorder costs two credits and covers Audio alone. The standard Audio method costs three, including two credits for editing. Print costs three and uses the same editing skill. Budget three covers each project if known in advance. Preparing for either later project requires four credits via shared editing. Choosing the independently cheapest Audio method first raises the cost to five. Training in all methods costs six.
+- With the mentor's continuing grant, the volunteer can complete either project through delegated work at zero practice cost. When the volunteer closes the joint scopes, zero practice leaves neither project achievable in the model. Four credits of practice leave both independent routes available under the same closure. The comparison holds the volunteer's independent scopes open and the skills usable. It gives no assurance that leaving a real relationship is physically safe, economically possible, or personally desired.
+- Revoking the mentor's joint audio grant leaves joint print permitted. The volunteer's decision to end both joint scopes also leaves solo audio and print permitted if the volunteer has the skills. Authorization to continue independent work and the acquisition needed to do it are separate conditions.
+
+The second counterexample undermines joint completion as a measure of each participant's lasting options. It also shows why keeping both joint and independent routes in the model matters. Delegated help can be appropriate for an urgent present end or for a person who prefers ongoing collaboration. Teaching can be controlling, unwanted, or badly matched to what a learner wants. The expenditure columns count declared practice costs and do not compare how much the projects matter.
+
+## Interpretive claims
+
+Sen's distinction between achieved functionings and freedom to achieve them motivates recording both current completion and future opportunity. A person's agency can be directed toward ends beyond their own well-being, so the list of contemplated projects can include service to others. FRT still needs separate measures for how the ends were formed, whether the person endorses them, and whether other people helped create the opportunities. The calculus compares explicitly named routes. It supplies no ordering of good lives or total flourishing score. [Sen's Dewey Lectures](https://www.philosophy.rutgers.edu/joomlatools-files/docman-files/11AmartyaSen.pdf)
+
+Under a concern account, a mentor may intrinsically care about the learner and choose delegated help in an emergency. Under an attention or recognition account, taking the learner's refusal seriously may express love even when no project results. Under a relationship-based account, a shared history can supply reasons to care, while the history leaves current authorization open. A practice account asks how the supporter reliably responds to changing ends, including corrections and distance. Identical practice can also be offered for reputation. These readings give different verdicts and none reduces love to a skill count or a positive outcome. Velleman explicitly discusses an expression of love that keeps an appropriate distance, and Kolodny bases reasons for love in a relationship. These are philosophical comparators for the scenario. [Velleman, pp. 355–356 and 362](https://archive.nyu.edu/bitstream/2451/34645/2/Velleman_Love.pdf) · [Kolodny](https://www.mit.edu/~shaslang/mprg/KolodnyLVR.pdf) · [Frankfurt](https://www.mit.edu/~shaslang/mprg/FrankfurtOL%26IR.pdf)
+
+The later project is an input selected from an explicit scenario family. If learning changes what a person can imagine or value, the initial list can miss the most important later ends. A typed history can represent changing endorsement, with dynamic observations and context-dependent project sets. PC06 establishes conditional coverage of the listed cases. It makes no prediction about how preferences transform or which reflect a person's identity. [Paul on transformative choice](https://academic.oup.com/book/7934/chapter-abstract/163546972)
+
+## Lang and developmental opportunity
+
+Lang attributes a fundamental developmental role to suffering in part 10 of *The Purpose of Life* around 1:07–1:35. In part 11 around 8:15–8:28 he identifies development of a loving relationship with God as the purpose, with interpersonal relationships among the ways peace and joy can be experienced. A worldly hypothesis derived here is narrower. Being able to practice, revise an end, and exercise a skill independently can matter for a person's development. The model allows these opportunities to come from ordinary voluntary practice without deprivation. The fixture therefore shows a mechanism of competence without a premise of suffering. It cannot distinguish psychological or theological necessity claims about suffering, virtue, or divine love. Nor does a person's development justify pressuring the person who made an opportunity possible. [Lang's lecture, parts 10–11](https://www.islamondemand.com/the-purpose-of-life-jeffrey-lang/)
+
+## Evidence and proposed comparison
+
+Feeney's 2004 study observed couples discussing their own goals and experimentally manipulated support in a second phase. It reports immediate effects including perceived likelihood of achieving the goal. Feeney and Thrush's later study examined availability, noninterference and encouragement in married couples and coded an exploration activity. These papers motivate recording what support was offered and whether it respected autonomous pursuit. Their results leave the preparation budget, future authorization, and durable performance after voluntary separation untested. [Feeney 2004](https://pubmed.ncbi.nlm.nih.gov/15535776/) · [Feeney and Thrush](https://pmc.ncbi.nlm.nih.gov/articles/PMC2805473/)
+
+A prospective safe library task could compare an equally useful delegated completion, instruction in a reusable skill, and transfer of a portable tool. Offer the same pool of later voluntary tasks to all groups and check conditions after a scheduled end to the optional help. Keep any preexisting support available. Preregister both an immediate completion outcome and a delayed held-out independent performance outcome under separately documented access. Vary whether the held-out task shares the skill and record expressed uptake and later goal choice without penalizing refusal. Separate the availability of a verified independent route from the person's decision to use it. Compare blinded assessments and report missing outcomes and attrition, including sensitivity to uninterpretable results among those who decline. People choosing different tasks after support need a predetermined comparison design because uptake and choice can be affected by the treatment. Equivalent independent performance after practice and delegation under a verified availability manipulation would count against this learning mechanism in the chosen task. A null result in a different or inaccessible task would be less informative. This is a design proposal. No participant data were acquired.
+
+MIDUS waves 2 and 3 are candidates for a separate descriptive analysis of reported support, strain, psychological autonomy, growth and purpose. Those measures cannot supply a route ledger, a contemporaneous log of preparation, or independent performance on self-endorsed projects. The portal's terms constrain redistribution and uploads to public AI services. No records were accessed, transferred or analyzed. [Dataset screen](../docs/DATA-SOURCES.md#support-and-purpose-candidate)
+
+## Reproduction
+
+```sh
+lake build
+lake env lean tests/Audit.lean
+lake env lean --run tests/PortableCapability.lean > portable-lean.csv
+node worlds/scripts/portable-capability.mjs > portable-worlds.csv
+diff -u portable-lean.csv portable-worlds.csv
+node --test worlds/tests/portable-capability.test.mjs
+```
+
+Fifteen rows compare named profiles and seven budget settings in Lean and the headless Worlds fixture. An independent Node oracle enumerates training subsets for 9,216 menu, prior skill and availability combinations. Additional cases test empty and incomplete menus and the effect of leaving and scoped withdrawal. Neither comparison audits the player-facing transition system or establishes a measurement model for people.
