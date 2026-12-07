@@ -124,7 +124,7 @@ test('curated imported relationship and journal retain canonical names and art; 
 });
 
 // Each authored profile must agree with its actual rendered identity, not just Rina.
-test('every curated resident inspector matches authored profile and portrait on mobile',async({page},testInfo)=>{
+test('every curated resident inspector matches authored profile and portrait on mobile',async({page,browserName},testInfo)=>{
  test.setTimeout(90_000);
  await page.setViewportSize({width:390,height:900});
  await page.goto('./#town/research');
@@ -160,8 +160,10 @@ test('every curated resident inspector matches authored profile and portrait on 
  const mapCast=page.locator('.town-cast');
  await expect(mapCast).toHaveAttribute('inert','');
  await expect(page.getByText('Zoom in to tap residents on the map.')).toBeVisible();
- const {violations}=await new AxeBuilder({page}).include('.town')
-   .withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+ const axe=new AxeBuilder({page}).include('.town').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']);
+ // The partial-frame scan crashes Firefox on this scene. Town has no embedded frames.
+ if(browserName==='firefox')axe.setLegacyMode();
+ const {violations}=await axe.analyze();
  expect(violations.map(violation=>({id:violation.id,targets:violation.nodes.map(node=>node.target)}))).toEqual([]);
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:testInfo.outputPath('reference-review-curated-town-390.png')});
