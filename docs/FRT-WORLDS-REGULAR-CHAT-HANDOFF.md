@@ -14,9 +14,9 @@ Before requesting Stage 1 approval: install all 32 distinct designs, verify all 
 
 ## Checkpoint (2026-12-08 WIB)
 
-- Main 52c0b89; Batch 07 import verified at ed78aa1ce57df4f24d35ef493d842279e1359139 (exact seven PNGs). 22/32 installed. CI run 47887125785 pending at inspection; check exact-head CI and artifact. Latest previously inspected artifact 16087484340 covers 20 residents only.
-- Slice K explicitly closes CSS travel cycle and adds deterministic browser frame-selection and reduced-motion checks. New CI pending; art gait, seated scale and apparent ages remain open.
-- Next 08 Paloma/Rafi (IDs 22/23); 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. No Batch 08 manifest or ZIP yet. Read exact registry before generating and verify source, frames, manifest and trusted import.
+- Main 52c0b89; Batch 07 import verified at ed78aa1ce57df4f24d35ef493d842279e1359139. Exact-head CI 47887125785 passed; visual artifact 16090442866 inspected (32 records, 22 illustrated, 176 frames, zero advisory warnings).
+- Slice K head 691a90e CI 47887482658 pending at inspection; Slice L adds all-resident inspector identity checks and mobile town capture. Recheck latest CI. Art gait, seated scale and apparent ages remain open.
+- Next 08 Paloma/Rafi (IDs 22/23); 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. First Batch 08 source rejected for inconsistent Paloma glasses and Rafi resemblance to Kai. No Batch 08 manifest or ZIP yet. Read exact registry before generating and verify source, frames, manifest and trusted import.
 - No approval, merge, default switch or Stage 2. Actual all-cast contact sheet, desktop/mobile and animation review still required.
 
 ## Asset import (Windows PowerShell)

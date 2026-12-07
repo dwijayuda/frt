@@ -100,3 +100,27 @@ test('curated imported relationship and journal retain canonical names and art; 
  await expect(page.locator('[data-town-agent="8"]')).toHaveAttribute('data-art-pending','true');
  await expect(page.locator('[data-town-agent="9"]')).toHaveAttribute('data-art-pending','true');
 });
+
+// Each authored profile must agree with its actual rendered identity, not just Rina.
+test('every curated resident inspector matches authored profile and portrait on mobile',async({page},testInfo)=>{
+ test.setTimeout(90_000);
+ await page.setViewportSize({width:390,height:900});
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Coherent Residents preview'}).click();
+ await nav(page,'Town').click();
+ await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+ const portraits=await page.locator('[data-town-agent] img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
+ for(const p of residentCast){
+   await page.getByLabel('Find a resident').selectOption(String(p.id));
+   await expect(page.locator('[data-town-name]')).toHaveText(p.name+', '+p.age);
+   const profile=page.locator('.town-authored-profile');
+   await expect(profile).toContainText(p.occupation+' · '+p.pronouns);
+   await expect(profile).toContainText(p.education);
+   await expect(profile).toContainText(p.goal);
+   await expect(profile).toContainText(castAppearance(p.id,expectedVersion)?'Illustrated identity':'Illustration pending · identity token');
+   await expect(page.locator('.town-inspector-portrait')).toHaveAttribute('src',portraits[p.id]);
+ }
+ await page.getByLabel('Find a resident').selectOption('0');
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ await page.screenshot({path:testInfo.outputPath('reference-review-curated-town-390.png'),fullPage:true});
+});
