@@ -59,6 +59,7 @@ import FRT.Research.CommunicationProvenance
 
 import FRT.Research.VoluntaryScheduling
 import FRT.Research.ProjectCapabilities
+import FRT.Research.PracticeTransfer
 
 import FRT.Research.CompatibleClaims
 
