@@ -114,6 +114,10 @@ run_cmd do
 #print axioms FRT.Continuation.Attributes.signed_change_iff
 #print axioms FRT.Continuation.Attributes.candidate_change_iff
 #print axioms FRT.Continuation.Attributes.bounded_drift_iff
+#print axioms FRT.Continuation.Concern.within_scoreBounds
+#print axioms FRT.Continuation.Concern.responseBounds_exact
+#print axioms FRT.Continuation.Concern.same_ordinary_responses
+#print axioms FRT.Continuation.Concern.zero_private_return_separates
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
 #print axioms FRT.Continuation.Probabilistic.Mixtures.strict_iff_heterogeneous
 

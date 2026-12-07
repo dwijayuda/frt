@@ -11,6 +11,7 @@
 - Add a reproducible time-held-out empirical benchmark for recorded contact in a public SocioPatterns archive and compare five opportunity-prediction baselines.
 - Add fresh Fieldwork episodes guarded by current contact permission and formation grants, preserve v1/v2 replay, reevaluate willingness after bids, and make closure independent of maintenance timing.
 - Add a resident perspective with cached impressions and addressed events, and retain public history independently of hidden events.
+- Verify sharp concern-responsiveness bounds from costly-help choices under bounded private-payoff drift. Add a motive countermodel, reproduction archive, philosophical companion and Fieldwork design study.
 
 
 ## Unreleased · unified relational dynamics
