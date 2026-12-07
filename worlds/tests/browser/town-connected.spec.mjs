@@ -71,9 +71,13 @@ test('following a travelling resident switches the camera at arrival without alt
  await page.getByLabel('Map style').selectOption(destination==='campus'?'riverside':'campus');
  await page.getByLabel('Find a resident').selectOption(String(id));
  await expect(page.locator('[data-town-inspect]')).toContainText('Travelling');
+ await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('synthetic travel units remaining');
+ await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('Off-map circulation');
+ await expect(page.getByRole('region',{name:'Travel progress'})).not.toContainText('Destination:');
  await page.getByRole('button',{name:'Follow resident',exact:true}).click();
  await page.getByRole('button',{name:'Next moment',exact:true}).click();
  await expect(page.getByLabel('Map style')).toHaveValue(destination);
+ await expect(page.getByRole('region',{name:'Travel progress'})).toHaveCount(0);
  await expect(page.locator('[data-town-inspect]')).toContainText(publicLocation(next.geography,id));
  await page.screenshot({path:testInfo.outputPath('reference-review-connected-follow-arrival.png')});
  await nav(page,'Research Desk').click();

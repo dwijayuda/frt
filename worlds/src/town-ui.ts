@@ -3,7 +3,7 @@ import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, po
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
-import {residentDistrict,publicLocation,seatFor} from './town-geography.ts';
+import {residentDistrict,publicLocation,seatFor,travelView} from './town-geography.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
@@ -341,13 +341,16 @@ function inspector(root: HTMLElement) {
       '<p>No encounters recorded yet.</p>'}` : '';
   const profile=profileFor(world.model,p.id);
   const art = actorArt(p.id, world.model, world.config.castArtVersion);
-  const task = mapStyle === 'riverside' ? riversideTask(p) : undefined;
+  const task = world.geography ? seatFor(world.geography,p.id)?.task : mapStyle === 'riverside' ? riversideTask(p) : undefined;
+  const trip=world.geography?travelView(world.geography,p.id,residentView||research):undefined;
+  const travelCard=trip?'<section class="town-travel-card" aria-label="Travel progress"><h3>In transit</h3><progress aria-label="Travel progress" max="'+trip.total+'" value="'+(trip.total-trip.remaining)+'"></progress><p>'+trip.remaining+' of '+trip.total+' synthetic travel units remaining · '+trip.slotsRemaining+' simulation slot'+(trip.slotsRemaining===1?'':'s')+'</p>'+(trip.destination?'<p>Destination: '+escape(trip.destination)+'</p>':'')+'<p>'+ (trip.mode==='off-map'?'Off-map circulation':trip.mode==='stair-shortcut'?'Stair shortcut':'Mixed circulation')+' · '+(trip.stepFree?'Step-free in model':'Includes stairs')+'</p><small>Abstract itinerary, not a mapped walking route.</small></section>':'';
   const taskAtlas = task ? art.activities : art.atlas;
   const taskArt = taskAtlas && (task || (profile && mapStyle !== 'diagram'))
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
     <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
+    ${travelCard}
     ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
@@ -517,7 +520,7 @@ function refresh(root: HTMLElement, animate = false) {
     const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');
     picker.options[0].textContent='Riverside';picker.options[1].textContent='Hill Campus';
     const count=(d:string)=>world.people.filter(p=>residentDistrict(world.geography!,p.id)===d).length;
-    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'')+' · Off-map travel shown as arrivals';
+    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'')+' · Off-map connections use arrival transitions';
     by(root,'[data-town-art-notice]').textContent=summary.textContent;
   }else{const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');picker.options[0].textContent=mapStyleLabels.riverside;picker.options[1].textContent=mapStyleLabels.campus;}
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = lastDistrict;

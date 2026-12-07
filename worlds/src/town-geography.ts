@@ -22,11 +22,11 @@ export const places:readonly Place[]=Object.freeze([
  ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots})),
 ]);
 export function place(id:string):Place {const p=places.find(p=>p.id===id);if(!p)throw Error('Unknown place '+id);return p;}
-type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean}>;
+type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean;circulation:'off-map'|'stair-shortcut'}>;
 export const links:readonly Link[]=Object.freeze([
- ...places.filter(p=>!p.id.endsWith(':hub')).map(p=>Object.freeze({a:p.id,b:p.district+':hub',duration:1,accessible:true})),
- Object.freeze({a:'riverside:hub',b:'campus:hub',duration:4,accessible:true}),
- Object.freeze({a:'campus:0',b:'campus:3',duration:1,accessible:false})
+ ...places.filter(p=>!p.id.endsWith(':hub')).map(p=>Object.freeze({a:p.id,b:p.district+':hub',duration:1,accessible:true,circulation:'off-map' as const})),
+ Object.freeze({a:'riverside:hub',b:'campus:hub',duration:4,accessible:true,circulation:'off-map' as const}),
+ Object.freeze({a:'campus:0',b:'campus:3',duration:1,accessible:false,circulation:'stair-shortcut' as const})
 ]);
 export type Route={nodes:string[];duration:number};
 export function route(from:string,to:string,accessible:boolean):Route {
@@ -155,4 +155,25 @@ export function residentDistrict(g:Geography,id:number):District|null {
 export function publicLocation(g:Geography,id:number):string {
  const p=g.positions[id];if(!p.at)return 'Travelling between places';
  const site=place(p.at);return site.label+' · '+(site.district==='riverside'?'Riverside':'Hill Campus');
+}
+
+/** A model route is an abstract itinerary, not a promise of a painted walkway.
+ * The off-map links are explicitly authored synthetic circulation assumptions.
+ * No private home identifier is exposed in this presentation projection. */
+export type TravelView=Readonly<{remaining:number;total:number;slotsRemaining:number;mode:'off-map'|'stair-shortcut'|'mixed';stepFree:boolean;destination?:string}>;
+export function travelView(g:Geography,id:number,ownOrResearch=false):TravelView|undefined{
+ const trip=g.positions[id]?.trip;
+ if(!trip)return;
+ const segments=trip.route.nodes.slice(1).map((to,i)=>{
+  const from=trip.route.nodes[i];
+  const edge=links.find(e=>(e.a===from&&e.b===to)||(e.b===from&&e.a===to));
+  if(!edge)throw Error('Invalid itinerary link');
+  return edge;
+ });
+ const kinds=new Set(segments.map(e=>e.circulation));
+ const mode=kinds.size>1?'mixed':segments[0]?.circulation??'off-map';
+ const site=place(trip.to);
+ return {remaining:trip.remaining,total:trip.route.duration,slotsRemaining:Math.ceil(trip.remaining/SLOT_BUDGET),
+  mode,stepFree:segments.every(e=>e.accessible),
+  ...(ownOrResearch?{destination:site.label+' · '+(site.district==='riverside'?'Riverside':'Hill Campus')}:{})};
 }
