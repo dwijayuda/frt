@@ -203,6 +203,8 @@ body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])){backgrou
 .town:not([data-town-map-style=diagram]) .town-map-style{padding:0 3px 8px;margin:0;border:0;}
 .town:not([data-town-map-style=diagram]) .town-map-style h2{font-size:clamp(1.3rem,2vw,1.8rem);letter-spacing:0;}
 .town-map-options [data-town=zoom]{min-height:32px;}
+[data-town-map-zoom-hint]{color:#59645a;font-size:.72rem;margin-inline:auto 0;}
+.town-map-key:has([data-town-map-zoom-hint]:not([hidden]))>span{display:none;}
 .town-inspector-portrait{background:#fff3d9;}
 body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5px;}
 .town:not([data-town-map-style=diagram]) .town-toolbar{padding:5px 7px;}

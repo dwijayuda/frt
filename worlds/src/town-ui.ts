@@ -77,7 +77,7 @@ export function townPage() {
           <div class="town-cast" role="group" aria-label="Town residents"></div>
           <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
-        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
+        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><small data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small></div>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
         <section class="town-guide" aria-labelledby="town-guide-title">
@@ -196,6 +196,14 @@ function placeResidents(root: HTMLElement, animate = false) {
   positionLocalRegions(root);
   const map = by(root, '.town-map');
   const painted = map.classList.contains('town-bundled-plate');
+  const cast = by(root, '.town-cast');
+  const compactOverview = world.model === CURATED_MODEL && painted && !mapZoom
+    && matchMedia('(max-width: 850px)').matches;
+  if (compactOverview && cast.contains(document.activeElement)) {
+    by<HTMLSelectElement>(root, '[data-town-resident]').focus();
+  }
+  cast.inert = compactOverview;
+  by(root, '[data-town-map-zoom-hint]').hidden = !compactOverview;
   const plate = by<HTMLImageElement>(map, '.town-local-plate');
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);

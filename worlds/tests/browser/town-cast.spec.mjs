@@ -157,11 +157,21 @@ test('every curated resident inspector matches authored profile and portrait on 
  }
  await page.getByLabel('Find a resident').selectOption('0');
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ const mapCast=page.locator('.town-cast');
+ await expect(mapCast).toHaveAttribute('inert','');
+ await expect(page.getByText('Zoom in to tap residents on the map.')).toBeVisible();
  const {violations}=await new AxeBuilder({page}).include('.town')
    .withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  expect(violations.map(violation=>({id:violation.id,targets:violation.nodes.map(node=>node.target)}))).toEqual([]);
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:testInfo.outputPath('reference-review-curated-town-390.png')});
+ await page.getByRole('button',{name:'Zoom map'}).click();
+ await expect(mapCast).not.toHaveAttribute('inert','');
+ await expect(page.getByRole('group',{name:'Town residents'})).toBeVisible();
+ await mapCast.getByRole('button',{name:'Rina',exact:true}).click();
+ await expect(page.locator('[data-town-name]')).toHaveText('Rina, 27');
+ await page.getByRole('button',{name:'Fit map'}).click();
+ await expect(mapCast).toHaveAttribute('inert','');
 });
 
 test('the whole cast retains its identities in relationship, journal and event views',async({page})=>{
