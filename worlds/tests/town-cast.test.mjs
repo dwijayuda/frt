@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createTown,advanceTown,defaults,townRecord,replayTown,CURATED_MODEL,MODEL} from '../src/town.ts';
-import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor} from '../src/town-cast.ts';
+import {residentCast,CAST_VERSION,CAST_ART_VERSION,hasMorningCommitment,profileFor,castAppearance,CAST_ART_BATCH_01} from '../src/town-cast.ts';
 import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 test('authored identities have stable keys, adult ages, coherent schedules and no borrowed art',()=>{
  assert.equal(residentCast.length,32);
  for(const key of ['id','key','name'])assert.equal(new Set(residentCast.map(p=>p[key])).size,32);
@@ -33,4 +34,32 @@ test('curated model has separately pinned records and no legacy relabeling',()=>
  assert.deepEqual(replayTown(JSON.stringify(record)),w);
  for(const field of ['castVersion','artVersion']){assert.throws(()=>replayTown(JSON.stringify({...record,[field]:'unknown'})));const missing={...record};delete missing[field];assert.throws(()=>replayTown(JSON.stringify(missing)));}
  assert.equal(JSON.parse(townRecord(createTown())).castVersion,undefined);
+});
+
+test('art version is a presentation choice with identical seeded trajectories',()=>{
+ let a=createTown(defaults,CURATED_MODEL),b=createTown({...defaults,castArtVersion:CAST_ART_BATCH_01},CURATED_MODEL);
+ assert.equal(castAppearance(8,CAST_ART_VERSION),null);
+ assert.equal(castAppearance(8,CAST_ART_BATCH_01),'mira');
+ assert.equal(castAppearance(9,CAST_ART_BATCH_01),'nara');
+ for(let i=0;i<48;i++){a=advanceTown(a);b=advanceTown(b);}
+ const {config:ca,...sa}=a,{config:cb,...sb}=b;
+ assert.deepEqual(sa,sb);
+ const record=JSON.parse(townRecord(b));assert.equal(record.artVersion,CAST_ART_BATCH_01);
+ assert.deepEqual(replayTown(JSON.stringify(record)),b);
+ assert.throws(()=>replayTown(JSON.stringify({...record,artVersion:CAST_ART_VERSION})));
+ assert.throws(()=>createTown({...defaults,castArtVersion:'unknown'},CURATED_MODEL));
+});
+test('batch 01 is either absent or completely installed with verified source and runtime asset hashes',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../art/characters/stage1-batch-01.json',import.meta.url),'utf8'));
+ const assets=manifest.assets.map(a=>({...a,url:new URL('../art/characters/'+a.file,import.meta.url)}));
+ const present=assets.filter(a=>existsSync(a.url));
+ if(!present.length)return; // Expected on branch until the binary handoff is imported. Not an asset acceptance.
+ assert.equal(present.length,assets.length,'partial installation is not allowed');
+ for(const a of present){
+  const data=readFileSync(a.url);
+  assert.equal(createHash('sha256').update(data).digest('hex'),a.sha256,a.id);
+  assert.equal(data.toString('hex',0,8),'89504e470d0a1a0a');
+  assert.equal(data.readUInt32BE(16),a.width);assert.equal(data.readUInt32BE(20),a.height);
+  assert.equal(data[25],6,'expected RGBA PNG');
+ }
 });

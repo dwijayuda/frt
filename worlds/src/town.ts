@@ -6,8 +6,9 @@ import type {AffectState} from './town-affect.ts';
 import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
 import type {SocialLife} from './town-social-life.ts';
 
-import {CURATED_MODEL, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord} from './town-cast.ts';
+import {CURATED_MODEL, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion} from './town-cast.ts';
 export {CURATED_MODEL} from './town-cast.ts';
+import type {CastArtVersion} from './town-cast.ts';
 
 export const MODEL = 'frt-town-v3';
 export const VENUE_MODEL = 'frt-town-v2';
@@ -31,6 +32,7 @@ export type Config = {
   affectSupport?: boolean;
   lifeChoices?: boolean;
   lossReminders?: boolean;
+  castArtVersion?: CastArtVersion;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -86,6 +88,7 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!models.includes(model)) throw Error('Invalid town model');
+  if(model===CURATED_MODEL&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(model===CURATED_MODEL&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
       !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
@@ -454,7 +457,7 @@ export function intervene(previous: Town, move: Intervention): Town {
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model)});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config)});
 }
 
 export function replayTown(source: string) {

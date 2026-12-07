@@ -1,6 +1,11 @@
 /** Authored fictional scenario. Do not modify these rows in place after release. */
 export const CAST_VERSION = 'riverside-adults-v1';
 export const CAST_ART_VERSION = 'riverside-adults-art-v1-preview';
+export const CAST_ART_BATCH_01 = 'riverside-adults-art-v2-preview';
+export type CastArtVersion = typeof CAST_ART_VERSION | typeof CAST_ART_BATCH_01;
+export function isCastArtVersion(value:unknown): value is CastArtVersion {
+  return value===CAST_ART_VERSION||value===CAST_ART_BATCH_01;
+}
 export const CURATED_MODEL = 'frt-town-curated-v1';
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;
@@ -370,10 +375,17 @@ export function profileFor(model:string,id:number): ResidentProfile|undefined {
 export function hasMorningCommitment(id:number,day:number):boolean {
   return residentCast[id]?.morningDays[day%7]==='1';
 }
-export function castRecordFields(model:string) {
-  return model===CURATED_MODEL?{castVersion:CAST_VERSION,artVersion:CAST_ART_VERSION}:{};
+/** v1 preview mapping is immutable. v2 adds exactly the two batch-01 identities. */
+export function castAppearance(id:number,version:CastArtVersion=CAST_ART_VERSION):string|null {
+  const p=residentCast[id];
+  if(!p)return null;
+  return p.appearance??(version===CAST_ART_BATCH_01&&(p.key==='mira'||p.key==='nara')?p.key:null);
 }
-export function validateCastRecord(record:{model:string;castVersion?:unknown;artVersion?:unknown}) {
-  if(record.model===CURATED_MODEL&&(record.castVersion!==CAST_VERSION||record.artVersion!==CAST_ART_VERSION))
-    throw Error('Unsupported curated resident or art version');
+export function castRecordFields(model:string,config:{castArtVersion?:CastArtVersion}={}) {
+  return model===CURATED_MODEL?{castVersion:CAST_VERSION,artVersion:config.castArtVersion??CAST_ART_VERSION}:{};
+}
+export function validateCastRecord(record:{model:string;castVersion?:unknown;artVersion?:unknown;config?:{castArtVersion?:unknown}}) {
+  if(record.model===CURATED_MODEL&&(record.castVersion!==CAST_VERSION||!isCastArtVersion(record.artVersion)||
+    record.artVersion!==(record.config?.castArtVersion??CAST_ART_VERSION)))
+    throw Error('Unsupported or inconsistent curated resident/art version');
 }

@@ -9,7 +9,8 @@ import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.pn
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
-import {profileFor, CURATED_MODEL} from './town-cast.ts';
+import {profileFor, CURATED_MODEL, castAppearance, CAST_ART_BATCH_01, CAST_ART_VERSION} from './town-cast.ts';
+import type {CastArtVersion} from './town-cast.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const images = import.meta.glob<string>('../art/characters/production/*.png',
   {eager: true, query: '?url', import: 'default'});
@@ -36,16 +37,26 @@ const riversideCast: Record<ReturnType<typeof portraitKey>, ReturnType<typeof ca
   gio: castArt('sora'),
 };
 
+// Availability is presentation-only. No engine draw or decision depends on it.
+export function castArtVersionInstalled(version:CastArtVersion=CAST_ART_VERSION):boolean {
+  const keys=version===CAST_ART_BATCH_01?['rina','tessa','nadia','kai','jun','lian','damar','sora','mira','nara']:
+    ['rina','tessa','nadia','kai','jun','lian','damar','sora'];
+  return keys.every(k=>{const art=castArt(k);return !!(art.atlas&&art.activities&&art.portrait);});
+}
+export function latestInstalledCastArtVersion():CastArtVersion {
+  return castArtVersionInstalled(CAST_ART_BATCH_01)?CAST_ART_BATCH_01:CAST_ART_VERSION;
+}
 // Missing new art is intentionally a labeled identity token, never another person's portrait.
-export function actorArt(id:number,model?:string) {
+export function actorArt(id:number,model?:string,version:CastArtVersion=CAST_ART_VERSION) {
   if(model!==CURATED_MODEL)return riversideCast[portraitKey(id)];
   const profile=profileFor(model,id);
   if(!profile)throw Error('Unknown curated resident');
-  if(profile.appearance)return castArt(profile.appearance);
+  const key=castAppearance(id,version);
+  if(key){const art=castArt(key);if(art.atlas&&art.activities&&art.portrait)return art;}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#f7f1e2"/><circle cx="64" cy="64" r="50" fill="#e5e9d2" stroke="#9da88a"/><text x="64" y="59" font-size="28" text-anchor="middle" fill="#343b36" font-family="serif">'+profile.name.slice(0,2)+'</text><text x="64" y="81" font-size="11" text-anchor="middle" fill="#59645a" font-family="sans-serif">art pending</text></svg>';
   return {design:profile.key,atlas:undefined,activities:undefined,portrait:'data:image/svg+xml,'+encodeURIComponent(svg)};
 }
-export function portraitUrl(id:number,model?:string) { return actorArt(id,model).portrait; }
+export function portraitUrl(id:number,model?:string,version?:CastArtVersion) { return actorArt(id,model,version).portrait; }
 
 /** Only changes decoration. Never receives a Town or consumes a simulation draw. */
 export function applyTownArt(root: HTMLElement, style: MapStyle, originalVenues: readonly string[]) {
