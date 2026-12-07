@@ -137,9 +137,11 @@ test('connected movement uses guarded pavement or an arrival, not a fabricated w
   await page.getByLabel('Find a resident').selectOption(String(person.id));
   const locate=page.getByRole('button',{name:'Locate on map',exact:true});
   await expect(locate).toBeEnabled();
+  await expect(page.locator('.town-map-key + .town-map-viewport')).toHaveCount(1);
   await locate.click();
   await expect(page.getByLabel('Map style')).toHaveValue(d);
   await expect(page.locator('.town-map-viewport')).toHaveClass(/town-zoomed/);
+  await expect.poll(()=>locate.evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('.town-map-panel').querySelector('.town-map-viewport').getBoundingClientRect().top+1)).toBe(true);
   await expect(page.locator('.town-cast')).not.toHaveAttribute('inert','');
   const actor=page.locator('[data-town-agent="'+person.id+'"]');
   await expect(actor).toBeVisible();
@@ -149,6 +151,10 @@ test('connected movement uses guarded pavement or an arrival, not a fabricated w
   await expect(page.locator('.town-cast')).toHaveAttribute('inert','');
   await expect(page.locator('[data-town-agent]:not([aria-pressed=true]) .town-event-cue:not([hidden]):visible')).toHaveCount(0);
  }
+ await page.setViewportSize({width:1440,height:900});
+ await expect(page.locator('.town-map-viewport + .town-map-key')).toHaveCount(1);
+ await page.setViewportSize({width:390,height:900});
+ await expect(page.locator('.town-map-key + .town-map-viewport')).toHaveCount(1);
  const off=w.people.find(p=>!residentDistrict(w.geography,p.id)||p.venue>=5);
  expect(off).toBeDefined();
  await page.getByLabel('Find a resident').selectOption(String(off.id));

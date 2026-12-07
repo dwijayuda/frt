@@ -16,6 +16,10 @@ test('both districts have 48 distinct approach anchors inside traced non-stair p
   assert.equal(seen.size,48);
  }
 });
+test('Riverside hall path excludes the foreground tree and cafe roof',()=>{
+ for(const p of [[1125,399],[1160,400],[1300,388],[1195,410]])assert.equal(onPaintedPath('riverside',p,true),false);
+ for(let i=0;i<8;i++)assert.ok(onPaintedPath('riverside',riversideAnchor(2,i),true));
+});
 test('connected staging allocates every public resident a distinct anchor without modifying state',()=>{
  for(const seed of [1,7,73,99,123]){
   let w=createTown({...defaults,seed},CONNECTED_MODEL);

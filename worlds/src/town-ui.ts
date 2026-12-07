@@ -197,8 +197,18 @@ function residents(root: HTMLElement) {
   by(root, '[data-town-research-resident]').innerHTML = by(root, '[data-town-resident]').innerHTML;
 }
 
+function arrangeMapControls(root:HTMLElement){
+  const viewport=by(root,'.town-map-viewport'),key=by(root,'.town-map-key');
+  const compact=!!world.geography&&mapStyle!=='diagram'&&matchMedia('(max-width: 850px)').matches;
+  if(compact?key.nextElementSibling===viewport:viewport.nextElementSibling===key)return;
+  const focused=key.contains(document.activeElement)?document.activeElement as HTMLElement:null;
+  if(compact)viewport.before(key);else viewport.after(key);
+  focused?.focus({preventScroll:true});
+}
+
 function placeResidents(root: HTMLElement, animate = false) {
   if (section !== 'town') return;
+  arrangeMapControls(root);
   positionLocalRegions(root);
   const map = by(root, '.town-map');
   const painted = map.classList.contains('town-bundled-plate');
@@ -531,8 +541,8 @@ function refresh(root: HTMLElement, animate = false) {
   const person=selected===undefined?undefined:world.people[selected];
   const district=world.geography&&person?residentDistrict(world.geography,person.id):undefined;
   locate.hidden=!world.geography||mapStyle==='diagram';
-  locate.disabled=!person||!district||person.venue>=5||!hasBundledScene(district);
-  const reason=!person?'Choose a resident first.':!district?'Resident is travelling.':person.venue>=5?'Resident is in an off-map context.':'';
+  locate.disabled=!person||!district||person.venue>=5||!hasBundledScene(district)||(district==='riverside'&&hasLocalScene());
+  const reason=!person?'Choose a resident first.':!district?'Resident is travelling.':person.venue>=5?'Resident is in an off-map context.':district==='riverside'&&hasLocalScene()?'Clear local calibration to locate residents.':!hasBundledScene(district)?'District panorama unavailable.':'';
   const message=!locate.hidden&&locate.disabled?reason:'';
   locationStatus.hidden=!message;
   if(locationStatus.textContent!==message)locationStatus.textContent=message;
@@ -642,7 +652,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     } else if(action==='locate'){
       if(!world.geography||selected===undefined)return;
       const district=residentDistrict(world.geography,selected);
-      if(!district||world.people[selected].venue>=5||!hasBundledScene(district))return;
+      if(!district||world.people[selected].venue>=5||!hasBundledScene(district)||(district==='riverside'&&hasLocalScene()))return;
       mapStyle=lastDistrict=district;
       mapZoom=true;
       locatePending=true;

@@ -292,3 +292,9 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-map-key [data-town=locate]:disabled{opacity:.65;cursor:default;}
 [data-town-locate-status]{font-size:.73rem;color:#59645a;}
 @media(max-width:600px){.town-map-key [data-town=locate]{min-height:44px;flex:1 0 100%;}.town-map-key [data-town-locate-status]{flex-basis:100%;}}
+
+/* On phones the existing semantic control group moves before the panorama.
+   A single DOM control set preserves keyboard order and selection. */
+@media(max-width:850px){.town-map-key:has(+.town-map-viewport){padding:0 2px 7px!important;gap:5px 8px;}}
+@media(max-width:600px){.town-map-key:has(+.town-map-viewport) label{flex:1 1 180px;width:auto!important;gap:5px;}.town-map-key:has(+.town-map-viewport) [data-town=locate]{flex:0 1 auto;min-height:44px;}.town-map-key:has(+.town-map-viewport) select{width:min(54%,160px)!important;}}
+@media(hover:none){.town-person:not([aria-pressed=true]):not(:focus-visible):hover .town-person-name{opacity:0;}}
