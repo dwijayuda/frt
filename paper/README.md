@@ -25,3 +25,7 @@ The [continuation results](results/attributes-synthetic.json) archive exact synt
 ## Integrated research candidate
 
 The [consolidation manuscript](consolidation-v03.md) integrates the principal foundations and follow-up research. The [communication archive](results/communication-release.json) freezes exact synthetic comparisons and the [validation protocol](../docs/COMMUNICATION-VALIDATION.md) states the design for independent annotation and human evaluation. See the [release record](../docs/RELEASE-ACCEPTANCE.md) for the exact scope.
+
+## Love, agency, and purpose
+
+The [working companion](love-agency-purpose.md) relates the new philosophical program to FRT through a problem of motive identification. Reproduce the exact [synthetic archive](results/concern-synthetic.json) with `python -m simulations.concern --check paper/results/concern-synthetic.json`.

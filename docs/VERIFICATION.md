@@ -91,3 +91,7 @@ Generate `FRT_COMMUNICATION_RELEASE_FIXTURES` with `lake env lean --run tests/Co
 ## All-horizon identifiability continuation
 
 From the root, run `lake env lean tests/Audit.lean`, `python -m unittest discover -s tests -p 'test_all_horizon.py'`, `python -m unittest discover -s tests -p 'test_transformation_anchor.py'`, and `python -m simulations.transformation_anchor`. AH01 is in the root Lean import graph and axiom audit. AH02–AH04 are exact Python reference code, checked on rational and exhaustive small cases; full Lean correspondence remains open. These focused Python tests need no Lean fixture environment variables. For the complete cross-language suite follow the CI workflow's fixture export commands.
+
+## Costly-help identification
+
+Run `lake build` and `lake env lean tests/Audit.lean`. Export the stdout of `lake env lean --run tests/Concern.lean` as `FRT_CONCERN_FIXTURES`; then run `python -m unittest discover -s tests -p 'test_concern.py'` and `python -m simulations.concern --check paper/results/concern-synthetic.json`. The audit covered 1,140 FRT theorem declarations including generated helpers, with the existing kernel-axiom allowlist. The focused test checks eight cross-language fixtures and exhaustively compares 110,889 small configurations against integer witness enumeration. Run `node --test worlds/tests/library-study.test.mjs` for the three headless scenario comparisons. They use the existing episode ledger and test a small set of scripted histories. [Model and evidence scope](../research/LOVE-AGENCY.md)

@@ -100,3 +100,7 @@ Choose Living World to explore five autonomous fictional agents through pre-, in
 ## V0.4 research checkpoint
 
 The [integration review](docs/INTEGRATION-REVIEW.md#consolidating-the-v04-and-fieldwork-research) inventories the verified v0.4 results, runnable Fieldwork research, and unresolved problems. See the [phenomena ontology](research/PHENOMENA-ONTOLOGY.md), [benchmark register](docs/RELATIONSHIP-BENCHMARKS.md) and [data-source record](docs/DATA-SOURCES.md) for the scope of coverage and calibration.
+
+## Love, agency, and purpose
+
+The [companion manuscript](paper/love-agency-purpose.md) compares accounts of love, moral development, flourishing and purpose, including Jeffrey Lang's reading of the Qur'an. The [research note](research/LOVE-AGENCY.md) reports a Lean-verified identified set for a narrow costly-help task, a countermodel for motive inference and an empirical study design. The [Fieldwork design study](research/FIELDWORK-CARE.md) develops autonomous project and care scenarios with independent permissions and outcomes.
