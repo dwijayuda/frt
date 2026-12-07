@@ -58,6 +58,7 @@ import FRT.Research.ConversationGraph
 import FRT.Research.CommunicationProvenance
 
 import FRT.Research.VoluntaryScheduling
+import FRT.Research.ProjectCapabilities
 
 import FRT.Research.CompatibleClaims
 

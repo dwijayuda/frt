@@ -99,3 +99,5 @@ Run `lake build` and `lake env lean tests/Audit.lean`. Export the stdout of `lak
 For CF04–CF05, export the stdout of `lake env lean --run tests/ConcernRecordError.lean` as `FRT_CONCERN_RECORD_ERROR_FIXTURES` before running `python -m unittest discover -s tests -p 'test_concern_record_error.py'`. The [record-error research note](../research/CONCERN-RECORD-ERROR.md#reproduction) describes the fixtures, independent enumeration and failure cases.
 
 For PA01–PA03, run `lake env lean --run tests/PluralAgency.lean` and `python -m unittest discover -s tests -p 'test_plural_agency.py'` after building and auditing the root import closure. The reference test covers 4,096 graph/menu pairs. It independently enumerates candidate extensions and paths. [Verification scope](../research/PLURAL-AGENCY.md#verification)
+
+For FC01–FC02, compare the stdout of `lake env lean --run tests/ProjectCapabilities.lean` and `node worlds/scripts/project-options.mjs`. The four profile comparisons run in CI. The Worlds suite compares 259 window histories to an independent direct-assignment criterion. [Verification scope](../research/PROJECT-CAPABILITIES.md#library-after-hours-comparison)

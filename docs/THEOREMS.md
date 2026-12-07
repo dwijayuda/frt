@@ -182,3 +182,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## PA01–PA03. Plural agency and interpretations
 
 [`preservesAll_iff_no_cycle`, `retained_exists`, `retained_iff_no_incoming`, `robust_knowledge_iff`](../FRT/Research/PluralAgency.lean) characterize a strict transitive extension, show the retained set under one-way reachability is nonempty on nonempty finite menus, and characterize cross-account knowledge for independent factual histories and interpretations. The Lean examples use scoped withdrawal and show disagreement even under a complete factual record. [Research note](../research/PLURAL-AGENCY.md)
+
+## FC01–FC02. Individual and joint project capabilities
+
+[`bundle_on`, `all_goals_joint_iff`, `two_tasks_require_two_credits`](../FRT/Research/ProjectCapabilities.lean) characterize when individually attainable predicates always have a joint history over a finite set of agents, and identify a shared-credit obstruction through the existing scheduler. The test fixtures exhibit one-window infeasibility, a feasible expanded schedule, and a counterexample to dropping finite coverage. [Research note](../research/PROJECT-CAPABILITIES.md)
