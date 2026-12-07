@@ -32,3 +32,8 @@ export function ownState(w:Town,id:number,view:'observer'|'resident'|'researcher
   const p=w.people[id];
   return {mood:p.mood,recovery:p.recovery};
 }
+
+export function ownSocialLife(w:Town,id:number,view:'observer'|'resident'|'researcher',viewer?:number){
+  if(view==='observer'||(view==='resident'&&id!==viewer)||!w.socialLife?.[id])return undefined;
+  return structuredClone(w.socialLife[id]);
+}

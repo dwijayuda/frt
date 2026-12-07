@@ -8,3 +8,5 @@ CI 47814911912 completed successfully (all three jobs: Lean, legacy browser, Wor
 CI 47815700041 passed for local scene calibration. Emotional lifecycle slice: see ../../research/WORLDS-EMOTIONAL-LIFECYCLES.md. Public event cues, actual episode history and authorized inner-state readout are presentation only; no new emotion model or production sprites. New CI pending.
 
 CI 47817554184 passed the lifecycle slice. New opt-in v4 private affect layer is an experiment, not a completed behavioral extension; no production artwork changes. See research/WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md. New verification pending.
+
+CI 47818645724 passed the v4 slice. v5 adds private directed memories and social contact/choice experiment; same reference lock, no new artwork. New verification pending.

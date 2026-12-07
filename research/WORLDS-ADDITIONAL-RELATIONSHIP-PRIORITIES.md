@@ -26,3 +26,6 @@ UI: explicit new-town v4 action in Research Desk, starts paused; active model la
 
 ## Next experimental sequence
 P0: validate v4 parity and support reachability across seeds; produce matched on/off reports; implement private directed memory of loss without affecting eligibility. P1: add expression selection separate from affect, attachment and security, uncertainty/belief update, chosen solitude and independent goals, conflict subcycles. P2: add explicit opt-in affect-mediated activity (new version), trust and forgiveness mechanisms, optional care tradeoffs, then identification and sensitivity studies. Each new behavior must have a no-effect control, addressed draws, replay compatibility, consent tests, and UI audience checks. Formalize normative guards separately. Never optimize the game to maximize romantic success at the expense of agency.
+
+## v5 follow-up
+[v5 Social Lives](WORLDS-SOCIAL-LIVES-V5.md) implements directed separation memories, contact preference and gap proxy, optional quiet-time choice, and a matched comparison script. v4 verification passed. Other proposed constructs remain open.

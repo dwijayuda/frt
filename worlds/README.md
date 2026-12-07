@@ -21,6 +21,10 @@ To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm 
 
 [Reference art staging and tested importer](art/README.md) — import the approved reference boards and 78 prototype crops; includes the original SVG UI icons and CSS tokens.
 
+## Experimental Emotional and Social Lives
+
+Research Desk → Start new Emotional Lives (v4) town or Start new Social Lives (v5) town. These start a new paused town; export first to keep the active history. The v5 optional quiet-time checkbox affects only a new v5 town. Open resident perspective to inspect private synthetic states. v3 remains default. See [v4 research](../research/WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md) and [v5 research](../research/WORLDS-SOCIAL-LIVES-V5.md). Run the matched-seed comparison with `node --experimental-strip-types scripts/compare-social-lives.mjs`.
+
 ## Library After Hours
 
 Open **Library After Hours** from Fieldwork or go to `#library`. Compare the helpers in **Rehearsed request**, **A new visitor**, and **Changed request**. Ask the visitor about the card while conversation is open, then try a proposal. **Audio permission withdrawn** shows what happens to a remembered response when its scope closes. In **A different convention**, record the clarification for the annex or for both workshops, then **Return to the main workshop** and compare again.

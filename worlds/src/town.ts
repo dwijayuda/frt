@@ -3,13 +3,17 @@ import {guardedEpisodeStep, idleLedger} from './town-episodes.ts';
 import type {EpisodeEvent, Ledger} from './town-episodes.ts';
 import {createAffect,decayAffect,eventAffect,separationAffect,requestsSupport,acceptsSupport,deliverSupport} from './town-affect.ts';
 import type {AffectState} from './town-affect.ts';
+import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
+import type {SocialLife} from './town-social-life.ts';
 
 export const MODEL = 'frt-town-v3';
 export const VENUE_MODEL = 'frt-town-v2';
 export const LEGACY_MODEL = 'frt-town-v1';
 export const EMOTIONAL_MODEL = 'frt-town-v4';
-const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL] as const;
-const hasEpisodes = (model:TownModel) => model===MODEL||model===EMOTIONAL_MODEL;
+export const SOCIAL_LIFE_MODEL = 'frt-town-v5';
+const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL] as const;
+const hasAffect=(model:TownModel)=>model===EMOTIONAL_MODEL||model===SOCIAL_LIFE_MODEL;
+const hasEpisodes = (model:TownModel) => model===MODEL||hasAffect(model);
 export type TownModel = typeof models[number];
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
@@ -22,6 +26,8 @@ export type Config = {
   seed: number; population: number; policy: Policy; access: 'open' | 'grouped'; adaptation: boolean;
   renewal?: boolean;
   affectSupport?: boolean;
+  lifeChoices?: boolean;
+  lossReminders?: boolean;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -56,6 +62,7 @@ export type Town = {
   intervention: Intervention[]; encouragement: Record<number, Trait>; opportunities: Record<number, number | null>;
   feeds?: EventFeeds;
   affect?: AffectState[];
+  socialLife?: SocialLife[];
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -81,7 +88,8 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
       typeof config.adaptation !== 'boolean' ||
       (config.renewal !== undefined && typeof config.renewal !== 'boolean') ||
-      (model===EMOTIONAL_MODEL && config.affectSupport!==undefined && typeof config.affectSupport!=='boolean')) throw Error('Invalid town configuration');
+      (hasAffect(model) && config.affectSupport!==undefined && typeof config.affectSupport!=='boolean') ||
+      (model===SOCIAL_LIFE_MODEL && [config.lifeChoices,config.lossReminders].some(v=>v!==undefined&&typeof v!=='boolean'))) throw Error('Invalid town configuration');
   const people = Array.from({length: config.population}, (_, id): Agent => {
     const r = (channel: number) => draw(config.seed, 0, id, 0, channel);
     return {id, name: names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length))),
@@ -95,7 +103,8 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
   return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {},
     ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
-    ...(model===EMOTIONAL_MODEL?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{})};
+    ...(hasAffect(model)?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{}),
+    ...(model===SOCIAL_LIFE_MODEL?{socialLife:people.map(()=>createSocialLife())}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -182,6 +191,13 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
     if (w.model === LEGACY_MODEL) return;
   } else {
     const preferred = w.opportunities[p.id];
+    const life=w.socialLife?.[p.id];
+    // Explicit optional action only in the discretionary branch. Never targets another person.
+    if(life&&w.config.lifeChoices===true&&preferred==null&&chooseSolitude(life,p.autonomy,sample(w,p.id,0,85))){
+      p.venue=6;p.activity='Taking quiet personal time';p.rationale='Choosing a solitary activity in available discretionary time';
+      life.chosenSolitude=true;
+      return;
+    }
     p.venue = preferred != null && r < .65 ? preferred : 2 + Math.floor(4 * sample(w, p.id, 0, 43));
     p.activity = ['Studying', 'Working', 'At a community event', 'Recreation', 'Visiting the square', 'Checking the Online App'][p.venue];
     p.rationale = preferred === p.venue ? 'Using an available opportunity' : 'Choosing a social setting within the current routine';
@@ -227,6 +243,10 @@ function encounter(w: Town, p: Agent, q: Agent) {
     phase: 'open', fromA: outward(), fromB: outward(), lastShared: 0, rounds: 0, prior: 0,
     ...(hasEpisodes(w.model) ? {episodes:{ledger:idleLedger(), history:[]}} : {})};
   e.meetings++;
+  if(w.socialLife){
+    encounterSocial(w.socialLife[p.id],q.id,w.tick,w.affect![p.id].reactivity,w.config.lossReminders!==false);
+    encounterSocial(w.socialLife[q.id],p.id,w.tick,w.affect![q.id].reactivity,w.config.lossReminders!==false);
+  }
   observe(w, p, q); observe(w, q, p);
   if (e.meetings === 1) note(w, 'meeting', [p.id, q.id], p.name + ' met ' + q.name + ' at ' + venues[p.venue] + '.');
   if (e.meetings > 1 && sample(w, p.id, q.id, 50) < .65) {
@@ -298,7 +318,10 @@ function encounter(w: Town, p: Agent, q: Agent) {
       apply({kind:'form', id:episode});
       if (episodes.ledger.phase !== 'active') return;
       episodes.history.push({id:episode, formedAt:w.tick});
-      if (renewed) w.totals.renewal = (w.totals.renewal ?? 0) + 1;
+      if (renewed) {
+        w.totals.renewal = (w.totals.renewal ?? 0) + 1;
+        if(w.socialLife){markRenewal(w.socialLife[p.id],q.id,w.tick);markRenewal(w.socialLife[q.id],p.id,w.tick);}
+      }
     } else if (!leftAgrees || !rightAgrees) return;
     p.energy--; q.energy--;
     p.partner = q.id; q.partner = p.id; p.mood = q.mood = 'happy'; e.phase = 'together'; e.lastShared = w.tick;
@@ -336,6 +359,10 @@ function relationship(w: Town, e: Edge) {
       separationAffect(w.affect[p.id],e.fromA.satisfaction,e.fromA.commitment,pExit);
       separationAffect(w.affect[q.id],e.fromB.satisfaction,e.fromB.commitment,qExit);
     }
+    if(w.socialLife&&episode){
+      rememberLoss(w.socialLife[p.id],q.id,episode.id,w.tick,e.fromA.commitment,e.fromA.satisfaction,pExit,w.affect![p.id].reactivity);
+      rememberLoss(w.socialLife[q.id],p.id,episode.id,w.tick,e.fromB.commitment,e.fromB.satisfaction,qExit,w.affect![q.id].reactivity);
+    }
     note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
       (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', 'public', episode?.id);
     return;
@@ -352,6 +379,7 @@ function relationship(w: Town, e: Edge) {
     return;
   }
   p.energy--; q.energy--; e.lastShared = w.tick; e.rounds++;
+  if(w.socialLife){w.socialLife[p.id].contacts++;w.socialLife[q.id].contacts++;}
   observe(w, p, q); observe(w, q, p);
   if (sample(w, p.id, q.id, 61) < .20 + Math.abs(p.autonomy - q.autonomy) * .37) {
     e.strain = clamp(e.strain + 3);
@@ -383,6 +411,7 @@ export function advanceTown(previous: Town): Town {
   const w = structuredClone(previous);
   w.tick++;
   if(w.affect)for(const state of w.affect)decayAffect(state);
+  if(w.socialLife)for(const p of w.people)beginSocialSlot(w.socialLife[p.id],p.social,sample(w,p.id,0,84),w.affect![p.id].retention);
   const places = venues.map((): Agent[] => []);
   for (const p of w.people) activity(w, p, places);
   for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);
@@ -396,6 +425,7 @@ export function advanceTown(previous: Town): Town {
       }
     }
   }
+  if(w.socialLife)for(const state of w.socialLife)finishSocialSlot(state);
   w.events = w.events.slice(-180);
   return w;
 }

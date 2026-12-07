@@ -1,4 +1,4 @@
-import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL,
+import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
   townFeed, townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
@@ -6,7 +6,7 @@ import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
 import {affectDimensions} from './town-affect.ts';
-import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect} from './town-lifecycle.ts';
+import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLife} from './town-lifecycle.ts';
 import {applyTownArt, portraitUrl} from './town-art.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
@@ -81,7 +81,7 @@ export function townPage() {
     <details class="town-lab"><summary>Research desk</summary>
       <div class="town-lab-body">
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
-      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p>
+      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
       <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
       <form data-town-influence>
@@ -193,6 +193,16 @@ function inspector(root: HTMLElement) {
   const stateCard=state&&mapStyle!=='diagram'?'<section class="town-own-state"><h3>Current inner state</h3><p>Simulated mood: '+escape(state.mood)+'</p>'+
     '<p>'+ (state.recovery?'Recovery counter: '+state.recovery+' nightly steps remaining. This is a synthetic cooldown, not a measure of grief.':'No active recovery cooldown.')+'</p></section>':'';
   const date=(tick:number|undefined)=>tick===undefined?'Date unavailable':'Day '+(1+Math.floor((tick-1)/4))+' · '+DAYS[(tick-1)%4];
+  const socialLife=ownSocialLife(world,p.id,residentView?'resident':research?'researcher':'observer',selected);
+  const socialCard=socialLife?'<section class="town-own-state town-social-life"><h3>Social Lives · synthetic</h3><p>'+
+    (socialLife.desiredContact?'Wanted social contact':'Did not seek contact this slot')+' · '+socialLife.contacts+' modeled interactions</p>'+
+    (socialLife.chosenSolitude?'<p>Chose quiet personal time.</p>':'')+
+    '<p>Unmet contact proxy: '+format(socialLife.contactGap)+'/10 · Chosen quiet slots: '+socialLife.solitudeSlots+'</p><p>Contact gap is not a loneliness diagnosis.</p><h4>Memories of separation</h4>'+
+    (socialLife.losses.length?'<ul>'+socialLife.losses.slice(-8).reverse().map(m=>'<li><strong>'+escape(world.people[m.other].name)+'</strong> · episode '+m.episode+
+      '<br>Closed '+date(m.closedAt)+' · longing '+format(m.longing)+' · relief '+format(m.relief)+
+      (m.lastEncounter!==undefined?'<br>Last later encounter '+date(m.lastEncounter):'')+
+      (m.renewedAt!==undefined?'<br>Later renewed '+date(m.renewedAt):'')+'</li>').join('')+'</ul>':'<p>No separation memories yet.</p>')+
+    '<p>Memories do not imply permission or a desire to act.</p></section>':'';
   const cycles=mapStyle==='diagram'?'':relationshipEpisodes(world,p.id).map(t=>
     '<article class="town-cycle"><h4>'+escape(world.people[t.other].name)+'</h4>'+
     '<p>'+ (t.complete?t.episodes.length+' relationship episode'+(t.episodes.length===1?'':'s'):'Legacy record · incomplete history')+'</p>'+
@@ -218,7 +228,7 @@ function inspector(root: HTMLElement) {
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3><p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${cycleCard}`;
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${socialCard}${cycleCard}`;
 }
 
 function observedFeed(root: HTMLElement) {
@@ -401,9 +411,10 @@ export function mountTown(root: HTMLElement) {
         lab.open = true;
         by(lab, 'summary').focus();
       }
-    } else if (action === 'restart' || action === 'emotional-start') {
+    } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start') {
       guide = selected === undefined ? 'pick' : 'step';
-      world = openTown(world.config, action==='emotional-start'?EMOTIONAL_MODEL:world.model); alternate = comparison = undefined; playing = action!=='emotional-start';
+      const nextConfig=action==='social-life-start'?{...world.config,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:world.config;
+      world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:world.model); alternate = comparison = undefined; playing = action==='restart';
       stopExperiment();
       by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';

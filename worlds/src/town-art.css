@@ -109,3 +109,6 @@
 .town-affect dl{margin:8px 0;display:grid;gap:4px;}
 .town-affect dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px;align-items:center;font-size:.76rem;}
 .town-affect dt{text-transform:capitalize;}.town-affect dd{margin:0;display:flex;align-items:center;gap:4px;white-space:nowrap;}.town-affect meter{min-width:0;width:100%;height:12px;}
+
+/* Private social-life journal: same reference-locked inspector grammar. */
+.town-social-life h4{font-size:.85rem;margin:8px 0 4px;}.town-social-life ul{padding-left:16px;margin:6px 0;}.town-social-life li{font-size:.76rem;padding:4px 0;border-bottom:1px solid #e6ddca;overflow-wrap:anywhere;}
