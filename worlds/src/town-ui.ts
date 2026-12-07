@@ -97,7 +97,7 @@ export function townPage() {
       </aside>
       <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
     </div>
-    <section class="town-screen" data-town-screen="residents" aria-labelledby="town-residents-title" hidden>
+    <section class="town-screen" data-town-screen="residents" aria-label="Residents" hidden>
       <h2 id="town-residents-title" tabindex="-1" data-town-screen-title>Residents</h2>
       <div class="town-resident-spread">
         <ul class="town-directory" data-town-directory aria-label="Residents"></ul>
@@ -108,25 +108,25 @@ export function townPage() {
             <button type="button" data-town="journal" aria-pressed="false">Journal</button>
           </nav>
           <div data-town-feed-slot="residents"></div>
-          <section class="town-journal" aria-labelledby="town-journal-title" hidden>
+          <section class="town-journal" aria-label="Journal" hidden>
             <h3 id="town-journal-title" tabindex="-1">Journal</h3><div data-town-journal></div>
           </section>
           <p data-town-no-resident hidden>Choose a resident to see their current activity.</p>
         </div>
       </div>
     </section>
-    <section class="town-screen" data-town-screen="relationships" aria-labelledby="town-relationships-title" hidden>
-      <h2 id="town-relationships-title" tabindex="-1" data-town-screen-title>Relationships</h2>
+    <section class="town-screen" data-town-screen="relationships" aria-label="Relationships" hidden>
+      <h2 tabindex="-1" data-town-screen-title>Relationships</h2>
       <div class="town-pair-picker"><label>Resident <select data-town-relation-resident></select></label>
         <label>Connection <select data-town-counterpart></select></label></div>
       <div class="town-relationship-paper" data-town-relationship></div>
     </section>
-    <section class="town-screen" data-town-screen="events" aria-labelledby="town-events-title" hidden>
-      <h2 id="town-events-title" tabindex="-1" data-town-screen-title>Events</h2>
+    <section class="town-screen" data-town-screen="events" aria-label="Events" hidden>
+      <h2 tabindex="-1" data-town-screen-title>Events</h2>
       <div class="town-journal" data-town-event-log></div>
     </section>
-    <section class="town-lab town-screen" data-town-screen="research" aria-labelledby="town-research-title" hidden>
-      <h2 id="town-research-title" tabindex="-1" data-town-screen-title>Research Desk</h2>
+    <section class="town-lab town-screen" data-town-screen="research" aria-label="Research Desk" hidden>
+      <h2 tabindex="-1" data-town-screen-title>Research Desk</h2>
       <div class="town-lab-body">
       <nav class="town-research-library" aria-label="FRT worlds and models">
         <a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>
