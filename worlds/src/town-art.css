@@ -91,3 +91,16 @@
 .town[data-town-map-style=riverside] .town-has-plate .town-room:nth-of-type(-n+5) h3{display:inline-block;max-width:100%;padding:3px 5px;background:#fffdf1ed;border:1px solid #a99a78;border-radius:5px;font-size:.7rem;}
 .town[data-town-map-style=riverside] .town-has-plate .town-room-5{grid-column:1;grid-row:2;}
 .town[data-town-map-style=riverside] .town-has-plate .town-room-6{grid-column:2;grid-row:2;min-height:0;}
+
+/* Event symbols, not mind-reading. Same ivory/sage reference grammar. */
+.town-event-cue{position:absolute;left:75%;top:-8px;min-width:17px;height:17px;padding:0 3px;border:1px solid #a99a78;border-radius:8px;background:#fff7df;color:#51432c;font-size:12px;font-weight:700;line-height:15px;pointer-events:none;}
+.town-person[data-public-cue=separation] .town-event-cue,.town-person[data-public-cue=conflict] .town-event-cue{background:#f4e2dc;color:#704239;}
+.town-person[data-public-cue=repair] .town-event-cue,.town-person[data-public-cue=friendship] .town-event-cue{background:#e4ebd2;color:#3e5735;}
+.town .town-cycle-panel,.town .town-own-state{margin-top:10px;padding:9px;background:#faf5e8;border:1px solid #d8cdb8;border-radius:8px;box-shadow:none;}
+.town-cycle-panel h3,.town-own-state h3{font-size:.9rem;}
+.town-cycle h4{margin:8px 0 3px;font-size:.87rem;}
+.town-cycle ol{list-style:none;margin:6px 0;padding:0 0 0 10px;border-left:1px solid #9dac86;}
+.town-cycle li{position:relative;padding:4px 0 8px;font-size:.75rem;}
+.town-cycle li:before{content:'';position:absolute;width:7px;height:7px;left:-14px;top:8px;border:1px solid #687e55;background:#dce4b8;border-radius:50%;}
+.town-cycle li strong,.town-cycle li span{display:block;}
+.town-cycle li span,.town .town-cycle-note{color:#59645a;font-size:.73rem;}

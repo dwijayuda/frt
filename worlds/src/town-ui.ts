@@ -5,6 +5,7 @@ import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
+import {publicCue,cueLabels,relationshipEpisodes,ownState} from './town-lifecycle.ts';
 import {applyTownArt, portraitUrl} from './town-art.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
@@ -115,7 +116,7 @@ export function townPage() {
 function residents(root: HTMLElement) {
   by(root, '.town-cast').innerHTML = world.people.map((p, i) =>
     `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
-      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true"><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
+      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true"><span class="town-event-cue" aria-hidden="true" hidden></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
   by(root, '[data-town-resident]').innerHTML = '<option value="">Select a resident</option>' +
     world.people.map(p => '<option value="' + p.id + '">' + escape(p.name) + '</option>').join('');
 }
@@ -141,11 +142,17 @@ function placeResidents(root: HTMLElement) {
       btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
       btn.style.setProperty('--y', (room.top - bounds.top + pos.y) + 'px');
       btn.style.setProperty('--person-size', pos.size + 'px');
-      btn.dataset.mood = p.mood;
+      // Do not map latent mood directly to a publicly visible face.
+      const cue=publicCue(world,p.id);
+      btn.dataset.mood = 'calm';
+      btn.dataset.publicCue=cue;
+      const marker=by(btn,'.town-event-cue');
+      marker.hidden=mapStyle==='diagram'||cue==='neutral';
+      marker.textContent=({neutral:'',meeting:'·',friendship:'✿',formation:'♡',separation:'↔',conflict:'!',repair:'↺'})[cue];
       btn.classList.toggle('town-connected', connected.includes(p.id));
       btn.classList.toggle('town-followed', following && p.id === selected);
       btn.setAttribute('aria-pressed', String(p.id === selected));
-      btn.title = p.name + ' · ' + p.activity;
+      btn.title = p.name + ' · ' + p.activity + (cue==='neutral'?'':' · '+cueLabels[cue]);
     });
   }
 }
@@ -175,6 +182,16 @@ function inspector(root: HTMLElement) {
   portrait.hidden = mapStyle === 'diagram';
   if (!portrait.hidden && portrait.getAttribute('src') !== portraitUrl(p.id)) portrait.src = portraitUrl(p.id);
   const known = Object.keys(p.observations).length;
+  const state=ownState(world,p.id,residentView?'resident':research?'researcher':'observer',selected);
+  const stateCard=state&&mapStyle!=='diagram'?'<section class="town-own-state"><h3>Current inner state</h3><p>Simulated mood: '+escape(state.mood)+'</p>'+
+    '<p>'+ (state.recovery?'Recovery counter: '+state.recovery+' nightly steps remaining. This is a synthetic cooldown, not a measure of grief.':'No active recovery cooldown.')+'</p></section>':'';
+  const date=(tick:number|undefined)=>tick===undefined?'Date unavailable':'Day '+(1+Math.floor((tick-1)/4))+' · '+DAYS[(tick-1)%4];
+  const cycles=mapStyle==='diagram'?'':relationshipEpisodes(world,p.id).map(t=>
+    '<article class="town-cycle"><h4>'+escape(world.people[t.other].name)+'</h4>'+
+    '<p>'+ (t.complete?t.episodes.length+' relationship episode'+(t.episodes.length===1?'':'s'):'Legacy record · incomplete history')+'</p>'+
+    '<ol>'+t.episodes.map((episode,i)=>'<li><strong>'+ (i===0?'Relationship began':'Renewal '+i)+'</strong><span>'+date(episode.formedAt)+'</span>'+
+    (episode.endedAt===undefined?'<span>Ongoing</span>':'<strong>Separation</strong><span>'+date(episode.endedAt)+'</span>')+'</li>').join('')+'</ol></article>').join('');
+  const cycleCard=cycles?'<section class="town-cycle-panel"><h3>Relationship History</h3>'+cycles+'<p class="town-cycle-note">A new episode requires fresh mutual agreement. A past relationship is not permission to reconnect.</p></section>':'';
   const researchDetails = research ? `<p class="town-private">Synthetic private state</p>
     <p>${escape(p.rationale)} · ${policyLabel[p.policy]}</p>
     <p>Energy ${p.energy}/10 · Resources ${p.money} · Development motive ${format(p.growth * 10)}/10</p>
@@ -194,7 +211,7 @@ function inspector(root: HTMLElement) {
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3><p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}`;
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${cycleCard}`;
 }
 
 function observedFeed(root: HTMLElement) {
@@ -212,7 +229,7 @@ function observedFeed(root: HTMLElement) {
     townFeed(world, 'observer', following ? selected : undefined).slice(-5).map(e =>
       `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)} · ${DAYS[(e.tick - 1) % 4]}</span><p>${escape(e.text)}</p></li>`).join('') ||
     '<li><p>No public events for this view yet.</p></li>';
-  const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth'].includes(e.kind));
+  const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth', 'conflict', 'repair'].includes(e.kind));
   const card = by(root, '[data-town-discovery]');
   card.hidden = residentView || !discovery;
   const explanations: Record<string, string> = {
@@ -222,6 +239,8 @@ function observedFeed(root: HTMLElement) {
     refusal: 'One person’s interest cannot supply the other person’s agreement.',
     formation: 'A meeting creates an opportunity. A relationship forms only when both choose it.',
     separation: 'Past investment does not make present participation mandatory.',
+    conflict: 'A disagreement is an event, not a diagnosis of either person’s emotions.',
+    repair: 'Making time to reconnect can help repair an existing relationship. It does not erase past conflict.',
   };
   const theory = discovery?.kind === 'formation' || discovery?.kind === 'separation' || discovery?.kind === 'refusal' ? 'CI06' : discovery?.kind === 'mutual' ? 'T03' : 'AW01';
   card.innerHTML = discovery ? `<h2>What this shows</h2><p>${explanations[discovery.kind]}</p><a href="#theory/${theory}" data-route>Explore the formal models</a>` : '';
