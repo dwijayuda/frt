@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v5-preview",
+  "base": "riverside-adults-art-v4-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, extracted poses; Milo and Luz; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "milo-luz-stage1",
+      "file": "source/milo-luz-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "d74e6be5a289e53949fc6ecc7184eda9690f117a11f20fcd0918fd3b1b040cb8"
+    },
+    {
+      "id": "luz.activities",
+      "file": "production/luz-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5ec1e41437868855c5a5d27e9b148094d91a6a45b26bb59eb9d4ac16bf616322"
+    },
+    {
+      "id": "luz.portrait",
+      "file": "production/luz-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "a4e13b438fbdc29e26ba203696d7d605b3c2e44ba9c4cb96fbae136af445dbfc"
+    },
+    {
+      "id": "luz.walk",
+      "file": "production/luz-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "40fa4c8fe8682d88ea47b736f611169789bcfad43b58bd2a9c029e942741afc9"
+    },
+    {
+      "id": "milo.activities",
+      "file": "production/milo-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "5be03b96ed6c44a410de0298e551978eaf2e54339e176db5bc6714742e6e5f1a"
+    },
+    {
+      "id": "milo.portrait",
+      "file": "production/milo-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "57b0d421cecb04c0e44f1f15b7325cae1ddcf41d4bb8d04024e264e76afb94f3"
+    },
+    {
+      "id": "milo.walk",
+      "file": "production/milo-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "d639eb058a0587a5dc6aceef19816b0dbde82d61e26ad241e8c2cb494802d880"
+    }
+  ]
+}
