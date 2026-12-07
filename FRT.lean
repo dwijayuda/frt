@@ -47,6 +47,7 @@ import FRT.Research.LocalStochastic
 import FRT.Research.Multidimensional
 import FRT.Research.ConcernIdentification
 import FRT.Research.ConcernRecordError
+import FRT.Research.PluralAgency
 import FRT.Research.MixtureMoments
 
 import FRT.Research.Recall

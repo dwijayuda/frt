@@ -29,3 +29,5 @@ The [consolidation manuscript](consolidation-v03.md) integrates the principal fo
 ## Love, agency, and purpose
 
 The [working companion](love-agency-purpose.md) relates the new philosophical program to FRT through a problem of motive identification. Reproduce the exact [synthetic archive](results/concern-synthetic.json) with `python -m simulations.concern --check paper/results/concern-synthetic.json`.
+
+[Loving, deliberating, and becoming](love-agency-in-practice.md) develops rival accounts of love and compares moral agency, virtue, flourishing and Lang's developmental interpretation. The [formal companion note](../research/PLURAL-AGENCY.md) records the results on conflicting priorities and knowledge across interpretations.

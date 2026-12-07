@@ -178,3 +178,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## CF04–CF05. Pooled response-label errors
 
 [`repair_at_violations`, `Repair.violations_le`, `scoreCells_exact`, `responsesWithErrors_exact`, `feasibleWithErrors_zero_iff`](../FRT/Research/ConcernRecordError.lean) verify the minimum number of label corrections at a fixed score, the labeled score cells, and the exact union of compatible direct responses under one pooled flip budget and bounded drift. Zero errors recovers CF02. A Python sweep and literal flip-mask enumeration provide independent finite comparisons. [Research note](../research/CONCERN-RECORD-ERROR.md)
+
+## PA01–PA03. Plural agency and interpretations
+
+[`preservesAll_iff_no_cycle`, `retained_exists`, `retained_iff_no_incoming`, `robust_knowledge_iff`](../FRT/Research/PluralAgency.lean) characterize a strict transitive extension, show the retained set under one-way reachability is nonempty on nonempty finite menus, and characterize cross-account knowledge for independent factual histories and interpretations. The Lean examples use scoped withdrawal and show disagreement even under a complete factual record. [Research note](../research/PLURAL-AGENCY.md)
