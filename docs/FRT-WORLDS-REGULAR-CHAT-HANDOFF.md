@@ -14,12 +14,10 @@ Before requesting Stage 1 approval: install all 32 distinct designs, verify all 
 
 ## Checkpoint (2026-12-08 WIB)
 
-- Main 52c0b89; active head at start 6c95f141a07306bd70f54bebfbdeb7984efc702c (Batch 06 maintainer import). All 32 remote branches checked; only active branch changed. Open PRs #22 and #20. No divergent runtime fixes requiring integration.
-- 20/32 portraits installed: original eight, plus Mira/Nara, Rani/Arden, Gio/Vera, Milo/Luz, Teo/Uma, Oli/Quinn. No Batch 07 binary prepared or registered. Last fully verified installed-art head previously fb6d1d2, PR run 47882247084, 111 units / 44 Chromium / 44 Firefox, Lean and static lab. Batch 06 installed head CI 47883966903 was in_progress at this checkpoint; recheck exact latest head.
-- Next batch 07: Yara (28, lab technician) and Nico (46, bookshop manager). Two attempts produced unrelated infographics with incorrect biographies and fabricated progress; discarded. Do not use or cite their claims. Continue with valid source sprites.
-- Remaining: 08 Paloma/Rafi; 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. Read exact registry before generating.
-- The new browser art diagnostic will generate an actual decoded runtime contact sheet and metrics JSON in CI visual-review artifact; new CI pending. Existing gameplay screenshots remain separate. Check for failures, inspect artifacts; do not treat this as final art review.
-- Existing issues: similar walking strides, furniture reduces apparent character scale in seated/laptop poses, apparent age and differentiability need review; journal and relationship screens remain sparse relative to references, later stage scope as specified. No Stage 2 work. No final name/cast approval.
+- Main 52c0b89; prior exact head 199f898c, PR #22 draft. Run 47885147954 green, visual artifact 16087484340 downloaded and actual runtime sheet, desktop map and mobile directory inspected. 20 illustrated, 12 tokens, no advisory frame warnings in metrics. This is not visual approval.
+- Batch 07 Yara/Nico source and six runtime PNGs prepared and checked locally; manifest and cumulative v8 mapping registered. ZIP frt-stage1-batch-07.zip SHA256 c102575d83add6d3da63d6000b6f5b9069f8118c161d4406350bbea6d38abb1b. Binaries pending maintainer import; recheck current remote head and CI before continuing.
+- Remaining: import Batch 07, then 08 Paloma/Rafi; 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. Read exact registry before generating.
+- Existing issues: walking strides, seated body scale and apparent age/differentiation; actual all-cast gameplay/animation and responsive review still required. No name approval, merge, default switch or Stage 2.
 
 ## Asset import (Windows PowerShell)
 
@@ -42,4 +40,4 @@ git commit -m "art(worlds): integrate Yara and Nico sprites"
 git push origin feature/worlds-coherent-residents
 ```
 
-Batch 07 ZIP is not yet available at this checkpoint. These are future import instructions, not a claim of completed artwork.
+Batch 07 ZIP is prepared locally; import is not yet verified on GitHub. Check actual ZIP hash before extraction.

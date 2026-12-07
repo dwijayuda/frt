@@ -75,7 +75,7 @@ A visually coherent, autonomous longitudinal social world grounded in FRT: recog
 | Stage | Status | Evidence / approval |
 |---|---|---|
 | 0 | ACCEPTED | Maintainer approved 7ebc1768c23dcef85abeb2e56eed5a798ddfbeff on 2026-12-07; [verified report](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488530559), [approval](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488576832); merged as 52c0b8959068dfced65978a2f03b6616475103ac. |
-| 1 | IN PROGRESS | Versioned curated identity preview; 24 production designs pending; CI and maintainer review pending. |
+| 1 | IN PROGRESS | Versioned curated identity preview; 20 installed, 2 additional candidates locally prepared, 10 unproduced as of Slice J. See [stage report](../worlds/art/COHERENT-RESIDENTS-STAGE1.md) and [handoff](FRT-WORLDS-REGULAR-CHAT-HANDOFF.md). Visual and maintainer gates pending. |
 | 2–8 | NOT STARTED | Await preceding accepted gate. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
