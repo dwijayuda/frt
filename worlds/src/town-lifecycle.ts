@@ -23,6 +23,10 @@ export function relationshipEpisodes(w:Town,id:number):PublicEpisodeHistory[]{
     return [];
   }).sort((a,b)=>a.other-b.other);
 }
+export function ownAffect(w:Town,id:number,view:'observer'|'resident'|'researcher',viewer?:number){
+  if(view==='observer'||(view==='resident'&&id!==viewer)||!w.affect?.[id])return undefined;
+  return structuredClone(w.affect[id]);
+}
 export function ownState(w:Town,id:number,view:'observer'|'resident'|'researcher',viewer?:number){
   if(view==='observer'||(view==='resident'&&id!==viewer)||!w.people[id])return undefined;
   const p=w.people[id];

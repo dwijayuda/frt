@@ -1,11 +1,15 @@
 /** Autonomous town. All scales and behavioral parameters are synthetic. */
 import {guardedEpisodeStep, idleLedger} from './town-episodes.ts';
 import type {EpisodeEvent, Ledger} from './town-episodes.ts';
+import {createAffect,decayAffect,eventAffect,separationAffect,requestsSupport,acceptsSupport,deliverSupport} from './town-affect.ts';
+import type {AffectState} from './town-affect.ts';
 
 export const MODEL = 'frt-town-v3';
 export const VENUE_MODEL = 'frt-town-v2';
 export const LEGACY_MODEL = 'frt-town-v1';
-const models = [MODEL, VENUE_MODEL, LEGACY_MODEL] as const;
+export const EMOTIONAL_MODEL = 'frt-town-v4';
+const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL] as const;
+const hasEpisodes = (model:TownModel) => model===MODEL||model===EMOTIONAL_MODEL;
 export type TownModel = typeof models[number];
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
@@ -17,6 +21,7 @@ export const names = 'Ada,Amir,Bea,Cam,Dara,Eli,Fern,Gio,Hana,Inez,Jules,Kai,Lea
 export type Config = {
   seed: number; population: number; policy: Policy; access: 'open' | 'grouped'; adaptation: boolean;
   renewal?: boolean;
+  affectSupport?: boolean;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -50,6 +55,7 @@ export type Town = {
   totals: Record<string, number>; exposure: Counts; pursuit: Counts; formation: Counts;
   intervention: Intervention[]; encouragement: Record<number, Trait>; opportunities: Record<number, number | null>;
   feeds?: EventFeeds;
+  affect?: AffectState[];
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -74,7 +80,8 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       !Number.isInteger(config.population) || config.population < 2 || config.population > 200 ||
       !policies.includes(config.policy) || !['open', 'grouped'].includes(config.access) ||
       typeof config.adaptation !== 'boolean' ||
-      (config.renewal !== undefined && typeof config.renewal !== 'boolean')) throw Error('Invalid town configuration');
+      (config.renewal !== undefined && typeof config.renewal !== 'boolean') ||
+      (model===EMOTIONAL_MODEL && config.affectSupport!==undefined && typeof config.affectSupport!=='boolean')) throw Error('Invalid town configuration');
   const people = Array.from({length: config.population}, (_, id): Agent => {
     const r = (channel: number) => draw(config.seed, 0, id, 0, channel);
     return {id, name: names[id % names.length] + (id < names.length ? '' : ' ' + (1 + Math.floor(id / names.length))),
@@ -87,7 +94,8 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
   });
   return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {},
-    ...(model === MODEL ? {feeds:{public:[], followed:{}, resident:{}}} : {})};
+    ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
+    ...(model===EMOTIONAL_MODEL?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -102,6 +110,7 @@ function note(w: Town, kind: string, people: number[], text: string, audience: E
   const event = {tick:w.tick, kind, people, text, private:audience !== 'public',
     ...(episode === undefined ? {} : {episode})};
   w.events.push(event);
+  if(w.affect)eventAffect(w.affect,kind,people);
   const feeds = w.feeds;
   if (!feeds || audience === 'researcher') return;
   if (audience === 'public') {
@@ -216,7 +225,7 @@ function encounter(w: Town, p: Agent, q: Agent) {
   const pair = key(p.id, q.id);
   const e = w.ties[pair] ??= {a: p.id, b: q.id, meetings: 0, friendship: 0, trust: 0, strain: 0,
     phase: 'open', fromA: outward(), fromB: outward(), lastShared: 0, rounds: 0, prior: 0,
-    ...(w.model === MODEL ? {episodes:{ledger:idleLedger(), history:[]}} : {})};
+    ...(hasEpisodes(w.model) ? {episodes:{ledger:idleLedger(), history:[]}} : {})};
   e.meetings++;
   observe(w, p, q); observe(w, q, p);
   if (e.meetings === 1) note(w, 'meeting', [p.id, q.id], p.name + ' met ' + q.name + ' at ' + venues[p.venue] + '.');
@@ -226,6 +235,18 @@ function encounter(w: Town, p: Agent, q: Agent) {
       p.mood = q.mood = 'happy';
       note(w, 'friendship', [p.id, q.id], p.name + ' and ' + q.name + ' became friends.');
     }
+  }
+  // Optional, independent, private support during an established nonromantic friendship.
+  // No automatic disclosure, no contact with a former partner or declined invitation.
+  if(w.affect&&w.config.affectSupport!==false&&p.venue<5&&e.friendship>=2&&e.phase==='open'&&
+      !e.episodes?.history.length&&!e.fromA.declined&&!e.fromB.declined&&
+      e.fromA.interest===0&&e.fromB.interest===0){
+    const offer=(receiver:Agent,provider:Agent)=>{
+      if(requestsSupport(w.affect![receiver.id],sample(w,receiver.id,provider.id,82))&&
+        acceptsSupport(provider.social,provider.energy,sample(w,provider.id,receiver.id,83)))
+        deliverSupport(w.affect![receiver.id],w.affect![provider.id],w.tick,receiver.id,provider.id);
+    };
+    offer(p,q);offer(q,p);
   }
   if (p.partner !== null || q.partner !== null || p.recovery || q.recovery) return;
   if (e.phase === 'ended') reopen(w, e, p, q);
@@ -311,6 +332,10 @@ function relationship(w: Town, e: Edge) {
     q.mood = e.fromB.satisfaction < 2 ? 'calm' : 'upset';
     p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
     q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
+    if(w.affect){
+      separationAffect(w.affect[p.id],e.fromA.satisfaction,e.fromA.commitment,pExit);
+      separationAffect(w.affect[q.id],e.fromB.satisfaction,e.fromB.commitment,qExit);
+    }
     note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
       (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', 'public', episode?.id);
     return;
@@ -357,6 +382,7 @@ function relationship(w: Town, e: Edge) {
 export function advanceTown(previous: Town): Town {
   const w = structuredClone(previous);
   w.tick++;
+  if(w.affect)for(const state of w.affect)decayAffect(state);
   const places = venues.map((): Agent[] => []);
   for (const p of w.people) activity(w, p, places);
   for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);

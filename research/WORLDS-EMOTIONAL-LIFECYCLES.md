@@ -47,3 +47,6 @@ Next production art: each of six canonical adult residents has matching neutral,
 
 ## Acceptance and next work
 Current slice is read-only presentation and does not modify town.ts, model versions or formal proofs. Existing replays should remain unchanged; test known renewed fixture seed 74 tick 171 and observer/private cue gating. Follow with v4 specification and opt-in implementation only after testable transition/permission design. Production landscape and canonical sprites remain independently blocked; do not substitute generic artwork. No user study or parameter validation performed.
+
+## Follow-up implementation
+See [additional priorities and v4 experiment](WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md). The initial private affect layer is now implemented as an opt-in model; behavioral feedback and production expression artwork remain unimplemented. Prior v3 audit is historical.

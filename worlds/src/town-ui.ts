@@ -1,11 +1,12 @@
-import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown,
+import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL,
   townFeed, townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
-import {publicCue,cueLabels,relationshipEpisodes,ownState} from './town-lifecycle.ts';
+import {affectDimensions} from './town-affect.ts';
+import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect} from './town-lifecycle.ts';
 import {applyTownArt, portraitUrl} from './town-art.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
@@ -80,6 +81,7 @@ export function townPage() {
     <details class="town-lab"><summary>Research desk</summary>
       <div class="town-lab-body">
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
+      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
       <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
       <form data-town-influence>
@@ -183,6 +185,11 @@ function inspector(root: HTMLElement) {
   if (!portrait.hidden && portrait.getAttribute('src') !== portraitUrl(p.id)) portrait.src = portraitUrl(p.id);
   const known = Object.keys(p.observations).length;
   const state=ownState(world,p.id,residentView?'resident':research?'researcher':'observer',selected);
+  const affect=ownAffect(world,p.id,residentView?'resident':research?'researcher':'observer',selected);
+  const affectCard=affect?'<section class="town-own-state town-affect"><h3>Emotional Lives · synthetic</h3><p>Independent feelings can coexist. These are not clinical scores or consent.</p><dl>'+
+    affectDimensions.map(key=>'<div><dt>'+key+'</dt><dd><meter min="0" max="10" value="'+affect.values[key]+'" aria-label="'+key+'">'+format(affect.values[key])+'</meter> '+format(affect.values[key])+'/10</dd></div>').join('')+
+    '</dl><p>Support received: '+affect.supportReceived+' · Given: '+affect.supportGiven+'</p>'+
+    (affect.lastSupport?'<p>Last support: '+(affect.lastSupport.role==='given'?'Given to ':'Received from ')+escape(world.people[affect.lastSupport.other].name)+' · Day '+(1+Math.floor((affect.lastSupport.tick-1)/4))+'</p>':'')+'</section>':'';
   const stateCard=state&&mapStyle!=='diagram'?'<section class="town-own-state"><h3>Current inner state</h3><p>Simulated mood: '+escape(state.mood)+'</p>'+
     '<p>'+ (state.recovery?'Recovery counter: '+state.recovery+' nightly steps remaining. This is a synthetic cooldown, not a measure of grief.':'No active recovery cooldown.')+'</p></section>':'';
   const date=(tick:number|undefined)=>tick===undefined?'Date unavailable':'Day '+(1+Math.floor((tick-1)/4))+' · '+DAYS[(tick-1)%4];
@@ -211,7 +218,7 @@ function inspector(root: HTMLElement) {
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3><p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${cycleCard}`;
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${cycleCard}`;
 }
 
 function observedFeed(root: HTMLElement) {
@@ -293,6 +300,7 @@ function refresh(root: HTMLElement) {
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = 'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
   by(root, '[data-town-running]').textContent = playing ? 'Live simulation' : 'Paused';
+  by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   by(root, '[data-town=pause]').textContent = playing ? 'Pause' : 'Play';
   by<HTMLSelectElement>(root, '[data-town-speed]').value = String(speed);
@@ -393,9 +401,9 @@ export function mountTown(root: HTMLElement) {
         lab.open = true;
         by(lab, 'summary').focus();
       }
-    } else if (action === 'restart') {
+    } else if (action === 'restart' || action === 'emotional-start') {
       guide = selected === undefined ? 'pick' : 'step';
-      world = openTown(world.config, world.model); alternate = comparison = undefined; playing = true;
+      world = openTown(world.config, action==='emotional-start'?EMOTIONAL_MODEL:world.model); alternate = comparison = undefined; playing = action!=='emotional-start';
       stopExperiment();
       by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';

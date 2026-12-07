@@ -104,3 +104,8 @@
 .town-cycle li:before{content:'';position:absolute;width:7px;height:7px;left:-14px;top:8px;border:1px solid #687e55;background:#dce4b8;border-radius:50%;}
 .town-cycle li strong,.town-cycle li span{display:block;}
 .town-cycle li span,.town .town-cycle-note{color:#59645a;font-size:.73rem;}
+
+/* Private emotional readout: the same quiet cream panels, not public scores. */
+.town-affect dl{margin:8px 0;display:grid;gap:4px;}
+.town-affect dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px;align-items:center;font-size:.76rem;}
+.town-affect dt{text-transform:capitalize;}.town-affect dd{margin:0;display:flex;align-items:center;gap:4px;white-space:nowrap;}.town-affect meter{min-width:0;width:100%;height:12px;}
