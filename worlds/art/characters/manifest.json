@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "source": "Built-in ImageGen, 2026-12-07, using the supplied FRT resident cast and motion boards as character and style references",
   "rights": "Original FRT game artwork. See repository LICENSING.md for the code and prose license split. No separate art reuse license has been declared.",
   "frame": {
@@ -185,6 +185,121 @@
       "height": 128,
       "use": "runtime portrait",
       "sha256": "430870cc22d0e4ee8491aedcb185902f91b037b6fe9d541c97494f7a06987974"
+    },
+    {
+      "id": "rina-tessa.activities.source",
+      "file": "source/rina-tessa-activities.png",
+      "use": "ImageGen activity source cels",
+      "prompt": "Use case: illustration-story. Create a transparent game sprite atlas for FRT Worlds Riverside, a hand-inked delicate storybook watercolor. Input images are references: the user Core Resident Cast Style Sheet establishes adult anatomy and identities, existing transparent atlas cels establish exact outfits, proportions, ink and colors. The two columns are left: Rina, chestnut braided bun/ponytail, sage cardigan, broad cream trousers, cream tote; right: Tessa, full dusty-pink hijab covering hair and neck, long lavender dress, cream tote. Render EXACTLY eight separate full-body silhouettes in a portrait 1024 by 1536 image divided invisibly into TWO equal columns and FOUR equal rows. Each of the eight evenly sized 512 by 384 cells must have at least 38 pixels of empty transparent safety margin on every edge, and one centered complete isolated silhouette, all boots or wheels visible. Both face screen-right in three-quarter side view. Top row: seated and reading an open book. Second row: seated and using an open small laptop on a slim light honey-wood table. For both seated poses an ordinary simple honey-wood chair is included under ambulatory characters, with a low simple seat and fine feet. Wheelchair uses its own wheels, never a second chair. Third row: standing with relaxed expressive speech gesture, one hand raised, small open mouth; wheelchair resident gives same hand gesture from his chair. Fourth row: standing quietly attentive, slightly tilted head and arms resting, wheelchair resident listens from his chair. Furniture should be compact, low and aligned with the floor where used. Lock the costume, colors, skin and face across all four rows for each column. No decoration, scenery, backdrop, gradients, shadows on the ground, marks, speech bubbles, symbols, text, labels, diagrams, framing or cell grid. True alpha background. Same thin warm dark ink contours and softly textured muted watercolor as references, consistent adult proportions. This is an actual production atlas, equally spaced grid rows and columns are critical.",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "8b477259e5832eed01efbc789d58d18995e7a9b6982cf069c22be9685e4100d1"
+    },
+    {
+      "id": "nadia-kai.activities.source",
+      "file": "source/nadia-kai-activities.png",
+      "use": "ImageGen activity source cels",
+      "prompt": "Use case: illustration-story. Create a transparent game sprite atlas for FRT Worlds Riverside, a hand-inked delicate storybook watercolor. Input images are references: the user Core Resident Cast Style Sheet establishes adult anatomy and identities, existing transparent atlas cels establish exact outfits, proportions, ink and colors. The two columns are left: Nadia, blue lavender hijab fully covering hair and neck, round glasses, dark periwinkle vest over cream sleeves, ochre skirt; right: Kai, curly chestnut hair, periwinkle overshirt, tan crossbody bag, moss trousers. Render EXACTLY eight separate full-body silhouettes in a portrait 1024 by 1536 image divided invisibly into TWO equal columns and FOUR equal rows. Each of the eight evenly sized 512 by 384 cells must have at least 38 pixels of empty transparent safety margin on every edge, and one centered complete isolated silhouette, all boots or wheels visible. Both face screen-right in three-quarter side view. Top row: seated and reading an open book. Second row: seated and using an open small laptop on a slim light honey-wood table. For both seated poses an ordinary simple honey-wood chair is included under ambulatory characters, with a low simple seat and fine feet. Wheelchair uses its own wheels, never a second chair. Third row: standing with relaxed expressive speech gesture, one hand raised, small open mouth; wheelchair resident gives same hand gesture from his chair. Fourth row: standing quietly attentive, slightly tilted head and arms resting, wheelchair resident listens from his chair. Furniture should be compact, low and aligned with the floor where used. Lock the costume, colors, skin and face across all four rows for each column. No decoration, scenery, backdrop, gradients, shadows on the ground, marks, speech bubbles, symbols, text, labels, diagrams, framing or cell grid. True alpha background. Same thin warm dark ink contours and softly textured muted watercolor as references, consistent adult proportions. This is an actual production atlas, equally spaced grid rows and columns are critical.",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "01ace8238d16125d79ffcd11a59da2a8b7f56f6f3ff4297796494d5828af1584"
+    },
+    {
+      "id": "jun-lian.activities.source",
+      "file": "source/jun-lian-activities.png",
+      "use": "ImageGen activity source cels",
+      "rowBoundaries": [
+        0,
+        384,
+        760,
+        1152,
+        1536
+      ],
+      "prompt": "Use case illustration-story. New production game cel sheet on a truly transparent background. Input references are the attached FRT Worlds core cast board and existing Jun/Lian walk cels. Match their original clothes, adult proportions and ink lines exactly. Jun (left column) is a young adult man in cream baseball cap, brown round spectacles, mustard hoodie, brown backpack, coffee cargo trousers, light sneakers. Lian (right column) is a young adult woman with dark brown curly ponytail, cream sleeves, amethyst vest, olive pants, light sneakers. Eight fully separated game figures, in a strict grid of two columns and four rows (1024x1536 portrait) with a transparent gutter between all figures, never clip hair or shoes. Same thin warm watercolor ink as references. From top to bottom for each column: (1) sitting in a simple light wooden chair and looking at an open book; (2) sitting in a simple light wooden chair, using a laptop on a narrow wooden desk; (3) standing on both feet unaided, one hand making a friendly greeting gesture; (4) standing on both feet unaided, quietly listening with neutral face. Both figures face to the right in three-quarter profile, preserve shoes, clothing, and faces. No shadows, no text, no panel gutters drawn, no background, no texture outside the character. Clear alpha. No other objects besides a simple narrow desk, chair, laptop, and book in the specified cells.",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "96406fa5a33b7fd7d36fca128dd922a4ac0af0c6be0244de4371b6d61ee2d721"
+    },
+    {
+      "id": "damar-sora.activities.source",
+      "file": "source/damar-sora-activities.png",
+      "use": "ImageGen activity source cels",
+      "prompt": "Use case: illustration-story. Create a transparent game sprite atlas for FRT Worlds Riverside, a hand-inked delicate storybook watercolor. Input images are references: the user Core Resident Cast Style Sheet establishes adult anatomy and identities, existing transparent atlas cels establish exact outfits, proportions, ink and colors. The two columns are left: Damar, medium brown skin, short brown curls, warm ochre plaid overshirt, ivory T-shirt and blue trousers, seated in his manual wheelchair in all four poses, wheelchair stays visible and consistent; right: Sora, warm brown skin, full purple hijab, cream embroidered long jacket, long purple skirt and small camera strap. Render EXACTLY eight separate full-body silhouettes in a portrait 1024 by 1536 image divided invisibly into TWO equal columns and FOUR equal rows. Each of the eight evenly sized 512 by 384 cells must have at least 38 pixels of empty transparent safety margin on every edge, and one centered complete isolated silhouette, all boots or wheels visible. Both face screen-right in three-quarter side view. Top row: seated and reading an open book. Second row: seated and using an open small laptop on a slim light honey-wood table. For both seated poses an ordinary simple honey-wood chair is included under ambulatory characters, with a low simple seat and fine feet. Wheelchair uses its own wheels, never a second chair. Third row: standing with relaxed expressive speech gesture, one hand raised, small open mouth; wheelchair resident gives same hand gesture from his chair. Fourth row: standing quietly attentive, slightly tilted head and arms resting, wheelchair resident listens from his chair. Furniture should be compact, low and aligned with the floor where used. Lock the costume, colors, skin and face across all four rows for each column. No decoration, scenery, backdrop, gradients, shadows on the ground, marks, speech bubbles, symbols, text, labels, diagrams, framing or cell grid. True alpha background. Same thin warm dark ink contours and softly textured muted watercolor as references, consistent adult proportions. This is an actual production atlas, equally spaced grid rows and columns are critical.",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "d9998957073d1171b0379ead140b517a85664327a9a8a7dc010e1d2794db2688"
+    },
+    {
+      "id": "rina.activities",
+      "file": "production/rina-activities.png",
+      "use": "runtime activity atlas",
+      "source": "rina-tessa.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "b919d86153697414ae400cd163aadf81664060ad12e6a36b7bb3e24b7e8805df"
+    },
+    {
+      "id": "nadia.activities",
+      "file": "production/nadia-activities.png",
+      "use": "runtime activity atlas",
+      "source": "nadia-kai.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "1727eb1f2dbaea9625c19a57bbce86b7d80df7970dbbfe8a9a7ed768d86f483d"
+    },
+    {
+      "id": "kai.activities",
+      "file": "production/kai-activities.png",
+      "use": "runtime activity atlas",
+      "source": "nadia-kai.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "4b3ddcdb9bdc26e11fedc1e1946ce93cad5d7495b2459f559a2d744f7814f7e7"
+    },
+    {
+      "id": "lian.activities",
+      "file": "production/lian-activities.png",
+      "use": "runtime activity atlas",
+      "source": "jun-lian.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "5842481a0fe164021176c7b62d353c11d1fd2987c0d1aebf6a2a67e76679b920"
+    },
+    {
+      "id": "tessa.activities",
+      "file": "production/tessa-activities.png",
+      "use": "runtime activity atlas",
+      "source": "rina-tessa.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "37aef178b1a25b0a1c522905f87879c6a2b1a722fde5680cdc47d83d7973e4a5"
+    },
+    {
+      "id": "damar.activities",
+      "file": "production/damar-activities.png",
+      "use": "runtime activity atlas",
+      "source": "damar-sora.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "10f1046ed6fc26f9bcb2d8eb0a544aa8bf5cb11a85b0103840ae0c2de04082aa"
+    },
+    {
+      "id": "jun.activities",
+      "file": "production/jun-activities.png",
+      "use": "runtime activity atlas",
+      "source": "jun-lian.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "e3c9bee8390b65222ee4142fba49aa75f7cc9ee8bb7d71a31c640223ec1cddf5"
+    },
+    {
+      "id": "sora.activities",
+      "file": "production/sora-activities.png",
+      "use": "runtime activity atlas",
+      "source": "damar-sora.activities.source",
+      "width": 384,
+      "height": 144,
+      "sha256": "0fe05039baf1a2fe4a51339409cbb150f73799e40ec4861d52ec090224b22b7c"
     }
   ],
   "roster": [
@@ -196,5 +311,11 @@
     "damar",
     "jun",
     "sora"
+  ],
+  "activityFrameOrder": [
+    "study",
+    "work",
+    "greet",
+    "listen"
   ]
 }

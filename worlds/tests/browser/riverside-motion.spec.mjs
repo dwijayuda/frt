@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {createTown, advanceTown, townRecord} from '../../src/town.ts';
 import {riversideNodes} from '../../src/riverside-paths.ts';
+import {riversideStaging} from '../../src/riverside-staging.ts';
 
 function travelFixture(cast = [0, 4]) {
   let before = createTown();
@@ -113,4 +114,50 @@ test('a wheelchair resident follows the same bridge route with its rolling cels'
   }, riversideNodes.bridgeCrown);
   expect(bridgeFrame).toBe(true);
   await page.screenshot({path:testInfo.outputPath('reference-review-riverside-bridge.png')});
+});
+
+test('real study, work and public encounters select loaded poses at arrival', async ({page}, testInfo) => {
+  const morning = advanceTown(createTown());
+  await page.setViewportSize({width:1440,height:900});
+  await importedScene(page, morning);
+  await page.getByText('Research desk', {exact:true}).click();
+  const actor = id => page.locator(`[data-town-agent="${id}"]`);
+  const verifyPose = async (id, scene) => {
+    await expect(actor(id)).not.toHaveClass(/town-riverside-walking/);
+    await expect(actor(id)).toHaveAttribute('data-riverside-pose', scene.pose);
+    await expect(actor(id)).toHaveAttribute('data-riverside-facing', scene.facing);
+    const sprite = actor(id).locator('.town-riverside-sprite');
+    await expect(sprite).toHaveCSS('background-image', /-activities[^"]+\.png/);
+    expect(await sprite.evaluate(async el => {
+      const src = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    })).toEqual([384, 144]);
+  };
+  const morningScenes = [...riversideStaging(morning)];
+  expect(morningScenes.some(([,scene]) => scene.pose === 'study')).toBe(true);
+  expect(morningScenes.some(([,scene]) => scene.pose === 'work')).toBe(true);
+  for (const [id, scene] of morningScenes) await verifyPose(id, scene);
+  const worker = morningScenes.find(([,scene]) => scene.pose === 'work')[0];
+  const picker = page.getByRole('combobox', {name:'Find a resident'});
+  await picker.selectOption(String(worker));
+  await expect(page.locator('.town-activity-art[data-task=work]')).toHaveCSS('background-image', /-activities[^"]+\.png/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({path:testInfo.outputPath('reference-review-riverside-activities-1440.png')});
+
+  const afternoon = advanceTown(morning);
+  const pair = [...riversideStaging(afternoon)].find(([,scene]) => scene.pose === 'greet');
+  expect(pair).toBeDefined();
+  await page.getByRole('button', {name:'Next moment',exact:true}).click();
+  for (const [id, scene] of riversideStaging(afternoon)) await verifyPose(id, scene);
+  await expect(actor(pair[0]).locator('.town-event-cue')).toBeVisible();
+  await picker.selectOption(String(pair[0]));
+  await expect(page.locator('.town-activity-art')).toHaveCount(0);
+  await page.setViewportSize({width:390,height:900});
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({path:testInfo.outputPath('reference-review-riverside-encounters-390.png')});
+  await page.getByLabel('Map style').selectOption('diagram');
+  await expect(page.locator('[data-riverside-pose]')).toHaveCount(0);
 });

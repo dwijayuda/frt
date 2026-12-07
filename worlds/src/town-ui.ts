@@ -8,8 +8,9 @@ import './town-art.css';
 import {affectDimensions} from './town-affect.ts';
 import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLife} from './town-lifecycle.ts';
 import {actorArt, applyTownArt, portraitUrl} from './town-art.ts';
-import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
+import {isRiversideVenue} from './riverside-paths.ts';
 import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
+import {riversideStaging, riversideTask, riversideWaiting} from './riverside-staging.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
 import {applyLocalScene,clearLocalScene,hasLocalScene,hasBundledScene,loadLocalScene,localSceneTitle,positionLocalRegions} from './town-scene-ui.ts';
@@ -122,7 +123,7 @@ function residents(root: HTMLElement) {
   by(root, '.town-cast').innerHTML = world.people.map((p, i) => {
     const art = actorArt(p.id);
     const sprite = `<span class="town-riverside-sprite" data-cast-design="${art.design}"
-      style="--atlas:url('${art.atlas}')" aria-hidden="true"></span>`;
+      style="--atlas:url('${art.atlas}');--activities:url('${art.activities}')" aria-hidden="true"></span>`;
     return `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
       style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true">${sprite}<span class="town-event-cue" aria-hidden="true" hidden></span><span class="town-person-name">${escape(p.name)}</span></button>`;
   }).join('');
@@ -139,6 +140,7 @@ function placeResidents(root: HTMLElement, animate = false) {
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
   for (const person of world.people) groups[person.venue].push(person);
+  const staged = painted ? riversideStaging(world) : undefined;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
   const connected = selected === undefined ? [] : Object.values(world.ties)
     .filter(t => (t.a === selected || t.b === selected) && (t.friendship >= 2 || t.phase === 'together'))
@@ -151,6 +153,8 @@ function placeResidents(root: HTMLElement, animate = false) {
     const room = roomElement.getBoundingClientRect();
     const header = mapStyle === 'diagram' || venue >= 5 || map.classList.contains('town-has-plate') ? 25 : 65;
     const positions = venuePositions(people.length, room.width, room.height, header);
+    const waiting = staged && isRiversideVenue(venue)
+      ? riversideWaiting(venue, people.map(p => p.id), staged) : undefined;
     people.forEach((p, i) => {
       const btn = buttons[p.id];
       btn.hidden = painted && !isRiversideVenue(venue);
@@ -158,9 +162,11 @@ function placeResidents(root: HTMLElement, animate = false) {
         by<HTMLSelectElement>(root, '[data-town-resident]').focus();
       }
       const pos = positions[i];
-      if (painted && plate.clientWidth && isRiversideVenue(venue)) {
-        placeRiverside(btn, venue, riversidePosition(venue, i, people.length), plate,
-          animate ? Math.min(1150, 1200 / speed) : 0);
+      if (waiting && plate.clientWidth) {
+        const scene = staged?.get(p.id);
+        btn.dataset.riversidePose = scene?.pose ?? 'idle';
+        placeRiverside(btn, venue, scene?.point ?? waiting.get(p.id)!, plate,
+          animate ? Math.min(1150, 1200 / speed) : 0, scene?.facing);
       } else {
         leaveRiverside(btn);
         btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
@@ -172,8 +178,9 @@ function placeResidents(root: HTMLElement, animate = false) {
       btn.dataset.mood = 'calm';
       btn.dataset.publicCue=cue;
       const marker=by(btn,'.town-event-cue');
-      marker.hidden=mapStyle==='diagram'||cue==='neutral';
-      marker.textContent=({neutral:'',meeting:'·',friendship:'✿',formation:'♡',separation:'↔',conflict:'!',repair:'↺'})[cue];
+      marker.hidden=mapStyle==='diagram'||cue==='neutral'||
+        (painted&&cue==='meeting'&&staged?.get(p.id)?.pose!=='greet');
+      marker.textContent=({neutral:'',meeting:painted?'⋯':'·',friendship:'✿',formation:'♡',separation:'↔',conflict:'!',repair:'↺'})[cue];
       btn.classList.toggle('town-connected', connected.includes(p.id));
       btn.classList.toggle('town-followed', following && p.id === selected);
       btn.setAttribute('aria-pressed', String(p.id === selected));
@@ -248,7 +255,11 @@ function inspector(root: HTMLElement) {
       (1 + Math.floor((impression.seen - 1) / 4)) + ' · ' + DAYS[(impression.seen - 1) % 4] + '<br>' +
       traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
       '<p>No encounters recorded yet.</p>'}` : '';
-  by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3><p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div>
+  const task = mapStyle === 'riverside' ? riversideTask(p) : undefined;
+  const taskArt = task ? `<span class="town-activity-art" data-task="${task}" aria-hidden="true"
+    style="--activities:url('${actorArt(p.id).activities}')"></span>` : '';
+  by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div></div>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
     ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${socialCard}${cycleCard}`;

@@ -1,13 +1,18 @@
 param(
   [Parameter(Mandatory)][string] $Source,
   [Parameter(Mandatory)][string] $Atlas,
-  [Parameter(Mandatory)][string] $Portrait,
+  [string] $Portrait,
   [ValidateRange(-1, 1)][int] $Column = -1,
-  [ValidateRange(80, 132)][int] $FigureHeight = 132
+  [ValidateRange(80, 132)][int] $FigureHeight = 132,
+  [switch] $Activities,
+  [int[]] $RowBoundaries
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
+
+if ($Activities -and $Column -lt 0) { throw 'Activity sheets require a column.' }
+if (!$Activities -and !$Portrait) { throw 'A walking sheet also produces a portrait.' }
 
 function Find-CelBounds([Drawing.Bitmap] $Artwork, [Drawing.Rectangle] $Cel) {
   $left = $Cel.Right
@@ -43,18 +48,25 @@ try {
   $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $faceGraphics.InterpolationMode = $graphics.InterpolationMode
   $cellWidth = $artwork.Width / 2
-  $cellHeight = $artwork.Height / $rows
+  if (!$RowBoundaries) { $RowBoundaries = @(0..$rows | ForEach-Object { $_ * $artwork.Height / $rows }) }
+  if ($RowBoundaries.Count -ne $rows + 1 -or $RowBoundaries[0] -ne 0 -or $RowBoundaries[-1] -ne $artwork.Height) {
+    throw 'Row boundaries must span the source image and specify every row.'
+  }
   for ($frame = 0; $frame -lt 4; $frame++) {
     $x = if ($Column -lt 0) { $frame % 2 } else { $Column }
     $y = if ($Column -lt 0) { [Math]::Floor($frame / 2) } else { $frame }
-    $cell = [Drawing.Rectangle]::new($x * $cellWidth, $y * $cellHeight, $cellWidth, $cellHeight)
+    $top = $RowBoundaries[$y]
+    $height = $RowBoundaries[$y + 1] - $top
+    if ($height -lt 1) { throw 'Row boundaries must be in increasing order.' }
+    $cell = [Drawing.Rectangle]::new($x * $cellWidth, $top, $cellWidth, $height)
     $cut = Find-CelBounds $artwork $cell
-    $scale = [Math]::Min(88 / $cut.Width, $FigureHeight / $cut.Height)
+    $maxHeight = if ($Activities -and $frame -lt 2) { [Math]::Min(100, $FigureHeight) } else { $FigureHeight }
+    $scale = [Math]::Min(88 / $cut.Width, $maxHeight / $cut.Height)
     $width = [Math]::Round($cut.Width * $scale)
     $height = [Math]::Round($cut.Height * $scale)
     $destination = [Drawing.Rectangle]::new($frame * 96 + (96 - $width) / 2, 140 - $height, $width, $height)
     $graphics.DrawImage($artwork, $destination, $cut, [Drawing.GraphicsUnit]::Pixel)
-    if ($frame -eq 0) {
+    if ($Portrait -and $frame -eq 0) {
       $side = [Math]::Min($cut.Width + 24, [Math]::Floor($cut.Height / 2))
       $upper = [Drawing.Rectangle]::new($cut.X - ($side - $cut.Width) / 2,
         [Math]::Max(0, $cut.Y - 7), $side, $side)
@@ -63,7 +75,9 @@ try {
     }
   }
   $sheet.Save($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Atlas), [Drawing.Imaging.ImageFormat]::Png)
-  $face.Save($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Portrait), [Drawing.Imaging.ImageFormat]::Png)
+  if ($Portrait) {
+    $face.Save($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Portrait), [Drawing.Imaging.ImageFormat]::Png)
+  }
 } finally {
   $graphics.Dispose()
   $faceGraphics.Dispose()

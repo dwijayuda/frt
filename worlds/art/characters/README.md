@@ -10,7 +10,18 @@ From the repository root, repeat for `rina` and `tessa` in PowerShell on Windows
 ./worlds/scripts/pack-resident.ps1 -Source worlds/art/characters/source/rina.png -Atlas worlds/art/characters/production/rina-walk.png -Portrait worlds/art/characters/production/rina-portrait.png
 ```
 
-For paired sources, pass `-Column 0` for the left resident or `-Column 1` for the right. For Damar's seated silhouette, also pass `-FigureHeight 108`. The script rejects cels that touch the crop boundary. The checked-in six newer pairs use alpha-weighted area resampling and a portrait crop centered on the top of the idle silhouette. The PowerShell preview uses bicubic resampling, so its files differ in bytes. The asset test checks the published files. The single wheelchair design shows rolling in motion and a resting wheelchair pose at arrival. The other designs have idle and walking art. Stationary task and dialogue poses remain open.
+For paired sources, pass `-Column 0` for the left resident or `-Column 1` for the right. For Damar's wheelchair silhouette, also pass `-FigureHeight 108`. The script rejects cels that touch the crop boundary. The checked-in walk atlases for the six newer designs use alpha-weighted area resampling and a portrait crop centered on the top of the idle silhouette. The PowerShell preview uses bicubic resampling, so its walking files differ in bytes. The asset test checks the published files.
+
+## Activity atlases
+
+Each design also has four ground-aligned activity cels in the same 96 × 144 grid. The frame order is study, work, greeting gesture, and listening. The source sheets are transparent and include the book, worktable and chair where used. Damar uses his own wheelchair in all four cels. The manifest records the exact built-in ImageGen prompts and links each production atlas to its source sheet. Jun and Lian's source has a calibrated row boundary to keep the whole greeting figure.
+
+Use the same packer for activity artwork. Pass `-Activities` to set the seated scale and omit `-Portrait`. Use the manifest's row boundaries where specified.
+
+```powershell
+./worlds/scripts/pack-resident.ps1 -Source worlds/art/characters/source/rina-tessa-activities.png -Atlas worlds/art/characters/production/rina-activities.png -Column 0 -Activities
+./worlds/scripts/pack-resident.ps1 -Source worlds/art/characters/source/jun-lian-activities.png -Atlas worlds/art/characters/production/jun-activities.png -Column 0 -Activities -RowBoundaries 0,384,760,1152,1536
+```
 
 ## Generation prompts
 

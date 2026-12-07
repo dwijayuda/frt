@@ -17,6 +17,7 @@ function castArt(design: string) {
   return {
     design,
     atlas: images[`../art/characters/production/${design}-walk.png`],
+    activities: images[`../art/characters/production/${design}-activities.png`],
     portrait: images[`../art/characters/production/${design}-portrait.png`],
   };
 }
