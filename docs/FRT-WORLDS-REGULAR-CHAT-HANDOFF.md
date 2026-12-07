@@ -6,3 +6,5 @@ Continue Stage 2 only in dwijayuda/frt, branch feature/worlds-connected-district
 
 ## Checkpoint
 Slice A introduces opt-in connected model and synthetic geographic reservations; new Research Desk preview. No new art yet, campus provisional. Read report for remaining gates. Run npm ci, npm run build, npm test, both Playwright browsers, Lean/static lab and review actual CI artifacts. Do not claim final acceptance from tests alone.
+
+Slice B adds recurring groups, invitations and camera regression. Check exact-head CI, resolve failures, inspect captures before further development. Campus panorama and geometric accessibility/seating remain open.

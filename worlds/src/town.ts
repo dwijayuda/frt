@@ -6,10 +6,10 @@ import type {AffectState} from './town-affect.ts';
 import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
 import type {SocialLife} from './town-social-life.ts';
 
-import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion} from './town-cast.ts';
+import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
 export {CURATED_MODEL, CONNECTED_MODEL} from './town-cast.ts';
-import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact} from './town-geography.ts';
-import type {Geography,Intent} from './town-geography.ts';
+import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite} from './town-geography.ts';
+import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 
 export const MODEL = 'frt-town-v3';
@@ -91,6 +91,7 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!models.includes(model)) throw Error('Invalid town model');
+  if(model===CONNECTED_MODEL&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
@@ -231,18 +232,32 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
   const d=p.routine===0?'campus':district;
   intent={destination:d+':'+p.routine,venue:p.routine,activity:p.routine?'Working':'Studying'};
  }else if(slot!==0){
+  const invitation=invitationFor(g,p.id,w.tick),group=scheduledGroup(g,p.id,w.tick);
+  const r=sample(w,p.id,0,40);
+  if(invitation)intent={destination:invitation.site,venue:place(invitation.site).venue,activity:'Attending an arranged meeting'};
+  else if(group)intent={destination:group.site,venue:2,activity:'Attending a recurring community group'};
+  else if(p.money>0&&r<.07+.19*p.growth+(w.encouragement[p.id]? .22:0)){
+   const trait=w.encouragement[p.id]??traits[Math.floor(sample(w,p.id,0,41)*traits.length)];
+   const venue=trait==='fitness'?3:trait==='education'?0:6;
+   intent={destination:venue===6?home:(venue===0?'campus':district)+':'+venue,venue,activity:'Developing '+trait,growth:traits.indexOf(trait)};
+  }else{
   const preferred=w.opportunities[p.id];
   const venue=preferred!=null&&sample(w,p.id,0,40)<.65?preferred:2+Math.floor(4*sample(w,p.id,0,43));
   const d=sample(w,p.id,0,90)<.2?(district==='campus'?'riverside':'campus'):district;
   intent=venue===5?{destination:home,venue:5,activity:'Checking the Online App'}:
     {destination:d+':'+venue,venue,activity:['Studying','Working','At a community event','Recreation','Visiting the square'][venue]};
+  }
  }
  const result=move(g,p.id,intent,w.tick);
  p.mood='calm';
- if(!result.intent){p.venue=6;p.activity=g.positions[p.id].trip?'Travelling':'Arriving';p.rationale='Travel or opening hours leave no activity window';return;}
+ if(!result.intent){p.venue=g.positions[p.id].at?place(g.positions[p.id].at!).venue:6;p.activity=g.positions[p.id].trip?'Travelling':'Arriving';p.rationale='Travel or opening hours leave no activity window';return;}
  const actual=result.intent;
  p.venue=actual.venue;p.activity=actual.activity;p.rationale='Feasible scheduled activity after travel';
- if(p.venue===6){p.energy=clamp(p.energy+(slot===3?5:3));if(slot===3)p.recovery=Math.max(0,p.recovery-1);}
+ if(actual.growth!==undefined){
+  const trait=traits[actual.growth];p.energy=Math.max(0,p.energy-2);p.money=Math.max(0,p.money-1);
+  if(sample(w,p.id,0,42)<.7&&p.quality[trait]<10){p.quality[trait]=clamp(p.quality[trait]+.5);note(w,'growth',[p.id],p.name+' developed '+trait+'.',[p.id]);}
+ }
+ else if(p.venue===6){p.energy=clamp(p.energy+(slot===3?5:3));if(slot===3)p.recovery=Math.max(0,p.recovery-1);}
  else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1)p.money+=3;}
  else p.energy=Math.max(0,p.energy-1);
  if(p.venue!==6){
@@ -280,10 +295,11 @@ function reopen(w: Town, e: Edge, p: Agent, q: Agent) {
     'researcher', e.episodes.ledger.closedThrough + 1);
 }
 
-function encounter(w: Town, p: Agent, q: Agent) {
+function encounter(w: Town, p: Agent, q: Agent, kind:Contact['kind']='encounter') {
   if(w.geography){
     const accepted=sample(w,p.id,q.id,91)<.5+.5*p.social&&sample(w,q.id,p.id,91)<.5+.5*q.social;
-    if(!reserveContact(w.geography,p.id,q.id,'encounter',w.tick,accepted))return;
+    if(!reserveContact(w.geography,p.id,q.id,kind,w.tick,accepted))return;
+    recordConnectedContact(w,p,q);
   }
   const pair = key(p.id, q.id);
   const e = w.ties[pair] ??= {a: p.id, b: q.id, meetings: 0, friendship: 0, trust: 0, strain: 0,
@@ -380,6 +396,10 @@ function encounter(w: Town, p: Agent, q: Agent) {
   }
 }
 
+function recordConnectedContact(w:Town,p:Agent,q:Agent){
+ const c=w.geography!.contacts.at(-1)!;
+ note(w,'contact',[p.id,q.id],c.kind+' via '+(c.channel==='online'?'Online App':place(c.place!).label+' ('+place(c.place!).district+')')+'.','researcher');
+}
 function relationship(w: Town, e: Edge) {
   const p = w.people[e.a], q = w.people[e.b];
   const maintenanceDue = w.tick - e.lastShared >= 3 && (w.tick - 1) % DAYS.length !== 0;
@@ -425,6 +445,7 @@ function relationship(w: Town, e: Edge) {
     }
     return;
   }
+  if(w.geography)recordConnectedContact(w,p,q);
   p.energy--; q.energy--; e.lastShared = w.tick; e.rounds++;
   if(w.socialLife){w.socialLife[p.id].contacts++;w.socialLife[q.id].contacts++;}
   observe(w, p, q); observe(w, q, p);
@@ -464,6 +485,17 @@ export function advanceTown(previous: Town): Town {
   if(w.geography){w.geography.contacts=[];for(const p of w.people)connectedActivity(w,p,connectedGroups);}
   else for (const p of w.people) activity(w, p, places);
   for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);
+  if(w.geography){
+    const g=w.geography;
+    for(const i of g.invitations.filter(i=>i.status==='accepted'&&i.due===w.tick)){
+      const p=w.people[i.from],q=w.people[i.to];
+      if(g.positions[p.id].at===i.site&&g.positions[q.id].at===i.site&&!g.positions[p.id].online&&!g.positions[q.id].online){
+        encounter(w,p.id<q.id?p:q,p.id<q.id?q:p,'invitation');
+      }
+      i.status=g.contacts.some(c=>c.channel==='in-person'&&c.place===i.site&&c.people.includes(p.id)&&c.people.includes(q.id))?'met':'missed';
+      note(w,'invitation-outcome',[p.id,q.id],i.status==='met'?'An arranged meeting took place.':'An arranged meeting did not take place.',[p.id,q.id]);
+    }
+  }
   for (const group of w.geography?connectedGroups.values():places) {
     const people=w.geography?group.filter(p=>!w.geography!.contacts.some(c=>c.people.includes(p.id))):group;
     const cohorts = w.config.access === 'open' ? [people] : [0, 1, 2].map(group => people.filter(p => p.group === group));
@@ -474,6 +506,20 @@ export function advanceTown(previous: Town): Town {
         encounter(w, a.id < b.id ? a : b, a.id < b.id ? b : a);
       }
     }
+  }
+  if(w.geography){
+    const g=w.geography;
+    // Offer the next discretionary slot only; never displace a morning commitment.
+    if([1,2].includes(w.tick%4))for(const c of g.contacts){
+      const [a,b]=c.people,p=w.people[a],q=w.people[b];
+      if(sample(w,a,b,92)>=.25+.4*p.social)continue;
+      const site=homeDistrict(a)+':2';
+      const accepted=sample(w,b,a,93)<.25+.55*q.social&&q.energy>=2;
+      const i=invite(g,a,b,w.tick,w.tick+1,site,accepted);
+      if(i)note(w,'invitation',[a,b],p.name+' invited '+q.name+' to a community meeting. '+(accepted?'Invitation accepted.':'Invitation declined.'),[a,b]);
+    }
+    // Durable history is a later stage; retain all live reservations and recent outcomes.
+    g.invitations=g.invitations.filter(i=>i.status==='accepted'||w.tick-i.due<=28);
   }
   if(w.socialLife)for(const state of w.socialLife)finishSocialSlot(state);
   w.events = w.events.slice(-180);

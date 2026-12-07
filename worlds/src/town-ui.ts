@@ -481,6 +481,9 @@ function refresh(root: HTMLElement, animate = false) {
   by(root, '[data-town=swap]').hidden = !alternate;
   by(root, '[data-town=compare]').hidden = !alternate;
   by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
+  if(world.geography&&following&&selected!==undefined&&mapStyle!=='diagram'){
+    const district=residentDistrict(world.geography,selected);if(district)mapStyle=lastDistrict=district;
+  }
   applyTownArt(root, mapStyle, venues);
   by(root,'.town-scene-tools').hidden = mapStyle === 'diagram';
   applyLocalScene(root,mapStyle === 'riverside');
@@ -680,6 +683,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     else if ('townMapStylePicker' in control.dataset) {
       if (!isMapStyle(control.value) || control.value === 'diagram') return;
       mapStyle = lastDistrict = control.value;
+      if(world.geography)following=false;
     }
     else if ('townResearch' in control.dataset) research = control.checked;
     else if ('townResident' in control.dataset || 'townRelationResident' in control.dataset || 'townResearchResident' in control.dataset)

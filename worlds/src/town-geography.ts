@@ -1,6 +1,7 @@
 /** Versioned synthetic geography. Four travel units per existing simulation slot.
  * These are abstract durations, not clock minutes or empirical estimates.
  * Neither the camera nor artwork is an input to this module. */
+import {residentCast} from './town-cast.ts';
 export const GEOGRAPHY_VERSION = 'riverside-campus-network-v1';
 export const districts = ['riverside','campus'] as const;
 export type District = typeof districts[number];
@@ -32,7 +33,7 @@ export function route(from:string,to:string,accessible:boolean):Route {
  place(from);place(to);
  const pending=new Set(places.map(p=>p.id)),dist=new Map([[from,0]]),prev=new Map<string,string>();
  while(pending.size){
-  const current=[...pending].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity)||a.localeCompare(b))[0];
+  const current=[...pending].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity)||(a<b?-1:a>b?1:0))[0];
   const distance=dist.get(current);if(distance===undefined)break;
   pending.delete(current);if(current===to)break;
   for(const e of links){if(accessible&&!e.accessible)continue;const next=e.a===current?e.b:e.b===current?e.a:null;
@@ -44,12 +45,36 @@ export function route(from:string,to:string,accessible:boolean):Route {
  const nodes=[to];while(nodes[0]!==from){const p=prev.get(nodes[0]);if(!p)throw Error('Broken route');nodes.unshift(p);}
  return {nodes,duration};
 }
-export type Intent={destination:string;venue:number;activity:string};
+export type Intent={destination:string;venue:number;activity:string;growth?:number};
 export type Position={at:string|null;trip?:{from:string;to:string;remaining:number;route:Route;intent:Intent};available:boolean;online:boolean};
-export type Contact={people:[number,number];channel:'in-person'|'online';place:string|null;kind:'encounter'|'maintenance';tick:number};
-export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[]};
+export type Contact={people:[number,number];channel:'in-person'|'online';place:string|null;kind:'encounter'|'maintenance'|'invitation';tick:number};
+export type SocialGroup={id:string;site:string;members:number[];kind:'study'|'work'|'community'};
+export type Invitation={from:number;to:number;proposed:number;due:number;site:string;status:'accepted'|'declined'|'met'|'missed'};
+export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[]};
 export function createGeography():Geography {
- return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[]};
+ const socialGroups:SocialGroup[]=[
+  {id:'campus-study',site:'campus:0',kind:'study',members:residentCast.filter(p=>p.routine===0).map(p=>p.id)},
+  ...districts.flatMap(d=>[
+   {id:d+'-work',site:d+':1',kind:'work' as const,members:residentCast.filter(p=>p.routine===1&&homeDistrict(p.id)===d).map(p=>p.id)},
+   {id:d+'-community',site:d+':2',kind:'community' as const,members:residentCast.filter(p=>homeDistrict(p.id)===d).map(p=>p.id)}
+  ])
+ ];
+ return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[]};
+}
+export function scheduledGroup(g:Geography,id:number,tick:number):SocialGroup|undefined {
+ const day=Math.floor((tick-1)/4)%7,slot=(tick-1)%4;
+ if(slot!==1||(day!==2&&day!==5))return undefined;
+ return g.socialGroups.find(group=>group.kind==='community'&&group.members.includes(id));
+}
+export function invitationFor(g:Geography,id:number,tick:number):Invitation|undefined {
+ return g.invitations.find(i=>i.status==='accepted'&&i.due===tick&&(i.from===id||i.to===id));
+}
+/** An invitation is an offer of shared time, not romantic consent. A decline reserves nothing. */
+export function invite(g:Geography,from:number,to:number,tick:number,due:number,site:string,accepted:boolean):Invitation|null {
+ if(from===to||!g.positions[from]||!g.positions[to]||due<=tick||place(site).venue>=5||
+   !openAt(site,due)||g.invitations.some(i=>i.status==='accepted'&&i.due===due&&[from,to].some(id=>i.from===id||i.to===id)))return null;
+ const invitation:Invitation={from,to,proposed:tick,due,site,status:accepted?'accepted':'declined'};
+ g.invitations.push(invitation);return invitation;
 }
 function reserved(p:Position){return p.trip?.to??p.at;}
 export function occupancy(g:Geography,id:string){return g.positions.filter(p=>reserved(p)===id).length;}
