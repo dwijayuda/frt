@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Distinguish dormant control, actual substitution and action permission with Lean proofs and a headless Worlds comparison.
+
 - Open FRT Worlds in an autonomous town with 32 fictional adults, selectable residents and observer-safe public events.
 - Add seeded replay, forked development and opportunity interventions, paired policy experiments and contextual measures.
 - Preserve guided and research environments, rename the Online App, and document simulation assumptions, evidence and verification.

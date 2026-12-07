@@ -190,3 +190,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## LT01–LT03. Practice and transfer
 
 [`train_lookup`, `rehearsal_agreement`, `transfer_under_stable_interpretation`, `response_permitted`, `denied_response`](../FRT/Research/PracticeTransfer.lean) characterize an entry after arbitrary finite admitted feedback, agreement under matched rehearsal records, conditional transfer of learned request interpretation, and rechecking the proposed act's current scope. Executable examples give a cue shortcut and negative transfer after pooling incompatible local meanings. [Research note](../research/PRACTICE-TRANSFER.md)
+
+## AG01–AG05. Intervention on an actor's proposal
+
+[`performed_allowed`, `replay_eq_iff_no_overrides`, `performedReplay_eq_iff_same_along`, `redirect_preserves_actual_replay`, `redirect_performed_independent_of_proposal`, `redirect_erases_policy_variation`](../FRT/Research/AgencyIntervention.lean) verify preservation of permission, exact full and performed replay criteria, and a dormant controller that preserves the full actual audit while eliminating the effect of policy variation on the performed trajectory. The fixture uses scoped grants and shows that identical-label substitution changes only the audit. [Research note](../research/AGENCY-INTERVENTION.md)

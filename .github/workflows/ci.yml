@@ -87,6 +87,11 @@ jobs:
           lake env lean --run tests/PracticeTransfer.lean > "$RUNNER_TEMP/transfer-lean.csv"
           node worlds/scripts/practice-transfer.mjs > "$RUNNER_TEMP/transfer-worlds.csv"
           diff -u "$RUNNER_TEMP/transfer-lean.csv" "$RUNNER_TEMP/transfer-worlds.csv"
+      - name: Compare Lean and Worlds agency interventions
+        run: |
+          lake env lean --run tests/AgencyIntervention.lean > "$RUNNER_TEMP/agency-lean.csv"
+          node worlds/scripts/agency-intervention.mjs > "$RUNNER_TEMP/agency-worlds.csv"
+          diff -u "$RUNNER_TEMP/agency-lean.csv" "$RUNNER_TEMP/agency-worlds.csv"
       - name: Reproduce the manuscript's synthetic grids
         run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
 
