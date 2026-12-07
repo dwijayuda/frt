@@ -8,8 +8,9 @@ export const CAST_ART_BATCH_04 = 'riverside-adults-art-v5-preview';
 export const CAST_ART_BATCH_05 = 'riverside-adults-art-v6-preview';
 export const CAST_ART_BATCH_06 = 'riverside-adults-art-v7-preview';
 export const CAST_ART_BATCH_07 = 'riverside-adults-art-v8-preview';
+export const CAST_ART_BATCH_08 = 'riverside-adults-art-v9-preview';
 /** Append versions only; never edit a previously issued mapping. */
-export const CAST_ART_VERSIONS = [CAST_ART_VERSION, CAST_ART_BATCH_01, CAST_ART_BATCH_02, CAST_ART_BATCH_03, CAST_ART_BATCH_04, CAST_ART_BATCH_05, CAST_ART_BATCH_06, CAST_ART_BATCH_07] as const;
+export const CAST_ART_VERSIONS = [CAST_ART_VERSION, CAST_ART_BATCH_01, CAST_ART_BATCH_02, CAST_ART_BATCH_03, CAST_ART_BATCH_04, CAST_ART_BATCH_05, CAST_ART_BATCH_06, CAST_ART_BATCH_07, CAST_ART_BATCH_08] as const;
 export type CastArtVersion = typeof CAST_ART_VERSIONS[number];
 export function isCastArtVersion(value:unknown): value is CastArtVersion {
   return CAST_ART_VERSIONS.some(v=>v===value);
@@ -23,6 +24,7 @@ const additions: Readonly<Record<CastArtVersion,readonly string[]>> = Object.fre
   [CAST_ART_BATCH_05]: ['teo','uma'],
   [CAST_ART_BATCH_06]: ['oli','quinn'],
   [CAST_ART_BATCH_07]: ['yara','nico'],
+  [CAST_ART_BATCH_08]: ['paloma','rafi'],
 });
 export const CURATED_MODEL = 'frt-town-curated-v1';
 export type ResidentProfile = Readonly<{

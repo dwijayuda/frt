@@ -14,10 +14,10 @@ Before requesting Stage 1 approval: install all 32 distinct designs, verify all 
 
 ## Checkpoint (2026-12-08 WIB)
 
-- Main 52c0b89; Batch 07 import verified at ed78aa1ce57df4f24d35ef493d842279e1359139. Exact-head CI 47887125785 passed; visual artifact 16090442866 inspected (32 records, 22 illustrated, 176 frames, zero advisory warnings).
-- Slice K head 691a90e CI 47887482658 pending at inspection; Slice L adds all-resident inspector identity checks and mobile town capture. Recheck latest CI. Art gait, seated scale and apparent ages remain open.
-- Next 08 Paloma/Rafi (IDs 22/23); 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. First Batch 08 source rejected for inconsistent Paloma glasses and Rafi resemblance to Kai. No Batch 08 manifest or ZIP yet. Read exact registry before generating and verify source, frames, manifest and trusted import.
-- No approval, merge, default switch or Stage 2. Actual all-cast contact sheet, desktop/mobile and animation review still required.
+- Main 52c0b89; 22 installed at Batch 07 import ed78aa1. Exact-head CI 47887125785 passed; visual artifact 16090442866 inspected (32 records, 22 illustrated, 176 frames, zero advisory warnings).
+- Slice K head 691a90e exact-head CI 47887482658 passed; Slice L head 4795425 run 47888286703 pending at inspection. Recheck actual remote head and CI.
+- Slice M registers corrected Batch 08 Paloma/Rafi manifest and immutable v9 mapping. Seven PNGs prepared, dimensions/hashes and ZIP verified; binaries not installed remotely. ZIP frt-stage1-batch-08.zip SHA256 7cc83702d86f3633725ab4c54707a36ea7d28306c307889b2c16a7bb3b49802f. Import and verify before continuing.
+- Remaining: 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. Gait, seated scale, apparent maturity, all-cast desktop/mobile and animation review remain open. No approval, merge, default switch or Stage 2.
 
 ## Asset import (Windows PowerShell)
 
@@ -40,4 +40,4 @@ git commit -m "art(worlds): integrate Paloma and Rafi sprites"
 git push origin feature/worlds-coherent-residents
 ```
 
-Batch 08 ZIP is not yet registered at this checkpoint. These commands apply only once a verified archive and matching trusted manifest are available.
+Batch 08 ZIP is prepared locally; verify its hash and use the trusted checkout manifest before import. No binary upload claimed.
