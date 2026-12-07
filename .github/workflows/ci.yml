@@ -180,6 +180,15 @@ jobs:
           npx playwright install --with-deps chromium firefox
           npm run test:e2e
           FRT_BROWSER_NAME=firefox npm run test:e2e
+      - name: Record synthetic Town baseline audit
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json
+      - name: Archive Town baseline audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-town-baseline-audit
+          path: worlds/town-baseline-audit.json
+          if-no-files-found: error
       - name: Compare synthetic social-life conditions
         working-directory: worlds
         run: node --experimental-strip-types scripts/compare-social-lives.mjs > social-lives-results.json

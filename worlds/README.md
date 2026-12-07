@@ -57,3 +57,7 @@ Choose a profile and policy, fork a history, switch open/rotating meeting opport
 ## Start with the relationship story
 
 **Guided tutorial** opens a three-round Social World. Choose contexts and introductions while other agents act independently. Select an introduced person to carry the world into the seven-chapter story, or finish independently. See the [social design](../docs/FRT-WORLDS-SOCIAL.md) and [story design](../docs/FRT-WORLDS-STORY.md). The Journey remains available at `#journey/signal`.
+
+## Maintainer-gated Life Journeys development
+
+[Staged development prompts and acceptance gates](../docs/FRT-WORLDS-STAGED-DEVELOPMENT.md) · [Coherent life audit](../research/WORLDS-COHERENT-LIFE-AUDIT.md). Stage 0 records the current synthetic baseline; run `node --experimental-strip-types scripts/audit-town-baseline.mjs` from `worlds/`. No runtime changes in this checkpoint. Subsequent stages require explicit maintainer approval.
