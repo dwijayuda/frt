@@ -55,13 +55,14 @@ export function townPage() {
           <div class="town-cast" role="group" aria-label="Town residents"></div>
         </div>
         <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
+        <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline></ol></section>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
         <section class="town-guide" aria-labelledby="town-guide-title">
           <h2 id="town-guide-title" data-town-lesson></h2>
           <p data-town-hint></p><button type="button" data-town="guide"></button>
         </section>
-        <section class="town-inspector" hidden><div class="town-inspect-heading"><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
+        <section class="town-inspector" hidden><div class="town-inspect-heading"><img class="town-inspector-portrait" alt="" hidden><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
           <div class="town-inspect-controls">
             <button type="button" data-town="follow" aria-pressed="false">Follow resident</button>
@@ -166,6 +167,9 @@ function inspector(root: HTMLElement) {
   perspective.setAttribute('aria-pressed', String(residentView));
   perspective.textContent = residentView ? 'Back to town view' : 'View as resident';
   by(root, '[data-town-name]').textContent = p.name + ', ' + p.age;
+  const portrait = by<HTMLImageElement>(root, '.town-inspector-portrait');
+  portrait.hidden = mapStyle === 'diagram';
+  if (!portrait.hidden && portrait.getAttribute('src') !== portraitUrl(p.id)) portrait.src = portraitUrl(p.id);
   const known = Object.keys(p.observations).length;
   const researchDetails = research ? `<p class="town-private">Synthetic private state</p>
     <p>${escape(p.rationale)} · ${policyLabel[p.policy]}</p>
@@ -183,7 +187,7 @@ function inspector(root: HTMLElement) {
       (1 + Math.floor((impression.seen - 1) / 4)) + ' · ' + DAYS[(impression.seen - 1) % 4] + '<br>' +
       traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
       '<p>No encounters recorded yet.</p>'}` : '';
-  by(root, '[data-town-inspect]').innerHTML = `<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p>
+  by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3><p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div>
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
     ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}`;
@@ -196,6 +200,14 @@ function observedFeed(root: HTMLElement) {
   by(root, '[data-town-feed]').innerHTML = relevant.slice(-5).reverse().map(e =>
     `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)}</span>${e.private && research ? '<small>Private</small> ' : ''}${escape(e.text)}</li>`).join('') ||
     '<li>No events for this view yet.</li>';
+  // The town-wide visual timeline is deliberately public even in researcher mode.
+  // The resident view clears it rather than leaving private or stale content in the DOM.
+  const timeline = by(root, '.town-art-timeline');
+  timeline.hidden = mapStyle === 'diagram' || residentView;
+  by(root, '[data-town-art-timeline]').innerHTML = timeline.hidden ? '' :
+    townFeed(world, 'observer', following ? selected : undefined).slice(-5).map(e =>
+      `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)} · ${DAYS[(e.tick - 1) % 4]}</span><p>${escape(e.text)}</p></li>`).join('') ||
+    '<li><p>No public events for this view yet.</p></li>';
   const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth'].includes(e.kind));
   const card = by(root, '[data-town-discovery]');
   card.hidden = residentView || !discovery;
