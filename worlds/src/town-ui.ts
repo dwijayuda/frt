@@ -121,7 +121,8 @@ export function townPage() {
 function residents(root: HTMLElement) {
   by(root, '.town-cast').innerHTML = world.people.map((p, i) => {
     const art = actorArt(p.id);
-    const sprite = art ? `<span class="town-riverside-sprite" style="--atlas:url('${art.atlas}')" aria-hidden="true"></span>` : '';
+    const sprite = `<span class="town-riverside-sprite" data-cast-design="${art.design}"
+      style="--atlas:url('${art.atlas}')" aria-hidden="true"></span>`;
     return `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
       style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true">${sprite}<span class="town-event-cue" aria-hidden="true" hidden></span><span class="town-person-name">${escape(p.name)}</span></button>`;
   }).join('');
@@ -354,10 +355,10 @@ function refresh(root: HTMLElement, animate = false) {
   zoom.textContent = mapZoom ? 'Fit map' : 'Zoom map';
   if(mapStyle === 'riverside' && hasLocalScene()){
     by(root,'[data-town-map-name]').textContent=localSceneTitle()+' · local calibration';
-    by(root,'[data-town-art-notice]').textContent='Local painted scene · unreviewed artwork and placeholder portraits. Same simulation.';
+    by(root,'[data-town-art-notice]').textContent='Local painted scene with resident portraits and the current replay.';
   }else if(bundled){
-    by(root,'[data-town-art-notice]').textContent='Riverside · painted routes and bridge foreground. Portrait markers identify residents whose full-body artwork is still in production.';
-  }else by(root,'[data-town-art-notice]').textContent=mapStyle==='riverside'?'Illustrated preview · install the Riverside visual pack for the panoramic scene.':'Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.';
+    by(root,'[data-town-art-notice]').textContent='Riverside · eight illustrated appearances with matching portraits. Nearby residents traverse the painted paths.';
+  }else by(root,'[data-town-art-notice]').textContent=mapStyle==='riverside'?'Illustrated preview · install the Riverside visual pack for the panoramic scene.':'Illustrated district preview · resident portraits and venue illustrations.';
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = mapStyle;
   placeResidents(root, animate);
   inspector(root);

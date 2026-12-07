@@ -7,28 +7,36 @@ import buildings5 from '../art/reference-kit/prototype/buildings/library.png?url
 import buildings6 from '../art/reference-kit/prototype/buildings/studio.png?url';
 import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.png?url';
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
-import portraits0 from '../art/reference-kit/prototype/portraits/rina.png?url';
-import portraits1 from '../art/reference-kit/prototype/portraits/nadia.png?url';
-import portraits2 from '../art/reference-kit/prototype/portraits/kaito.png?url';
-import portraits3 from '../art/reference-kit/prototype/portraits/lian.png?url';
-import portraits4 from '../art/reference-kit/prototype/portraits/tessa.png?url';
-import portraits5 from '../art/reference-kit/prototype/portraits/damar.png?url';
-import portraits6 from '../art/reference-kit/prototype/portraits/vera.png?url';
-import portraits7 from '../art/reference-kit/prototype/portraits/gio.png?url';
-import rinaPortrait from '../art/characters/production/rina-portrait.png?url';
-import rinaWalk from '../art/characters/production/rina-walk.png?url';
-import tessaPortrait from '../art/characters/production/tessa-portrait.png?url';
-import tessaWalk from '../art/characters/production/tessa-walk.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
-const portraits: Record<string,string> = {"rina":portraits0,"nadia":portraits1,"kaito":portraits2,"lian":portraits3,"tessa":portraits4,"damar":portraits5,"vera":portraits6,"gio":portraits7};
-const riversideCast: Readonly<Partial<Record<number, {atlas:string; portrait:string}>>> = {
-  0: {atlas:rinaWalk, portrait:rinaPortrait},
-  4: {atlas:tessaWalk, portrait:tessaPortrait},
+const images = import.meta.glob<string>('../art/characters/production/*.png',
+  {eager: true, query: '?url', import: 'default'});
+
+function castArt(design: string) {
+  return {
+    design,
+    atlas: images[`../art/characters/production/${design}-walk.png`],
+    portrait: images[`../art/characters/production/${design}-portrait.png`],
+  };
+}
+
+// A presentation assignment for all resident IDs. Existing role keys and names
+// remain stable in historical replays, including when the cast repeats.
+const riversideCast: Record<ReturnType<typeof portraitKey>, ReturnType<typeof castArt>> = {
+  rina: castArt('rina'),
+  nadia: castArt('nadia'),
+  kaito: castArt('kai'),
+  lian: castArt('lian'),
+  tessa: castArt('tessa'),
+  damar: castArt('damar'),
+  vera: castArt('jun'),
+  gio: castArt('sora'),
 };
-export function actorArt(id:number) { return riversideCast[id]; }
-export function portraitUrl(id:number) { return actorArt(id)?.portrait ?? portraits[portraitKey(id)]; }
+
+export function actorArt(id: number) { return riversideCast[portraitKey(id)]; }
+export function portraitUrl(id: number) { return actorArt(id).portrait; }
+
 /** Only changes decoration. Never receives a Town or consumes a simulation draw. */
 export function applyTownArt(root: HTMLElement, style: MapStyle, originalVenues: readonly string[]) {
   root.dataset.townMapStyle = style;

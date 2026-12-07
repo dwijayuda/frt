@@ -1,11 +1,13 @@
-import {riversideKeyframes, riversideRoute} from './riverside-paths.ts';
+import {riversideFacings, riversideKeyframes, riversideRoute} from './riverside-paths.ts';
 import type {Point} from './riverside-paths.ts';
 
-type Position = {venue: number; point: Point; width: number; height: number; animation?: Animation};
+type Position = {venue: number; point: Point; width: number; height: number; animation?: Animation; facing?: Animation};
 const current = new WeakMap<HTMLButtonElement, Position>();
 
 export function leaveRiverside(button: HTMLButtonElement) {
-  current.get(button)?.animation?.cancel();
+  const previous = current.get(button);
+  previous?.animation?.cancel();
+  previous?.facing?.cancel();
   current.delete(button);
   button.classList.remove('town-riverside-actor', 'town-riverside-walking');
   button.style.removeProperty('--town-depth');
@@ -23,6 +25,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   if (before?.venue === venue && before.width === width && before.height === height
     && before.point[0] === x && before.point[1] === y) return;
   before?.animation?.cancel();
+  before?.facing?.cancel();
   const placed: Position = {venue, point, width, height};
   current.set(button, placed);
   button.classList.add('town-riverside-actor');
@@ -35,15 +38,22 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
     || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const waypoints = before.venue === venue ? [] : riversideRoute(before.venue, venue);
   if (before.venue !== venue && !waypoints.length) return;
-  const frames = riversideKeyframes([before.point, ...waypoints, point]).map(frame => ({
+  const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
+  const frames = keyframes.map(frame => ({
     transform: transform(frame.point, width, height), offset: frame.offset,
     zIndex: String(Math.round(frame.point[1])),
   }));
   if (frames.length < 2) return;
-  button.dataset.riversideFacing = x < before.point[0] ? 'left' : 'right';
+  const priorFacing = button.dataset.riversideFacing === 'left' ? 'left' : 'right';
+  const turns = riversideFacings(keyframes, priorFacing);
+  button.dataset.riversideFacing = turns.at(-1)?.facing ?? priorFacing;
   button.classList.add('town-riverside-walking');
   const animation = button.animate(frames, {duration, easing: 'linear'});
   placed.animation = animation;
+  const sprite = button.querySelector('.town-riverside-sprite');
+  placed.facing = sprite?.animate(turns.map(({offset, facing}) => ({
+    offset, transform: facing === 'left' ? 'scaleX(-1)' : 'scaleX(1)', easing: 'steps(1, end)',
+  })), {duration, easing: 'linear'});
   const stop = () => {
     if (current.get(button)?.animation === animation) button.classList.remove('town-riverside-walking');
   };

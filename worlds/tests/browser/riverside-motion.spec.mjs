@@ -1,11 +1,12 @@
 import {test, expect} from '@playwright/test';
 import {createTown, advanceTown, townRecord} from '../../src/town.ts';
+import {riversideNodes} from '../../src/riverside-paths.ts';
 
-function travelFixture() {
+function travelFixture(cast = [0, 4]) {
   let before = createTown();
   for (let index = 0; index < 120; index++) {
     const after = advanceTown(before);
-    const id = [0, 4].find(id => {
+    const id = cast.find(id => {
       const a = before.people[id].venue, b = after.people[id].venue;
       return a < 5 && b < 5 && ((a === 4) !== (b === 4));
     });
@@ -57,4 +58,59 @@ test('mobile shows the full district at rest, can pan on demand, and keeps reduc
   await expect(actor.locator('.town-riverside-sprite')).toBeVisible();
   await expect(actor).not.toHaveClass(/town-riverside-walking/);
   expect(await actor.evaluate(btn => btn.getAnimations().length)).toBe(0);
+});
+
+test('all Riverside residents have a stable full-body design and matching inspector art', async ({page}) => {
+  let town = createTown();
+  while (town.tick < 42) town = advanceTown(town);
+  await importedScene(page, town);
+  const rendered = page.locator('.town-riverside-actor');
+  await expect(rendered).toHaveCount(town.people.filter(p => p.venue < 5).length);
+  await expect(rendered.locator('.town-riverside-sprite')).toHaveCount(await rendered.count());
+  const roster = ['rina','nadia','kai','lian','tessa','damar','jun','sora'];
+  for (const person of town.people) {
+    const sprite = page.locator(`[data-town-agent="${person.id}"] .town-riverside-sprite`);
+    await expect(sprite).toHaveAttribute('data-cast-design', roster[person.id % roster.length]);
+  }
+  for (const id of [1, 5, 7, 31]) {
+    await page.getByRole('combobox', {name:'Find a resident'}).selectOption(String(id));
+    const face = page.locator(`[data-town-agent="${id}"] .town-art-face`);
+    const inspector = page.locator('.town-inspector-portrait');
+    await expect(inspector).toHaveAttribute('src', await face.getAttribute('src'));
+    await expect.poll(() => inspector.evaluate(img => img.complete && img.naturalWidth === 128)).toBe(true);
+  }
+});
+
+test('a wheelchair resident follows the same bridge route with its rolling cels', async ({page}, testInfo) => {
+  const {before, id} = travelFixture([5,13,21,29]);
+  await page.setViewportSize({width:1440,height:900});
+  await importedScene(page, before);
+  await page.getByRole('combobox', {name:'Find a resident'}).selectOption(String(id));
+  const actor = page.locator(`[data-town-agent="${id}"]`);
+  await expect(actor.locator('.town-riverside-sprite')).toHaveAttribute('data-cast-design','damar');
+  await expect(actor.locator('.town-riverside-sprite')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', {name:'Next moment',exact:true}).evaluate(button => button.click());
+  const bridgeFrame = await actor.evaluate((button, crown) => {
+    const animation = button.getAnimations().find(a => a.effect.getKeyframes().length >= 5);
+    if (!animation) return false;
+    const plate = document.querySelector('.town-local-plate');
+    const x = crown[0] * plate.clientWidth / 1536, y = crown[1] * plate.clientHeight / 1024;
+    const frames = animation.effect.getKeyframes();
+    const crownFrame = frames.find(frame => {
+      const origin = frame.transform.match(/translate3d\(([^,]+)px,\s*([^,]+)px/);
+      return origin && Math.hypot(Number(origin[1]) - x, Number(origin[2]) - y) < 1;
+    });
+    if (!crownFrame) return false;
+    const time = crownFrame.offset * Number(animation.effect.getTiming().duration);
+    animation.pause();
+    animation.currentTime = time;
+    for (const pose of button.querySelector('.town-riverside-sprite').getAnimations()) {
+      pose.pause();
+      pose.currentTime = time;
+    }
+    return true;
+  }, riversideNodes.bridgeCrown);
+  expect(bridgeFrame).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('reference-review-riverside-bridge.png')});
 });

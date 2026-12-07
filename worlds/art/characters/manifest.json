@@ -1,14 +1,200 @@
 {
-  "version": 1,
+  "version": 2,
   "source": "Built-in ImageGen, 2026-12-07, using the supplied FRT resident cast and motion boards as character and style references",
   "rights": "Original FRT game artwork. See repository LICENSING.md for the code and prose license split. No separate art reuse license has been declared.",
-  "frame": {"width": 96, "height": 144, "anchor": [48, 140], "facing": "right", "order": ["idle", "step-a", "passing", "step-b"]},
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
   "assets": [
-    {"id": "rina.source", "file": "source/rina.png", "width": 1254, "height": 1254, "use": "source cels", "sha256": "d868ffd8ef89599e8a8bfca92e844da57b6e624f87974340b6ccee629c1c02a6"},
-    {"id": "rina.walk", "file": "production/rina-walk.png", "width": 384, "height": 144, "use": "runtime atlas", "sha256": "3329b7d617b4f51f4f68147f29af5a2db166a323a4cafd7a90d2c19908acb474"},
-    {"id": "rina.portrait", "file": "production/rina-portrait.png", "width": 128, "height": 128, "use": "runtime portrait", "sha256": "908ce3881da2c9075e81ff7d9098b0849db673e9f34dc04ce474787161d0b217"},
-    {"id": "tessa.source", "file": "source/tessa.png", "width": 1254, "height": 1254, "use": "source cels", "sha256": "3bb4e443d745e2999b09afd1032c3d924a6946a9a18c86833a9ffc3fa2c2818f"},
-    {"id": "tessa.walk", "file": "production/tessa-walk.png", "width": 384, "height": 144, "use": "runtime atlas", "sha256": "0d51d35774f5bf2f07dcadbed37df883c0ca1d829d4efc51b5a7f38b70b4c0d1"},
-    {"id": "tessa.portrait", "file": "production/tessa-portrait.png", "width": 128, "height": 128, "use": "runtime portrait", "sha256": "a81d45c9659da7116ab39e8a95864fddddd90934e4b975bf6af21e195e07a7a9"}
+    {
+      "id": "rina.source",
+      "file": "source/rina.png",
+      "width": 1254,
+      "height": 1254,
+      "use": "source cels",
+      "sha256": "d868ffd8ef89599e8a8bfca92e844da57b6e624f87974340b6ccee629c1c02a6"
+    },
+    {
+      "id": "rina.walk",
+      "file": "production/rina-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime atlas",
+      "sha256": "3329b7d617b4f51f4f68147f29af5a2db166a323a4cafd7a90d2c19908acb474"
+    },
+    {
+      "id": "rina.portrait",
+      "file": "production/rina-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "908ce3881da2c9075e81ff7d9098b0849db673e9f34dc04ce474787161d0b217"
+    },
+    {
+      "id": "tessa.source",
+      "file": "source/tessa.png",
+      "width": 1254,
+      "height": 1254,
+      "use": "source cels",
+      "sha256": "3bb4e443d745e2999b09afd1032c3d924a6946a9a18c86833a9ffc3fa2c2818f"
+    },
+    {
+      "id": "tessa.walk",
+      "file": "production/tessa-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime atlas",
+      "sha256": "0d51d35774f5bf2f07dcadbed37df883c0ca1d829d4efc51b5a7f38b70b4c0d1"
+    },
+    {
+      "id": "tessa.portrait",
+      "file": "production/tessa-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "a81d45c9659da7116ab39e8a95864fddddd90934e4b975bf6af21e195e07a7a9"
+    },
+    {
+      "id": "nadia-kai.source",
+      "file": "source/nadia-kai.png",
+      "width": 1024,
+      "height": 1536,
+      "use": "paired source cels in two columns",
+      "sha256": "4cd8904e132eefcfb1b043a31f0f93fe6f4131007eda5ed3d4b335f6b399deab"
+    },
+    {
+      "id": "jun-lian.source",
+      "file": "source/jun-lian.png",
+      "width": 1024,
+      "height": 1536,
+      "use": "paired source cels in two columns",
+      "sha256": "efa81dfd6ef32c6fa1020dc2ce3c8bda6b7c12853511cdf6939967b25b08d9e2"
+    },
+    {
+      "id": "damar-sora.source",
+      "file": "source/damar-sora.png",
+      "width": 1024,
+      "height": 1536,
+      "use": "paired source cels in two columns",
+      "sha256": "7020e0d0cfc2c491682a61670448eaa64c3652e56df05d2de4fac9f0abf571b5"
+    },
+    {
+      "id": "nadia.walk",
+      "file": "production/nadia-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime walk atlas",
+      "sha256": "cb27484c54156bbb641ca75109de5baaee8176ca372e3814883fdb039972d0ab"
+    },
+    {
+      "id": "nadia.portrait",
+      "file": "production/nadia-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "6be142ebc65453d3f74709fac61e65cd937e867486c9abaffb31138f86ec804b"
+    },
+    {
+      "id": "kai.walk",
+      "file": "production/kai-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime walk atlas",
+      "sha256": "5cf1e36c6877e173e69233554283f59444f4559c691f78f323ee84e9d108cde9"
+    },
+    {
+      "id": "kai.portrait",
+      "file": "production/kai-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "e6744e1f5717bf725998a48f41ba802aa7b44a9b6c3ae8a7d721cbbb1eba3249"
+    },
+    {
+      "id": "jun.walk",
+      "file": "production/jun-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime walk atlas",
+      "sha256": "988fdeccd8a48b85ac2e7f3e7eade72b3f3e0b48437d063c5d44e5e51747d963"
+    },
+    {
+      "id": "jun.portrait",
+      "file": "production/jun-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "8e305e0ed00f5227d14a711721afb55d3daf17f61fb0a586a646c170f4f1d0ce"
+    },
+    {
+      "id": "lian.walk",
+      "file": "production/lian-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime walk atlas",
+      "sha256": "dc3995dd7ee6e8d741751a3448b940d534bdce34505e8e26815e00281f4be0bc"
+    },
+    {
+      "id": "lian.portrait",
+      "file": "production/lian-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "7e19b49b0460ab2e4f5c376ccb6a59c64c01045ebc536d19a61986108f4222b5"
+    },
+    {
+      "id": "damar.walk",
+      "file": "production/damar-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime wheelchair travel atlas",
+      "sha256": "034b3ce8bc2a98f063d93a07c3a231f90663409e546afdd9c01ef97517161181"
+    },
+    {
+      "id": "damar.portrait",
+      "file": "production/damar-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "efe1d6bf8b324f3248ed96292f92d1e8ea9cf2e7d79985ba23f0bbe0dab1204b"
+    },
+    {
+      "id": "sora.walk",
+      "file": "production/sora-walk.png",
+      "width": 384,
+      "height": 144,
+      "use": "runtime walk atlas",
+      "sha256": "e795167af98f38e54f01def6ae76e78d91c80553e2678d03ba8d318a8d835da2"
+    },
+    {
+      "id": "sora.portrait",
+      "file": "production/sora-portrait.png",
+      "width": 128,
+      "height": 128,
+      "use": "runtime portrait",
+      "sha256": "430870cc22d0e4ee8491aedcb185902f91b037b6fe9d541c97494f7a06987974"
+    }
+  ],
+  "roster": [
+    "rina",
+    "nadia",
+    "kai",
+    "lian",
+    "tessa",
+    "damar",
+    "jun",
+    "sora"
   ]
 }

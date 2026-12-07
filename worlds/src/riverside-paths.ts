@@ -93,3 +93,15 @@ export function riversideKeyframes(points: readonly Point[]) {
   });
   return offsets.map(({point, distance: at}) => ({point, offset: distance ? at / distance : 0}));
 }
+
+export type Facing = 'left' | 'right';
+
+/** Keep the previous facing on a vertical stretch and turn only at waypoints. */
+export function riversideFacings(frames: readonly {point: Point; offset: number}[], initial: Facing) {
+  let facing = initial;
+  return frames.map(({point, offset}, index) => {
+    const next = frames[index + 1]?.point;
+    if (next && Math.abs(next[0] - point[0]) > 0.5) facing = next[0] < point[0] ? 'left' : 'right';
+    return {offset, facing};
+  });
+}

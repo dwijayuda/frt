@@ -1,7 +1,9 @@
 param(
   [Parameter(Mandatory)][string] $Source,
   [Parameter(Mandatory)][string] $Atlas,
-  [Parameter(Mandatory)][string] $Portrait
+  [Parameter(Mandatory)][string] $Portrait,
+  [ValidateRange(-1, 1)][int] $Column = -1,
+  [ValidateRange(80, 132)][int] $FigureHeight = 132
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +25,7 @@ function Find-CelBounds([Drawing.Bitmap] $Artwork, [Drawing.Rectangle] $Cel) {
   }
   if ($right -lt $left -or $left -eq $Cel.Left -or $top -eq $Cel.Top -or
       $right -eq ($Cel.Right - 1) -or $bottom -eq ($Cel.Bottom - 1)) {
-    throw 'Each source quadrant must contain an isolated figure with a transparent margin.'
+    throw 'Each source cel must contain an isolated figure with a transparent margin.'
   }
   [Drawing.Rectangle]::FromLTRB($left, $top, $right + 1, $bottom + 1)
 }
@@ -34,18 +36,20 @@ $face = [Drawing.Bitmap]::new(128, 128)
 $graphics = [Drawing.Graphics]::FromImage($sheet)
 $faceGraphics = [Drawing.Graphics]::FromImage($face)
 try {
-  if ($artwork.Width % 2 -ne 0 -or $artwork.Height % 2 -ne 0) {
-    throw 'Expected an even two-by-two source sheet.'
+  $rows = if ($Column -lt 0) { 2 } else { 4 }
+  if ($artwork.Width % 2 -ne 0 -or $artwork.Height % $rows -ne 0) {
+    throw 'The source dimensions must divide evenly into the configured cells.'
   }
   $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $faceGraphics.InterpolationMode = $graphics.InterpolationMode
   $cellWidth = $artwork.Width / 2
-  $cellHeight = $artwork.Height / 2
+  $cellHeight = $artwork.Height / $rows
   for ($frame = 0; $frame -lt 4; $frame++) {
-    $cell = [Drawing.Rectangle]::new(($frame % 2) * $cellWidth,
-      [Math]::Floor($frame / 2) * $cellHeight, $cellWidth, $cellHeight)
+    $x = if ($Column -lt 0) { $frame % 2 } else { $Column }
+    $y = if ($Column -lt 0) { [Math]::Floor($frame / 2) } else { $frame }
+    $cell = [Drawing.Rectangle]::new($x * $cellWidth, $y * $cellHeight, $cellWidth, $cellHeight)
     $cut = Find-CelBounds $artwork $cell
-    $scale = [Math]::Min(88 / $cut.Width, 132 / $cut.Height)
+    $scale = [Math]::Min(88 / $cut.Width, $FigureHeight / $cut.Height)
     $width = [Math]::Round($cut.Width * $scale)
     $height = [Math]::Round($cut.Height * $scale)
     $destination = [Drawing.Rectangle]::new($frame * 96 + (96 - $width) / 2, 140 - $height, $width, $height)
