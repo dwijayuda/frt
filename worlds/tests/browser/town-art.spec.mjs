@@ -56,7 +56,8 @@ test('reference review captures Riverside and Hill Campus without changing the m
     for(const width of [390,1440]){
       await page.setViewportSize({width,height:900});
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-      await page.screenshot({path:testInfo.outputPath('reference-review-'+style+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({path:testInfo.outputPath('reference-review-'+style+'-'+width+'.png'),animations:'disabled'});
     }
   }
 });

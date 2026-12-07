@@ -41,11 +41,14 @@ export async function loadLocalScene(image:File, layoutFile:File){
 export function applyLocalScene(root:HTMLElement,enabled:boolean){
   const map=root.querySelector<HTMLElement>('.town-map')!;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
+  const foreground=root.querySelector<HTMLImageElement>('.town-bridge-foreground')!;
   const current=scene??bundledScene;
   const active=enabled&&!!current;
   map.classList.toggle('town-bundled-plate',active&&!scene);
   map.classList.toggle('town-has-plate',active);
   plate.hidden=!active;
+  foreground.hidden=!(active&&!scene);
+  if(active&&!scene&&riversideUrl&&foreground.getAttribute('src')!==riversideUrl) foreground.src=riversideUrl;
   for(let venue=0;venue<5;venue++){
     const room=root.querySelector<HTMLElement>('.town-room-'+venue)!;
     if(!active){for(const key of ['left','top','width','height'])room.style.removeProperty(key);}

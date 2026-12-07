@@ -133,12 +133,12 @@ test('the resident perspective shows own observed impressions and leaves researc
   await perspective.press('Enter');
   await expect(page.getByRole('heading',{name:'Last seen impressions'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Known events'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Where is everyone?'})).toBeHidden();
+  await expect(page.getByRole('region',{name:'Riverside District'})).toBeHidden();
   await expect(page.getByText('Research desk',{exact:true})).toBeHidden();
   await expect(page.getByText('Synthetic private state',{exact:true})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Back to town view'}).press('Enter');
-  await expect(page.getByRole('heading',{name:'Where is everyone?'})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Riverside District'})).toBeVisible();
   await expect(page.locator('[data-town-feed] li')).toHaveCount(5);
 });

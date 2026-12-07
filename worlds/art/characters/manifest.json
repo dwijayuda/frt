@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "Built-in ImageGen, 2026-12-07, using the supplied FRT resident cast and motion boards as character and style references",
+  "rights": "Original FRT game artwork. See repository LICENSING.md for the code and prose license split. No separate art reuse license has been declared.",
+  "frame": {"width": 96, "height": 144, "anchor": [48, 140], "facing": "right", "order": ["idle", "step-a", "passing", "step-b"]},
+  "assets": [
+    {"id": "rina.source", "file": "source/rina.png", "width": 1254, "height": 1254, "use": "source cels", "sha256": "d868ffd8ef89599e8a8bfca92e844da57b6e624f87974340b6ccee629c1c02a6"},
+    {"id": "rina.walk", "file": "production/rina-walk.png", "width": 384, "height": 144, "use": "runtime atlas", "sha256": "3329b7d617b4f51f4f68147f29af5a2db166a323a4cafd7a90d2c19908acb474"},
+    {"id": "rina.portrait", "file": "production/rina-portrait.png", "width": 128, "height": 128, "use": "runtime portrait", "sha256": "908ce3881da2c9075e81ff7d9098b0849db673e9f34dc04ce474787161d0b217"},
+    {"id": "tessa.source", "file": "source/tessa.png", "width": 1254, "height": 1254, "use": "source cels", "sha256": "3bb4e443d745e2999b09afd1032c3d924a6946a9a18c86833a9ffc3fa2c2818f"},
+    {"id": "tessa.walk", "file": "production/tessa-walk.png", "width": 384, "height": 144, "use": "runtime atlas", "sha256": "0d51d35774f5bf2f07dcadbed37df883c0ca1d829d4efc51b5a7f38b70b4c0d1"},
+    {"id": "tessa.portrait", "file": "production/tessa-portrait.png", "width": 128, "height": 128, "use": "runtime portrait", "sha256": "a81d45c9659da7116ab39e8a95864fddddd90934e4b975bf6af21e195e07a7a9"}
+  ]
+}

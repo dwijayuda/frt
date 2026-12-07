@@ -155,3 +155,98 @@ body:has(.town[data-town-map-style]:not([data-town-map-style=diagram])) .story-h
   .town:not([data-town-map-style=diagram]) .town-toolbar{padding:5px;}
   .town:not([data-town-map-style=diagram]) .town-sidebar{grid-template-columns:minmax(0,1fr);}
 }
+
+/* Riverside uses the plate coordinate system for both the stage and its bridge mask. */
+.town-bridge-foreground,.town-riverside-sprite{display:none;}
+.town-bundled-plate .town-bridge-foreground:not([hidden]){
+  display:block;position:absolute;inset:0 auto auto 0;width:100%;height:auto;pointer-events:none;z-index:3;
+  clip-path:polygon(39.9% 63.1%,44.1% 62.5%,48.7% 63.2%,51.8% 64.1%,55.7% 65.9%,58.6% 67.6%,60.2% 66.4%,61.5% 68.1%,58.8% 73.1%,53.7% 75.5%,50.3% 73.9%,45.2% 69.2%,39.9% 71.5%);
+}
+.town-bundled-plate .town-cast{z-index:2;}
+.town-bundled-plate .town-room:nth-of-type(-n+5){z-index:4;pointer-events:none;}
+.town-bundled-plate .town-person.town-riverside-actor{
+  z-index:var(--town-depth,1);
+  transform:translate(var(--x),var(--y)) translate(-50%,-100%);
+  transition:none;
+}
+.town-bundled-plate .town-riverside-actor:focus-visible {outline-offset:2px;}
+.town-bundled-plate .town-riverside-actor:has(.town-riverside-sprite){
+  width:calc(var(--person-size) * 1.13);height:calc(var(--person-size) * 1.7);border-radius:7px;
+}
+.town[data-town-map-style=riverside] .town-riverside-actor:has(.town-riverside-sprite) .town-art-face{display:none;}
+.town-riverside-actor .town-riverside-sprite{
+  display:block;position:absolute;inset:0;background:var(--atlas) 0 0 / 400% 100% no-repeat;pointer-events:none;
+}
+.town-riverside-actor[data-riverside-facing=left] .town-riverside-sprite{transform:scaleX(-1);}
+.town-riverside-actor[aria-pressed=true] .town-riverside-sprite{
+  filter:drop-shadow(1px 0 0 #fff6d5) drop-shadow(-1px 0 0 #fff6d5) drop-shadow(0 1px 0 #7b472e);
+}
+.town-riverside-walking .town-riverside-sprite{animation:town-walk .47s steps(1,end) infinite;}
+@keyframes town-walk {
+  0%{background-position-x:33.333%;}
+  25%,75%{background-position-x:66.666%;}
+  50%{background-position-x:100%;}
+}
+@media(prefers-reduced-motion:reduce){
+  .town-riverside-walking .town-riverside-sprite{animation:none;}
+}
+
+/* The local calibration viewport retains its established pan behavior. */
+.town[data-town-map-style=riverside] .town-map.town-bundled-plate{min-width:0;grid-template-rows:auto 29px;}
+.town[data-town-map-style=riverside] .town-zoomed .town-map.town-bundled-plate{min-width:760px;}
+.town-bundled-plate .town-room-5,.town-bundled-plate .town-room-6{padding:4px 7px;}
+.town-bundled-plate .town-room-5 h3,.town-bundled-plate .town-room-6 h3{font-size:.72rem;white-space:nowrap;}
+.town-bundled-plate .town-room-count{font-weight:400;color:#655b48;}
+.town-map-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.town-map-options label{display:flex;align-items:center;gap:6px;}
+.town-map-options [data-town-population]{font-size:.75rem;color:#605848;}
+.town:not([data-town-map-style=diagram]) .town-map-style{padding:0 3px 8px;margin:0;border:0;}
+.town:not([data-town-map-style=diagram]) .town-map-style h2{font-size:clamp(1.3rem,2vw,1.8rem);letter-spacing:0;}
+.town-map-options [data-town=zoom]{min-height:32px;}
+.town-inspector-portrait{background:#fff3d9;}
+body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5px;}
+.town:not([data-town-map-style=diagram]) .town-toolbar{padding:5px 7px;}
+.town:not([data-town-map-style=diagram]) .town-heading{margin-bottom:4px;}
+.town-layout>.town-art-timeline{
+  margin:0;padding:8px 9px;border:1px solid #d8cdb8;border-radius:10px;min-width:0;background:#fffdf6;
+}
+@media(min-width:851px){
+  .town-layout>.town-art-timeline{grid-column:1;grid-row:2;}
+  .town:not([data-town-map-style=diagram]):not(.town-resident-view) .town-sidebar{grid-row:span 2;}
+  .town-map-viewport:not(.town-zoomed) .town-bundled-plate .town-local-plate{margin-bottom:-11%;}
+}
+@media(max-width:600px){
+  body:has(.town:not([data-town-map-style=diagram])) .story-header{padding:5px 12px 4px;gap:3px 10px;}
+  body:has(.town:not([data-town-map-style=diagram])) .story-header nav{gap:12px;}
+  body:has(.town:not([data-town-map-style=diagram])) .story-header nav a{min-height:30px;font-size:.7rem;}
+  .town:not([data-town-map-style=diagram]){padding:7px 8px 77px;}
+  .town:not([data-town-map-style=diagram]) .town-game-nav{
+    position:fixed;z-index:100;left:0;right:0;bottom:0;display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 6px max(5px,env(safe-area-inset-bottom));
+    border-top:1px solid #c4b696;background:#fff9ec;box-shadow:0 -3px 12px #4d3c231c;
+  }
+  .town:not([data-town-map-style=diagram]) .town-game-nav button{
+    min-width:0;min-height:44px;padding:6px 2px;font-size:.72rem;
+  }
+  .town:not([data-town-map-style=diagram]) .town-controls button,
+  .town:not([data-town-map-style=diagram]) .town-controls select,
+  .town:not([data-town-map-style=diagram]) .town-map-options button{min-height:44px;}
+  .town-map-options{gap:4px;}
+  .town-map-options [data-town-population],.town-map-style-label{display:none;}
+  .town:not([data-town-map-style=diagram]) .town-map-style{align-items:center;gap:4px 6px;}
+  .town:not([data-town-map-style=diagram]) .town-map-style select{width:auto;max-width:154px;font-size:.73rem;}
+  .town:not([data-town-map-style=diagram]) .town-map-style h2{flex:1 1 118px;font-size:1.35rem;}
+  .town:not([data-town-map-style=diagram]):not(.town-resident-view) .town-sidebar{display:contents;}
+  .town:not([data-town-map-style=diagram]) .town-inspector{order:1;}
+  .town:not([data-town-map-style=diagram]) .town-layout>.town-art-timeline{order:2;}
+  .town:not([data-town-map-style=diagram]) .town-feed{order:3;}
+  .town:not([data-town-map-style=diagram]) .town-guide{order:4;}
+  .town:not([data-town-map-style=diagram]) .town-discovery{order:5;}
+  .town[data-town-map-style=riverside] .town-map:not(.town-bundled-plate) .town-room{min-width:0;}
+  .town[data-town-map-style=riverside] .town-bundled-plate .town-room:nth-of-type(-n+5) h3{font-size:.54rem;padding:1px 3px;line-height:1.15;}
+  .town:not([data-town-map-style=diagram]) .town-map-key>span{display:none;}
+  .town:not([data-town-map-style=diagram]) .town-map-key label{width:100%;align-items:center;justify-content:space-between;}
+  .town:not([data-town-map-style=diagram]) .town-map-key select{width:min(55%,195px);min-height:38px;}
+  .town:not([data-town-map-style=diagram]) .town-art-timeline ol{flex-direction:row;overflow-x:auto;}
+  .town:not([data-town-map-style=diagram]) .town-art-timeline li{flex:0 0 125px;}
+}

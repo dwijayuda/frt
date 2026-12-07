@@ -7,7 +7,9 @@ import './town.css';
 import './town-art.css';
 import {affectDimensions} from './town-affect.ts';
 import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLife} from './town-lifecycle.ts';
-import {applyTownArt, portraitUrl} from './town-art.ts';
+import {actorArt, applyTownArt, portraitUrl} from './town-art.ts';
+import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
+import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
 import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
 import {applyLocalScene,clearLocalScene,hasLocalScene,hasBundledScene,loadLocalScene,localSceneTitle,positionLocalRegions} from './town-scene-ui.ts';
@@ -17,7 +19,7 @@ const openTown = (config?: Town['config'], model?: Town['model']) =>
 let world = openTown();
 let alternate: Town | undefined;
 let comparison: Town | undefined;
-let selected: number | undefined;
+let selected: number | undefined = 0;
 let research = false;
 let following = false;
 let residentView = false;
@@ -25,6 +27,7 @@ let guide: 'pick' | 'step' | 'watch' | 'done' = 'pick';
 let playing = true;
 let speed = 1;
 let mapStyle: MapStyle = 'riverside';
+let mapZoom = false;
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
@@ -50,17 +53,14 @@ export function townPage() {
     </div>
     <div class="town-layout">
       <section class="town-map-panel" aria-labelledby="town-map-title">
-        <div class="town-map-heading"><h2 id="town-map-title">Where is everyone?</h2><span data-town-population></span></div>
-        <div class="town-map-style"><strong data-town-map-name>Venue diagram</strong><label>Map style <select data-town-map-style-picker>${mapStyles.map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select></label></div>
-        <p class="town-art-notice" data-town-art-notice hidden>Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.</p>
-        <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a clean local landscape and its layout JSON. This is a temporary art preview, not an approved map or part of the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
+        <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2><div class="town-map-options"><span data-town-population></span><label><span class="town-map-style-label">Map style</span><select aria-label="Map style" data-town-map-style-picker>${mapStyles.map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select></label><button type="button" data-town="zoom" aria-pressed="false" hidden>Zoom map</button></div></div>
         <div class="town-map-viewport"><div class="town-map">
           <img class="town-local-plate" alt="" hidden>
-          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
+          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span><span class="town-room-count" hidden></span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
+          <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
         <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
-        <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline></ol></section>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
         <section class="town-guide" aria-labelledby="town-guide-title">
@@ -77,9 +77,12 @@ export function townPage() {
         <section class="town-feed"><h2 data-town-feed-heading>Around town</h2><ol data-town-feed></ol></section>
         <section class="town-discovery" data-town-discovery hidden></section>
       </aside>
+      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline></ol></section>
     </div>
     <details class="town-lab"><summary>Research desk</summary>
       <div class="town-lab-body">
+      <p class="town-art-notice" data-town-art-notice hidden></p>
+      <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a local landscape and its layout JSON. Art previews do not enter the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
       <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
@@ -116,17 +119,22 @@ export function townPage() {
 }
 
 function residents(root: HTMLElement) {
-  by(root, '.town-cast').innerHTML = world.people.map((p, i) =>
-    `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
-      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true"><span class="town-event-cue" aria-hidden="true" hidden></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
+  by(root, '.town-cast').innerHTML = world.people.map((p, i) => {
+    const art = actorArt(p.id);
+    const sprite = art ? `<span class="town-riverside-sprite" style="--atlas:url('${art.atlas}')" aria-hidden="true"></span>` : '';
+    return `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
+      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true">${sprite}<span class="town-event-cue" aria-hidden="true" hidden></span><span class="town-person-name">${escape(p.name)}</span></button>`;
+  }).join('');
   by(root, '[data-town-resident]').innerHTML = '<option value="">Select a resident</option>' +
     world.people.map(p => '<option value="' + p.id + '">' + escape(p.name) + '</option>').join('');
 }
 
-function placeResidents(root: HTMLElement) {
+function placeResidents(root: HTMLElement, animate = false) {
   if (residentView) return;
   positionLocalRegions(root);
   const map = by(root, '.town-map');
+  const painted = map.classList.contains('town-bundled-plate');
+  const plate = by<HTMLImageElement>(map, '.town-local-plate');
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
   for (const person of world.people) groups[person.venue].push(person);
@@ -135,15 +143,29 @@ function placeResidents(root: HTMLElement) {
     .filter(t => (t.a === selected || t.b === selected) && (t.friendship >= 2 || t.phase === 'together'))
     .map(t => t.a === selected ? t.b : t.a);
   for (const [venue, people] of groups.entries()) {
-    const room = by(root, '.town-room-' + venue).getBoundingClientRect();
+    const roomElement = by(root, '.town-room-' + venue);
+    const count = by(roomElement, '.town-room-count');
+    count.hidden = !painted || isRiversideVenue(venue);
+    if (!count.hidden) count.textContent = ' · ' + people.length;
+    const room = roomElement.getBoundingClientRect();
     const header = mapStyle === 'diagram' || venue >= 5 || map.classList.contains('town-has-plate') ? 25 : 65;
     const positions = venuePositions(people.length, room.width, room.height, header);
     people.forEach((p, i) => {
       const btn = buttons[p.id];
+      btn.hidden = painted && !isRiversideVenue(venue);
+      if (btn.hidden && document.activeElement === btn) {
+        by<HTMLSelectElement>(root, '[data-town-resident]').focus();
+      }
       const pos = positions[i];
-      btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
-      btn.style.setProperty('--y', (room.top - bounds.top + pos.y) + 'px');
-      btn.style.setProperty('--person-size', pos.size + 'px');
+      if (painted && plate.clientWidth && isRiversideVenue(venue)) {
+        placeRiverside(btn, venue, riversidePosition(venue, i, people.length), plate,
+          animate ? Math.min(1150, 1200 / speed) : 0);
+      } else {
+        leaveRiverside(btn);
+        btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
+        btn.style.setProperty('--y', (room.top - bounds.top + pos.y) + 'px');
+        btn.style.setProperty('--person-size', pos.size + 'px');
+      }
       // Do not map latent mood directly to a publicly visible face.
       const cue=publicCue(world,p.id);
       btn.dataset.mood = 'calm';
@@ -298,7 +320,7 @@ const hints = {
   done: ['Try an experiment', 'Give your resident a new opportunity, then compare what follows in two versions of the same town.', 'Open research desk'],
 };
 
-function refresh(root: HTMLElement) {
+function refresh(root: HTMLElement, animate = false) {
   root.classList.toggle('town-resident-view', residentView);
   for (const selector of ['.town-map-panel', '.town-guide', '.town-lab']) {
     by(root, selector).hidden = residentView;
@@ -324,14 +346,20 @@ function refresh(root: HTMLElement) {
   by(root,'[data-town=nav-residents]').hidden=residentView;
   by(root,'[data-town=nav-research]').hidden=residentView;
   applyLocalScene(root,mapStyle === 'riverside');
+  const bundled = mapStyle === 'riverside' && hasBundledScene() && !hasLocalScene();
+  by(root, '.town-map-viewport').classList.toggle('town-zoomed', bundled && mapZoom);
+  const zoom = by<HTMLButtonElement>(root, '[data-town=zoom]');
+  zoom.hidden = !bundled;
+  zoom.setAttribute('aria-pressed', String(mapZoom));
+  zoom.textContent = mapZoom ? 'Fit map' : 'Zoom map';
   if(mapStyle === 'riverside' && hasLocalScene()){
     by(root,'[data-town-map-name]').textContent=localSceneTitle()+' · local calibration';
     by(root,'[data-town-art-notice]').textContent='Local painted scene · unreviewed artwork and placeholder portraits. Same simulation.';
-  }else if(mapStyle==='riverside'&&hasBundledScene()){
-    by(root,'[data-town-art-notice]').textContent='Painted district preview · interactive residents; character artwork and paths are provisional.';
+  }else if(bundled){
+    by(root,'[data-town-art-notice]').textContent='Riverside · painted routes and bridge foreground. Portrait markers identify residents whose full-body artwork is still in production.';
   }else by(root,'[data-town-art-notice]').textContent=mapStyle==='riverside'?'Illustrated preview · install the Riverside visual pack for the panoramic scene.':'Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.';
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = mapStyle;
-  placeResidents(root);
+  placeResidents(root, animate);
   inspector(root);
   observedFeed(root);
   metrics(root);
@@ -362,7 +390,7 @@ export function mountTown(root: HTMLElement) {
     if (playing) interval = window.setInterval(() => {
       if (world.tick >= 2000) { playing = false; stopTown(); status('Replay limit reached. Restart to continue.'); }
       else world = advanceTown(world);
-      refresh(target);
+      refresh(target, playing);
     }, 1500 / speed);
   };
   const stepOnce = () => {
@@ -385,6 +413,7 @@ export function mountTown(root: HTMLElement) {
     const btn = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!btn) return;
     const action = btn.dataset.town;
+    const previousTick = world.tick;
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if(action==='nav-town'){
       residentView=false;refresh(target);by(target,'.town-map-panel').scrollIntoView({block:'start'});return;
@@ -395,6 +424,9 @@ export function mountTown(root: HTMLElement) {
       panel.scrollIntoView({block:'nearest'});return;
     }else if(action==='nav-research'){
       const lab=by<HTMLDetailsElement>(target,'.town-lab');lab.open=true;by(lab,'summary').focus();return;
+    }else if(action==='zoom'){
+      mapZoom = !mapZoom;
+      if (!mapZoom) by(target,'.town-map-viewport').scrollLeft = 0;
     }else if(action==='load-plate'){
       const image=by<HTMLInputElement>(target,'[data-town-plate]').files?.[0];
       const layout=by<HTMLInputElement>(target,'[data-town-layout]').files?.[0];
@@ -416,7 +448,10 @@ export function mountTown(root: HTMLElement) {
     else if (action === 'pause') { playing = !playing; run(); }
     else if (action === 'step') stepOnce();
     else if (action === 'guide') {
-      if (guide === 'pick') by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      if (guide === 'pick') {
+        if (selected !== undefined) guide = 'step';
+        by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      }
       else if (guide === 'step') stepOnce();
       else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
       else {
@@ -466,7 +501,7 @@ export function mountTown(root: HTMLElement) {
       anchor.href = url; anchor.download = 'frt-town.json'; anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } else return;
-    refresh(target);
+    refresh(target, world.tick === previousTick + 1 && (action === 'step' || action === 'guide'));
   };
   target.onchange = async event => {
     const control = event.target as HTMLInputElement;

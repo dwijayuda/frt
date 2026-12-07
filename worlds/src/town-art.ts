@@ -15,11 +15,20 @@ import portraits4 from '../art/reference-kit/prototype/portraits/tessa.png?url';
 import portraits5 from '../art/reference-kit/prototype/portraits/damar.png?url';
 import portraits6 from '../art/reference-kit/prototype/portraits/vera.png?url';
 import portraits7 from '../art/reference-kit/prototype/portraits/gio.png?url';
+import rinaPortrait from '../art/characters/production/rina-portrait.png?url';
+import rinaWalk from '../art/characters/production/rina-walk.png?url';
+import tessaPortrait from '../art/characters/production/tessa-portrait.png?url';
+import tessaWalk from '../art/characters/production/tessa-walk.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const portraits: Record<string,string> = {"rina":portraits0,"nadia":portraits1,"kaito":portraits2,"lian":portraits3,"tessa":portraits4,"damar":portraits5,"vera":portraits6,"gio":portraits7};
-export function portraitUrl(id:number) { return portraits[portraitKey(id)]; }
+const riversideCast: Readonly<Partial<Record<number, {atlas:string; portrait:string}>>> = {
+  0: {atlas:rinaWalk, portrait:rinaPortrait},
+  4: {atlas:tessaWalk, portrait:tessaPortrait},
+};
+export function actorArt(id:number) { return riversideCast[id]; }
+export function portraitUrl(id:number) { return actorArt(id)?.portrait ?? portraits[portraitKey(id)]; }
 /** Only changes decoration. Never receives a Town or consumes a simulation draw. */
 export function applyTownArt(root: HTMLElement, style: MapStyle, originalVenues: readonly string[]) {
   root.dataset.townMapStyle = style;
