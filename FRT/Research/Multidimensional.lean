@@ -167,6 +167,74 @@ theorem candidates_refine {total : Nat} {qs : List Tradeoff} {w : Nat} (q : Trad
   rw [mem_candidates_iff] at h ⊢
   exact ⟨h.1, fun obs seen => h.2 obs (List.mem_cons_of_mem q seen)⟩
 
+/-- Sharp signed change bounds for two feasible blocks on a common integer scale. -/
+def changeBounds (before after : Int × Int) : Int × Int :=
+  (after.1 - before.2, after.2 - before.1)
+
+theorem signed_change_iff {lo₀ hi₀ lo₁ hi₁ delta : Int}
+    (beforeNonempty : lo₀ ≤ hi₀) (afterNonempty : lo₁ ≤ hi₁) :
+    (∃ before after : Int,
+      lo₀ ≤ before ∧ before ≤ hi₀ ∧ lo₁ ≤ after ∧ after ≤ hi₁ ∧ after - before = delta) ↔
+    (changeBounds (lo₀, hi₀) (lo₁, hi₁)).1 ≤ delta ∧
+      delta ≤ (changeBounds (lo₀, hi₀) (lo₁, hi₁)).2 := by
+  change _ ↔ lo₁ - hi₀ ≤ delta ∧ delta ≤ hi₁ - lo₀
+  constructor
+  · rintro ⟨before, after, h₁, h₂, h₃, h₄, heq⟩
+    omega
+  · intro ⟨lower, upper⟩
+    by_cases h : lo₀ ≤ lo₁ - delta
+    · exact ⟨lo₁ - delta, lo₁, h, by omega, by omega, afterNonempty, by omega⟩
+    · exact ⟨lo₀, lo₀ + delta, by omega, beforeNonempty, by omega, by omega, by omega⟩
+
+/-- Bridge the interval result to the verified two-axis comparison filter.
+    The four endpoints must be attained and bound all candidates. -/
+theorem candidate_change_iff {total lo₀ hi₀ lo₁ hi₁ : Nat}
+    {first second : List Tradeoff} (delta : Int)
+    (a : lo₀ ∈ candidates total first) (b : hi₀ ∈ candidates total first)
+    (c : lo₁ ∈ candidates total second) (d : hi₁ ∈ candidates total second)
+    (bound₀ : ∀ w ∈ candidates total first, lo₀ ≤ w ∧ w ≤ hi₀)
+    (bound₁ : ∀ w ∈ candidates total second, lo₁ ≤ w ∧ w ≤ hi₁) :
+    (∃ before ∈ candidates total first, ∃ after ∈ candidates total second,
+      (after : Int) - before = delta) ↔
+    (lo₁ : Int) - hi₀ ≤ delta ∧ delta ≤ (hi₁ : Int) - lo₀ := by
+  have ordered₀ : (lo₀ : Int) ≤ hi₀ := by have := (bound₀ _ a).2; omega
+  have ordered₁ : (lo₁ : Int) ≤ hi₁ := by have := (bound₁ _ c).2; omega
+  constructor
+  · rintro ⟨x, hx, y, hy, eq⟩
+    obtain ⟨xl, xu⟩ := bound₀ x hx
+    obtain ⟨yl, yu⟩ := bound₁ y hy
+    omega
+  · intro bounds
+    obtain ⟨x, y, xl, xu, yl, yu, eq⟩ :=
+      (signed_change_iff (delta := delta) ordered₀ ordered₁).mpr bounds
+    have castX : (x.toNat : Int) = x := by omega
+    have castY : (y.toNat : Int) = y := by omega
+    refine ⟨x.toNat, candidates_no_gaps a b (by omega) (by omega),
+      y.toNat, candidates_no_gaps c d (by omega) (by omega), ?_⟩
+    omega
+
+/-- Sharp sensitivity to an additive difference in the two blocks' measurement,
+    when the only extra restriction on drift is the supplied integer interval. -/
+theorem bounded_drift_iff {lo₀ hi₀ lo₁ hi₁ drift delta : Int}
+    (beforeNonempty : lo₀ ≤ hi₀) (afterNonempty : lo₁ ≤ hi₁) (nonnegative : 0 ≤ drift) :
+    (∃ before after : Int, lo₀ ≤ before ∧ before ≤ hi₀ ∧ lo₁ ≤ after ∧ after ≤ hi₁ ∧
+      -drift ≤ (after - before) - delta ∧ (after - before) - delta ≤ drift) ↔
+    lo₁ - hi₀ - drift ≤ delta ∧ delta ≤ hi₁ - lo₀ + drift := by
+  have exactChange := @signed_change_iff lo₀ hi₀ lo₁ hi₁
+  constructor
+  · rintro ⟨before, after, h₁, h₂, h₃, h₄, h₅, h₆⟩
+    omega
+  · intro ⟨lower, upper⟩
+    have span : lo₁ - hi₀ ≤ hi₁ - lo₀ := by omega
+    let observed := max (lo₁ - hi₀) (delta - drift)
+    have hLow : lo₁ - hi₀ ≤ observed := Int.le_max_left ..
+    have hDrift : delta - drift ≤ observed := Int.le_max_right ..
+    have hHigh : observed ≤ hi₁ - lo₀ := Int.max_le.mpr ⟨span, by omega⟩
+    have hDriftHigh : observed ≤ delta + drift := Int.max_le.mpr ⟨by omega, by omega⟩
+    obtain ⟨before, after, h₁, h₂, h₃, h₄, difference⟩ :=
+      (exactChange (delta := observed) beforeNonempty afterNonempty).mpr ⟨hLow, hHigh⟩
+    exact ⟨before, after, h₁, h₂, h₃, h₄, by omega, by omega⟩
+
 def exampleMenus : List Tradeoff := [⟨1, 1, true⟩, ⟨1, 2, false⟩]
 
 theorem menus_partial : candidates 12 exampleMenus = [6, 7, 8] := by decide

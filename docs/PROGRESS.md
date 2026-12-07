@@ -132,3 +132,45 @@ LW01–LW13 and the seven original model types are documented in the [acceptance
 Added a seven-chapter default story using guarded Living World transitions and exact priority comparison. See [story design](FRT-WORLDS-STORY.md). All finite paths and production browser behavior require exact-head CI; no learner study claimed.
 
 Social World: contextual introduction, independent NPC contact, separate ordinary-contact state, selectable counterpart, original illustrated paper-theatre scene. See [design and assumptions](FRT-WORLDS-SOCIAL.md). Exact-head CI required; no empirical calibration or learner study.
+
+## V0.4 first phenomenon increment
+
+See [ontology seed](../research/PHENOMENA-ONTOLOGY.md) and [market identification](../research/RELATIONSHIP-MARKETS.md). Three isolated Python tests passed; candidate Lean results await exact-head CI. Autonomous town PR #3 remains separate. No empirical or full release claim.
+
+Ontology intake expanded to 332 unique entries across twelve domains and 29 benchmark identifiers. Only sixteen entries have initial mappings; others are explicitly unaudited. RM01 is the new tested restricted executable benchmark. Initial Lean CI detected decidability elaboration errors; commit a360604 unfolds the relevant predicates, with verification pending.
+
+RM01 and expanded registry passed all CI jobs at 171be0c (47673835373). RM02–RM03 add candidate Lean sharp bounds and feasible-edge equivalence, four locally passing Python tests, and new benchmark mappings. Exact-head verification pending.
+
+RM02b adds sharp bounds for observed formations with a bounded number of missed jointly willing exposures. Five focused local tests pass. The first RM02–RM03 CI failed because omega did not reduce constructor projections; fixed in 03525b2 without changing statements. Full latest-head CI required.
+
+All jobs passed at bd64115 (47674609796), 938 audited theorem declarations, 72 Python tests. Assumption audit adds RM04, AM01, DA01–DA02 candidate formal results and partial matching with abstention; see [audit](../research/ASSUMPTION-AUDIT-V04.md). New exact-head CI required.
+
+The initial RM04/AM01/DA01 CI encountered unknown min lemma and unreduced lambda expressions; corrected at 4b4b00e. DA03 adds exact sparse interval feasibility and minimum error budget, with independent brute-force tests; latest CI pending.
+
+At c9e8671 all jobs passed (47675688280), 969 theorem declarations audited, 79 Python tests. ED01–ED04 add causal and switched-dynamics candidates and five focused tests; see [research note](../research/ENDOGENOUS-DYNAMICS.md). Exact-head CI pending.
+
+ED05 extends the one-episode lifecycle with a fresh-ID protocol, unilateral closure, independent grants and replay/stale-ID tests. See [research note](../research/RELATIONSHIP-EPISODES.md). Exact-head CI required.
+
+ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumulative visibility and opposite-response adaptive observation-law witnesses; latest verification pending. See [popularity dynamics](../research/POPULARITY-DYNAMICS.md).
+
+EN03 adds arbitrary time-varying network partition invariance and a bridge experiment with independently supplied approvals, removal and blocked opportunities. See [network opportunity](../research/NETWORK-OPPORTUNITY.md). Corrected EN01 two-sided tail count at ebc6edf; latest CI pending.
+
+The v0.4 checkpoint db4e3c4 passed the [pull-request suite](https://github.com/dwijayuda/frt/actions/runs/47677639234) and [push suite](https://github.com/dwijayuda/frt/actions/runs/47677634788). These supersede the pending verification entries immediately above. CI covers Lean construction and audits, executable reference tests, the static lab and Worlds. It gives no empirical validation or blanket cross-language correspondence.
+
+## Autonomous town
+
+Introduced Fieldwork as the default FRT Worlds experience with 32 autonomous residents, contextual activities, observation-limited policies and voluntary relationship transitions. Preserved existing tutorial routes and record types. Added town replays, paired experiments, contextual metrics, browser and engine regression checks and AW01–AW03. See the [player and operator guide](FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md) for reproduction commands, trial outcomes and limitations.
+
+The autonomous-town checkpoint 4b0ebe6 passed its [pull-request suite](https://github.com/dwijayuda/frt/actions/runs/47671145713). The integration resolves conflicts in the root Lean imports, assumptions, theorem inventory and progress log while retaining both sets of changes. The scoped [adversarial review](../research/ASSUMPTION-AUDIT-V04.md#town-integration-and-co-evolution-audit) records the scheduler fix, check boundaries and remaining weaknesses. MA05 adds sharp signed change and drift sensitivity for calibrated task choices. Archive screening covers US speed-dating, US persistence and Indonesian marriage histories. See [MA05](../research/MULTIDIMENSIONAL-PREFERENCES.md#ma05-when-do-two-anchored-blocks-require-change) and [data sources](DATA-SOURCES.md#initial-attraction-marriage-and-persistence-screen).
+
+Integration commit 32a6a4a passed all jobs in both the [pull-request CI](https://github.com/dwijayuda/frt/actions/runs/47682374698) and the [push CI](https://github.com/dwijayuda/frt/actions/runs/47682323816), with draft review tracked in [PR #5](https://github.com/dwijayuda/frt/pull/5).
+
+PE01–PE02 extend the work on commitment and persistence. Sharp synthetic bounds separate completed moves from mechanically blocked intentions under fixed willingness. The formal episode transition closes independently of available relocation resources. The town lifecycle and empirical data remain separate work. See [persistence and exit](../research/PERSISTENCE-AND-EXIT.md).
+
+The PE01–PE02 commit 86f667c passed all jobs in [PR #6 CI](https://github.com/dwijayuda/frt/actions/runs/47683350224). EN04 now evaluates a licensed real proximity archive with held-out days, five simple predictors, three contact thresholds and a fit-window sensitivity analysis. The results pertain to recorded exposure in one school. See [reproduction, findings and limits](../research/TEMPORAL-CONTACT-BASELINES.md).
+
+Fieldwork v3 integrates the guarded ED05 ledger for formation, closure and fresh episodes. It rechecks local willingness after bids and allows closure on slots without maintenance. The original two replay versions retain their mechanics. The [episode study](../research/AUTONOMOUS-TOWN.md#episode-renewal-comparison-in-v3) records matched-seed outcomes and the [guard research](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks) records formal scope, transition parity and empirical limits.
+
+The episode and replay changes passed [PR #8 CI at 8f51a4f](https://github.com/dwijayuda/frt/actions/runs/47686872247). AW04 now separates public, followed-resident, addressed-resident and research histories. In a 7,040 resident-slot comparison, the earlier shared buffer lost public items in 5,929 followed-resident slots. The new buffer matches the full-trace reference on all slots. See the [observation benchmark](../research/AUTONOMOUS-TOWN.md#audience-specific-event-retention).
+
+The [consolidation inventory](INTEGRATION-REVIEW.md#consolidating-the-v04-and-fieldwork-research) reconciles the v0.4 and Fieldwork workstreams and records the outstanding problems before the next research program. The allocation reproduction isolates a source of variation in Fieldwork's published grouping comparisons.

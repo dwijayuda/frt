@@ -1,6 +1,6 @@
 # FRT Worlds
 
-A local, playable simulation of what fictional agents can observe, infer, and change. Open the signal station first or choose the multi-agent workshop in Sandbox. The Research Lab keeps a link to the eleven earlier static evidence experiments.
+Fieldwork opens into a running town of 32 fictional adults. Observe the map, follow a resident, then open the Research desk to fork a replay, offer a development opportunity or compare rival selection rules. See the [player and operator guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md). The seven-chapter story is under Guided tutorial. The Research Lab still links the older workshops and static evidence experiments.
 
 ## Run locally
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Open FRT Worlds in an autonomous town with 32 fictional adults, selectable residents and observer-safe public events.
+- Add seeded replay, forked development and opportunity interventions, paired policy experiments and contextual measures.
+- Preserve guided and research environments, rename the Online App, and document simulation assumptions, evidence and verification.
+- Include public training venues in Fieldwork's encounter scheduler, retain v1 replay and experiment semantics, and reproduce the matched-seed v1–v2 comparison.
+- Verify sharp signed change and additive calibration-drift bounds for repeated anchored tradeoff blocks. Record the empirical dataset access and mechanism-identification limits.
+- Prove and cross-check sharp bounds for physical moves after removing feasibility barriers under fixed intent. Compose the episode ledger's unilateral revocation with a separate relocation outcome.
+- Add a reproducible time-held-out empirical benchmark for recorded contact in a public SocioPatterns archive and compare five opportunity-prediction baselines.
+- Add fresh Fieldwork episodes guarded by current contact permission and formation grants, preserve v1/v2 replay, reevaluate willingness after bids, and make closure independent of maintenance timing.
+- Add a resident perspective with cached impressions and addressed events, and retain public history independently of hidden events.
+
+
 ## Unreleased · unified relational dynamics
 
 - Added candidate guarded deterministic transitions, owner-checked authorization events, mixed-history denial persistence, finite viability and robust plans, and executable dyadic examples. Verified at commit 6af7fae by CI run 47594970918: 54 Lake jobs, 417 audited theorem declarations, 13 Python tests, both prior archived grids and the new unified Lean examples. The initial decidability error was repaired with an explicit proof.
@@ -88,3 +101,23 @@
 - Playable Journey, Living World, Sandbox, Parallel Worlds, Research Lab and Theory.
 - Living World includes LW01–LW13: costed development, motives, reciprocal formation, directed states, voluntary maintenance/repair, unilateral exit, counterfactual histories, decision policy comparison, social opportunities and replay records.
 - Preserved formal research and static evidence laboratory. See docs/FRT-WORLDS-ACCEPTANCE.md for scope and verification gates.
+
+## V0.4 candidate increment
+
+- Add a seed phenomena registry and restricted exposure/formation identification benchmark, with exact rational bounds, tests and candidate Lean proofs.
+
+- RM02–RM03: reciprocal willingness bounds, exact opportunity/preference sorting witnesses, and candidate Lean results.
+
+- RM02b: censored joint-willingness sensitivity bounds and exhaustive tests.
+
+- V0.4 assumption audit: uncertain willingness intervals, bidimensional evaluation fibers, additive rectangle diagnostics, gauge nonidentifiability, sparse observation graph checks and partial matching with abstention.
+
+- DA03: sparse uncertain additive score feasibility via difference constraints and minimum compatible integer error budget; partial assignment equivalence candidate.
+
+- ED01–ED04: endogenous contact countermodel, sharp causal bounds, time-varying signed feedback experiments and invariant envelope, local reaction without joint permission.
+
+- ED05: distinct relationship episodes and fresh formation grants with irreversible closure per ID.
+
+- EN01–EN02: exact reinforcement distributions and adaptive visibility/response nonidentification witnesses.
+
+- EN03: dynamic structural opportunity invariant and exact bridge experiment with mutual approvals and deletion.

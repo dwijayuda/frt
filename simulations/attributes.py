@@ -13,6 +13,21 @@ def anchored_candidates(total, comparisons):
             if all(agrees(w, comparison) for comparison in comparisons)]
 
 
+def anchored_change_bounds(total, before, after, drift=0):
+    """Sharp signed weight-change interval for two independent anchored grids.
+
+    None means an infeasible measurement block. An integer drift budget expands
+    the change interval under additive drift with no other latent restrictions.
+    """
+    if total <= 0 or not isinstance(drift, int) or drift < 0:
+        raise ValueError("Require a positive common grid and nonnegative integer drift")
+    first = anchored_candidates(total, before)
+    second = anchored_candidates(total, after)
+    if not first or not second:
+        return None
+    return second[0] - first[-1] - drift, second[-1] - first[0] + drift
+
+
 def moments(components, lags):
     return [sum(amplitude * retention**lag for amplitude, retention in components)
             for lag in range(lags)]

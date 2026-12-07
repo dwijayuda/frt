@@ -126,3 +126,47 @@ HR04: localMove_norm, selection_accepts_only_agreement, selection_transcript_mas
 ## Living World conditional lemmas
 
 LW01 resource accounting: `spend_conserves`, `spend_impossible`. LW02 observation-only invariance: `stale_observation_invariant`. LW03 minimal pair phase transitions: `refusal_blocks_formation`, `closed_pair_stays_closed`, `end_is_unilateral`. See [Lean module](../FRT/Research/LivingWorld.lean) and [research assumptions](../research/LIVING-WORLD.md). Machine-check status depends on exact-head CI. Full executable correspondence is open; LW04 autonomous policy is illustrative.
+
+The v0.4 statements RM01–RM04, AM01, DA01–DA03 (where formalized), ED01–ED05 and EN01–EN03 were built by [push CI at db4e3c4](https://github.com/dwijayuda/frt/actions/runs/47677634788). The runtime comparisons and scope appear below.
+
+## Market identification
+
+RM01: [MarketIdentification](../FRT/Research/MarketIdentification.lean) — cross-multiplied share comparison, valid equal-observation witnesses with opposite conditional contrasts, and no sign decoder. The Python sharp endpoint calculation is supported by a separate analytic argument and tests, not a Lean correspondence proof.
+
+## Reciprocal selection
+
+RM02–RM03: [ReciprocalSelection](../FRT/Research/ReciprocalSelection.lean) — sharp integer willingness identified set and equality of exposure-restricted versus willingness-restricted feasible edge and assignment predicates. Python matching distributions are not Lean correspondence proofs.
+
+RM02b `censored_right_count_iff`: exact lattice identified set under an externally specified missed-joint-event budget. This generalizes RM02.
+
+## Assumption audit continuation
+
+RM04, AM01, DA01–DA02: [RelationalMeasurement](../FRT/Research/RelationalMeasurement.lean) — interval willingness identified set, sharp net-score overlap fiber, net+total injectivity, full rectangle additivity iff, gauge ambiguity and bounded rectangle error. Sparse graph solver and partial matching enumeration are executable Python models, not Lean correspondence proofs.
+
+DA03: exact sparse interval feasibility is Python only; `partial_assignment_equivalence` extends feasible-edge equivalence to arbitrary common capacity and abstention.
+
+## Endogenous dynamics
+
+ED01–ED04: [EndogenousDynamics](../FRT/Research/EndogenousDynamics.lean) — all finite ordinary trace equivalence under endogenous exposure, separating hypothetical regime, sharp finite-cohort causal effect bounds, time-varying invariant envelope, and refusal/joint-effect separation. Matrix simulation and its norm bound are not Lean correspondence proofs.
+
+ED05: [RelationshipEpisodes](../FRT/Research/RelationshipEpisodes.lean) gives a fresh-episode protocol and stale-ID history invariants. Its scope is the specified episode protocol.
+
+EN01–EN02: [PopularityDynamics](../FRT/Research/PopularityDynamics.lean) proves an urn numerator identity, valid mass normalization, opposite response ranks, equal observation mass and all-horizon adaptive trace equality; common-exposure separation. Python distributions are tested separately, not correspondence-proved.
+
+EN03: [NetworkOpportunity](../FRT/Research/NetworkOpportunity.lean) establishes partition invariance for both ties and structural opportunities across arbitrary time-varying admissible histories. Python finite bridge experiment is not correspondence-proved.
+
+## AW01–AW03: observation under a fixed contact trace
+
+AW01 preserves observations of an unseen target during a slot. AW02 gives equal deterministic decisions when two worlds agree on the recorded contact and the actor’s prior memory. AW03 extends unchanged impressions of an unobserved target to finite contact traces. The propositions condition on the contact sequence. They do not rule out information carried by differences in who is encountered. [Lean source](../FRT/Research/AutonomousTown.lean)
+
+## MA05. Repeated anchored comparisons
+
+[`signed_change_iff`, `candidate_change_iff`, `bounded_drift_iff`](../FRT/Research/Multidimensional.lean) give sharp signed changes over two nonempty integer intervals, connect them to MA02's verified candidates, and cover a supplied additive drift budget. The Python analysis is cross-checked against a finite Lean example and an independent small-grid oracle. No participant data or cross-language theorem is supplied.
+
+## PE01–PE02. Constrained physical relocation
+
+[`sharp_additions`, `live_episode_closes_without_resources`](../FRT/Research/PersistenceExit.lean) give the exact finite integer set of added physical moves under fixed intent and prove unilateral episode closure without the resources needed for a separate physical move. Python reproduces finite Lean fixtures and exhaustively checks small cases. See the [research note](../research/PERSISTENCE-AND-EXIT.md) for scope and empirical constraints.
+
+ED05 integration: [`guarded_formation_requires_both_scopes`, `blocked_formation_cancels`, `guarded_close_without_contact`, `stale_guarded_events`](../FRT/Research/RelationshipEpisodes.lean) connect fresh episode approval and current romantic-contact scope in FRT's authorization kernel. Closure of a pending attempt on denial precludes replay of its earlier grants. The finite comparison samples the executable TypeScript ledger, while separate tests exercise town scheduling and replay. [Scope and reproduction](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks).
+
+AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/AutonomousTown.lean). Updating a bounded feed with an audience-filtered event agrees with filtering and capping the complete trace. Applying the cap first lets an unobserved event displace a previously observed event. The runtime is tested against a reference on finite traces. [Observation scope and comparison](../research/AUTONOMOUS-TOWN.md#audience-specific-event-retention).

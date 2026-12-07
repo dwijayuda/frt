@@ -83,6 +83,18 @@ export function label(action: Action): string {
 }
 
 export const theories = [
+  {id: 'T03', title: 'Mutual attraction can remain unknown', symbol: 'people',
+    proof: 'Mutual attraction in the actual world plus a rival history in each actor’s observation class',
+    status: 'Finite Lean countermodel under the declared observation semantics',
+    summary: 'Each actor can be attracted to the other while still considering a nonreciprocal world possible.',
+    assumptions: 'Knowledge ranges over admissible worlds giving the same observation. Private interest and a delivered signal are different variables.',
+    path: 'FRT/Examples/Epistemic.lean'},
+  {id: 'AW01', title: 'Actual change and recorded impressions', symbol: 'signal',
+    proof: 'Fixed contact trace → unchanged unseen impressions → indistinguishable local inputs',
+    status: 'Conditional Lean results for a finite contact trace',
+    summary: 'Two worlds that agree on what an actor actually observes produce the same input to that actor’s deterministic policy. A hidden trait change can leave every recorded impression unchanged.',
+    assumptions: 'The contact trace is held fixed and observations refresh the complete modeled quality vector on contact. World scheduling itself can reveal information outside this result.',
+    path: 'FRT/Research/AutonomousTown.lean'},
   {id: 'AH04', title: 'Observational equivalence and calibrated evidence', symbol: 'signal',
     proof: 'AH01 → AH02 → AH03 → AH04', status: 'Exact Python reference; Lean closure in AH01',
     summary: 'The same ordinary trace law can hold under distinct latent dynamics. A calibrated observation of the actual task bit creates a separating witness.',

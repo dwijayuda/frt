@@ -85,7 +85,7 @@ The integrated research candidate includes the verified static ten-experiment la
 
 ## FRT Worlds
 
-[FRT Worlds](worlds/README.md) turns the research into playable worlds with public observations, private perspectives, seeded branches, voluntary coordination and calibrated comparisons. Start with the paired signal station, then explore the [scenario registry](docs/FRT-WORLDS-SCENARIOS.md) and [verification guide](docs/FRT-WORLDS-VERIFICATION.md). The existing evidence experiments are available from the Research Lab.
+[FRT Worlds](worlds/README.md) turns the research into playable worlds with public observations, private perspectives, seeded branches, voluntary coordination and calibrated comparisons. Start with the autonomous town in [Fieldwork](docs/FRT-TOWN.md), then explore the [scenario registry](docs/FRT-WORLDS-SCENARIOS.md) and [verification guide](docs/FRT-WORLDS-VERIFICATION.md). The existing evidence experiments are available from the Research Lab.
 
 ### Play the Living World
 
@@ -96,3 +96,7 @@ npm run dev
 ```
 
 Choose Living World to explore five autonomous fictional agents through pre-, in- and post-relationship phases, costed self-development, motivations, directed experiences, conflict and repair, alternative histories, rotating meeting opportunities and reproducible policy experiments. See [Living World research](research/LIVING-WORLD.md) and [initial release acceptance](docs/FRT-WORLDS-ACCEPTANCE.md). All relationship-life coefficients are synthetic; this is not a validated human predictor. For static distribution run `npm run build` and serve `worlds/dist/` with its bundled evidence directory.
+
+## V0.4 research checkpoint
+
+The [integration review](docs/INTEGRATION-REVIEW.md#consolidating-the-v04-and-fieldwork-research) inventories the verified v0.4 results, runnable Fieldwork research, and unresolved problems. See the [phenomena ontology](research/PHENOMENA-ONTOLOGY.md), [benchmark register](docs/RELATIONSHIP-BENCHMARKS.md) and [data-source record](docs/DATA-SOURCES.md) for the scope of coverage and calibration.

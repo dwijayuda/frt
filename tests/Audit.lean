@@ -111,6 +111,9 @@ run_cmd do
 #print axioms FRT.Continuation.Attributes.best_iff_of_coefficients
 #print axioms FRT.Continuation.Attributes.compatible_iff_anchored_scores
 #print axioms FRT.Continuation.Attributes.candidates_no_gaps
+#print axioms FRT.Continuation.Attributes.signed_change_iff
+#print axioms FRT.Continuation.Attributes.candidate_change_iff
+#print axioms FRT.Continuation.Attributes.bounded_drift_iff
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
 #print axioms FRT.Continuation.Probabilistic.Mixtures.strict_iff_heterogeneous
 
@@ -141,3 +144,16 @@ run_cmd do
 #print axioms FRT.Continuation.LivingWorld.closed_pair_stays_closed
 #print axioms FRT.Continuation.LivingWorld.end_is_unilateral
 #print axioms FRT.Continuation.LivingWorld.stale_observation_invariant
+
+#print axioms FRT.AutonomousTown.noContactPreservesMemory
+#print axioms FRT.AutonomousTown.localDecisionInvariant
+#print axioms FRT.AutonomousTown.replayPreservesUnseen
+#print axioms FRT.AutonomousTown.retainFor_exact
+#print axioms FRT.AutonomousTown.capBeforeFilterHidesVisible
+
+#print axioms FRT.Continuation.PersistenceExit.sharp_additions
+#print axioms FRT.Continuation.PersistenceExit.live_episode_closes_without_resources
+#print axioms FRT.Continuation.RelationshipEpisodes.guarded_formation_requires_both_scopes
+#print axioms FRT.Continuation.RelationshipEpisodes.guarded_close_without_contact
+#print axioms FRT.Continuation.RelationshipEpisodes.blocked_formation_cancels
+#print axioms FRT.Continuation.RelationshipEpisodes.stale_guarded_events

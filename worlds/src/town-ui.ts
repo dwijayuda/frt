@@ -1,0 +1,449 @@
+import {advanceTown, createTown, DAYS, direction, intervene, policies, replayTown,
+  townFeed, townRecord, traits, venues} from './town.ts';
+import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
+import {escape} from './view.ts';
+import TownWorker from './town-worker.ts?worker&inline';
+import './town.css';
+
+const openTown = (config?: Town['config'], model?: Town['model']) =>
+  advanceTown(advanceTown(createTown(config, model)));
+let world = openTown();
+let alternate: Town | undefined;
+let comparison: Town | undefined;
+let selected: number | undefined;
+let research = false;
+let following = false;
+let residentView = false;
+let guide: 'pick' | 'step' | 'watch' | 'done' = 'pick';
+let playing = true;
+let speed = 1;
+let interval: number | undefined;
+let experimentWorker: Worker | undefined;
+const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
+const palette = ['#eab683', '#f1ce74', '#9fcbb9', '#a4bce0', '#d7aad1', '#e3a492', '#c8c88e', '#8fc5ca'];
+const venueIcons = ['▤', '▥', '✿', '◒', '⊙', '◈', '⌂'];
+const policyLabel: Record<Policy, string> = {mixed:'Mixed policies', similarity:'Similarity', preference:'Preference matching',
+  upward:'Upward status', reciprocal:'Reciprocal effort', exchange:'Status exchange', opportunity:'Opportunity constrained'};
+const options = (values: readonly string[], title: (id: string) => string = id => id) =>
+  values.map(value => '<option value="' + value + '">' + escape(title(value)) + '</option>').join('');
+const by = <T extends HTMLElement = HTMLElement>(target: HTMLElement, selector: string) => target.querySelector<T>(selector)!;
+const format = (n: number) => number.format(n);
+
+export function townPage() {
+  return `<main id="workspace" class="town" tabindex="-1">
+    <div class="town-heading"><div><h1 tabindex="-1">Fieldwork</h1><p>A small town. A different story every day.</p></div>
+    <span class="town-badge"><i></i> <span data-town-running>Live simulation</span></span></div>
+    <div class="town-toolbar">
+      <div class="town-clock"><span aria-hidden="true">◷</span><strong data-town-clock></strong></div>
+      <div class="town-controls"><button type="button" data-town="pause"></button>
+      <label>Speed <select data-town-speed><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <button type="button" data-town="step">Next moment</button>
+      <button type="button" data-town="restart">Restart</button></div>
+    </div>
+    <div class="town-layout">
+      <section class="town-map-panel" aria-labelledby="town-map-title">
+        <div class="town-map-heading"><h2 id="town-map-title">Where is everyone?</h2><span data-town-population></span></div>
+        <div class="town-map">
+          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> ${name}</h3></section>`).join('')}
+          <div class="town-cast" role="group" aria-label="Town residents"></div>
+        </div>
+        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
+      </section>
+      <aside class="town-sidebar" aria-label="Town observation">
+        <section class="town-guide" aria-labelledby="town-guide-title">
+          <h2 id="town-guide-title" data-town-lesson></h2>
+          <p data-town-hint></p><button type="button" data-town="guide"></button>
+        </section>
+        <section class="town-inspector" hidden><div class="town-inspect-heading"><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
+          <div data-town-inspect></div>
+          <div class="town-inspect-controls">
+            <button type="button" data-town="follow" aria-pressed="false">Follow resident</button>
+            <button type="button" data-town="perspective" aria-pressed="false">View as resident</button>
+          </div>
+        </section>
+        <section class="town-feed"><h2 data-town-feed-heading>Around town</h2><ol data-town-feed></ol></section>
+        <section class="town-discovery" data-town-discovery hidden></section>
+      </aside>
+    </div>
+    <details class="town-lab"><summary>Research desk</summary>
+      <div class="town-lab-body">
+      <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
+      <label><input type="checkbox" data-town-research> Show synthetic private state</label>
+      <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
+      <form data-town-influence>
+        <h3>Influence the selected resident</h3>
+        <label>Development area <select name="trait">${options(traits)}</select></label>
+        <button name="action" value="encourage">Encourage development</button>
+        <button name="action" value="set">Raise actual trait by one unit</button>
+        <label>Social opportunity <select name="venue"><option value="">Usual options</option>${[2,3,4,5].map(i => '<option value="' + i + '">' + venues[i] + '</option>').join('')}</select></label>
+        <button name="action" value="opportunity">Offer opportunity</button>
+        <p>Encouragement changes an agent’s options. A direct trait intervention changes actual qualities while leaving existing observations untouched.</p>
+      </form>
+      <div class="town-records">
+        <button type="button" data-town="fork">Fork current town</button>
+        <button type="button" data-town="swap" hidden>Switch branch</button>
+        <button type="button" data-town="compare" hidden>Compare next 24 slots</button>
+        <button type="button" data-town="export">Export replay</button>
+        <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label>
+      </div>
+      <div data-town-fork></div><div data-town-pair></div>
+      <form data-town-experiment>
+        <h3>Compare mechanisms across seeds</h3>
+        <label>Rival policy <select name="policy">${options(policies, id => policyLabel[id as Policy])}</select></label>
+        <label>Rival access <select name="access"><option value="open">Open venues</option><option value="grouped">Group-constrained</option></select></label>
+        <label><input type="checkbox" name="adaptation" checked> Rival preferences adapt</label>
+        <button>Run eight paired seeds</button>
+      </form>
+      <div data-town-results></div>
+      <p role="status" data-town-status></p>
+      </div>
+    </details>
+  </main>`;
+}
+
+function residents(root: HTMLElement) {
+  by(root, '.town-cast').innerHTML = world.people.map((p, i) =>
+    `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
+      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
+  by(root, '[data-town-resident]').innerHTML = '<option value="">Select a resident</option>' +
+    world.people.map(p => '<option value="' + p.id + '">' + escape(p.name) + '</option>').join('');
+}
+
+function placeResidents(root: HTMLElement) {
+  if (residentView) return;
+  const map = by(root, '.town-map');
+  const bounds = map.getBoundingClientRect();
+  const groups = venues.map((): Agent[] => []);
+  for (const person of world.people) groups[person.venue].push(person);
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
+  const connected = selected === undefined ? [] : Object.values(world.ties)
+    .filter(t => (t.a === selected || t.b === selected) && (t.friendship >= 2 || t.phase === 'together'))
+    .map(t => t.a === selected ? t.b : t.a);
+  for (const [venue, people] of groups.entries()) {
+    const room = by(root, '.town-room-' + venue).getBoundingClientRect();
+    const columns = Math.max(1, Math.min(people.length, Math.floor((room.width - 6) / (room.width < 130 ? 26 : 36))));
+    const rows = Math.ceil(people.length / columns);
+    const step = Math.min(37, (room.height - 30) / Math.max(1, rows));
+    people.forEach((p, i) => {
+      const btn = buttons[p.id];
+      btn.style.setProperty('--x', (room.left - bounds.left + (i % columns + .5) * room.width / columns) + 'px');
+      btn.style.setProperty('--y', (room.top - bounds.top + 25 + (Math.floor(i / columns) + .5) * step) + 'px');
+      btn.style.setProperty('--person-size', Math.max(16, Math.min(29, step - 2)) + 'px');
+      btn.dataset.mood = p.mood;
+      btn.classList.toggle('town-connected', connected.includes(p.id));
+      btn.classList.toggle('town-followed', following && p.id === selected);
+      btn.setAttribute('aria-pressed', String(p.id === selected));
+      btn.title = p.name + ' · ' + p.activity;
+    });
+  }
+}
+
+function inspector(root: HTMLElement) {
+  const panel = by(root, '.town-inspector');
+  panel.hidden = selected === undefined;
+  if (selected === undefined) return;
+  const p = world.people[selected];
+  const ties = Object.values(world.ties).filter(t => t.a === p.id || t.b === p.id);
+  const friends = ties.filter(t => t.friendship >= 2).map(t => world.people[t.a === p.id ? t.b : t.a].name);
+  const history = ties.flatMap(t => {
+    const ended = t.episodes?.history.filter(episode => episode.endedAt !== undefined).length ??
+      Number(t.phase === 'ended');
+    const name = world.people[t.a === p.id ? t.b : t.a].name;
+    return ended ? [ended === 1 ? name : name + ' (' + ended + ' past episodes)'] : [];
+  });
+  const follow = by(root, '[data-town=follow]');
+  follow.hidden = residentView;
+  follow.setAttribute('aria-pressed', String(following));
+  follow.textContent = following ? 'Stop following' : 'Follow resident';
+  const perspective = by(root, '[data-town=perspective]');
+  perspective.setAttribute('aria-pressed', String(residentView));
+  perspective.textContent = residentView ? 'Back to town view' : 'View as resident';
+  by(root, '[data-town-name]').textContent = p.name + ', ' + p.age;
+  const known = Object.keys(p.observations).length;
+  const researchDetails = research ? `<p class="town-private">Synthetic private state</p>
+    <p>${escape(p.rationale)} · ${policyLabel[p.policy]}</p>
+    <p>Energy ${p.energy}/10 · Resources ${p.money} · Development motive ${format(p.growth * 10)}/10</p>
+    <p>${traits.map(t => t + ' ' + format(p.quality[t])).join(' · ')}</p>
+    <p>Directed interests: ${ties.map(t => [world.people[t.a === p.id ? t.b : t.a].name, direction(t, p.id).interest] as const)
+    .filter(([, value]) => value > 0).map(([name, value]) => escape(name) + ' (' + value + ')').join(', ') || 'None'}</p>
+    <p>Stale impressions: ${Object.entries(p.observations).filter(([id, impression]) => traits.some(t => impression.quality[t] !== world.people[Number(id)].quality[t])).length}</p>` : '';
+  const memory = residentView ? Object.entries(p.observations).sort((a, b) => b[1].seen - a[1].seen).slice(0, 8) : [];
+  const residentDetails = residentView ? `<p>${escape(p.rationale)}</p>
+    <p>Energy ${p.energy}/10 · Resources ${p.money}</p>
+    <h3>Last seen impressions</h3>
+    ${memory.length ? '<ul class="town-impressions">' + memory.map(([id, impression]) =>
+      '<li><strong>' + escape(world.people[Number(id)].name) + '</strong> · Day ' +
+      (1 + Math.floor((impression.seen - 1) / 4)) + ' · ' + DAYS[(impression.seen - 1) % 4] + '<br>' +
+      traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
+      '<p>No encounters recorded yet.</p>'}` : '';
+  by(root, '[data-town-inspect]').innerHTML = `<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p>
+    <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
+    <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}`;
+}
+
+function observedFeed(root: HTMLElement) {
+  const view = residentView ? 'resident' : research ? 'researcher' : 'observer';
+  const relevant = townFeed(world, view, residentView || following ? selected : undefined);
+  by(root, '[data-town-feed-heading]').textContent = residentView ? 'Known events' : 'Around town';
+  by(root, '[data-town-feed]').innerHTML = relevant.slice(-5).reverse().map(e =>
+    `<li><span>Day ${1 + Math.floor((e.tick - 1) / 4)}</span>${e.private && research ? '<small>Private</small> ' : ''}${escape(e.text)}</li>`).join('') ||
+    '<li>No events for this view yet.</li>';
+  const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth'].includes(e.kind));
+  const card = by(root, '[data-town-discovery]');
+  card.hidden = residentView || !discovery;
+  const explanations: Record<string, string> = {
+    updated: 'A quality can change before anyone observes it. Compare actual traits with recorded impressions.',
+    growth: 'Development changes actual qualities. Someone’s impression can stay the same until they meet again.',
+    mutual: 'Both people can be interested without either knowing that the interest is mutual.',
+    refusal: 'One person’s interest cannot supply the other person’s agreement.',
+    formation: 'A meeting creates an opportunity. A relationship forms only when both choose it.',
+    separation: 'Past investment does not make present participation mandatory.',
+  };
+  const theory = discovery?.kind === 'formation' || discovery?.kind === 'separation' || discovery?.kind === 'refusal' ? 'CI06' : discovery?.kind === 'mutual' ? 'T03' : 'AW01';
+  card.innerHTML = discovery ? `<h2>What this shows</h2><p>${explanations[discovery.kind]}</p><a href="#theory/${theory}" data-route>Explore the formal models</a>` : '';
+}
+
+const distribution = (counts: number[]) => {
+  const sum = counts.reduce((a, b) => a + b, 0);
+  return sum ? counts[0] + ' below · ' + counts[1] + ' equal · ' + counts[2] + ' above (n=' + sum + ')' : 'No observations';
+};
+
+function residentMetrics(world: Town, p: Agent) {
+  const venue = p.venue;
+  const observed = p.exposure[venue];
+  const ties = Object.values(world.ties).filter(t => t.a === p.id || t.b === p.id);
+  const reciprocal = ties.filter(t => t.fromA.interest >= 2 && t.fromB.interest >= 2).length;
+  const degree = ties.filter(t => t.friendship >= 2).length;
+  const comparable = world.people.filter(q => q.exposure[venue] > 0 || q.id === p.id);
+  const percentile = 100 * comparable.filter(q => q.attention[venue] < p.attention[venue]).length / comparable.length;
+  return `<p>${venues[venue]} · incoming attempts ${p.attention[venue]} · eligible encounters ${observed}.
+    ${observed ? format(100 * p.attention[venue] / observed) + ' attempts per 100 encounters.' : ''}
+    Strictly ahead of ${format(percentile)}% of ${comparable.length} exposed residents for incoming attempts at this venue.
+    ${reciprocal} reciprocal interests · friendship degree ${degree}.</p>`;
+}
+
+function metrics(root: HTMLElement) {
+  const panel = by(root, '[data-town-metrics]');
+  if (!research) { panel.textContent = 'Enable researcher view to compare synthetic pursuits and opportunities.'; return; }
+  panel.innerHTML = (selected === undefined ? '' : residentMetrics(world, world.people[selected])) + '<p>Directed comparisons by trait. “Above” means the other resident has a higher trait value. The exposure column describes eligible matched encounters; formation counts both directions.</p>' +
+    '<table><thead><tr><th>Trait</th><th>Exposure</th><th>Pursuit</th><th>Formation</th></tr></thead><tbody>' +
+    traits.map(t => '<tr><th scope="row">' + t + '</th><td>' + distribution(world.exposure[t]) + '</td><td>' +
+      distribution(world.pursuit[t]) + '</td><td>' + distribution(world.formation[t]) + '</td></tr>').join('') + '</tbody></table>';
+}
+
+const hints = {
+  pick: ['Meet someone', 'Pick any face. You can watch the town through one resident’s day.', 'Find a resident'],
+  step: ['See what changes', 'Advance one moment to see where they go. A new meeting gives them new information.', 'Advance one moment'],
+  watch: ['Watch it unfold', 'Meetings create opportunities. Both people still decide for themselves what happens next.', 'Keep watching'],
+  done: ['Try an experiment', 'Give your resident a new opportunity, then compare what follows in two versions of the same town.', 'Open research desk'],
+};
+
+function refresh(root: HTMLElement) {
+  root.classList.toggle('town-resident-view', residentView);
+  for (const selector of ['.town-map-panel', '.town-guide', '.town-lab']) {
+    by(root, selector).hidden = residentView;
+  }
+  const [lesson, hint, action] = hints[guide];
+  by(root, '[data-town-lesson]').textContent = lesson;
+  by(root, '[data-town-hint]').textContent = hint;
+  by(root, '[data-town=guide]').textContent = action;
+  const slot = Math.max(0, world.tick - 1);
+  by(root, '[data-town-clock]').textContent = 'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
+  by(root, '[data-town-running]').textContent = playing ? 'Live simulation' : 'Paused';
+  by(root, '[data-town-population]').textContent = world.people.length + ' residents';
+  by(root, '[data-town=pause]').textContent = playing ? 'Pause' : 'Play';
+  by<HTMLSelectElement>(root, '[data-town-speed]').value = String(speed);
+  by<HTMLSelectElement>(root, '[data-town-resident]').value = selected === undefined ? '' : String(selected);
+  by<HTMLInputElement>(root, '[data-town-research]').checked = research;
+  by(root, '[data-town=swap]').hidden = !alternate;
+  by(root, '[data-town=compare]').hidden = !alternate;
+  by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
+  placeResidents(root);
+  inspector(root);
+  observedFeed(root);
+  metrics(root);
+}
+
+export function stopTown() {
+  window.clearInterval(interval);
+  interval = undefined;
+}
+
+export function leaveTown() {
+  stopTown();
+  stopExperiment();
+}
+
+function stopExperiment() {
+  experimentWorker?.terminate();
+  experimentWorker = undefined;
+}
+
+export function mountTown(root: HTMLElement) {
+  stopTown();
+  const target = by(root, '.town');
+  const status = (message: string) => { by(target, '[data-town-status]').textContent = message; };
+  const run = () => {
+    stopTown();
+    if (playing) interval = window.setInterval(() => {
+      if (world.tick >= 2000) { playing = false; stopTown(); status('Replay limit reached. Restart to continue.'); }
+      else world = advanceTown(world);
+      refresh(target);
+    }, 1500 / speed);
+  };
+  const stepOnce = () => {
+    if (world.tick < 2000) world = advanceTown(world);
+    playing = false;
+    run();
+    if (guide === 'step') guide = 'watch';
+  };
+  const select = (id?: number) => {
+    selected = id;
+    following = false;
+    if (id !== undefined && guide === 'pick') guide = 'step';
+  };
+  residents(target);
+  refresh(target);
+  run();
+  const resize = new ResizeObserver(() => { if (target.isConnected) placeResidents(target); else resize.disconnect(); });
+  resize.observe(by(target, '.town-map'));
+  target.onclick = event => {
+    const btn = (event.target as Element).closest<HTMLButtonElement>('button');
+    if (!btn) return;
+    const action = btn.dataset.town;
+    if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
+    else if (action === 'pause') { playing = !playing; run(); }
+    else if (action === 'step') stepOnce();
+    else if (action === 'guide') {
+      if (guide === 'pick') by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      else if (guide === 'step') stepOnce();
+      else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
+      else {
+        const lab = by<HTMLDetailsElement>(target, '.town-lab');
+        lab.open = true;
+        by(lab, 'summary').focus();
+      }
+    } else if (action === 'restart') {
+      guide = selected === undefined ? 'pick' : 'step';
+      world = openTown(world.config, world.model); alternate = comparison = undefined; playing = true;
+      stopExperiment();
+      by(target, '[data-town-pair]').textContent = '';
+      by(target, '[data-town-results]').innerHTML = '';
+      status('Replaying from the same seed.'); run();
+    } else if (action === 'close') {
+      selected = undefined; following = false; residentView = false;
+      refresh(target);
+      by<HTMLSelectElement>(target, '[data-town-resident]').focus();
+      return;
+    } else if (action === 'follow') { following = !following; }
+    else if (action === 'perspective') {
+      residentView = !residentView;
+      if (residentView) { research = false; stopExperiment(); }
+    }
+    else if (action === 'fork') {
+      alternate = comparison = world;
+      by(target, '[data-town-pair]').textContent = '';
+      playing = false; run(); status('Forked from the current state. Interventions affect the active branch.');
+    } else if (action === 'swap' && alternate) {
+      [world, alternate] = [alternate, world]; status('Switched branches.');
+    } else if (action === 'compare' && alternate) {
+      const baseline = Math.max(world.tick, alternate.tick);
+      const summaries = [world, alternate].map(branch => {
+        let simulation = branch;
+        while (simulation.tick < baseline) simulation = advanceTown(simulation);
+        const starting = simulation.totals;
+        for (let i = 0; i < 24; i++) simulation = advanceTown(simulation);
+        return ['formation', 'separation', 'growth'].map(kind => (simulation.totals[kind] ?? 0) - (starting[kind] ?? 0));
+      });
+      by(target, '[data-town-pair]').textContent = 'Slots ' + (baseline + 1) + '–' + (baseline + 24) + ' · active / alternate: ' +
+        summaries[0][0] + ' / ' + summaries[1][0] + ' formations, ' + summaries[0][1] + ' / ' + summaries[1][1] +
+        ' separations, ' + summaries[0][2] + ' / ' + summaries[1][2] + ' development gains. Both branches remain unchanged.';
+    } else if (action === 'export') {
+      const url = URL.createObjectURL(new Blob([townRecord(world)], {type:'application/json'}));
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = 'frt-town.json'; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } else return;
+    refresh(target);
+  };
+  target.onchange = async event => {
+    const control = event.target as HTMLInputElement;
+    if ('townSpeed' in control.dataset) { speed = Number(control.value); run(); }
+    else if ('townResearch' in control.dataset) research = control.checked;
+    else if ('townResident' in control.dataset) select(control.value === '' ? undefined : Number(control.value));
+    else if ('townImport' in control.dataset && control.files?.[0]) {
+      try {
+        if (control.files[0].size > 65_536) throw Error('Town record too large');
+        const imported = replayTown(await control.files[0].text());
+        if (!target.isConnected) return;
+        if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
+        world = imported;
+        selected = undefined; following = false; residentView = false; guide = 'pick'; alternate = comparison = undefined;
+        stopExperiment();
+        by(target, '[data-town-pair]').textContent = '';
+        by(target, '[data-town-results]').innerHTML = '';
+        playing = false; run(); residents(target); status('Replayed the imported town.');
+      } catch (error) { status(error instanceof Error ? error.message : 'Could not import town'); }
+      control.value = '';
+    } else return;
+    refresh(target);
+  };
+  target.onsubmit = event => {
+    if (!(event.target instanceof HTMLFormElement)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const form = event.target;
+    const data = new FormData(form);
+    if ('townInfluence' in form.dataset) {
+      if (selected === undefined) { status('Select a resident first.'); return; }
+      const base = {at: world.tick, agent: selected};
+      const action = (event.submitter as HTMLButtonElement | null)?.value;
+      const venue = data.get('venue');
+      try {
+        world = action === 'opportunity' ? intervene(world, {...base, kind: 'opportunity', venue: venue ? Number(venue) : null}) :
+          intervene(world, {...base, kind: action === 'set' ? 'set' : 'encourage', trait: data.get('trait') as Trait});
+        status('Intervention recorded at slot ' + world.tick + '.');
+        refresh(target);
+      } catch (error) { status(error instanceof Error ? error.message : 'Could not apply intervention'); }
+    } else if ('townExperiment' in form.dataset) {
+      const seeds = Array.from({length: 8}, (_, i) => (world.config.seed + i) >>> 0);
+      const rival = {policy: data.get('policy') as Policy, access: data.get('access') === 'grouped' ? 'grouped' as const : 'open' as const,
+        adaptation: data.has('adaptation')};
+      const horizon = 48;
+      const referenceConfig = {...world.config};
+      const model = world.model;
+      experimentWorker?.terminate();
+      const worker = new TownWorker();
+      experimentWorker = worker;
+      status('Running eight paired seeds…');
+      worker.onerror = () => {
+        worker.terminate();
+        if (!target.isConnected || experimentWorker !== worker) return;
+        experimentWorker = undefined;
+        status('The experiment could not complete.');
+      };
+      worker.onmessage = ({data: results}: MessageEvent<ReturnType<typeof experiment>>) => {
+        worker.terminate();
+        if (!target.isConnected || experimentWorker !== worker) return;
+        experimentWorker = undefined;
+        status('Eight paired runs complete.');
+        const blob = new Blob([JSON.stringify({model, reference: referenceConfig, rival, horizon, results}, null, 2)], {type: 'application/json'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'frt-town-experiment.json';
+        link.textContent = 'Download experiment inputs and results';
+        link.addEventListener('click', () => window.setTimeout(() => URL.revokeObjectURL(link.href), 1000), {once: true});
+        by(target, '[data-town-results]').innerHTML = `<p><strong>${policyLabel[referenceConfig.policy]} vs. ${policyLabel[rival.policy]}</strong> · ${horizon} slots · ${model}</p>
+        <p>Reference access: ${referenceConfig.access}, adaptation ${referenceConfig.adaptation ? 'on' : 'off'}.
+        Rival access: ${rival.access}, adaptation ${rival.adaptation ? 'on' : 'off'}. Counts are conditional on this model.</p>
+        <table><thead><tr><th>Seed</th><th>Formed<br>Ref / Rival</th><th>Ended<br>Ref / Rival</th><th>Upward status pursuit<br>Ref / Rival</th></tr></thead><tbody>
+        ${results.map(({seed, reference, alternate}) => '<tr><th scope="row">' + seed + '</th><td>' + reference.formations + ' / ' + alternate.formations +
+          '</td><td>' + reference.separations + ' / ' + alternate.separations + '</td><td>' + distribution(reference.pursuit.status) + '<br>' +
+          distribution(alternate.pursuit.status) + '</td></tr>').join('')}</tbody></table>`;
+        by(target, '[data-town-results]').append(link);
+      };
+      worker.postMessage({config: referenceConfig, rival, seeds, horizon, model});
+    }
+  };
+}

@@ -7,7 +7,7 @@ import unittest
 from fractions import Fraction
 
 from simulations.attributes import (
-    anchored_candidates, moments, pair_dispersion, randomized_contrast_bounds,
+    anchored_candidates, anchored_change_bounds, moments, pair_dispersion, randomized_contrast_bounds,
 )
 
 
@@ -31,6 +31,22 @@ class AttributesTest(unittest.TestCase):
             self.assertEqual(pair_dispersion(xs) > 0, len({r for a, r in xs if a}) > 1)
             self.assertTrue(all(m[k] * m[k + 2] >= m[k + 1]**2 for k in range(4)))
 
+    def test_signed_change_and_sensitivity(self):
+        # Every integer interval on the grid is realized by two weak delivered tradeoffs.
+        total = 6
+        intervals = [(lo, hi) for lo in range(total + 1) for hi in range(lo, total + 1)]
+        for (lo, hi), (later_lo, later_hi), drift in product(intervals, intervals, range(3)):
+            before = [(total - lo, lo, True), (total - hi, hi, False)]
+            after = [(total - later_lo, later_lo, True), (total - later_hi, later_hi, False)]
+            lower, upper = anchored_change_bounds(total, before, after, drift)
+            possible = {y - x - error for x in range(lo, hi + 1)
+                        for y in range(later_lo, later_hi + 1)
+                        for error in range(-drift, drift + 1)}
+            self.assertEqual(set(range(lower, upper + 1)), possible)
+        self.assertIsNone(anchored_change_bounds(total, [(1, 2, True), (2, 1, False)], []))
+        with self.assertRaises(ValueError):
+            anchored_change_bounds(total, [], [], -1)
+
     def test_unrestricted_missing_outcomes(self):
         self.assertEqual(randomized_contrast_bounds((20, 15, 10), (20, 18, 9)),
                          (Fraction(-1, 20), Fraction(3, 10)))
@@ -50,3 +66,6 @@ class AttributesTest(unittest.TestCase):
             self.assertEqual(moments(row["components"], 5), row["moments"])
             self.assertEqual(pair_dispersion(row["components"]), row["dispersion"])
         self.assertEqual(data["scores"], [[2, 3], [4, 3], [4, 3], [2, 3]])
+        base, point = [[(u, v, b) for u, (v, b) in row["menus"]] for row in data["menus"][:2]]
+        self.assertEqual(list(anchored_change_bounds(data["total"], base, point)),
+                         data["change"]["bounds"])
