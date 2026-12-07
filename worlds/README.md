@@ -19,6 +19,8 @@ To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm 
 
 [Illustrated asset kit research and production specification](../research/WORLDS-MINIMUM-ART-KIT.md) — proposed art direction, reusable asset inventory, renderer and mobile gates.
 
+[Reference art staging and tested importer](art/README.md) — import the approved reference boards and 78 prototype crops; includes the original SVG UI icons and CSS tokens.
+
 ## Library After Hours
 
 Open **Library After Hours** from Fieldwork or go to `#library`. Compare the helpers in **Rehearsed request**, **A new visitor**, and **Changed request**. Ask the visitor about the card while conversation is open, then try a proposal. **Audio permission withdrawn** shows what happens to a remembered response when its scope closes. In **A different convention**, record the clarification for the annex or for both workshops, then **Return to the main workshop** and compare again.
