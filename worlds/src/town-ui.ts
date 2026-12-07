@@ -13,6 +13,7 @@ import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLif
 import {actorArt, applyTownArt, portraitUrl, castArtVersionInstalled, latestInstalledCastArtVersion} from './town-art.ts';
 import {isRiversideVenue,riversideRoute} from './riverside-paths.ts';
 import {campusRoute} from './campus-paths.ts';
+import {paintedRoute} from './painted-walkways.ts';
 import {campusStaging} from './campus-staging.ts';
 import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
 import {riversideStaging, riversideTask, riversideWaiting} from './riverside-staging.ts';
@@ -242,13 +243,14 @@ function placeResidents(root: HTMLElement, animate = false) {
       if(campusPainted&&isRiversideVenue(venue)&&plate.clientWidth){
         const stage=campusStages!.get(p.id)!;
         btn.dataset.riversidePose=stage.pose;
-        placeRiverside(btn,venue,stage.point,plate,animate?Math.min(1150,1200/speed):0,stage.facing,campusRoute);
+        placeRiverside(btn,venue,stage.point,plate,animate?Math.min(1150,1200/speed):0,stage.facing,campusRoute,(a,b)=>paintedRoute('campus',a,b,p.id===6));
       }else if (waiting && plate.clientWidth) {
         const scene = staged?.get(p.id);
         btn.dataset.riversidePose = scene?.pose ?? 'idle';
         placeRiverside(btn, venue, scene?.point ?? waiting.get(p.id)!, plate,
           animate ? Math.min(1150, 1200 / speed) : 0, scene?.facing,
-          world.geography&&p.id===6?(from,to)=>riversideRoute(from,to,true):riversideRoute);
+          world.geography&&p.id===6?(from,to)=>riversideRoute(from,to,true):riversideRoute,
+          world.geography?(a,b)=>paintedRoute('riverside',a,b,p.id===6):undefined);
       } else {
         leaveRiverside(btn);
         btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');

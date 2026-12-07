@@ -13,6 +13,7 @@ export function leaveRiverside(button: HTMLButtonElement) {
   button.style.removeProperty('--town-depth');
   delete button.dataset.riversideFacing;
   delete button.dataset.riversidePose;
+  delete button.dataset.paintedMotion;
 }
 
 // At the atlas aspect ratio, a 22px nominal size gives a touch target at least 24px wide.
@@ -23,7 +24,8 @@ const transform = ([x, y]: Point, width: number, height: number, anchor: string,
 
 export function placeRiverside(button: HTMLButtonElement, venue: number, point: Point,
   plate: HTMLImageElement, duration: number, destinationFacing?: Facing,
-  route:(from:number,to:number)=>readonly Point[]=riversideRoute) {
+  route:(from:number,to:number)=>readonly Point[]=riversideRoute,
+  guardedRoute?:(from:Point,to:Point)=>readonly Point[]) {
   const width = plate.clientWidth, height = plate.clientHeight;
   const prior=current.get(button),plateUrl=plate.getAttribute('src')??'';
   const before=prior?.plateUrl===plateUrl?prior:undefined;
@@ -37,6 +39,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   before?.animation?.cancel();
   before?.facing?.cancel();
   const placed: Position = {venue, point, width, height,plateUrl};
+  delete button.dataset.paintedMotion;
   current.set(button, placed);
   button.classList.add('town-riverside-actor');
   button.classList.remove('town-riverside-walking');
@@ -49,8 +52,15 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
   if (!before || before.width !== width || before.height !== height || duration === 0
     || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const waypoints = before.venue === venue ? [] : route(before.venue, venue);
+  const waypoints = guardedRoute?guardedRoute(before.point,point):before.venue === venue ? [] : route(before.venue, venue);
+  if (guardedRoute&&!waypoints.length){
+    // Show the new slot as an arrival, not a fabricated walk/roll through art.
+    button.dataset.paintedMotion='arrival';
+    placed.animation=button.animate([{opacity:.25},{opacity:1}],{duration:Math.min(220,duration),easing:'ease-out'});
+    return;
+  }
   if (before.venue !== venue && !waypoints.length) return;
+  if(guardedRoute)button.dataset.paintedMotion='route';
   const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
   const sprite = button.querySelector('.town-riverside-sprite');
   const anchor = sprite ? '97.222222%' : '100%';
