@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {practiceResponse, transferCases} from '../scripts/practice-transfer.mjs';
+import {transferCases} from '../scripts/practice-transfer.mjs';
+import {practiceResponse} from '../src/practice-transfer.ts';
 
 test('novel people can preserve a cue shortcut, while a revised request separates it', () => {
   const cases = Object.fromEntries(transferCases());

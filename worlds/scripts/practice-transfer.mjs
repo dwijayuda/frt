@@ -1,34 +1,8 @@
 import {pathToFileURL} from 'node:url';
+import {changedRequest, coached, differentCue, localClarification, oldAudio, oldPrint,
+  practiceResponse, practiceRules, unfamiliar} from '../src/practice-transfer.ts';
 
-const addresses = {
-  recipient: e => e.recipient,
-  cue: e => e.cue,
-  credit: e => e.credited ? 0 : null,
-  request: e => e.request,
-};
-
-/** Replay only admitted clarifications and recheck the specific response's permission. */
-export function practiceResponse(rule, lessons, encounter, allowed) {
-  const address = addresses[rule];
-  const memory = new Map();
-  for (const lesson of lessons) {
-    const key = address(lesson.encounter);
-    if (key !== null && lesson.confirmed !== null) memory.set(key, lesson.confirmed);
-  }
-  const project = memory.get(address(encounter));
-  return project !== undefined && allowed(project) ? project : null;
-}
-
-const oldPrint = {recipient: 1, cue: 1, request: 4, credited: true};
-const oldAudio = {...oldPrint, request: 3};
-const unfamiliar = {...oldPrint, recipient: 2, credited: false};
-const changedRequest = {...unfamiliar, request: 3};
-const differentCue = {...changedRequest, recipient: 1, cue: 2};
-const coached = [
-  {encounter: oldAudio, confirmed: 'audio'},
-  {encounter: oldPrint, confirmed: 'print'},
-];
-const pooled = [...coached, {encounter: changedRequest, confirmed: 'print'}];
+const pooled = [...coached, localClarification];
 const ignoreMissing = [...coached, {encounter: changedRequest, confirmed: null}];
 
 export function transferCases() {
@@ -45,7 +19,7 @@ export function transferCases() {
   ];
   return cases.map(([label, lessons, encounter, allowed]) => [
     label,
-    Object.keys(addresses).map(rule => practiceResponse(rule, lessons, encounter, allowed)),
+    practiceRules.map(rule => practiceResponse(rule, lessons, encounter, allowed)),
   ]);
 }
 

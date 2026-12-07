@@ -1,0 +1,69 @@
+.library-navigation nav { flex-wrap: wrap; gap: .25rem 1rem; }
+.library-workspace { max-width: 1240px; }
+.library-intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.8rem; }
+.library-intro h1 { font-size: clamp(3.05rem, 6.5vw, 5.9rem); }
+.library-intro p { max-width: 38rem; color: var(--muted); margin: 0; }
+.library-intro .quiet { flex-shrink: 0; text-decoration: underline; text-underline-offset: .22em; }
+.library-grid {
+  display: grid; align-items: start; gap: 1.15rem;
+  grid-template-columns: minmax(155px, .7fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+}
+.library-cases { min-width: 0; grid-row: span 2; }
+.library-cases > div { display: grid; gap: .4rem; }
+.library-cases button { justify-content: start; width: 100%; min-height: 44px; text-wrap: balance; }
+.library-cases button[aria-pressed="true"],
+.library-correction button[aria-pressed="true"],
+.library-actions > button[aria-pressed="true"] { background: #deeadc; border-color: #497360; }
+.library-scene {
+  min-width: 0; border-radius: 16px; background: var(--forest); color: #fbf6e8;
+  padding: 1.35rem; align-self: stretch;
+}
+.library-scene > p { color: #d3e6d9; font-size: .86rem; margin-bottom: .4rem; }
+.library-scene h2 { font: 400 clamp(1.85rem, 3.5vw, 3rem)/1 "Instrument Serif", Georgia, serif; margin-bottom: 1.2rem; }
+.library-scene dl {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .8rem;
+  border-block: 1px solid #a9c6b699; padding: .8rem 0; margin: 0;
+}
+.library-scene dt { color: #cbded3; font-size: .8rem; }
+.library-scene dd { margin: .15rem 0 0; font-weight: 650; }
+.library-scopes { display: flex; flex-wrap: wrap; gap: .35rem .82rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+.library-scopes li { color: #e2efda; font-size: .82rem; }
+.library-actions { min-width: 0; }
+.library-actions > button { margin-bottom: .55rem; }
+.library-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+.library-buttons button { min-height: 44px; }
+.library-actions .library-feedback {
+  background: #eaf0e5; color: #234031; padding: .65rem .75rem;
+  border-radius: 8px; margin: .6rem 0;
+}
+.library-feedback + .library-buttons { margin-top: .6rem; }
+.library-correction, .library-notes { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .7rem; }
+.library-correction p { margin: .6rem 0 0; }
+.library-notes ul { padding-inline-start: 1.1rem; }
+.library-notes li { margin: .35rem 0; }
+.library-notes li span { display: block; color: var(--muted); font-size: .78rem; }
+.library-comparison { min-width: 0; grid-column: 2 / -1; }
+.library-comparison-top { display: flex; align-items: start; justify-content: space-between; gap: .65rem; }
+.library-comparison-top p { margin: 0; }
+.library-comparison-top button { flex-shrink: 0; }
+.library-comparison table { border-collapse: collapse; width: 100%; table-layout: fixed; margin-top: .8rem; }
+.library-comparison th, .library-comparison td {
+  text-align: start; vertical-align: top; padding: .65rem .55rem; border-bottom: 1px solid var(--line);
+  font-size: .88rem; overflow-wrap: break-word;
+}
+.library-comparison th:first-child { padding-inline-start: 0; width: 39%; }
+.library-comparison th, .library-comparison small { color: #285344; font-weight: 650; }
+.library-comparison small { display: block; margin-top: .16rem; }
+.library-reference { color: var(--muted); font-size: .84rem; margin: 1rem 0 0; }
+@media (max-width: 945px) {
+  .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-cases, .library-comparison { grid-column: 1 / -1; grid-row: auto; }
+  .library-cases > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .library-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .library-intro { align-items: start; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+  .library-cases > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-comparison-top { flex-wrap: wrap; }
+  .library-comparison th, .library-comparison td { padding-inline: .32rem; font-size: .8rem; }
+}
