@@ -9,7 +9,7 @@ import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.pn
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
-import {profileFor, CURATED_MODEL, castAppearance, CAST_ART_BATCH_01, CAST_ART_VERSION} from './town-cast.ts';
+import {profileFor, CURATED_MODEL, castAppearance, castArtKeys, CAST_ART_VERSIONS, CAST_ART_VERSION} from './town-cast.ts';
 import type {CastArtVersion} from './town-cast.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const images = import.meta.glob<string>('../art/characters/production/*.png',
@@ -39,12 +39,11 @@ const riversideCast: Record<ReturnType<typeof portraitKey>, ReturnType<typeof ca
 
 // Availability is presentation-only. No engine draw or decision depends on it.
 export function castArtVersionInstalled(version:CastArtVersion=CAST_ART_VERSION):boolean {
-  const keys=version===CAST_ART_BATCH_01?['rina','tessa','nadia','kai','jun','lian','damar','sora','mira','nara']:
-    ['rina','tessa','nadia','kai','jun','lian','damar','sora'];
+  const keys=castArtKeys(version);
   return keys.every(k=>{const art=castArt(k);return !!(art.atlas&&art.activities&&art.portrait);});
 }
 export function latestInstalledCastArtVersion():CastArtVersion {
-  return castArtVersionInstalled(CAST_ART_BATCH_01)?CAST_ART_BATCH_01:CAST_ART_VERSION;
+  return [...CAST_ART_VERSIONS].reverse().find(castArtVersionInstalled)??CAST_ART_VERSION;
 }
 // Missing new art is intentionally a labeled identity token, never another person's portrait.
 export function actorArt(id:number,model?:string,version:CastArtVersion=CAST_ART_VERSION) {

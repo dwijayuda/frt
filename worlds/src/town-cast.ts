@@ -2,10 +2,18 @@
 export const CAST_VERSION = 'riverside-adults-v1';
 export const CAST_ART_VERSION = 'riverside-adults-art-v1-preview';
 export const CAST_ART_BATCH_01 = 'riverside-adults-art-v2-preview';
-export type CastArtVersion = typeof CAST_ART_VERSION | typeof CAST_ART_BATCH_01;
+export const CAST_ART_BATCH_02 = 'riverside-adults-art-v3-preview';
+/** Append versions only; never edit a previously issued mapping. */
+export const CAST_ART_VERSIONS = [CAST_ART_VERSION, CAST_ART_BATCH_01, CAST_ART_BATCH_02] as const;
+export type CastArtVersion = typeof CAST_ART_VERSIONS[number];
 export function isCastArtVersion(value:unknown): value is CastArtVersion {
-  return value===CAST_ART_VERSION||value===CAST_ART_BATCH_01;
+  return CAST_ART_VERSIONS.some(v=>v===value);
 }
+const additions: Readonly<Record<CastArtVersion,readonly string[]>> = Object.freeze({
+  [CAST_ART_VERSION]: [],
+  [CAST_ART_BATCH_01]: ['mira','nara'],
+  [CAST_ART_BATCH_02]: ['rani','arden'],
+});
 export const CURATED_MODEL = 'frt-town-curated-v1';
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;
@@ -375,11 +383,16 @@ export function profileFor(model:string,id:number): ResidentProfile|undefined {
 export function hasMorningCommitment(id:number,day:number):boolean {
   return residentCast[id]?.morningDays[day%7]==='1';
 }
-/** v1 preview mapping is immutable. v2 adds exactly the two batch-01 identities. */
+/** A cumulative, pinned presentation mapping; independent of all behavioral draws. */
 export function castAppearance(id:number,version:CastArtVersion=CAST_ART_VERSION):string|null {
   const p=residentCast[id];
   if(!p)return null;
-  return p.appearance??(version===CAST_ART_BATCH_01&&(p.key==='mira'||p.key==='nara')?p.key:null);
+  const index=CAST_ART_VERSIONS.indexOf(version);
+  if(index<0)throw Error('Unknown art version');
+  return p.appearance??(CAST_ART_VERSIONS.slice(0,index+1).some(v=>additions[v].includes(p.key))?p.key:null);
+}
+export function castArtKeys(version:CastArtVersion):string[] {
+  return residentCast.map(p=>castAppearance(p.id,version)).filter((key):key is string=>key!==null);
 }
 export function castRecordFields(model:string,config:{castArtVersion?:CastArtVersion}={}) {
   return model===CURATED_MODEL?{castVersion:CAST_VERSION,artVersion:config.castArtVersion??CAST_ART_VERSION}:{};

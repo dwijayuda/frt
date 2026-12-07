@@ -2,9 +2,9 @@ import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {replayTown,townFeed} from '../../src/town.ts';
-import {residentCast,CAST_VERSION,CAST_ART_VERSION,CAST_ART_BATCH_01,castAppearance} from '../../src/town-cast.ts';
-const batchInstalled=existsSync(new URL('../../art/characters/production/mira-walk.png',import.meta.url));
-const expectedVersion=batchInstalled?CAST_ART_BATCH_01:CAST_ART_VERSION;
+import {residentCast,CAST_VERSION,CAST_ART_VERSION,CAST_ART_BATCH_01,CAST_ART_BATCH_02,CAST_ART_VERSIONS,castAppearance,castArtKeys} from '../../src/town-cast.ts';
+const expectedVersion=[...CAST_ART_VERSIONS].reverse().find(v=>castArtKeys(v).every(key=>['walk','activities','portrait'].every(kind=>existsSync(new URL('../../art/characters/production/'+key+'-'+kind+'.png',import.meta.url)))))??CAST_ART_VERSION;
+const illustrated=castArtKeys(expectedVersion).length;
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 test('curated identity preview is consistent across map, directory, inspector and replay',async({page},testInfo)=>{
  await page.goto('./#town/research');
@@ -15,8 +15,8 @@ test('curated identity preview is consistent across map, directory, inspector an
  expect(record.castVersion).toBe(CAST_VERSION);expect(record.artVersion).toBe(expectedVersion);
  await nav(page,'Town').click();
  await expect(page.locator('[data-town-agent]')).toHaveCount(32);
- await expect(page.locator('[data-town-agent][data-art-pending="true"]')).toHaveCount(batchInstalled?22:24);
- await expect(page.locator('[data-town-agent][data-art-pending="false"]')).toHaveCount(batchInstalled?10:8);
+ await expect(page.locator('[data-town-agent][data-art-pending="true"]')).toHaveCount(32-illustrated);
+ await expect(page.locator('[data-town-agent][data-art-pending="false"]')).toHaveCount(illustrated);
  for(const profile of residentCast){
    const actor=page.locator('[data-town-agent="'+profile.id+'"]');
    await expect(actor).toHaveAttribute('aria-label',profile.name);
@@ -56,7 +56,7 @@ test('curated identity preview is consistent across map, directory, inspector an
 });
 
 test('curated imported relationship and journal retain canonical names and art; old art stays pinned',async({page},testInfo)=>{
- const config={seed:73,population:32,policy:'mixed',access:'open',adaptation:true,...(batchInstalled?{castArtVersion:CAST_ART_BATCH_01}:{})};
+ const config={seed:73,population:32,policy:'mixed',access:'open',adaptation:true,...(expectedVersion===CAST_ART_VERSION?{}:{castArtVersion:expectedVersion})};
  const record={model:'frt-town-curated-v1',config,tick:42,interventions:[],castVersion:CAST_VERSION,artVersion:expectedVersion};
  const world=replayTown(JSON.stringify(record));
  const event=townFeed(world,'observer').find(e=>e.people.length===2&&e.people[0]!==e.people[1]);

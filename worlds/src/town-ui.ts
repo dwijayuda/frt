@@ -1,7 +1,7 @@
 import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
   townFeed, townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
-import {CURATED_MODEL, profileFor} from './town-cast.ts';
+import {CURATED_MODEL, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
@@ -600,7 +600,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start' || action === 'curated-start' || action === 'legacy-start') {
       guide = selected === undefined ? 'pick' : 'step';
       const {castArtVersion: _oldArtVersion,...legacyConfig}=world.config;
-      const nextConfig=action==='curated-start'?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()==='riverside-adults-art-v1-preview'?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
+      const nextConfig=action==='curated-start'?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
       world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:action==='curated-start'?CURATED_MODEL:action==='legacy-start'?MODEL:world.model); alternate = comparison = undefined; playing = action==='restart';
       stopExperiment();
       by(target, '[data-town-pair]').textContent = '';
