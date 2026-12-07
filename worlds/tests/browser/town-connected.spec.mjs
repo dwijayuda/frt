@@ -120,3 +120,41 @@ test('connected movement uses guarded pavement or an arrival, not a fabricated w
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
  expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(w)));
 });
+
+ test('mobile locator zooms to a visible selected resident without moving the world',async({page},testInfo)=>{
+ let w=createTown({...defaults,seed:73,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
+ for(let i=0;i<42;i++)w=advanceTown(w);
+ const record=JSON.parse(townRecord(w));
+ await page.setViewportSize({width:390,height:900});
+ await page.goto('./#town/research');
+ await page.getByLabel('Import town replay').setInputFiles({name:'locate.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(record))});
+ await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await nav(page,'Town').click();
+ for(const d of ['riverside','campus']){
+  const person=w.people.find(p=>residentDistrict(w.geography,p.id)===d&&p.venue<5);
+  expect(person).toBeDefined();
+  await page.getByLabel('Map style').selectOption(d==='riverside'?'campus':'riverside');
+  await page.getByLabel('Find a resident').selectOption(String(person.id));
+  const locate=page.getByRole('button',{name:'Locate on map',exact:true});
+  await expect(locate).toBeEnabled();
+  await locate.click();
+  await expect(page.getByLabel('Map style')).toHaveValue(d);
+  await expect(page.locator('.town-map-viewport')).toHaveClass(/town-zoomed/);
+  await expect(page.locator('.town-cast')).not.toHaveAttribute('inert','');
+  const actor=page.locator('[data-town-agent="'+person.id+'"]');
+  await expect(actor).toBeVisible();
+  await expect.poll(()=>actor.evaluate(el=>{const r=el.getBoundingClientRect(),v=el.closest('.town-map-viewport').getBoundingClientRect();return r.left>=v.left-1&&r.right<=v.right+1;})).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('reference-review-connected-locate-'+d+'.png'),animations:'disabled'});
+  await page.getByRole('button',{name:'Fit map',exact:true}).click();
+  await expect(page.locator('.town-cast')).toHaveAttribute('inert','');
+  await expect(page.locator('[data-town-agent]:not([aria-pressed=true]) .town-event-cue:not([hidden]):visible')).toHaveCount(0);
+ }
+ const off=w.people.find(p=>!residentDistrict(w.geography,p.id)||p.venue>=5);
+ expect(off).toBeDefined();
+ await page.getByLabel('Find a resident').selectOption(String(off.id));
+ await expect(page.getByRole('button',{name:'Locate on map',exact:true})).toBeDisabled();
+ await expect(page.locator('[data-town-locate-status]')).toBeVisible();
+ await nav(page,'Research Desk').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+ expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(record);
+});

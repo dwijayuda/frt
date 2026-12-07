@@ -41,6 +41,7 @@ let speed = 1;
 let mapStyle: MapStyle = 'riverside';
 let lastDistrict: Exclude<MapStyle, 'diagram'> = 'riverside';
 let mapZoom = false;
+let locatePending = false;
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
@@ -82,7 +83,7 @@ export function townPage() {
           <div class="town-cast" role="group" aria-label="Town residents"></div>
           <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
-        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><small data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small></div>
+        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><button type="button" data-town="locate" hidden>Locate on map</button><small data-town-locate-status hidden role="status"></small><small data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small></div>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
         <section class="town-guide" aria-labelledby="town-guide-title">
@@ -263,6 +264,7 @@ function placeResidents(root: HTMLElement, animate = false) {
       btn.dataset.publicCue=cue;
       const marker=by(btn,'.town-event-cue');
       marker.hidden=mapStyle==='diagram'||cue==='neutral'||
+        (!!world.geography&&compactOverview&&p.id!==selected)||
         (painted&&cue==='meeting'&&(campusStages??staged)?.get(p.id)?.pose!=='greet');
       marker.textContent=({neutral:'',meeting:painted?'⋯':'·',friendship:'✿',formation:'♡',separation:'↔',conflict:'!',repair:'↺'})[cue];
       btn.classList.toggle('town-connected', connected.includes(p.id));
@@ -270,6 +272,19 @@ function placeResidents(root: HTMLElement, animate = false) {
       btn.setAttribute('aria-pressed', String(p.id === selected));
       btn.title = p.name + ' · ' + p.activity + (cue==='neutral'?'':' · '+cueLabels[cue]);
     });
+  }
+  // Camera motion is presentation only. Center the horizontal viewport on
+  // the authored destination anchor, not on a private location or a trip.
+  if(world.geography&&mapZoom&&selected!==undefined&&(locatePending||following)){
+    const actor=buttons[selected];
+    if(actor&&!actor.hidden&&painted&&plate.clientWidth){
+      const viewport=by(root,'.town-map-viewport');
+      const x=Number.parseFloat(actor.style.getPropertyValue('--x'));
+      if(Number.isFinite(x)){
+        viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);
+        locatePending=false;
+      }
+    }
   }
 }
 
@@ -511,6 +526,17 @@ function refresh(root: HTMLElement, animate = false) {
   zoom.hidden = !bundled;
   zoom.setAttribute('aria-pressed', String(mapZoom));
   zoom.textContent = mapZoom ? 'Fit map' : 'Zoom map';
+  const locate=by<HTMLButtonElement>(root,'[data-town=locate]');
+  const locationStatus=by(root,'[data-town-locate-status]');
+  const person=selected===undefined?undefined:world.people[selected];
+  const district=world.geography&&person?residentDistrict(world.geography,person.id):undefined;
+  locate.hidden=!world.geography||mapStyle==='diagram';
+  locate.disabled=!person||!district||person.venue>=5||!hasBundledScene(district);
+  const reason=!person?'Choose a resident first.':!district?'Resident is travelling.':person.venue>=5?'Resident is in an off-map context.':'';
+  const message=!locate.hidden&&locate.disabled?reason:'';
+  locationStatus.hidden=!message;
+  if(locationStatus.textContent!==message)locationStatus.textContent=message;
+  if(locate.disabled)locatePending=false;
   if(mapStyle === 'riverside' && hasLocalScene()){
     by(root,'[data-town-map-name]').textContent=localSceneTitle()+' · local calibration';
     by(root,'[data-town-art-notice]').textContent='Local painted scene with resident portraits and the current replay.';
@@ -586,6 +612,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   const select = (id?: number) => {
     if (id !== selected) counterpart = undefined;
     selected = id;
+    locatePending=false;
     following = false;
     if (id !== undefined && guide === 'pick') guide = 'step';
   };
@@ -612,7 +639,15 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       return;
     } else if (action === 'return-district') {
       mapStyle = lastDistrict;
+    } else if(action==='locate'){
+      if(!world.geography||selected===undefined)return;
+      const district=residentDistrict(world.geography,selected);
+      if(!district||world.people[selected].venue>=5||!hasBundledScene(district))return;
+      mapStyle=lastDistrict=district;
+      mapZoom=true;
+      locatePending=true;
     } else if(action==='zoom'){
+      locatePending=false;
       mapZoom = !mapZoom;
       if (!mapZoom) by(target,'.town-map-viewport').scrollLeft = 0;
     }else if(action==='load-plate'){
@@ -703,6 +738,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     else if ('townMapStylePicker' in control.dataset) {
       if (!isMapStyle(control.value) || control.value === 'diagram') return;
       mapStyle = lastDistrict = control.value;
+      locatePending=false;
       if(world.geography)following=false;
     }
     else if ('townResearch' in control.dataset) research = control.checked;

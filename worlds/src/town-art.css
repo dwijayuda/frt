@@ -285,3 +285,10 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-group-card h3{font-size:.9rem;margin:0 0 5px;}
 .town-group-card p,.town-group-card li{font-size:.79rem;line-height:1.45;margin:5px 0;}
 .town-group-card ul{padding-left:1rem;margin:5px 0;}
+
+/* Connected map locator: retain the full illustrated overview, with an
+   explicit close inspection action and no automatic page scrolling. */
+.town-map-key [data-town=locate]{font-size:.75rem;background:#edf0da;border:1px solid #a6b088;border-radius:7px;padding:7px 10px;color:#394631;}
+.town-map-key [data-town=locate]:disabled{opacity:.65;cursor:default;}
+[data-town-locate-status]{font-size:.73rem;color:#59645a;}
+@media(max-width:600px){.town-map-key [data-town=locate]{min-height:44px;flex:1 0 100%;}.town-map-key [data-town-locate-status]{flex-basis:100%;}}
