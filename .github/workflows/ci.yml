@@ -203,7 +203,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: frt-worlds-visual-review
-          path: worlds/test-results/**/reference-review-*.png
+          path: |
+            worlds/test-results/**/reference-review-*.png
+            worlds/test-results/**/reference-review-cast-art-metrics.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
