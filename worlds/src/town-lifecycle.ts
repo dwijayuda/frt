@@ -10,9 +10,10 @@ export function publicCue(w:Town,id:number):PublicCue{
   const event=[...events].reverse().find(e=>e.tick===w.tick&&cueKinds.includes(e.kind as PublicCue));
   return event?event.kind as PublicCue:'neutral';
 }
-export function relationshipEpisodes(w:Town,id:number){
+export type PublicEpisodeHistory = {other:number;episodes:{id:number;formedAt:number|undefined;endedAt:number|undefined}[];complete:boolean};
+export function relationshipEpisodes(w:Town,id:number):PublicEpisodeHistory[]{
   if(!w.people[id])return [];
-  return Object.values(w.ties).filter(e=>e.a===id||e.b===id).flatMap(e=>{
+  return Object.values(w.ties).filter(e=>e.a===id||e.b===id).flatMap<PublicEpisodeHistory>(e=>{
     const other=e.a===id?e.b:e.a;
     const history=e.episodes?.history;
     if(history?.length)return [{other,episodes:history.map(h=>({id:h.id,formedAt:h.formedAt,endedAt:h.endedAt})),complete:true}];
