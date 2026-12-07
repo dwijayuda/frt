@@ -1,7 +1,7 @@
 import {riversideFacings, riversideKeyframes, riversideRoute} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 
-type Position = {venue: number; point: Point; width: number; height: number; animation?: Animation; facing?: Animation};
+type Position = {venue: number; point: Point; width: number; height: number; plateUrl:string; animation?: Animation; facing?: Animation};
 const current = new WeakMap<HTMLButtonElement, Position>();
 
 export function leaveRiverside(button: HTMLButtonElement) {
@@ -22,9 +22,12 @@ const transform = ([x, y]: Point, width: number, height: number, anchor: string,
   `translate3d(${x * width / 1536}px,${y * height / 1024}px,0) translate(-50%,-${anchor}) scale(${scale})`;
 
 export function placeRiverside(button: HTMLButtonElement, venue: number, point: Point,
-  plate: HTMLImageElement, duration: number, destinationFacing?: Facing) {
+  plate: HTMLImageElement, duration: number, destinationFacing?: Facing,
+  route:(from:number,to:number)=>readonly Point[]=riversideRoute) {
   const width = plate.clientWidth, height = plate.clientHeight;
-  const before = current.get(button);
+  const prior=current.get(button),plateUrl=plate.getAttribute('src')??'';
+  const before=prior?.plateUrl===plateUrl?prior:undefined;
+  if(prior&&!before){prior.animation?.cancel();prior.facing?.cancel();}
   const [x, y] = point;
   if (before?.venue === venue && before.width === width && before.height === height
     && before.point[0] === x && before.point[1] === y) {
@@ -33,7 +36,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   }
   before?.animation?.cancel();
   before?.facing?.cancel();
-  const placed: Position = {venue, point, width, height};
+  const placed: Position = {venue, point, width, height,plateUrl};
   current.set(button, placed);
   button.classList.add('town-riverside-actor');
   button.classList.remove('town-riverside-walking');
@@ -46,7 +49,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
   if (!before || before.width !== width || before.height !== height || duration === 0
     || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const waypoints = before.venue === venue ? [] : riversideRoute(before.venue, venue);
+  const waypoints = before.venue === venue ? [] : route(before.venue, venue);
   if (before.venue !== venue && !waypoints.length) return;
   const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
   const sprite = button.querySelector('.town-riverside-sprite');

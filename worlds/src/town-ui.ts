@@ -11,7 +11,8 @@ import './town-screens.css';
 import {affectDimensions} from './town-affect.ts';
 import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLife} from './town-lifecycle.ts';
 import {actorArt, applyTownArt, portraitUrl, castArtVersionInstalled, latestInstalledCastArtVersion} from './town-art.ts';
-import {isRiversideVenue} from './riverside-paths.ts';
+import {isRiversideVenue,riversideRoute} from './riverside-paths.ts';
+import {campusPosition,campusRoute} from './campus-paths.ts';
 import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
 import {riversideStaging, riversideTask, riversideWaiting} from './riverside-staging.ts';
 import {isMapStyle, mapStyleLabels, venuePositions} from './town-presentation.ts';
@@ -72,6 +73,7 @@ export function townPage() {
             <button type="button" data-town="zoom" aria-pressed="false" hidden>Zoom map</button>
           </div>
         </div>
+        <p class="town-connected-summary" data-town-connected-summary hidden></p>
         <div class="town-map-viewport"><div class="town-map">
           <img class="town-local-plate" alt="" hidden>
           ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span><span data-town-venue-short aria-hidden="true"></span><span class="town-room-count" hidden></span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
@@ -197,6 +199,7 @@ function placeResidents(root: HTMLElement, animate = false) {
   positionLocalRegions(root);
   const map = by(root, '.town-map');
   const painted = map.classList.contains('town-bundled-plate');
+  const campusPainted=map.classList.contains('town-campus-plate');
   const cast = by(root, '.town-cast');
   const compactOverview = isAuthoredModel(world.model) && painted && !mapZoom
     && matchMedia('(max-width: 850px)').matches;
@@ -211,7 +214,7 @@ function placeResidents(root: HTMLElement, animate = false) {
   for (const person of world.people) {
     if(!world.geography||mapStyle==='diagram'||residentDistrict(world.geography,person.id)===mapStyle)groups[person.venue].push(person);
   }
-  const staged = painted ? riversideStaging(world) : undefined;
+  const staged = painted&&!campusPainted ? riversideStaging(world) : undefined;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
   if(world.geography)for(const p of world.people){const btn=buttons[p.id];if(mapStyle!=='diagram'&&residentDistrict(world.geography,p.id)!==mapStyle){if(document.activeElement===btn)by<HTMLSelectElement>(root,'[data-town-resident]').focus();btn.hidden=true;leaveRiverside(btn);}}
   const connected = selected === undefined ? [] : Object.values(world.ties)
@@ -234,11 +237,15 @@ function placeResidents(root: HTMLElement, animate = false) {
         by<HTMLSelectElement>(root, '[data-town-resident]').focus();
       }
       const pos = positions[i];
-      if (waiting && plate.clientWidth) {
+      if(campusPainted&&isRiversideVenue(venue)&&plate.clientWidth){
+        btn.dataset.riversidePose='idle';
+        placeRiverside(btn,venue,campusPosition(venue,i),plate,animate?Math.min(1150,1200/speed):0,undefined,campusRoute);
+      }else if (waiting && plate.clientWidth) {
         const scene = staged?.get(p.id);
         btn.dataset.riversidePose = scene?.pose ?? 'idle';
         placeRiverside(btn, venue, scene?.point ?? waiting.get(p.id)!, plate,
-          animate ? Math.min(1150, 1200 / speed) : 0, scene?.facing);
+          animate ? Math.min(1150, 1200 / speed) : 0, scene?.facing,
+          world.geography&&p.id===6?(from,to)=>riversideRoute(from,to,true):riversideRoute);
       } else {
         leaveRiverside(btn);
         btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
@@ -486,8 +493,9 @@ function refresh(root: HTMLElement, animate = false) {
   }
   applyTownArt(root, mapStyle, venues);
   by(root,'.town-scene-tools').hidden = mapStyle === 'diagram';
-  applyLocalScene(root,mapStyle === 'riverside');
-  const bundled = mapStyle === 'riverside' && hasBundledScene() && !hasLocalScene();
+  const campus=mapStyle==='campus'&&!!world.geography;
+  applyLocalScene(root,mapStyle==='riverside'||campus,campus?'campus':'riverside');
+  const bundled=campus?hasBundledScene('campus'):mapStyle==='riverside'&&hasBundledScene()&&!hasLocalScene();
   by(root, '.town-map-viewport').classList.toggle('town-zoomed', bundled && mapZoom);
   const zoom = by<HTMLButtonElement>(root, '[data-town=zoom]');
   zoom.hidden = !bundled;
@@ -499,11 +507,13 @@ function refresh(root: HTMLElement, animate = false) {
   }else if(bundled){
     by(root,'[data-town-art-notice]').textContent=isAuthoredModel(world.model)?'Riverside · curated cast preview. '+(world.people.length-pending)+' illustrated residents; '+pending+' pending illustrations.':'Riverside · legacy placeholder appearances repeat across residents.';
   }else by(root,'[data-town-art-notice]').textContent=mapStyle==='riverside'?'Illustrated preview · install the Riverside visual pack for the panoramic scene.':'Illustrated district preview · resident portraits and venue illustrations.';
+  const summary=by(root,'[data-town-connected-summary]');summary.hidden=!world.geography;
   if(world.geography){
     const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');
     picker.options[0].textContent='Riverside';picker.options[1].textContent='Hill Campus';
     const count=(d:string)=>world.people.filter(p=>residentDistrict(world.geography!,p.id)===d).length;
-    by(root,'[data-town-art-notice]').textContent='Connected world · Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'));
+    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'');
+    by(root,'[data-town-art-notice]').textContent=summary.textContent;
   }else{const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');picker.options[0].textContent=mapStyleLabels.riverside;picker.options[1].textContent=mapStyleLabels.campus;}
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = lastDistrict;
   by(root, '[data-town-district-picker]').hidden = mapStyle === 'diagram';

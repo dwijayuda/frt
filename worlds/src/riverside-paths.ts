@@ -31,7 +31,7 @@ export function isRiversideVenue(venue: number): boolean {
 }
 
 /** A deterministic shortest path across the authored pedestrian graph. */
-export function riversideRoute(from: number, to: number): readonly Point[] {
+export function riversideRoute(from: number, to: number, stepFree=false): readonly Point[] {
   if (!isRiversideVenue(from) || !isRiversideVenue(to)) return [];
   const start = destinations[from], end = destinations[to];
   const queue = new Set<Node>(Object.keys(riversideNodes) as Node[]);
@@ -50,6 +50,7 @@ export function riversideRoute(from: number, to: number): readonly Point[] {
     if (next === undefined || next === end) break;
     queue.delete(next);
     for (const [a, b] of riversideEdges) {
+      if(stepFree&&a==='stepsTop'&&b==='stepsBottom')continue;
       const neighbour = a === next ? b : b === next ? a : undefined;
       if (neighbour === undefined || !queue.has(neighbour)) continue;
       const candidate = shortest + length(riversideNodes[next], riversideNodes[neighbour]);

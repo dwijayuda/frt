@@ -254,3 +254,15 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-authored-profile{margin:8px 0;padding:8px;border:1px solid #d8cdb8;border-radius:8px;background:#fffdf6;}
 .town-authored-profile p{margin:3px 0;font-size:.8rem;}
 .town-map-options{flex-wrap:wrap;}
+
+/* Candidate Campus panorama: independent actors and ivory labels, connected model only. */
+.town-connected-summary{font-size:.76rem;color:#59645a;margin:0 3px 7px;line-height:1.45;}
+.town[data-town-map-style=campus] .town-map.town-campus-plate{padding:0;gap:4px;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 29px;background:#f4efdf;overflow:hidden;}
+.town[data-town-map-style=campus] .town-zoomed .town-map.town-campus-plate{min-width:760px;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5){position:absolute;padding:3px;background:transparent;border:0;overflow:visible;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5) h3{display:inline-block;max-width:100%;padding:3px 5px;background:#fffaf0f2;border:1px solid #9e8f70;border-radius:5px;font-size:.7rem;box-shadow:0 1px 2px #49392535;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room-5{grid-column:1;grid-row:2;background:#fffdf6;border-style:solid;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room-6{grid-column:2;grid-row:2;min-height:0;background:#fffdf6;border-style:solid;}
+.town[data-town-map-style=campus] .town-campus-plate .town-riverside-actor:has(.town-riverside-sprite) .town-art-face{display:none;}
+.town-campus-plate .town-bridge-foreground:not([hidden]){clip-path:polygon(61.1% 65.8%,61.6% 64.5%,61.5% 68.4%,62.5% 70.3%,65.5% 73.6%,68.1% 76.5%,70.0% 77.2%,70.2% 83.8%,69.1% 83.8%,69.2% 78.2%,65.0% 74.5%,62.0% 71.7%,61.0% 69.5%);}
+@media(max-width:600px){.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5) h3{font-size:.6rem;padding:1px 3px;line-height:1.15;}}

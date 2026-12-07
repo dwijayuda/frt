@@ -1,13 +1,17 @@
 import {parseSceneLayout,regionPixels} from './town-scene.ts';
 import type {SceneLayout} from './town-scene.ts';
 import riversideLayout from '../art/maps/production/riverside-layout.json';
+import campusLayout from '../art/maps/production/hill-campus-layout.json';
 // Vite handles the optional artwork as a normal bundled URL (including offline builds).
 const plates=import.meta.glob<string>('../art/maps/production/*.webp',{eager:true,query:'?url',import:'default'});
 const riversideUrl=plates['../art/maps/production/riverside.webp'];
 type LocalScene={layout:SceneLayout;url:string};
 let scene:LocalScene|undefined;
 const bundledScene:LocalScene|undefined=riversideUrl?{layout:parseSceneLayout(JSON.stringify(riversideLayout)),url:riversideUrl}:undefined;
-export function hasBundledScene(){return bundledScene!==undefined;}
+const campusUrl=plates['../art/maps/production/hill-campus.webp'];
+const campusScene:LocalScene|undefined=campusUrl?{layout:parseSceneLayout(JSON.stringify(campusLayout)),url:campusUrl}:undefined;
+const activeScenes=new WeakMap<HTMLElement,LocalScene>();
+export function hasBundledScene(district:'riverside'|'campus'='riverside'){return district==='campus'?!!campusScene:!!bundledScene;}
 let request=0;
 export function clearLocalScene(){
   request++;
@@ -38,17 +42,21 @@ export async function loadLocalScene(image:File, layoutFile:File){
     return true;
   }finally{if(!accepted)URL.revokeObjectURL(url);}
 }
-export function applyLocalScene(root:HTMLElement,enabled:boolean){
+export function applyLocalScene(root:HTMLElement,enabled:boolean,district:'riverside'|'campus'='riverside'){
   const map=root.querySelector<HTMLElement>('.town-map')!;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
   const foreground=root.querySelector<HTMLImageElement>('.town-bridge-foreground')!;
-  const current=scene??bundledScene;
+  const local=district==='riverside'?scene:undefined;
+  const current=local??(district==='campus'?campusScene:bundledScene);
   const active=enabled&&!!current;
-  map.classList.toggle('town-bundled-plate',active&&!scene);
+  if(active&&current)activeScenes.set(root,current);else activeScenes.delete(root);
+  map.classList.toggle('town-bundled-plate',active&&!local);
+  map.classList.toggle('town-campus-plate',active&&district==='campus');
   map.classList.toggle('town-has-plate',active);
   plate.hidden=!active;
-  foreground.hidden=!(active&&!scene);
-  if(active&&!scene&&riversideUrl&&foreground.getAttribute('src')!==riversideUrl) foreground.src=riversideUrl;
+  foreground.hidden=!(active&&!local);
+  if(active&&!local&&current&&foreground.getAttribute('src')!==current.url) foreground.src=current.url;
+  if(!active)foreground.removeAttribute('src');
   for(let venue=0;venue<5;venue++){
     const room=root.querySelector<HTMLElement>('.town-room-'+venue)!;
     if(!active){for(const key of ['left','top','width','height'])room.style.removeProperty(key);}
@@ -61,7 +69,7 @@ export function applyLocalScene(root:HTMLElement,enabled:boolean){
   }else{plate.removeAttribute('src');}
 }
 export function positionLocalRegions(root:HTMLElement){
-  const current=scene??bundledScene;
+  const current=activeScenes.get(root);
   if(!current||!root.querySelector('.town-has-plate'))return;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
   const w=plate.clientWidth,h=plate.clientHeight;

@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {createTown,advanceTown,townRecord,defaults,CONNECTED_MODEL} from '../../src/town.ts';
 import {CAST_ART_REVISED,residentCast} from '../../src/town-cast.ts';
 import {residentDistrict,publicLocation} from '../../src/town-geography.ts';
@@ -15,6 +16,12 @@ test('connected district cameras show the same world without changing its replay
  const visible=async(d)=>{
   await page.getByLabel('Map style').selectOption(d);
   await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  await expect(page.locator('[data-town-connected-summary]')).toContainText('Travelling');
+  if(d==='campus'){
+   const installed=existsSync(new URL('../../art/maps/production/hill-campus.webp',import.meta.url));
+   if(installed){await expect(page.locator('.town-map')).toHaveClass(/town-campus-plate/);await expect.poll(()=>page.locator('.town-local-plate').evaluate(img=>img.naturalWidth)).toBe(1536);}
+   else await expect(page.locator('[data-town-connected-summary]')).toContainText('Campus panorama pending');
+  }
   for(const p of w.people){
    const actor=page.locator('[data-town-agent="'+p.id+'"]');
    await expect(actor).toHaveAttribute('aria-label',residentCast[p.id].name);
