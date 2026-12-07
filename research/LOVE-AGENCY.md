@@ -61,6 +61,8 @@ No participant-level data were obtained. The useful near-term empirical delivera
 
 ## Open problems and order of work
 
+[CF04–CF05](CONCERN-RECORD-ERROR.md) now cover count-bounded help or decline misclassification with known menus and a pooled budget. The exact set can be disconnected. It can exclude zero without resolving direction. Statistical error calibration and missingness remain separate.
+
 1. **Calibrate the measurement before interpreting the parameter.** Establish that observers can distinguish when a recipient benefit is believed, delivered or unavailable, and test the nested model on independently chosen menu levels. CF02 ceases to support a definite sign at plausible uncalibrated drift. Prioritize a controlled comparison against hidden-benefit-correlated private returns, changing cost sensitivity and preference reversal.
 2. **Extend the observation model.** Add stochastic or missing choices with a known eligibility ledger, a recovered or bounded belief process and across-regime dependence when justified. Separate sampling intervals from nuisance sensitivity. Compare with Lu-style state-dependent utility identification, existing FRT MA05 and standard economic estimation before proposing a new general method.
 3. **Model longitudinal development by prediction.** Compare stable dispositions, evolving beliefs, changing evaluators and selection into opportunities. Demand a prediction on a held-out task, time and person. An unconstrained transition that can change every variable after each slot provides no mechanism test.

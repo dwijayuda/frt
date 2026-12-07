@@ -174,3 +174,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## CF01–CF03. Costly helping and concern responsiveness
 
 [`within_scoreBounds`, `responseBounds_exact`, `same_ordinary_responses`, `zero_private_return_separates`](../FRT/Research/ConcernIdentification.lean) verify exact score constraints from weak choices, sharp drift-sensitive bounds and a pointwise ordinary-choice countermodel with a separating hypothetical intervention. Consistency, known costs, one credible gain contrast and the private-payoff drift bound are task assumptions. See the [research note](../research/LOVE-AGENCY.md).
+
+## CF04–CF05. Pooled response-label errors
+
+[`repair_at_violations`, `Repair.violations_le`, `scoreCells_exact`, `responsesWithErrors_exact`, `feasibleWithErrors_zero_iff`](../FRT/Research/ConcernRecordError.lean) verify the minimum number of label corrections at a fixed score, the labeled score cells, and the exact union of compatible direct responses under one pooled flip budget and bounded drift. Zero errors recovers CF02. A Python sweep and literal flip-mask enumeration provide independent finite comparisons. [Research note](../research/CONCERN-RECORD-ERROR.md)

@@ -59,6 +59,8 @@ jobs:
           export FRT_PERSISTENCE_FIXTURES
           FRT_CONCERN_FIXTURES="$(lake env lean --run tests/Concern.lean)"
           export FRT_CONCERN_FIXTURES
+          FRT_CONCERN_RECORD_ERROR_FIXTURES="$(lake env lean --run tests/ConcernRecordError.lean)"
+          export FRT_CONCERN_RECORD_ERROR_FIXTURES
           python3.12 -m unittest discover -s tests -p 'test_*.py'
           node --check playground/models.mjs
           node --check playground/app.mjs

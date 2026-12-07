@@ -115,7 +115,13 @@ run_cmd do
 #print axioms FRT.Continuation.Attributes.candidate_change_iff
 #print axioms FRT.Continuation.Attributes.bounded_drift_iff
 #print axioms FRT.Continuation.Concern.within_scoreBounds
+#print axioms FRT.Continuation.Concern.within_responseBounds
 #print axioms FRT.Continuation.Concern.responseBounds_exact
+#print axioms FRT.Continuation.Concern.repair_at_violations
+#print axioms FRT.Continuation.Concern.Repair.violations_le
+#print axioms FRT.Continuation.Concern.scoreCells_exact
+#print axioms FRT.Continuation.Concern.responsesWithErrors_exact
+#print axioms FRT.Continuation.Concern.feasibleWithErrors_zero_iff
 #print axioms FRT.Continuation.Concern.same_ordinary_responses
 #print axioms FRT.Continuation.Concern.zero_private_return_separates
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion

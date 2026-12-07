@@ -24,7 +24,7 @@ def restrict (bounds : Interval) (response : Response) : Interval :=
 def scoreBounds (initial : Interval) (records : List Response) : Interval :=
   records.foldl restrict initial
 
-private theorem within_restrict (bounds : Interval) (response : Response) (value : Int) :
+theorem within_restrict (bounds : Interval) (response : Response) (value : Int) :
     Within (restrict bounds response) value ↔ Within bounds value ∧ response.compatible value := by
   cases response with
   | mk cost helped =>
@@ -48,6 +48,18 @@ def responseBounds (before after : Interval) (drift : Nat) : Option Interval :=
     some (after.1 - before.2 - drift, after.2 - before.1 + drift)
   else none
 
+theorem within_responseBounds (before after : Interval) (drift : Nat) (response : Int) :
+    (∃ bounds, responseBounds before after drift = some bounds ∧ Within bounds response) ↔
+      ∃ x y, Within before x ∧ Within after y ∧ Within (-(drift : Int), drift) (y - x - response) := by
+  by_cases h : before.1 ≤ before.2 ∧ after.1 ≤ after.2
+  · simp only [responseBounds, ite_eq_left h, Option.some.injEq, exists_eq_left']
+    simpa [Within, and_assoc] using
+      (Attributes.bounded_drift_iff (delta := response) h.1 h.2 (Int.natCast_nonneg drift)).symm
+  · simp only [responseBounds, ite_eq_right h, reduceCtorEq, false_and, exists_false]
+    refine ⟨False.elim, ?_⟩
+    rintro ⟨x, y, ⟨x₁, x₂⟩, ⟨y₁, y₂⟩, _⟩
+    exact h ⟨Int.le_trans x₁ x₂, Int.le_trans y₁ y₂⟩
+
 def feasible (prior : Interval) (before after : List Response) (drift : Nat)
     (responsiveness : Int) : Prop :=
   ∃ x y : Int,
@@ -63,22 +75,8 @@ theorem responseBounds_exact (prior : Interval) (before after : List Response)
      | some bounds => Within bounds responsiveness
      | none => False) ↔ feasible prior before after drift responsiveness := by
   simp only [feasible, ← within_scoreBounds]
-  let x := scoreBounds prior before
-  let y := scoreBounds prior after
-  change (match responseBounds x y drift with
-    | some bounds => Within bounds responsiveness
-    | none => False) ↔
-      ∃ u v, Within x u ∧ Within y v ∧
-        Within (-(drift : Int), drift) (v - u - responsiveness)
-  by_cases h : x.1 ≤ x.2 ∧ y.1 ≤ y.2
-  · simp only [responseBounds, ite_eq_left h]
-    simpa [Within, and_assoc] using
-      (Attributes.bounded_drift_iff (delta := responsiveness)
-        h.1 h.2 (Int.natCast_nonneg drift)).symm
-  · simp only [responseBounds, ite_eq_right h]
-    refine ⟨False.elim, ?_⟩
-    rintro ⟨u, v, ⟨u₁, u₂⟩, ⟨v₁, v₂⟩, _⟩
-    exact h ⟨Int.le_trans u₁ u₂, Int.le_trans v₁ v₂⟩
+  rw [← within_responseBounds]
+  cases responseBounds (scoreBounds prior before) (scoreBounds prior after) drift <;> simp
 
 /-- Direct valuation and private returns enter the same observed threshold. -/
 structure Motive where
