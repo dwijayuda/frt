@@ -73,7 +73,7 @@ export function townPage() {
         </div>
         <div class="town-map-viewport"><div class="town-map">
           <img class="town-local-plate" alt="" hidden>
-          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span><span class="town-room-count" hidden></span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
+          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span><span data-town-venue-short aria-hidden="true"></span><span class="town-room-count" hidden></span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
           <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
@@ -316,12 +316,15 @@ function inspector(root: HTMLElement) {
       traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
       '<p>No encounters recorded yet.</p>'}` : '';
   const profile=profileFor(world.model,p.id);
-  const task = mapStyle === 'riverside' && actorArt(p.id,world.model,world.config.castArtVersion).activities ? riversideTask(p) : undefined;
-  const taskArt = task ? `<span class="town-activity-art" data-task="${task}" aria-hidden="true"
-    style="--activities:url('${actorArt(p.id,world.model,world.config.castArtVersion).activities}')"></span>` : '';
+  const art = actorArt(p.id, world.model, world.config.castArtVersion);
+  const task = mapStyle === 'riverside' ? riversideTask(p) : undefined;
+  const taskAtlas = task ? art.activities : art.atlas;
+  const taskArt = taskAtlas && (task || (profile && mapStyle !== 'diagram'))
+    ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
+      style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
     <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div></div>
-    ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p><p>${actorArt(p.id,world.model,world.config.castArtVersion).atlas?'Illustrated identity':'Illustration pending · identity token'}</p></section>`:''}
+    ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
     ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${socialCard}${cycleCard}`;
@@ -455,7 +458,9 @@ function refresh(root: HTMLElement, animate = false) {
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   const pending=world.model===CURATED_MODEL?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
-  by(root,'[data-town-cast-label]').textContent=world.model===CURATED_MODEL?'Curated cast preview · '+pending+' illustrations pending':'Legacy experiment · placeholder appearances';
+  by(root,'[data-town-cast-label]').textContent = world.model === CURATED_MODEL
+    ? pending ? 'Curated cast preview · ' + pending + ' illustrations pending' : 'Curated residents'
+    : 'Legacy experiment · placeholder appearances';
   by(root, '[data-town=pause]').textContent = playing ? 'Pause' : 'Play';
   by<HTMLSelectElement>(root, '[data-town-speed]').value = String(speed);
   by<HTMLSelectElement>(root, '[data-town-resident]').value = selected === undefined ? '' : String(selected);

@@ -55,7 +55,7 @@ test('all art batches are absent or complete, in order, with trusted hashes',()=
  assert.deepEqual(reports.map(r=>r.version),CAST_ART_VERSIONS.slice(1));
 });
 test('cumulative art maps are stable, distinct and behaviorally equivalent',()=>{
- assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12,14,16,18,20,22,24,26,28,30,32]);
+ assert.deepEqual(CAST_ART_VERSIONS.map(v=>castArtKeys(v).length),[8,10,12,14,16,18,20,22,24,26,28,30,32,32]);
  assert.equal(castAppearance(10,CAST_ART_BATCH_01),null);
  assert.equal(castAppearance(10,CAST_ART_BATCH_02),'rani');
  assert.equal(castAppearance(11,CAST_ART_BATCH_02),'arden');

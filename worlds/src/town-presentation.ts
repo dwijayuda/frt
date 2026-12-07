@@ -7,15 +7,15 @@ export const mapStyleLabels: Record<MapStyle, string> = {
 export function isMapStyle(value: string): value is MapStyle {
   return (mapStyles as readonly string[]).includes(value);
 }
-type ArtVenue = { readonly label: string; readonly asset: string | null };
+type ArtVenue = { readonly label: string; readonly asset: string | null; readonly shortLabel?: string };
 type ArtMap = { readonly title: string; readonly venues: readonly ArtVenue[] };
 export const artMaps: Record<Exclude<MapStyle,'diagram'>, ArtMap> = {
   riverside: {title:'Riverside District', venues:[
-    {label:'Campus · University',asset:'campus-hall'},
-    {label:'Coworking · Workplace',asset:'workplace'},
-    {label:'Community Hall',asset:'community-hall'},
-    {label:'Garden Terrace · Recreation',asset:'garden-terrace'},
-    {label:'Café · Public Square',asset:'cafe'},
+    {label:'Campus · University',shortLabel:'Campus',asset:'campus-hall'},
+    {label:'Coworking · Workplace',shortLabel:'Studio',asset:'workplace'},
+    {label:'Community Hall',shortLabel:'Hall',asset:'community-hall'},
+    {label:'Garden Terrace · Recreation',shortLabel:'Terrace',asset:'garden-terrace'},
+    {label:'Café · Public Square',shortLabel:'Café',asset:'cafe'},
     {label:'Online App',asset:null},
     {label:'Home (private context)',asset:null},
   ]},

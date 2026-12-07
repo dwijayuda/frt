@@ -9,18 +9,19 @@ import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.pn
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
-import {profileFor, CURATED_MODEL, castAppearance, castArtKeys, CAST_ART_VERSIONS, CAST_ART_VERSION} from './town-cast.ts';
+import {profileFor, CURATED_MODEL, castAppearance, castArtFilename, castArtFiles, CAST_ART_VERSIONS, CAST_ART_VERSION} from './town-cast.ts';
 import type {CastArtVersion} from './town-cast.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const images = import.meta.glob<string>('../art/characters/production/*.png',
   {eager: true, query: '?url', import: 'default'});
 
-function castArt(design: string) {
+function castArt(design: string, version: CastArtVersion = CAST_ART_VERSION) {
+  const path = '../art/characters/production/';
   return {
     design,
-    atlas: images[`../art/characters/production/${design}-walk.png`],
-    activities: images[`../art/characters/production/${design}-activities.png`],
-    portrait: images[`../art/characters/production/${design}-portrait.png`],
+    atlas: images[path + castArtFilename(design, 'walk', version)],
+    activities: images[path + castArtFilename(design, 'activities', version)],
+    portrait: images[path + castArtFilename(design, 'portrait', version)],
   };
 }
 
@@ -39,8 +40,7 @@ const riversideCast: Record<ReturnType<typeof portraitKey>, ReturnType<typeof ca
 
 // Availability is presentation-only. No engine draw or decision depends on it.
 export function castArtVersionInstalled(version:CastArtVersion=CAST_ART_VERSION):boolean {
-  const keys=castArtKeys(version);
-  return keys.every(k=>{const art=castArt(k);return !!(art.atlas&&art.activities&&art.portrait);});
+  return castArtFiles(version).every(file => !!images['../art/characters/production/' + file]);
 }
 export function latestInstalledCastArtVersion():CastArtVersion {
   return [...CAST_ART_VERSIONS].reverse().find(castArtVersionInstalled)??CAST_ART_VERSION;
@@ -51,7 +51,7 @@ export function actorArt(id:number,model?:string,version:CastArtVersion=CAST_ART
   const profile=profileFor(model,id);
   if(!profile)throw Error('Unknown curated resident');
   const key=castAppearance(id,version);
-  if(key){const art=castArt(key);if(art.atlas&&art.activities&&art.portrait)return art;}
+  if(key){const art=castArt(key,version);if(art.atlas&&art.activities&&art.portrait)return art;}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#f7f1e2"/><circle cx="64" cy="64" r="50" fill="#e5e9d2" stroke="#9da88a"/><text x="64" y="59" font-size="17" text-anchor="middle" fill="#343b36" font-family="serif">'+profile.name+'</text><text x="64" y="81" font-size="11" text-anchor="middle" fill="#59645a" font-family="sans-serif">art pending</text></svg>';
   return {design:profile.key,atlas:undefined,activities:undefined,portrait:'data:image/svg+xml,'+encodeURIComponent(svg)};
 }
@@ -67,9 +67,11 @@ export function applyTownArt(root: HTMLElement, style: MapStyle, originalVenues:
   for (let i=0;i<originalVenues.length;i++) {
     const room = root.querySelector<HTMLElement>('.town-room-'+i)!;
     const label = room.querySelector<HTMLElement>('[data-town-venue-label]')!;
+    const shortLabel = room.querySelector<HTMLElement>('[data-town-venue-short]')!;
     const img = room.querySelector<HTMLImageElement>('.town-venue-art')!;
     const entry = art?.venues[i];
     label.textContent = entry?.label ?? originalVenues[i];
+    shortLabel.textContent = entry?.shortLabel ?? label.textContent;
     if (entry?.asset) {
       const src = buildingArt[entry.asset];
       if (img.getAttribute('src') !== src) img.src = src;

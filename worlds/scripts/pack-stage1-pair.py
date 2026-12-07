@@ -97,12 +97,80 @@ def pack(source, output, keys, target_heights):
             print(f"{key}: {sizes}")
 
 
+def revise(source, output, originals, keys, travel, activities, listen):
+    """Apply selected redraws, leaving unrelated atlas cels byte-for-byte intact."""
+    with Image.open(source) as sheet:
+        if sheet.mode != "RGBA":
+            raise ValueError("Expected the original RGBA source")
+        xs = [round(sheet.width * i / 4) for i in range(5)]
+        ys = [round(sheet.height * i / 4) for i in range(5)]
+        for row, key in enumerate(keys):
+            cels = [
+                isolate(sheet.crop((xs[col], ys[row], xs[col + 1], ys[row + 1])))
+                for col in range(4)
+            ]
+            walk = Image.open(originals / f"{key}-walk.png").convert("RGBA")
+            idle = walk.crop((0, 0, FRAME_WIDTH, FRAME_HEIGHT))
+            _, top, _, bottom = idle.getchannel("A").point(lambda a: int(a >= 32)).getbbox()
+            # Scale against the redraw's standing cel. Shorter seated cels then
+            # retain their drawn relationship to the standing body.
+            stand = bottom - top
+            scale = min(
+                stand / cels[3].height,
+                (FRAME_WIDTH - 4) / max(cel.width for cel in cels),
+                (ANCHOR_Y - 3) / max(cel.height for cel in cels),
+            )
+            if key in travel:
+                walk.paste(centered(cels[0], scale, 0.5), (FRAME_WIDTH * 2, 0))
+                walk.save(output / f"{key}-walk-r2.png")
+            if key in activities:
+                art = Image.open(originals / f"{key}-activities.png").convert("RGBA")
+                for index in (0, 1):
+                    art.paste(centered(cels[index + 1], scale, 0.46), (FRAME_WIDTH * index, 0))
+                if key in listen:
+                    art.paste(centered(cels[3], scale, 0.5), (FRAME_WIDTH * 3, 0))
+                art.save(output / f"{key}-activities-r2.png")
+            print(f"{key}: original idle {stand}px, redraw read/work "
+                  f"{round(cels[1].height * scale)}px/{round(cels[2].height * scale)}px")
+
+
+def revise_passing(source, output, originals, key):
+    """Use the approved top-left variant in a 2×2 passing-pose redraw."""
+    with Image.open(source) as sheet:
+        if sheet.mode != "RGBA":
+            raise ValueError("Expected the original RGBA source")
+        cel = isolate(sheet.crop((0, 0, sheet.width // 2, sheet.height // 2)))
+    with Image.open(originals / f"{key}-walk.png") as published:
+        walk = published.convert("RGBA")
+    idle = walk.crop((0, 0, FRAME_WIDTH, FRAME_HEIGHT))
+    _, top, _, bottom = idle.getchannel("A").point(lambda a: int(a >= 32)).getbbox()
+    scale = min((bottom - top) / cel.height, (FRAME_WIDTH - 4) / cel.width)
+    walk.paste(centered(cel, scale, 0.5), (FRAME_WIDTH * 2, 0))
+    walk.save(output / f"{key}-walk-r2.png")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("keys", nargs=2)
+    parser.add_argument("keys", nargs="+")
     parser.add_argument("--heights", nargs=2, type=int, default=(128, 128))
+    parser.add_argument("--revise-from", type=Path, help="Read original art from this directory, with one resident per source row")
+    parser.add_argument("--travel", nargs="*", default=[])
+    parser.add_argument("--activities", nargs="*", default=[])
+    parser.add_argument("--listen", nargs="*", default=[])
+    parser.add_argument("--passing-only", action="store_true", help="Pack the top-left pass variant for one resident")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    pack(args.source, args.output, args.keys, args.heights)
+    if args.passing_only:
+        if not args.revise_from or len(args.keys) != 1:
+            parser.error("Passing redraws require --revise-from and one resident key")
+        revise_passing(args.source, args.output, args.revise_from, args.keys[0])
+    elif args.revise_from:
+        if len(args.keys) != 4:
+            parser.error("Revision sheets require four resident keys")
+        revise(args.source, args.output, args.revise_from, args.keys, args.travel, args.activities, args.listen)
+    else:
+        if len(args.keys) != 2:
+            parser.error("Paired sheets require two resident keys")
+        pack(args.source, args.output, args.keys, args.heights)

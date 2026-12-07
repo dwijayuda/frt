@@ -13,11 +13,12 @@ export const CAST_ART_BATCH_09 = 'riverside-adults-art-v10-preview';
 export const CAST_ART_BATCH_10 = 'riverside-adults-art-v11-preview';
 export const CAST_ART_BATCH_11 = 'riverside-adults-art-v12-preview';
 export const CAST_ART_BATCH_12 = 'riverside-adults-art-v13-preview';
+export const CAST_ART_REVISED = 'riverside-adults-art-v14-preview';
 /** Append versions only; never edit a previously issued mapping. */
 export const CAST_ART_VERSIONS = [
   CAST_ART_VERSION, CAST_ART_BATCH_01, CAST_ART_BATCH_02, CAST_ART_BATCH_03, CAST_ART_BATCH_04,
   CAST_ART_BATCH_05, CAST_ART_BATCH_06, CAST_ART_BATCH_07, CAST_ART_BATCH_08, CAST_ART_BATCH_09,
-  CAST_ART_BATCH_10, CAST_ART_BATCH_11, CAST_ART_BATCH_12,
+  CAST_ART_BATCH_10, CAST_ART_BATCH_11, CAST_ART_BATCH_12, CAST_ART_REVISED,
 ] as const;
 export type CastArtVersion = typeof CAST_ART_VERSIONS[number];
 export function isCastArtVersion(value:unknown): value is CastArtVersion {
@@ -37,7 +38,38 @@ const additions: Readonly<Record<CastArtVersion,readonly string[]>> = Object.fre
   [CAST_ART_BATCH_10]: ['remy','kira'],
   [CAST_ART_BATCH_11]: ['bram','elin'],
   [CAST_ART_BATCH_12]: ['taro','zuri'],
+  [CAST_ART_REVISED]: [],
 });
+
+export const castArtKinds = ['portrait', 'walk', 'activities'] as const;
+type ArtKind = typeof castArtKinds[number];
+type ArtRevision = Readonly<{version: CastArtVersion; suffix: string; designs: Readonly<Partial<Record<ArtKind, readonly string[]>>>}>;
+const artRevisions: readonly ArtRevision[] = [{
+  version: CAST_ART_REVISED,
+  suffix: '-r2',
+  designs: {
+    walk: [
+      'nadia', 'kai', 'jun', 'lian', 'mira', 'nara', 'rani', 'arden', 'gio', 'vera', 'milo',
+      'luz', 'teo', 'uma', 'oli', 'quinn', 'yara', 'nico', 'paloma', 'rafi',
+    ],
+    activities: [
+      'mira', 'nara', 'rani', 'arden', 'gio', 'vera', 'milo', 'luz', 'teo', 'uma', 'oli', 'quinn',
+      'yara', 'nico', 'paloma', 'rafi', 'sana', 'wren', 'remy', 'kira', 'bram', 'elin', 'taro', 'zuri',
+    ],
+  },
+}];
+
+/** Keep the stable design key independent of the files shipped in an artwork revision. */
+export function castArtFilename(design: string, kind: ArtKind, version: CastArtVersion = CAST_ART_VERSION): string {
+  const limit = CAST_ART_VERSIONS.indexOf(version);
+  const revision = [...artRevisions].reverse().find(entry =>
+    CAST_ART_VERSIONS.indexOf(entry.version) <= limit && entry.designs[kind]?.includes(design));
+  return design + '-' + kind + (revision?.suffix ?? '') + '.png';
+}
+
+export function castArtFiles(version: CastArtVersion): string[] {
+  return castArtKeys(version).flatMap(key => castArtKinds.map(kind => castArtFilename(key, kind, version)));
+}
 export const CURATED_MODEL = 'frt-town-curated-v1';
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;

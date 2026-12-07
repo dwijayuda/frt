@@ -14,30 +14,25 @@ Before requesting Stage 1 approval: install all 32 distinct designs, verify all 
 
 ## Checkpoint (2026-12-08 WIB)
 
-- Main 52c0b89; 22 installed at Batch 07 import ed78aa1. Exact-head CI 47887125785 passed; visual artifact 16090442866 inspected (32 records, 22 illustrated, 176 frames, zero advisory warnings).
-- Slice K head 691a90e exact-head CI 47887482658 passed; Slice L head 4795425 run 47888286703 pending at inspection. Recheck actual remote head and CI.
-- Slice M registers corrected Batch 08 Paloma/Rafi manifest and immutable v9 mapping. Seven PNGs prepared, dimensions/hashes and ZIP verified; binaries not installed remotely. ZIP frt-stage1-batch-08.zip SHA256 7cc83702d86f3633725ab4c54707a36ea7d28306c307889b2c16a7bb3b49802f. Import and verify before continuing.
-- Remaining: 09 Sana/Wren; 10 Remy/Kira; 11 Bram/Elin; 12 Taro/Zuri. Gait, seated scale, apparent maturity, all-cast desktop/mobile and animation review remain open. No approval, merge, default switch or Stage 2.
+- Main was 52c0b89 at this checkpoint. Batch 08 was imported at [c156dbd](https://github.com/dwijayuda/frt/commit/c156dbd0fbe255f8294aa277bae42e415dad363e). Its [verification](https://github.com/dwijayuda/frt/actions/runs/47890085392) and [downloaded visual review](https://github.com/dwijayuda/frt/actions/runs/47890085392/artifacts/16089849140) confirmed 24 installed designs. The [all-resident mobile regression](https://github.com/dwijayuda/frt/actions/runs/47888286703) passed.
+- Batches 09–12 and all 28 PNGs were installed at [36927af](https://github.com/dwijayuda/frt/commit/36927af47d944cb7b59adcf413fa9a36828a3573), with [passing CI](https://github.com/dwijayuda/frt/actions/runs/47894340959). The opt-in preview contains 32 designs starting with v13.
+- The v14 candidate uses additive activity and passing-cel revisions. Refer to the [stage report](../worlds/art/COHERENT-RESIDENTS-STAGE1.md) and [PR #22](https://github.com/dwijayuda/frt/pull/22) for the exact reviewed head, artifacts and outstanding gates.
 
-## Asset import (Windows PowerShell)
+## Current checkout verification
 
-After downloading the actual ZIP for the next approved candidate batch, substitute its exact filename:
+From the Stage 1 checkout, use Node 22.18 or later and the toolchain pinned in `lean-toolchain`.
 
 ```powershell
-cd D:\Dev\frt
-git fetch origin
-git switch feature/worlds-coherent-residents
-git pull --ff-only
-$destination = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-Expand-Archive "$HOME\Downloads\frt-stage1-batch-08.zip" -DestinationPath $destination
-node worlds/scripts/import-cast-art.mjs $destination --dry-run
-node worlds/scripts/import-cast-art.mjs $destination
 node worlds/scripts/import-cast-art.mjs --audit
-git status --short
-# Review expected files before committing.
-git add worlds/art/characters
-git commit -m "art(worlds): integrate Paloma and Rafi sprites"
-git push origin feature/worlds-coherent-residents
+Set-Location worlds
+npm ci
+npm run build
+npm test
+node scripts/package-town.mjs
+npx playwright install chromium firefox
+npm run test:e2e
+$env:FRT_BROWSER_NAME = 'firefox'
+npm run test:e2e
 ```
 
-Batch 08 ZIP is prepared locally; verify its hash and use the trusted checkout manifest before import. No binary upload claimed.
+Open `worlds/dist/fieldwork.html`, choose Research Desk, then start the Coherent Residents preview. For future art imports, extract an incoming archive into a temporary directory and run the trusted importer with `--dry-run` before importing. Check the current head and inspect the exact-head artifacts before reporting any gate result.

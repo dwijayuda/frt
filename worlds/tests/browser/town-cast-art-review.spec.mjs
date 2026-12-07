@@ -1,8 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
-import {residentCast,CAST_ART_VERSIONS,CAST_ART_VERSION,castArtKeys} from '../../src/town-cast.ts';
-const version=[...CAST_ART_VERSIONS].reverse().find(v=>castArtKeys(v).every(key=>['walk','activities','portrait'].every(kind=>existsSync(new URL('../../art/characters/production/'+key+'-'+kind+'.png',import.meta.url)))))??CAST_ART_VERSION;
+import {residentCast,CAST_ART_VERSIONS,CAST_ART_VERSION,castArtKeys,castArtFiles} from '../../src/town-cast.ts';
+import {createTown,advanceTown,defaults,townRecord,CURATED_MODEL} from '../../src/town.ts';
+import {riversideStaging} from '../../src/riverside-staging.ts';
+const version=[...CAST_ART_VERSIONS].reverse().find(v=>castArtFiles(v).every(file=>existsSync(new URL('../../art/characters/production/'+file,import.meta.url))))??CAST_ART_VERSION;
 
 test('review decoded runtime cast atlases, not generated concept boards',async({page},testInfo)=>{
  test.setTimeout(90_000);
@@ -68,6 +70,23 @@ test('review decoded runtime cast atlases, not generated concept boards',async({
  expect(result.records.filter(r=>!r.pending).every(r=>r.frames.length===8&&r.portrait[0]===128&&r.portrait[1]===128)).toBe(true);
  await writeFile(testInfo.outputPath('reference-review-cast-art-metrics.json'),JSON.stringify(result,null,2)+'\n');
  await page.locator('#cast-asset-review').screenshot({path:testInfo.outputPath('reference-review-cast-art-sheet.png'),timeout:30_000});
+ await page.evaluate(()=>{
+   const board=document.createElement('section');
+   board.id='cast-portrait-review';
+   board.style.cssText='width:1180px;padding:20px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;background:#fbf6e9;color:#343b36;text-align:center;';
+   for(const card of document.querySelectorAll('#cast-asset-review article')){
+     const person=document.createElement('figure');
+     person.style.cssText='margin:0;padding:8px;background:#fffdf6;border:1px solid #d8cdb8;border-radius:8px;';
+     const portrait=card.querySelector('img').cloneNode();
+     portrait.style.cssText='width:112px;height:112px;object-fit:contain;';
+     const caption=document.createElement('figcaption');
+     caption.style.cssText='font:13px system-ui;';
+     caption.textContent=card.querySelector('strong').textContent;
+     person.append(portrait,caption);board.append(person);
+   }
+   document.body.append(board);
+ });
+ await page.locator('#cast-portrait-review').screenshot({path:testInfo.outputPath('reference-review-cast-portraits.png')});
 });
 
 // Sample the actual CSS animation at deterministic times, independently of
@@ -96,4 +115,62 @@ test('runtime walk animation selects travel cells and reduced motion uses idle',
  expect(samples.end).toBeCloseTo(33.333,2);
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect.poll(()=>actor.locator('.town-riverside-sprite').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
+
+test('a curated town step renders travel and arrives at its activity',async({page},testInfo)=>{
+  let before=createTown({...defaults,seed:73,castArtVersion:version},CURATED_MODEL);
+  let destination;
+  for(let slot=0;slot<48;slot++){
+    const after=advanceTown(before);
+    destination=[...riversideStaging(after)].find(([id,scene])=>{
+      const first=before.people[id].venue, last=after.people[id].venue;
+      return first<5 && first!==last && id===10 && scene.pose==='listen';
+    });
+    if(destination)break;
+    before=after;
+  }
+  expect(destination).toBeDefined();
+  const [id,scene]=destination;
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('./#town/research');
+  await page.getByLabel('Import town replay').setInputFiles({
+    name:'travel.json',mimeType:'application/json',buffer:Buffer.from(townRecord(before)),
+  });
+  await expect(page.getByText('Replayed the imported town.',{exact:true})).toBeVisible();
+  await page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name:'Town',exact:true}).click();
+  const picker=page.getByLabel('Find a resident');
+  await picker.selectOption(String(id));
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.getByRole('button',{name:'Next moment',exact:true}).evaluate(button=>{
+    button.click();
+    for(const moving of document.querySelectorAll('.town-riverside-walking')){
+      for(const animation of moving.getAnimations({subtree:true}))animation.pause();
+    }
+  });
+  const actor=page.locator('[data-town-agent="'+id+'"]');
+  await expect(actor).toHaveClass(/town-riverside-walking/);
+  const poses=await actor.evaluate(button=>{
+    const sprite=button.querySelector('.town-riverside-sprite');
+    const walk=sprite.getAnimations().find(a=>a.animationName==='town-walk');
+    const route=button.getAnimations()[0];
+    return {cycle:Number(walk.effect.getTiming().duration),route:Number(route.effect.getTiming().duration)};
+  });
+  for(let frame=0;frame<8;frame++){
+    const t=(frame+0.5)*poses.cycle/4;
+    await page.evaluate(time=>{
+      for(const moving of document.querySelectorAll('.town-riverside-walking')){
+        for(const animation of moving.getAnimations({subtree:true}))animation.currentTime=time;
+      }
+    },Math.min(t,poses.route-1));
+    await page.screenshot({path:testInfo.outputPath('reference-review-curated-travel-'+frame+'.png')});
+  }
+  await page.evaluate(()=>{
+    for(const moving of document.querySelectorAll('.town-riverside-walking')){
+      for(const animation of moving.getAnimations())animation.finish();
+    }
+  });
+  await expect(actor).not.toHaveClass(/town-riverside-walking/);
+  await expect(actor).toHaveAttribute('data-riverside-pose',scene.pose);
+  await expect(actor.locator('.town-riverside-sprite')).toHaveCSS('background-image',/-activities[^"]+\.png/);
+  await page.screenshot({path:testInfo.outputPath('reference-review-curated-travel-arrival.png')});
 });
