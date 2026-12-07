@@ -53,7 +53,7 @@ export function actorArt(id:number,model?:string,version:CastArtVersion=CAST_ART
   if(!profile)throw Error('Unknown curated resident');
   const key=castAppearance(id,version);
   if(key){const art=castArt(key);if(art.atlas&&art.activities&&art.portrait)return art;}
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#f7f1e2"/><circle cx="64" cy="64" r="50" fill="#e5e9d2" stroke="#9da88a"/><text x="64" y="59" font-size="28" text-anchor="middle" fill="#343b36" font-family="serif">'+profile.name.slice(0,2)+'</text><text x="64" y="81" font-size="11" text-anchor="middle" fill="#59645a" font-family="sans-serif">art pending</text></svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#f7f1e2"/><circle cx="64" cy="64" r="50" fill="#e5e9d2" stroke="#9da88a"/><text x="64" y="59" font-size="17" text-anchor="middle" fill="#343b36" font-family="serif">'+profile.name+'</text><text x="64" y="81" font-size="11" text-anchor="middle" fill="#59645a" font-family="sans-serif">art pending</text></svg>';
   return {design:profile.key,atlas:undefined,activities:undefined,portrait:'data:image/svg+xml,'+encodeURIComponent(svg)};
 }
 export function portraitUrl(id:number,model?:string,version?:CastArtVersion) { return actorArt(id,model,version).portrait; }
