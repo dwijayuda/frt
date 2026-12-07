@@ -1,10 +1,11 @@
 import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 import {townFeed} from './town.ts';
-import {residentDistrict} from './town-geography.ts';
+import {residentDistrict,seatFor} from './town-geography.ts';
+import {riversideAnchor,riversideCapacities,riversideSeatSlots} from './riverside-anchors.ts';
 import type {Agent, Town} from './town.ts';
 
-type Pose = 'study' | 'work' | 'greet' | 'listen';
+type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type StagedResident = {point: Point; pose: Pose; facing: Facing};
 
 // Screen coordinates on the bundled plate. Reserve the approach for traffic.
@@ -22,27 +23,19 @@ export function riversideTask({venue, activity}: Pick<Agent, 'venue' | 'activity
 /** Staging for the current public slot. The gestures illustrate an encounter
  * and make no claim about its words, intentions, or emotions. */
 export function riversideStaging(world: Town): ReadonlyMap<number, StagedResident> {
-  const visible=(id:number)=>!world.geography||residentDistrict(world.geography,id)==='riverside';
+  if(world.geography)return connectedRiversideStaging(world);
+  const visible=(_id:number)=>true;
   const staged = new Map<number, StagedResident>();
   const occupied = new Set<number>();
-  if(world.geography)for(const seat of world.geography.seats){
-    if(!seat.site.startsWith('riverside:'))continue;
-    const person=world.people[seat.resident],point=workstations[person.venue]?.[seat.index];
-    if(!point)throw Error('Missing Riverside seat pad');
-    staged.set(person.id,{point,pose:seat.task,facing:seat.index===0?'right':'left'});
-  }
   for (const event of townFeed(world, 'observer')) {
     if (event.tick !== world.tick || event.kind !== 'meeting' || event.people.length !== 2) continue;
     const [a, b] = event.people.map(id => world.people[id]);
-    if (!a || !b || !visible(a.id) || !visible(b.id) || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
-    if(world.geography&&(staged.has(a.id)||staged.has(b.id)||!world.geography.contacts.some(c=>c.channel==='in-person'&&c.place==='riverside:'+a.venue&&c.tick===world.tick&&c.people.includes(a.id)&&c.people.includes(b.id))))continue;
+    if (!a || !b || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
     const [x, y] = rendezvous[a.venue];
     staged.set(a.id, {point: [x - 22, y], pose: 'greet', facing: 'right'});
     staged.set(b.id, {point: [x + 22, y], pose: 'listen', facing: 'left'});
     occupied.add(a.venue);
   }
-
-  if(world.geography)return staged;
   const seatUse = new Map<number, number>();
   for (const person of world.people) {
     const pose = riversideTask(person);
@@ -60,4 +53,45 @@ export function riversideStaging(world: Town): ReadonlyMap<number, StagedResiden
 export function riversideWaiting(venue: number, ids: readonly number[], staged: ReadonlyMap<number, StagedResident>) {
   const waiting = ids.filter(id => !staged.has(id));
   return new Map(waiting.map((id, index) => [id, riversidePosition(venue, index, waiting.length)]));
+}
+
+/** Same reservation precedence as Campus: model seats, corroborated public
+ * physical encounters, then distinct standing positions. Legacy staging is
+ * intentionally left separate. */
+function connectedRiversideStaging(world:Town):ReadonlyMap<number,StagedResident>{
+ const result=new Map<number,StagedResident>(),g=world.geography!;
+ const meetings=townFeed(world,'observer').filter(e=>e.tick===world.tick&&e.kind==='meeting'&&e.people.length===2);
+ for(let venue=0;venue<5;venue++){
+  const group=world.people.filter(p=>p.venue===venue&&residentDistrict(g,p.id)==='riverside').sort((a,b)=>a.id-b.id);
+  const members=new Set(group.map(p=>p.id));
+  const free=new Set(Array.from({length:riversideCapacities[venue]},(_,i)=>i));
+  const pads=riversideSeatSlots[venue]??[];
+  const put=(id:number,slot:number,pose:Pose,facing:Facing='right')=>{
+   if(!free.delete(slot)||result.has(id))throw Error('Duplicate Riverside staging reservation');
+   result.set(id,{point:riversideAnchor(venue,slot),pose,facing});
+  };
+  for(const p of group){
+   const seat=seatFor(g,p.id);
+   if(!seat||seat.site!=='riverside:'+venue)continue;
+   const slot=pads[seat.index];
+   if(slot===undefined)throw Error('Missing Riverside seat pad');
+   put(p.id,slot,seat.task,seat.index===0?'right':'left');
+  }
+  for(const e of meetings){
+   const [a,b]=e.people;
+   if(a===b||!members.has(a)||!members.has(b)||result.has(a)||result.has(b))continue;
+   if(!g.contacts.some(c=>c.tick===world.tick&&c.channel==='in-person'&&c.place==='riverside:'+venue&&c.people.includes(a)&&c.people.includes(b)))continue;
+   const pair=[...free].filter(i=>!pads.includes(i));
+   const left=pair.find(i=>pair.includes(i+1)&&Math.abs(riversideAnchor(venue,i)[1]-riversideAnchor(venue,i+1)[1])<=25&&riversideAnchor(venue,i+1)[0]>riversideAnchor(venue,i)[0]);
+   if(left===undefined)continue;
+   put(a,left,'greet','right');put(b,left+1,'listen','left');
+  }
+  for(const p of group){
+   if(result.has(p.id))continue;
+   const slot=[...free].find(i=>!pads.includes(i))??[...free][0];
+   if(slot===undefined)throw Error('Riverside occupancy exceeds staging capacity');
+   put(p.id,slot,'idle');
+  }
+ }
+ return result;
 }

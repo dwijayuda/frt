@@ -8,6 +8,7 @@ type Polygon=readonly Point[];
 type Corridor={id:string;polygon:Polygon;waypoint:Point;stairs?:boolean};
 export const paintedCorridors:Readonly<Record<District,readonly Corridor[]>>={
  riverside:[
+  {id:'upper-forecourt',polygon:[[235,295],[302,292],[369,294],[397,303],[421,315],[414,334],[390,322],[362,314],[303,312],[235,313]],waypoint:[350,305]},
   {id:'upper-approach',polygon:[[302,301],[384,301],[453,324],[472,352],[453,390],[422,393],[427,350],[385,326],[302,318]],waypoint:[435,344]},
   {id:'upper-stairs',stairs:true,polygon:[[422,383],[464,383],[526,462],[493,488],[466,459]],waypoint:[472,434]},
   {id:'lower-stair-exit',polygon:[[488,464],[526,466],[546,503],[575,518],[560,547],[519,532],[485,501]],waypoint:[519,504]},
