@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-Status 2026-12-07: Stage 0 in progress, draft PR #21. No authorization for subsequent stages is implied by this document. Baseline main 23d7949b5c4540075aff2a4e5e65161d1ee1c5b2, visual PR #19 merged. Life Journeys draft PR #20 remains a design source, not an implementation. Do not merge stale visual code or silently close either PR. Review latest repository state each session.
+Status 2026-12-07: Stage 0 approved and merged; Stage 1 in progress. No authorization for subsequent stages is implied by this document. Baseline main 23d7949b5c4540075aff2a4e5e65161d1ee1c5b2, visual PR #19 merged. Life Journeys draft PR #20 remains a design source, not an implementation. Do not merge stale visual code or silently close either PR. Review latest repository state each session.
 
 ## Goal
 
@@ -74,7 +74,8 @@ A visually coherent, autonomous longitudinal social world grounded in FRT: recog
 
 | Stage | Status | Evidence / approval |
 |---|---|---|
-| 0 | VERIFYING | PR #21; baseline main verified, diagnostic and plan submitted; exact new-head CI and artifact inspection pending. No approval recorded. |
-| 1–8 | NOT STARTED | Await preceding accepted gate. |
+| 0 | ACCEPTED | Maintainer approved 7ebc1768c23dcef85abeb2e56eed5a798ddfbeff on 2026-12-07; [verified report](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488530559), [approval](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488576832); merged as 52c0b8959068dfced65978a2f03b6616475103ac. |
+| 1 | IN PROGRESS | Versioned curated identity preview; 24 production designs pending; CI and maintainer review pending. |
+| 2–8 | NOT STARTED | Await preceding accepted gate. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.

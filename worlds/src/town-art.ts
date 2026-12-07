@@ -9,6 +9,7 @@ import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.pn
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
+import {profileFor, CURATED_MODEL} from './town-cast.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const images = import.meta.glob<string>('../art/characters/production/*.png',
   {eager: true, query: '?url', import: 'default'});
@@ -35,8 +36,16 @@ const riversideCast: Record<ReturnType<typeof portraitKey>, ReturnType<typeof ca
   gio: castArt('sora'),
 };
 
-export function actorArt(id: number) { return riversideCast[portraitKey(id)]; }
-export function portraitUrl(id: number) { return actorArt(id).portrait; }
+// Missing new art is intentionally a labeled identity token, never another person's portrait.
+export function actorArt(id:number,model?:string) {
+  if(model!==CURATED_MODEL)return riversideCast[portraitKey(id)];
+  const profile=profileFor(model,id);
+  if(!profile)throw Error('Unknown curated resident');
+  if(profile.appearance)return castArt(profile.appearance);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="18" fill="#f7f1e2"/><circle cx="64" cy="64" r="50" fill="#e5e9d2" stroke="#9da88a"/><text x="64" y="59" font-size="28" text-anchor="middle" fill="#343b36" font-family="serif">'+profile.name.slice(0,2)+'</text><text x="64" y="81" font-size="11" text-anchor="middle" fill="#59645a" font-family="sans-serif">art pending</text></svg>';
+  return {design:profile.key,atlas:undefined,activities:undefined,portrait:'data:image/svg+xml,'+encodeURIComponent(svg)};
+}
+export function portraitUrl(id:number,model?:string) { return actorArt(id,model).portrait; }
 
 /** Only changes decoration. Never receives a Town or consumes a simulation draw. */
 export function applyTownArt(root: HTMLElement, style: MapStyle, originalVenues: readonly string[]) {

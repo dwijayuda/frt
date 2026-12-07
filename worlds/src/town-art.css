@@ -233,3 +233,10 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
   .town:not([data-town-map-style=diagram]) .town-art-timeline ol{flex-direction:row;overflow-x:auto;}
   .town:not([data-town-map-style=diagram]) .town-art-timeline li{flex:0 0 125px;}
 }
+
+/* Stage 1 preview: explicit labels, not substitutes for production character art. */
+.town-cast-label{font-size:.73rem;color:#59645a;max-width:100%;overflow-wrap:anywhere;}
+.town-art-pending{display:block;font-size:.7rem;color:#59645a;}
+.town-authored-profile{margin:8px 0;padding:8px;border:1px solid #d8cdb8;border-radius:8px;background:#fffdf6;}
+.town-authored-profile p{margin:3px 0;font-size:.8rem;}
+.town-map-options{flex-wrap:wrap;}

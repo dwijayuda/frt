@@ -61,3 +61,7 @@ Choose a profile and policy, fork a history, switch open/rotating meeting opport
 ## Maintainer-gated Life Journeys development
 
 [Staged development prompts and acceptance gates](../docs/FRT-WORLDS-STAGED-DEVELOPMENT.md) · [Coherent life audit](../research/WORLDS-COHERENT-LIFE-AUDIT.md). Stage 0 records the current synthetic baseline; run `node --experimental-strip-types scripts/audit-town-baseline.mjs` from `worlds/`. No runtime changes in this checkpoint. Subsequent stages require explicit maintainer approval.
+
+### Coherent Residents (Stage 1 preview)
+
+In Research Desk, choose **Start Coherent Residents preview**. This is a separate `frt-town-curated-v1` model, not a replacement for v1–v5. The 32 authored adults use explicit name, age, occupation, background, pronouns and weekly morning schedule. Eight canonical residents use matching artwork; 24 use explicitly labeled identity tokens until original matching portraits and sprites exist. Aspirations are authored biography, not active goal planning. Romantic eligibility, calendar, travel and family mechanisms remain later stages. Exported curated records pin cast and art preview versions; legacy records unchanged. See [Stage 1 notes](art/COHERENT-RESIDENTS-STAGE1.md).
