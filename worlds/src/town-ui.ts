@@ -12,7 +12,8 @@ import {affectDimensions} from './town-affect.ts';
 import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLife} from './town-lifecycle.ts';
 import {actorArt, applyTownArt, portraitUrl, castArtVersionInstalled, latestInstalledCastArtVersion} from './town-art.ts';
 import {isRiversideVenue,riversideRoute} from './riverside-paths.ts';
-import {campusPosition,campusRoute} from './campus-paths.ts';
+import {campusRoute} from './campus-paths.ts';
+import {campusStaging} from './campus-staging.ts';
 import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
 import {riversideStaging, riversideTask, riversideWaiting} from './riverside-staging.ts';
 import {isMapStyle, mapStyleLabels, venuePositions} from './town-presentation.ts';
@@ -215,6 +216,7 @@ function placeResidents(root: HTMLElement, animate = false) {
     if(!world.geography||mapStyle==='diagram'||residentDistrict(world.geography,person.id)===mapStyle)groups[person.venue].push(person);
   }
   const staged = painted&&!campusPainted ? riversideStaging(world) : undefined;
+  const campusStages=campusPainted?campusStaging(world):undefined;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
   if(world.geography)for(const p of world.people){const btn=buttons[p.id];if(mapStyle!=='diagram'&&residentDistrict(world.geography,p.id)!==mapStyle){if(document.activeElement===btn)by<HTMLSelectElement>(root,'[data-town-resident]').focus();btn.hidden=true;leaveRiverside(btn);}}
   const connected = selected === undefined ? [] : Object.values(world.ties)
@@ -238,8 +240,9 @@ function placeResidents(root: HTMLElement, animate = false) {
       }
       const pos = positions[i];
       if(campusPainted&&isRiversideVenue(venue)&&plate.clientWidth){
-        btn.dataset.riversidePose='idle';
-        placeRiverside(btn,venue,campusPosition(venue,i),plate,animate?Math.min(1150,1200/speed):0,undefined,campusRoute);
+        const stage=campusStages!.get(p.id)!;
+        btn.dataset.riversidePose=stage.pose;
+        placeRiverside(btn,venue,stage.point,plate,animate?Math.min(1150,1200/speed):0,stage.facing,campusRoute);
       }else if (waiting && plate.clientWidth) {
         const scene = staged?.get(p.id);
         btn.dataset.riversidePose = scene?.pose ?? 'idle';
@@ -258,7 +261,7 @@ function placeResidents(root: HTMLElement, animate = false) {
       btn.dataset.publicCue=cue;
       const marker=by(btn,'.town-event-cue');
       marker.hidden=mapStyle==='diagram'||cue==='neutral'||
-        (painted&&cue==='meeting'&&staged?.get(p.id)?.pose!=='greet');
+        (painted&&cue==='meeting'&&(campusStages??staged)?.get(p.id)?.pose!=='greet');
       marker.textContent=({neutral:'',meeting:painted?'⋯':'·',friendship:'✿',formation:'♡',separation:'↔',conflict:'!',repair:'↺'})[cue];
       btn.classList.toggle('town-connected', connected.includes(p.id));
       btn.classList.toggle('town-followed', following && p.id === selected);

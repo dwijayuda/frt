@@ -6,7 +6,7 @@ for(const [name,expected] of [
 ]){
  const file=new URL('../art/maps/production/'+name+'.webp',import.meta.url);
  let bytes;
- try{bytes=await readFile(file);}catch(e){if(e.code!=='ENOENT')throw e;console.log(name+' artwork not installed; labeled venue preview remains available.');continue;}
+ try{bytes=await readFile(file);}catch(e){if(e.code!=='ENOENT'||name==='hill-campus')throw e;console.log(name+' artwork not installed; labeled venue preview remains available.');continue;}
  if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Unexpected '+name+' asset bytes; review and update provenance before replacing.');
  console.log(name+' artwork verified.');
 }
