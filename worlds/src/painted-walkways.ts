@@ -4,6 +4,8 @@
  */
 import type {Point} from './riverside-paths.ts';
 import type {District} from './town-geography.ts';
+import {riversideAnchor,riversideCapacities} from './riverside-anchors.ts';
+import {campusPosition,campusCapacities} from './campus-paths.ts';
 type Polygon=readonly Point[];
 type Corridor={id:string;polygon:Polygon;waypoint:Point;stairs?:boolean};
 export const paintedCorridors:Readonly<Record<District,readonly Corridor[]>>={
@@ -72,12 +74,21 @@ function computeSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
  cuts.sort((x,y)=>x-y);
  return cuts.every(t=>contains([a[0]+t*dx,a[1]+t*dy]))&&cuts.slice(1).every((t,i)=>{const mid=(t+cuts[i])/2;return contains([a[0]+mid*dx,a[1]+mid*dy]);});
 }
+/** Fixed visibility vertices shared by the renderer and coverage audit.
+ * Approach anchors are valid pavement waypoints, not collision-free promises.
+ * De-duplicate them with polygon vertices to keep the graph small. */
+export function paintedVertices(d:District,stepFree:boolean):readonly Point[]{
+ const caps=d==='riverside'?riversideCapacities:campusCapacities;
+ const position=d==='riverside'?riversideAnchor:campusPosition;
+ const points=[...caps.flatMap((n,v)=>Array.from({length:n},(_,i)=>position(v,i))),...allowed(d,stepFree).flatMap(c=>[c.waypoint,...c.polygon])];
+ return [...new Map(points.filter(p=>onPaintedPath(d,p,stepFree)).map(p=>[p.join(','),p])).values()];
+}
 /** Visibility graph over author waypoints. No straight-line fallback through
  * unknown terrain: empty result means an off-map arrival presentation. */
 export function paintedRoute(d:District,a:Point,b:Point,stepFree=false):readonly Point[]{
  if(!onPaintedPath(d,a,stepFree)||!onPaintedPath(d,b,stepFree))return [];
  if(paintedSegment(d,a,b,stepFree))return [a,b];
- const points=[a,b,...allowed(d,stepFree).flatMap(c=>[c.waypoint,...c.polygon]).filter(p=>onPaintedPath(d,p,stepFree))];
+ const points=[a,b,...paintedVertices(d,stepFree).filter(p=>p.join(',')!==a.join(',')&&p.join(',')!==b.join(','))];
  const distances=new Map<number,number>([[0,0]]),prev=new Map<number,number>(),pending=new Set(points.map((_,i)=>i));
  while(pending.size){
   let id=-1,best=Infinity;

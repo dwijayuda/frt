@@ -1,8 +1,8 @@
-import {riversideFacings, riversideKeyframes, riversideRoute} from './riverside-paths.ts';
+import {riversideFacings, riversideKeyframes, riversideRoute, pointAlongFrames} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 import {actorDepth,paintedPersonSize} from './painted-depth.ts';
 
-type Position = {venue: number; point: Point; width: number; height: number; plateUrl:string; animation?: Animation; facing?: Animation};
+type Position = {venue: number; point: Point; width: number; height: number; plateUrl:string; animation?: Animation; facing?: Animation; frames?: ReturnType<typeof riversideKeyframes>};
 const current = new WeakMap<HTMLButtonElement, Position>();
 
 export function leaveRiverside(button: HTMLButtonElement) {
@@ -36,6 +36,9 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
     if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
     return;
   }
+  const progress=before?.animation?.effect?.getComputedTiming().progress;
+  const origin=guardedRoute&&before?.frames&&progress!=null&&before.width===width&&before.height===height
+    ?pointAlongFrames(before.frames,progress):before?.point;
   before?.animation?.cancel();
   before?.facing?.cancel();
   const placed: Position = {venue, point, width, height,plateUrl};
@@ -53,7 +56,8 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
   if (!before || before.width !== width || before.height !== height || duration === 0
     || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const waypoints = guardedRoute?guardedRoute(before.point,point):before.venue === venue ? [] : route(before.venue, venue);
+  const start=origin??before.point;
+  const waypoints = guardedRoute?guardedRoute(start,point):before.venue === venue ? [] : route(before.venue, venue);
   if (guardedRoute&&!waypoints.length){
     // Show the new slot as an arrival, not a fabricated walk/roll through art.
     button.dataset.paintedMotion='arrival';
@@ -62,7 +66,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   }
   if (before.venue !== venue && !waypoints.length) return;
   if(guardedRoute){button.dataset.paintedMotion='route';button.dataset.paintedPath=JSON.stringify(waypoints);}
-  const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
+  const keyframes = riversideKeyframes([guardedRoute?start:before.point, ...waypoints, point]);
   const sprite = button.querySelector('.town-riverside-sprite');
   const anchor = sprite ? '97.222222%' : '100%';
   const frames = keyframes.map(frame => ({
@@ -76,6 +80,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   button.classList.add('town-riverside-walking');
   const animation = button.animate(frames, {duration, easing: 'linear'});
   placed.animation = animation;
+  if(guardedRoute)placed.frames=keyframes;
   placed.facing = sprite?.animate(turns.map(({offset, facing}) => ({
     offset, transform: facing === 'left' ? 'scaleX(-1)' : 'scaleX(1)', easing: 'steps(1, end)',
   })), {duration, easing: 'linear'});

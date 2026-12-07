@@ -44,7 +44,7 @@ test('connected district cameras show the same world without changing its replay
    expect(id).not.toBeUndefined();
    await page.getByLabel('Find a resident').selectOption(String(id));
    await expect(page.locator('[data-town-inspect]')).toContainText(publicLocation(w.geography,id));
-   await page.screenshot({path:testInfo.outputPath('reference-review-connected-'+d+'-'+width+'.png')});
+   await page.screenshot({path:testInfo.outputPath('reference-review-connected-'+d+'-'+width+'.png'),animations:'disabled'});
   }
  }
  await nav(page,'Research Desk').click();
@@ -74,6 +74,7 @@ test('following a travelling resident switches the camera at arrival without alt
  await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('synthetic travel units remaining');
  await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('Off-map circulation');
  await expect(page.getByRole('region',{name:'Travel progress'})).not.toContainText('Destination:');
+ await page.screenshot({path:testInfo.outputPath('reference-review-connected-travel-progress.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Follow resident',exact:true}).click();
  await page.getByRole('button',{name:'Next moment',exact:true}).click();
  await expect(page.getByLabel('Map style')).toHaveValue(destination);

@@ -52,7 +52,11 @@ export type SocialGroup={id:string;site:string;members:number[];kind:'study'|'wo
 export type Invitation={from:number;to:number;proposed:number;due:number;site:string;status:'accepted'|'declined'|'met'|'missed'};
 export type SeatTask='study'|'work';
 export type SeatReservation={resident:number;site:string;index:number;task:SeatTask;tick:number};
-export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[]};
+/** Replay-derived attendance: actual activity in the right place, not mere
+ * membership or inferred social interaction. Community sessions record
+ * scheduled absences as well as attendance. */
+export type GroupAttendance={group:string;site:string;tick:number;present:number[]};
+export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[];attendance:GroupAttendance[]};
 /** Synthetic portable chairs, separate from building occupancy. No claim of
  * an accessible desk or extra mobility equipment. Task completion can occur
  * standing; seating does not change utility, encounters or random draws. */
@@ -82,12 +86,31 @@ export function createGeography():Geography {
    {id:d+'-community',site:d+':2',kind:'community' as const,members:residentCast.filter(p=>homeDistrict(p.id)===d).map(p=>p.id)}
   ])
  ];
- return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[],seats:[]};
+ return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[],seats:[],attendance:[]};
 }
 export function scheduledGroup(g:Geography,id:number,tick:number):SocialGroup|undefined {
  const day=Math.floor((tick-1)/4)%7,slot=(tick-1)%4;
  if(slot!==1||(day!==2&&day!==5))return undefined;
  return g.socialGroups.find(group=>group.kind==='community'&&group.members.includes(id));
+}
+/** Initialize scheduled community sessions even when nobody can arrive.
+ * Work/study sessions are recorded only when a member actually participates. */
+export function beginGroupAttendance(g:Geography,tick:number){
+ for(const group of g.socialGroups)if(group.kind==='community'&&group.members.some(id=>scheduledGroup(g,id,tick)?.id===group.id)){
+  if(!g.attendance.some(s=>s.tick===tick&&s.group===group.id))g.attendance.push({group:group.id,site:group.site,tick,present:[]});
+ }
+}
+export function recordGroupAttendance(g:Geography,id:number,intent:Intent,tick:number){
+ const p=g.positions[id];
+ if(!p?.available||p.online||p.trip||p.at!==intent.destination)return;
+ const kind=intent.activity==='Studying'?'study':intent.activity==='Working'?'work':
+  intent.activity==='Attending a recurring community group'?'community':undefined;
+ if(!kind)return;
+ const group=g.socialGroups.find(s=>s.kind===kind&&s.site===p.at&&s.members.includes(id));
+ if(!group||(kind==='community'&&scheduledGroup(g,id,tick)?.id!==group.id))return;
+ let session=g.attendance.find(s=>s.tick===tick&&s.group===group.id);
+ if(!session){session={group:group.id,site:group.site,tick,present:[]};g.attendance.push(session);}
+ if(!session.present.includes(id))session.present.push(id);
 }
 export function invitationFor(g:Geography,id:number,tick:number):Invitation|undefined {
  return g.invitations.find(i=>i.status==='accepted'&&i.due===tick&&(i.from===id||i.to===id));
