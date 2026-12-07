@@ -1,6 +1,7 @@
 import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 import {townFeed} from './town.ts';
+import {residentDistrict} from './town-geography.ts';
 import type {Agent, Town} from './town.ts';
 
 type Pose = 'study' | 'work' | 'greet' | 'listen';
@@ -21,12 +22,13 @@ export function riversideTask({venue, activity}: Pick<Agent, 'venue' | 'activity
 /** Staging for the current public slot. The gestures illustrate an encounter
  * and make no claim about its words, intentions, or emotions. */
 export function riversideStaging(world: Town): ReadonlyMap<number, StagedResident> {
+  const visible=(id:number)=>!world.geography||residentDistrict(world.geography,id)==='riverside';
   const staged = new Map<number, StagedResident>();
   const occupied = new Set<number>();
   for (const event of townFeed(world, 'observer')) {
     if (event.tick !== world.tick || event.kind !== 'meeting' || event.people.length !== 2) continue;
     const [a, b] = event.people.map(id => world.people[id]);
-    if (!a || !b || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
+    if (!a || !b || !visible(a.id) || !visible(b.id) || a.id === b.id || a.venue !== b.venue || !isRiversideVenue(a.venue) || occupied.has(a.venue)) continue;
     const [x, y] = rendezvous[a.venue];
     staged.set(a.id, {point: [x - 22, y], pose: 'greet', facing: 'right'});
     staged.set(b.id, {point: [x + 22, y], pose: 'listen', facing: 'left'});
@@ -36,7 +38,7 @@ export function riversideStaging(world: Town): ReadonlyMap<number, StagedResiden
   const seatUse = new Map<number, number>();
   for (const person of world.people) {
     const pose = riversideTask(person);
-    if (!pose || staged.has(person.id)) continue;
+    if (!visible(person.id)||!pose || staged.has(person.id)) continue;
     const index = seatUse.get(person.venue) ?? 0;
     const point = workstations[person.venue]?.[index];
     if (!point) continue;

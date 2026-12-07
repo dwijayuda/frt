@@ -1,8 +1,9 @@
 import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
   townFeed, townRecord, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
-import {CURATED_MODEL, profileFor, CAST_ART_VERSION} from './town-cast.ts';
+import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
+import {residentDistrict,publicLocation} from './town-geography.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
@@ -142,7 +143,7 @@ export function townPage() {
       <p class="town-art-notice" data-town-art-notice hidden></p>
       <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a local landscape and its layout JSON. Art previews do not enter the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
-      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
+      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Experimental Stage 2: real travel and separate locations; Hill Campus artwork is provisional. Starts a new world.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
       <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
       <form data-town-influence>
@@ -197,7 +198,7 @@ function placeResidents(root: HTMLElement, animate = false) {
   const map = by(root, '.town-map');
   const painted = map.classList.contains('town-bundled-plate');
   const cast = by(root, '.town-cast');
-  const compactOverview = world.model === CURATED_MODEL && painted && !mapZoom
+  const compactOverview = isAuthoredModel(world.model) && painted && !mapZoom
     && matchMedia('(max-width: 850px)').matches;
   if (compactOverview && cast.contains(document.activeElement)) {
     by<HTMLSelectElement>(root, '[data-town-resident]').focus();
@@ -207,9 +208,12 @@ function placeResidents(root: HTMLElement, animate = false) {
   const plate = by<HTMLImageElement>(map, '.town-local-plate');
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
-  for (const person of world.people) groups[person.venue].push(person);
+  for (const person of world.people) {
+    if(!world.geography||mapStyle==='diagram'||residentDistrict(world.geography,person.id)===mapStyle)groups[person.venue].push(person);
+  }
   const staged = painted ? riversideStaging(world) : undefined;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
+  if(world.geography)for(const p of world.people){const btn=buttons[p.id];if(mapStyle!=='diagram'&&residentDistrict(world.geography,p.id)!==mapStyle){if(document.activeElement===btn)by<HTMLSelectElement>(root,'[data-town-resident]').focus();btn.hidden=true;leaveRiverside(btn);}}
   const connected = selected === undefined ? [] : Object.values(world.ties)
     .filter(t => (t.a === selected || t.b === selected) && (t.friendship >= 2 || t.phase === 'together'))
     .map(t => t.a === selected ? t.b : t.a);
@@ -331,7 +335,7 @@ function inspector(root: HTMLElement) {
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
-    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${venues[p.venue]}</p></div></div>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id):venues[p.venue])}</p></div></div>
     ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
@@ -465,8 +469,8 @@ function refresh(root: HTMLElement, animate = false) {
   by(root, '[data-town-running]').textContent = playing ? 'Live simulation' : 'Paused';
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
-  const pending=world.model===CURATED_MODEL?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
-  by(root,'[data-town-cast-label]').textContent = world.model === CURATED_MODEL
+  const pending=isAuthoredModel(world.model)?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
+  by(root,'[data-town-cast-label]').textContent = isAuthoredModel(world.model)
     ? pending ? 'Curated cast preview · ' + pending + ' illustrations pending' : 'Curated residents'
     : 'Legacy experiment · placeholder appearances';
   by(root, '[data-town=pause]').textContent = playing ? 'Pause' : 'Play';
@@ -490,8 +494,14 @@ function refresh(root: HTMLElement, animate = false) {
     by(root,'[data-town-map-name]').textContent=localSceneTitle()+' · local calibration';
     by(root,'[data-town-art-notice]').textContent='Local painted scene with resident portraits and the current replay.';
   }else if(bundled){
-    by(root,'[data-town-art-notice]').textContent=world.model===CURATED_MODEL?'Riverside · curated cast preview. '+(world.people.length-pending)+' illustrated residents; '+pending+' pending illustrations.':'Riverside · legacy placeholder appearances repeat across residents.';
+    by(root,'[data-town-art-notice]').textContent=isAuthoredModel(world.model)?'Riverside · curated cast preview. '+(world.people.length-pending)+' illustrated residents; '+pending+' pending illustrations.':'Riverside · legacy placeholder appearances repeat across residents.';
   }else by(root,'[data-town-art-notice]').textContent=mapStyle==='riverside'?'Illustrated preview · install the Riverside visual pack for the panoramic scene.':'Illustrated district preview · resident portraits and venue illustrations.';
+  if(world.geography){
+    const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');
+    picker.options[0].textContent='Riverside';picker.options[1].textContent='Hill Campus';
+    const count=(d:string)=>world.people.filter(p=>residentDistrict(world.geography!,p.id)===d).length;
+    by(root,'[data-town-art-notice]').textContent='Connected world · Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'));
+  }else{const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');picker.options[0].textContent=mapStyleLabels.riverside;picker.options[1].textContent=mapStyleLabels.campus;}
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = lastDistrict;
   by(root, '[data-town-district-picker]').hidden = mapStyle === 'diagram';
   by(root, '[data-town=return-district]').hidden = mapStyle !== 'diagram';
@@ -610,17 +620,17 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       else if (guide === 'step') stepOnce();
       else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
       else { navigate('#town/research'); return; }
-    } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start' || action === 'curated-start' || action === 'legacy-start') {
+    } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start' || action === 'curated-start' || action === 'connected-start' || action === 'legacy-start') {
       guide = selected === undefined ? 'pick' : 'step';
       const {castArtVersion: _oldArtVersion,...legacyConfig}=world.config;
-      const nextConfig=action==='curated-start'?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
-      world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:action==='curated-start'?CURATED_MODEL:action==='legacy-start'?MODEL:world.model); alternate = comparison = undefined; playing = action==='restart';
+      const nextConfig=(action==='curated-start'||action==='connected-start')?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
+      world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:action==='connected-start'?CONNECTED_MODEL:action==='curated-start'?CURATED_MODEL:action==='legacy-start'?MODEL:world.model); alternate = comparison = undefined; playing = action==='restart';
       stopExperiment();
       by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';
       selected=selected!==undefined&&selected<world.people.length?selected:undefined; counterpart=undefined;
       residents(target);
-      status(action==='curated-start'?'Started curated resident preview.':'Replaying from the same seed.'); run();
+      status(action==='connected-start'?'Started connected districts preview.':action==='curated-start'?'Started curated resident preview.':'Replaying from the same seed.'); run();
     } else if (action === 'close') {
       selected = undefined; following = false; residentView = false;
       refresh(target);
@@ -679,7 +689,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       try {
         if (control.files[0].size > 65_536) throw Error('Town record too large');
         const imported = replayTown(await control.files[0].text());
-        if(imported.model===CURATED_MODEL&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
+        if(isAuthoredModel(imported.model)&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
         if (!target.isConnected) return;
         if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
         world = imported;

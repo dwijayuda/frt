@@ -71,6 +71,8 @@ export function castArtFiles(version: CastArtVersion): string[] {
   return castArtKeys(version).flatMap(key => castArtKinds.map(kind => castArtFilename(key, kind, version)));
 }
 export const CURATED_MODEL = 'frt-town-curated-v1';
+export const CONNECTED_MODEL = 'frt-town-connected-v1';
+export function isAuthoredModel(model:string){return model===CURATED_MODEL||model===CONNECTED_MODEL;}
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;
   routine:0|1; morningDays:string; goal:string; appearance:string|null;
@@ -434,7 +436,7 @@ export const residentCast: readonly ResidentProfile[] = Object.freeze(rows.map((
   routine:r[5]==='study'?0 as const:1 as const,morningDays:r[6],goal:r[7],appearance:r[8],
 })));
 export function profileFor(model:string,id:number): ResidentProfile|undefined {
-  return model===CURATED_MODEL?residentCast[id]:undefined;
+  return isAuthoredModel(model)?residentCast[id]:undefined;
 }
 export function hasMorningCommitment(id:number,day:number):boolean {
   return residentCast[id]?.morningDays[day%7]==='1';
@@ -451,10 +453,10 @@ export function castArtKeys(version:CastArtVersion):string[] {
   return residentCast.map(p=>castAppearance(p.id,version)).filter((key):key is string=>key!==null);
 }
 export function castRecordFields(model:string,config:{castArtVersion?:CastArtVersion}={}) {
-  return model===CURATED_MODEL?{castVersion:CAST_VERSION,artVersion:config.castArtVersion??CAST_ART_VERSION}:{};
+  return isAuthoredModel(model)?{castVersion:CAST_VERSION,artVersion:config.castArtVersion??CAST_ART_VERSION}:{};
 }
 export function validateCastRecord(record:{model:string;castVersion?:unknown;artVersion?:unknown;config?:{castArtVersion?:unknown}}) {
-  if(record.model===CURATED_MODEL&&(record.castVersion!==CAST_VERSION||!isCastArtVersion(record.artVersion)||
+  if(isAuthoredModel(record.model)&&(record.castVersion!==CAST_VERSION||!isCastArtVersion(record.artVersion)||
     record.artVersion!==(record.config?.castArtVersion??CAST_ART_VERSION)))
     throw Error('Unsupported or inconsistent curated resident/art version');
 }

@@ -1,0 +1,110 @@
+/** Versioned synthetic geography. Four travel units per existing simulation slot.
+ * These are abstract durations, not clock minutes or empirical estimates.
+ * Neither the camera nor artwork is an input to this module. */
+export const GEOGRAPHY_VERSION = 'riverside-campus-network-v1';
+export const districts = ['riverside','campus'] as const;
+export type District = typeof districts[number];
+export const SLOT_BUDGET = 4;
+export type Place = Readonly<{id:string;district:District;venue:number;label:string;capacity:number;open:readonly number[]}>;
+const allSlots=[0,1,2,3];
+const publicLabels = {
+ riverside:['Campus annex','Coworking studio','Community hall','Garden terrace','Riverside café'],
+ campus:['Lecture hall','Creative studio','Club hall','Amphitheater','Campus bookshop'],
+} as const;
+export function homeDistrict(id:number):District {return id%2===0?'riverside':'campus';}
+export function homePlace(id:number):string {return homeDistrict(id)+':home:'+id;}
+export const places:readonly Place[]=Object.freeze([
+ ...districts.flatMap(d=>publicLabels[d].map((label,venue)=>Object.freeze({
+  id:d+':'+venue,district:d,venue,label,capacity:venue<2?12:8,open:venue<2?[0,1]:[0,1,2]
+ }))),
+ ...districts.map(d=>Object.freeze({id:d+':hub',district:d,venue:6,label:'District arrival area',capacity:32,open:allSlots})),
+ ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots})),
+]);
+export function place(id:string):Place {const p=places.find(p=>p.id===id);if(!p)throw Error('Unknown place '+id);return p;}
+type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean}>;
+export const links:readonly Link[]=Object.freeze([
+ ...places.filter(p=>!p.id.endsWith(':hub')).map(p=>Object.freeze({a:p.id,b:p.district+':hub',duration:1,accessible:true})),
+ Object.freeze({a:'riverside:hub',b:'campus:hub',duration:4,accessible:true}),
+ Object.freeze({a:'campus:0',b:'campus:3',duration:1,accessible:false})
+]);
+export type Route={nodes:string[];duration:number};
+export function route(from:string,to:string,accessible:boolean):Route {
+ place(from);place(to);
+ const pending=new Set(places.map(p=>p.id)),dist=new Map([[from,0]]),prev=new Map<string,string>();
+ while(pending.size){
+  const current=[...pending].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity)||a.localeCompare(b))[0];
+  const distance=dist.get(current);if(distance===undefined)break;
+  pending.delete(current);if(current===to)break;
+  for(const e of links){if(accessible&&!e.accessible)continue;const next=e.a===current?e.b:e.b===current?e.a:null;
+   if(!next||!pending.has(next))continue;const cost=distance+e.duration;
+   if(cost<(dist.get(next)??Infinity)){dist.set(next,cost);prev.set(next,current);}
+  }
+ }
+ const duration=dist.get(to);if(duration===undefined)throw Error('No feasible route');
+ const nodes=[to];while(nodes[0]!==from){const p=prev.get(nodes[0]);if(!p)throw Error('Broken route');nodes.unshift(p);}
+ return {nodes,duration};
+}
+export type Intent={destination:string;venue:number;activity:string};
+export type Position={at:string|null;trip?:{from:string;to:string;remaining:number;route:Route;intent:Intent};available:boolean;online:boolean};
+export type Contact={people:[number,number];channel:'in-person'|'online';place:string|null;kind:'encounter'|'maintenance';tick:number};
+export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[]};
+export function createGeography():Geography {
+ return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[]};
+}
+function reserved(p:Position){return p.trip?.to??p.at;}
+export function occupancy(g:Geography,id:string){return g.positions.filter(p=>reserved(p)===id).length;}
+function openAt(id:string,tick:number){return place(id).open.includes((tick-1)%4);}
+export function destination(g:Geography,id:number,intent:Intent,tick:number):Intent {
+ const current=g.positions[id].at;
+ if(!current)throw Error('Resident already travelling');
+ const acceptable=(v:Intent)=>{
+  const path=route(current,v.destination,id===6);
+  const arrival=tick+Math.max(0,Math.floor((path.duration-1)/SLOT_BUDGET));
+  return openAt(v.destination,arrival)&&(current===v.destination||occupancy(g,v.destination)<place(v.destination).capacity);
+ };
+ return acceptable(intent)?intent:{destination:homePlace(id),venue:6,activity:'Personal time'};
+}
+/** A reservation belongs to exactly one resident, either at a place or en route to it.
+ * A trip cannot be replaced mid-route. Travel consumes slot budget before activity. */
+export function move(g:Geography,id:number,wanted:Intent,tick:number):{intent:Intent|null;travel:number}{
+ const p=g.positions[id];p.available=false;p.online=false;
+ let intent=wanted;
+ if(!p.trip){
+  intent=destination(g,id,wanted,tick);
+  if(p.at!==intent.destination){
+   const from=p.at!;const path=route(from,intent.destination,id===6);
+   p.trip={from,to:intent.destination,remaining:path.duration,route:path,intent};p.at=null;
+  }
+ }
+ let travel=0;
+ if(p.trip){
+  intent=p.trip.intent;travel=Math.min(SLOT_BUDGET,p.trip.remaining);p.trip.remaining-=travel;
+  if(p.trip.remaining>0)return {intent:null,travel};
+  p.at=p.trip.to;delete p.trip;
+ }
+ // A full travel slot has no remaining activity/contact window.
+ if(travel===SLOT_BUDGET||!openAt(p.at!,tick))return {intent:null,travel};
+ p.available=true;p.online=intent.venue===5;
+ return {intent,travel};
+}
+export function contactChannel(g:Geography,a:number,b:number):Contact['channel']|null {
+ if(a===b||g.contacts.some(c=>c.people.includes(a)||c.people.includes(b)))return null;
+ const p=g.positions[a],q=g.positions[b];
+ if(!p?.available||!q?.available||!p.at||!q.at)return null;
+ if(p.online&&q.online)return 'online';
+ if(!p.online&&!q.online&&p.at===q.at&&place(p.at).venue<5)return 'in-person';
+ return null;
+}
+export function reserveContact(g:Geography,a:number,b:number,kind:Contact['kind'],tick:number,onlineAccepted:boolean):boolean {
+ const channel=contactChannel(g,a,b);
+ if(!channel||(channel==='online'&&!onlineAccepted))return false;
+ g.contacts.push({people:[a,b],channel,place:channel==='in-person'?g.positions[a].at:null,kind,tick});
+ return true;
+}
+export function residentDistrict(g:Geography,id:number):District|null {
+ const at=g.positions[id]?.at;return at?place(at).district:null;
+}
+export function publicLocation(g:Geography,id:number):string {
+ const p=g.positions[id];if(!p.at)return 'Travelling between places';
+ const site=place(p.at);return site.label+' · '+(site.district==='riverside'?'Riverside':'Hill Campus');
+}

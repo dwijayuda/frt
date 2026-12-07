@@ -9,7 +9,7 @@ import buildings7 from '../art/reference-kit/prototype/buildings/amphitheater.pn
 import buildings8 from '../art/reference-kit/prototype/buildings/bookshop.png?url';
 import {artMaps, portraitKey} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
-import {profileFor, CURATED_MODEL, castAppearance, castArtFilename, castArtFiles, CAST_ART_VERSIONS, CAST_ART_VERSION} from './town-cast.ts';
+import {profileFor, isAuthoredModel, castAppearance, castArtFilename, castArtFiles, CAST_ART_VERSIONS, CAST_ART_VERSION} from './town-cast.ts';
 import type {CastArtVersion} from './town-cast.ts';
 const buildingArt: Record<string,string> = {"campus-hall":buildings0,"workplace":buildings1,"community-hall":buildings2,"garden-terrace":buildings3,"cafe":buildings4,"library":buildings5,"studio":buildings6,"amphitheater":buildings7,"bookshop":buildings8};
 const images = import.meta.glob<string>('../art/characters/production/*.png',
@@ -47,7 +47,7 @@ export function latestInstalledCastArtVersion():CastArtVersion {
 }
 // Missing new art is intentionally a labeled identity token, never another person's portrait.
 export function actorArt(id:number,model?:string,version:CastArtVersion=CAST_ART_VERSION) {
-  if(model!==CURATED_MODEL)return riversideCast[portraitKey(id)];
+  if(!model||!isAuthoredModel(model))return riversideCast[portraitKey(id)];
   const profile=profileFor(model,id);
   if(!profile)throw Error('Unknown curated resident');
   const key=castAppearance(id,version);

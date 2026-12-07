@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-Status 2026-12-07: Stage 0 approved and merged; Stage 1 in progress. No authorization for subsequent stages is implied by this document. Baseline main 23d7949b5c4540075aff2a4e5e65161d1ee1c5b2, visual PR #19 merged. Life Journeys draft PR #20 remains a design source, not an implementation. Do not merge stale visual code or silently close either PR. Review latest repository state each session.
+Status 2026-12-08 WIB: Stages 0 and 1 approved and merged; Stage 2 in progress. No authorization for subsequent stages is implied by this document. Baseline main 23d7949b5c4540075aff2a4e5e65161d1ee1c5b2, visual PR #19 merged. Life Journeys draft PR #20 remains a design source, not an implementation. Do not merge stale visual code or silently close either PR. Review latest repository state each session.
 
 ## Goal
 
@@ -79,3 +79,7 @@ A visually coherent, autonomous longitudinal social world grounded in FRT: recog
 | 2–8 | NOT STARTED | Await preceding accepted gate. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
+
+## Stage 1 approval and Stage 2 opening
+
+Maintainer explicitly approved Stage 1 at 1b99c17440285fb619f0a8799adb76c130b38cec on 2026-12-08 WIB. Exact-head PR and push CI 47910137830 / 47910128459 passed; PR #22 merged at 2ebb190dde4ff0eb347751b49e21784df944c9d5. Stage 2 only authorized on feature/worlds-connected-districts. Stage 3 locked. See Stage 2 report for actual gates and unresolved issues.
