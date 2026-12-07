@@ -126,6 +126,12 @@ run_cmd do
 #print axioms FRT.Continuation.PluralAgency.retained_exists
 #print axioms FRT.Continuation.PluralAgency.retained_iff_no_incoming
 #print axioms FRT.Continuation.PluralAgency.robust_knowledge_iff
+#print axioms FRT.Continuation.AgencyIntervention.performed_allowed
+#print axioms FRT.Continuation.AgencyIntervention.replay_eq_iff_no_overrides
+#print axioms FRT.Continuation.AgencyIntervention.performedReplay_eq_iff_same_along
+#print axioms FRT.Continuation.AgencyIntervention.redirect_preserves_actual_replay
+#print axioms FRT.Continuation.AgencyIntervention.redirect_performed_independent_of_proposal
+#print axioms FRT.Continuation.AgencyIntervention.redirect_erases_policy_variation
 #print axioms FRT.Continuation.Concern.same_ordinary_responses
 #print axioms FRT.Continuation.Concern.zero_private_return_separates
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
