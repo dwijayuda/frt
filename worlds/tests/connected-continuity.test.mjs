@@ -5,7 +5,7 @@ import {paintedRoute,paintedSegment} from '../src/painted-walkways.ts';
 import {riversideAnchor} from '../src/riverside-anchors.ts';
 import {campusPosition} from '../src/campus-paths.ts';
 import {createTown,advanceTown,defaults,townRecord,replayTown,CONNECTED_MODEL,CURATED_MODEL} from '../src/town.ts';
-import {scheduledGroup,createGeography,beginGroupAttendance,recordGroupAttendance} from '../src/town-geography.ts';
+import {scheduledGroup,createGeography,beginGroupAttendance,recordGroupAttendance,ownGroupAttendance} from '../src/town-geography.ts';
 
 test('interrupted movement begins at its current distance-weighted waypoint',()=>{
  const frames=riversideKeyframes([[0,0],[10,0],[10,30]]);
@@ -39,6 +39,9 @@ test('scheduled attendance distinguishes presence, actual participation and abse
  recordGroupAttendance(g,id,intent,10);
  recordGroupAttendance(g,id,intent,10);
  assert.deepEqual(session.present,[id]);
+ assert.deepEqual(ownGroupAttendance(g,id,false),[]);
+ const row=ownGroupAttendance(g,id,true).find(s=>s.group===group.id);
+ assert.equal(row.attended,1);assert.equal(row.scheduled,1);assert.equal(row.lastAttended,10);assert.equal(row.present,undefined);
  recordGroupAttendance(g,id,intent,11);
  assert.equal(g.attendance.filter(s=>s.group===group.id).length,1);
 });

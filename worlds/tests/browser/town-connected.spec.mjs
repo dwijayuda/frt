@@ -44,9 +44,13 @@ test('connected district cameras show the same world without changing its replay
    expect(id).not.toBeUndefined();
    await page.getByLabel('Find a resident').selectOption(String(id));
    await expect(page.locator('[data-town-inspect]')).toContainText(publicLocation(w.geography,id));
+   await expect(page.getByRole('region',{name:'My group attendance'})).toHaveCount(0);
    await page.screenshot({path:testInfo.outputPath('reference-review-connected-'+d+'-'+width+'.png'),animations:'disabled'});
   }
  }
+ await page.getByRole('button',{name:'View as resident',exact:true}).click();
+ await expect(page.getByRole('region',{name:'My group attendance'})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('reference-review-connected-own-groups.png'),animations:'disabled'});
  await nav(page,'Research Desk').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
  expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(record);

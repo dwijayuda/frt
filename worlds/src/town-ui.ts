@@ -3,7 +3,7 @@ import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, po
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
-import {residentDistrict,publicLocation,seatFor,travelView} from './town-geography.ts';
+import {residentDistrict,publicLocation,seatFor,travelView,ownGroupAttendance} from './town-geography.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
@@ -339,6 +339,8 @@ function inspector(root: HTMLElement) {
       (1 + Math.floor((impression.seen - 1) / 4)) + ' · ' + DAYS[(impression.seen - 1) % 4] + '<br>' +
       traits.map(t => t + ' ' + format(impression.quality[t])).join(' · ') + '</li>').join('') + '</ul>' :
       '<p>No encounters recorded yet.</p>'}` : '';
+  const groupRows=world.geography?ownGroupAttendance(world.geography,p.id,residentView||research):[];
+  const groupCard=groupRows.length?'<section class="town-group-card" aria-label="My group attendance"><h3>My groups</h3><p>Recorded participation in this simulation.</p><ul>'+groupRows.map(row=>'<li><strong>'+escape(row.site)+'</strong> · '+escape(row.kind)+'<br>'+row.attended+' attended'+(row.scheduled===undefined?'':' of '+row.scheduled+' scheduled sessions')+(row.lastAttended===undefined?'':' · Last: '+date(row.lastAttended))+'</li>').join('')+'</ul></section>':'';
   const profile=profileFor(world.model,p.id);
   const art = actorArt(p.id, world.model, world.config.castArtVersion);
   const task = world.geography ? seatFor(world.geography,p.id)?.task : mapStyle === 'riverside' ? riversideTask(p) : undefined;
@@ -354,7 +356,7 @@ function inspector(root: HTMLElement) {
     ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${stateCard}${affectCard}${socialCard}${cycleCard}`;
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${groupCard}${stateCard}${affectCard}${socialCard}${cycleCard}`;
 }
 
 function observedFeed(root: HTMLElement) {

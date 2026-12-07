@@ -112,6 +112,16 @@ export function recordGroupAttendance(g:Geography,id:number,intent:Intent,tick:n
  if(!session){session={group:group.id,site:group.site,tick,present:[]};g.attendance.push(session);}
  if(!session.present.includes(id))session.present.push(id);
 }
+/** Resident/research projection only. Never expose other attendees or a
+ * private invitation through the public observer inspector. */
+export function ownGroupAttendance(g:Geography,id:number,authorized:boolean){
+ if(!authorized)return [];
+ return g.socialGroups.filter(group=>group.members.includes(id)).map(group=>{
+  const sessions=g.attendance.filter(s=>s.group===group.id);
+  const attended=sessions.filter(s=>s.present.includes(id));
+  return {group:group.id,kind:group.kind,site:place(group.site).label,scheduled:group.kind==='community'?sessions.length:undefined,attended:attended.length,lastAttended:attended.at(-1)?.tick};
+ });
+}
 export function invitationFor(g:Geography,id:number,tick:number):Invitation|undefined {
  return g.invitations.find(i=>i.status==='accepted'&&i.due===tick&&(i.from===id||i.to===id));
 }

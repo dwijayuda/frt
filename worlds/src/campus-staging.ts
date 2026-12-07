@@ -4,6 +4,7 @@
 import {campusPosition,campusCapacities,campusSeatSlots} from './campus-paths.ts';
 import {residentDistrict,seatFor} from './town-geography.ts';
 import {townFeed} from './town.ts';
+import {spacedSlot,spacedPair} from './staging-spacing.ts';
 import type {Town} from './town.ts';
 import type {Facing,Point} from './riverside-paths.ts';
 export type CampusStage={point:Point;slot:number;pose:'idle'|'study'|'work'|'greet'|'listen';facing:Facing};
@@ -16,10 +17,13 @@ export function campusStaging(world:Town):ReadonlyMap<number,CampusStage>{
   const group=world.people.filter(p=>p.venue===venue&&residentDistrict(g,p.id)==='campus').sort((a,b)=>a.id-b.id);
   const members=new Set(group.map(p=>p.id));
   const free=new Set(Array.from({length:campusCapacities[venue]},(_,i)=>i));
+  const occupiedPoints:Point[]=[];
+  const position=(slot:number)=>campusPosition(venue,slot);
   const pads=campusSeatSlots[venue]??[];
   const put=(id:number,slot:number,pose:CampusStage['pose'],facing:Facing='right')=>{
    if(!free.delete(slot)||result.has(id))throw Error('Duplicate campus staging reservation');
    result.set(id,{point:campusPosition(venue,slot),slot,pose,facing});
+   occupiedPoints.push(position(slot));
   };
   // The model owns seats. A presentation cannot invent or reassign one.
   for(const p of group){
@@ -36,13 +40,13 @@ export function campusStaging(world:Town):ReadonlyMap<number,CampusStage>{
    if(a===b||!members.has(a)||!members.has(b)||result.has(a)||result.has(b))continue;
    if(!g.contacts.some(c=>c.tick===world.tick&&c.channel==='in-person'&&c.place==='campus:'+venue&&c.people.includes(a)&&c.people.includes(b)))continue;
    const pair=[...free].filter(i=>!pads.includes(i));
-   const left=pair.find(i=>pair.includes(i+1)&&Math.abs(campusPosition(venue,i)[1]-campusPosition(venue,i+1)[1])<=25&&campusPosition(venue,i+1)[0]>campusPosition(venue,i)[0]);
+   const left=spacedPair(pair,position,occupiedPoints);
    if(left===undefined)continue;
    put(a,left,'greet','right');put(b,left+1,'listen','left');
   }
   for(const p of group){
    if(result.has(p.id))continue;
-   const slot=[...free].find(i=>!pads.includes(i))??[...free][0];
+   const slot=spacedSlot([...free].filter(i=>!pads.includes(i)),position,occupiedPoints,group.length)??spacedSlot([...free],position,occupiedPoints,group.length);
    if(slot===undefined)throw Error('Campus occupancy exceeds staging capacity');
    put(p.id,slot,'idle');
   }

@@ -1,6 +1,7 @@
 import {isRiversideVenue, riversidePosition} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 import {townFeed} from './town.ts';
+import {spacedSlot,spacedPair} from './staging-spacing.ts';
 import {residentDistrict,seatFor} from './town-geography.ts';
 import {riversideAnchor,riversideCapacities,riversideSeatSlots} from './riverside-anchors.ts';
 import type {Agent, Town} from './town.ts';
@@ -65,10 +66,13 @@ function connectedRiversideStaging(world:Town):ReadonlyMap<number,StagedResident
   const group=world.people.filter(p=>p.venue===venue&&residentDistrict(g,p.id)==='riverside').sort((a,b)=>a.id-b.id);
   const members=new Set(group.map(p=>p.id));
   const free=new Set(Array.from({length:riversideCapacities[venue]},(_,i)=>i));
+  const occupiedPoints:Point[]=[];
+  const position=(slot:number)=>riversideAnchor(venue,slot);
   const pads=riversideSeatSlots[venue]??[];
   const put=(id:number,slot:number,pose:Pose,facing:Facing='right')=>{
    if(!free.delete(slot)||result.has(id))throw Error('Duplicate Riverside staging reservation');
    result.set(id,{point:riversideAnchor(venue,slot),pose,facing});
+   occupiedPoints.push(position(slot));
   };
   for(const p of group){
    const seat=seatFor(g,p.id);
@@ -82,13 +86,13 @@ function connectedRiversideStaging(world:Town):ReadonlyMap<number,StagedResident
    if(a===b||!members.has(a)||!members.has(b)||result.has(a)||result.has(b))continue;
    if(!g.contacts.some(c=>c.tick===world.tick&&c.channel==='in-person'&&c.place==='riverside:'+venue&&c.people.includes(a)&&c.people.includes(b)))continue;
    const pair=[...free].filter(i=>!pads.includes(i));
-   const left=pair.find(i=>pair.includes(i+1)&&Math.abs(riversideAnchor(venue,i)[1]-riversideAnchor(venue,i+1)[1])<=25&&riversideAnchor(venue,i+1)[0]>riversideAnchor(venue,i)[0]);
+   const left=spacedPair(pair,position,occupiedPoints);
    if(left===undefined)continue;
    put(a,left,'greet','right');put(b,left+1,'listen','left');
   }
   for(const p of group){
    if(result.has(p.id))continue;
-   const slot=[...free].find(i=>!pads.includes(i))??[...free][0];
+   const slot=spacedSlot([...free].filter(i=>!pads.includes(i)),position,occupiedPoints,group.length)??spacedSlot([...free],position,occupiedPoints,group.length);
    if(slot===undefined)throw Error('Riverside occupancy exceeds staging capacity');
    put(p.id,slot,'idle');
   }
