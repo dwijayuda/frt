@@ -46,12 +46,12 @@ export function inPolygon(p:Point,poly:Polygon):boolean{
 }
 const allowed=(d:District,stepFree:boolean)=>paintedCorridors[d].filter(c=>!stepFree||!c.stairs);
 export function onPaintedPath(d:District,p:Point,stepFree:boolean):boolean{
- return allowed(d,stepFree).some(c=>inPolygon(p,c.polygon));
+ return allowed(d,stepFree).some(c=>inPolygon(p,c.polygon))&&(!stepFree||!paintedCorridors[d].some(c=>c.stairs&&inPolygon(p,c.polygon)));
 }
 /** Check every segment interval split by all polygon-boundary intersections.
  * This is a centreline containment check, not a clearance certificate. */
 export function paintedSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
- const corridors=allowed(d,stepFree),contains=(p:Point)=>corridors.some(c=>inPolygon(p,c.polygon));
+ const corridors=paintedCorridors[d],contains=(p:Point)=>onPaintedPath(d,p,stepFree);
  if(!contains(a)||!contains(b))return false;
  const dx=b[0]-a[0],dy=b[1]-a[1],cuts=[0,1];
  for(const c of corridors)for(let i=0;i<c.polygon.length;i++){
@@ -61,7 +61,7 @@ export function paintedSegment(d:District,a:Point,b:Point,stepFree:boolean):bool
   if(t>0&&t<1&&v>=0&&v<=1)cuts.push(t);
  }
  cuts.sort((x,y)=>x-y);
- return cuts.slice(1).every((t,i)=>{const mid=(t+cuts[i])/2;return contains([a[0]+mid*dx,a[1]+mid*dy]);});
+ return cuts.every(t=>contains([a[0]+t*dx,a[1]+t*dy]))&&cuts.slice(1).every((t,i)=>{const mid=(t+cuts[i])/2;return contains([a[0]+mid*dx,a[1]+mid*dy]);});
 }
 /** Visibility graph over author waypoints. No straight-line fallback through
  * unknown terrain: empty result means an off-map arrival presentation. */

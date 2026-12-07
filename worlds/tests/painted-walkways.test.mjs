@@ -23,4 +23,7 @@ test('known stairs, water, garden and untraced shortcuts are rejected',()=>{
  assert.deepEqual(paintedRoute('campus',[800,500],[795,738],true),[]);
  assert.equal(paintedSegment('campus',[550,514],[1045,530],true),false);
  assert.ok(inPolygon([2,0],[[0,0],[4,0],[4,4],[0,4]]));
+ // Stair exclusions override overlapping permitted pavement.
+ assert.ok(onPaintedPath('riverside',[450,388],false));
+ assert.equal(onPaintedPath('riverside',[450,388],true),false);
 });

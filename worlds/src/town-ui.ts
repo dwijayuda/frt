@@ -517,7 +517,7 @@ function refresh(root: HTMLElement, animate = false) {
     const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');
     picker.options[0].textContent='Riverside';picker.options[1].textContent='Hill Campus';
     const count=(d:string)=>world.people.filter(p=>residentDistrict(world.geography!,p.id)===d).length;
-    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'');
+    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'')+' · Off-map travel shown as arrivals';
     by(root,'[data-town-art-notice]').textContent=summary.textContent;
   }else{const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');picker.options[0].textContent=mapStyleLabels.riverside;picker.options[1].textContent=mapStyleLabels.campus;}
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = lastDistrict;

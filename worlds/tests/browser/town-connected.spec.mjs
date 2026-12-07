@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createTown,advanceTown,townRecord,defaults,CONNECTED_MODEL} from '../../src/town.ts';
 import {CAST_ART_REVISED,residentCast} from '../../src/town-cast.ts';
 import {residentDistrict,publicLocation} from '../../src/town-geography.ts';
+import {paintedSegment} from '../../src/painted-walkways.ts';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 test('connected district cameras show the same world without changing its replay',async({page},testInfo)=>{
  let w=createTown({...defaults,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
@@ -72,4 +73,35 @@ test('following a travelling resident switches the camera at arrival without alt
  await nav(page,'Research Desk').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
  expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(next)));
+});
+
+test('connected movement uses guarded pavement or an arrival, not a fabricated walking segment',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ let w=createTown({...defaults,seed:73,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
+ for(let i=0;i<30;i++)w=advanceTown(w);
+ await page.goto('./#town/research');
+ await page.getByLabel('Import town replay').setInputFiles({name:'movement.json',mimeType:'application/json',buffer:Buffer.from(townRecord(w))});
+ await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await nav(page,'Town').click();
+ let routed=0,arrivals=0;
+ for(const district of ['riverside','campus']){
+  await page.getByLabel('Map style').selectOption(district);
+  for(let i=0;i<8;i++){
+   await page.getByRole('button',{name:'Next moment',exact:true}).click();w=advanceTown(w);
+   const moves=await page.locator('[data-town-agent][data-painted-motion]:visible').evaluateAll(actors=>actors.map(a=>({
+    id:Number(a.dataset.townAgent),mode:a.dataset.paintedMotion,path:a.dataset.paintedPath,walking:a.classList.contains('town-riverside-walking')
+   })));
+   for(const m of moves){
+    if(m.mode==='arrival'){arrivals++;expect(m.path).toBeUndefined();expect(m.walking).toBe(false);}
+    else {routed++;expect(m.mode).toBe('route');const points=JSON.parse(m.path);expect(points.length).toBeGreaterThanOrEqual(2);
+     for(let n=1;n<points.length;n++)expect(paintedSegment(district,points[n-1],points[n],m.id===6)).toBe(true);}
+   }
+  }
+  await page.screenshot({path:testInfo.outputPath('reference-review-connected-motion-'+district+'.png')});
+ }
+ expect(routed).toBeGreaterThan(0);expect(arrivals).toBeGreaterThan(0);
+ await nav(page,'Research Desk').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+ expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(w)));
 });

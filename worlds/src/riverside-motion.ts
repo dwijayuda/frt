@@ -14,6 +14,7 @@ export function leaveRiverside(button: HTMLButtonElement) {
   delete button.dataset.riversideFacing;
   delete button.dataset.riversidePose;
   delete button.dataset.paintedMotion;
+  delete button.dataset.paintedPath;
 }
 
 // At the atlas aspect ratio, a 22px nominal size gives a touch target at least 24px wide.
@@ -40,6 +41,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   before?.facing?.cancel();
   const placed: Position = {venue, point, width, height,plateUrl};
   delete button.dataset.paintedMotion;
+  delete button.dataset.paintedPath;
   current.set(button, placed);
   button.classList.add('town-riverside-actor');
   button.classList.remove('town-riverside-walking');
@@ -60,7 +62,7 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
     return;
   }
   if (before.venue !== venue && !waypoints.length) return;
-  if(guardedRoute)button.dataset.paintedMotion='route';
+  if(guardedRoute){button.dataset.paintedMotion='route';button.dataset.paintedPath=JSON.stringify(waypoints);}
   const keyframes = riversideKeyframes([before.point, ...waypoints, point]);
   const sprite = button.querySelector('.town-riverside-sprite');
   const anchor = sprite ? '97.222222%' : '100%';
