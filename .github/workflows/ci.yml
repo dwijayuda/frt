@@ -28,6 +28,7 @@ jobs:
         run: |
           lake env lean --run tests/Core.lean
           lake env lean --run tests/Dynamics.lean
+          lake env lean --run tests/PluralAgency.lean
           lake env lean tests/Audit.lean
       - name: Cross-check the finite fixtures and run simulation tests
         run: |

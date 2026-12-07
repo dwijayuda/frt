@@ -122,6 +122,10 @@ run_cmd do
 #print axioms FRT.Continuation.Concern.scoreCells_exact
 #print axioms FRT.Continuation.Concern.responsesWithErrors_exact
 #print axioms FRT.Continuation.Concern.feasibleWithErrors_zero_iff
+#print axioms FRT.Continuation.PluralAgency.preservesAll_iff_no_cycle
+#print axioms FRT.Continuation.PluralAgency.retained_exists
+#print axioms FRT.Continuation.PluralAgency.retained_iff_no_incoming
+#print axioms FRT.Continuation.PluralAgency.robust_knowledge_iff
 #print axioms FRT.Continuation.Concern.same_ordinary_responses
 #print axioms FRT.Continuation.Concern.zero_private_return_separates
 #print axioms FRT.Continuation.Probabilistic.Mixtures.determinant_eq_dispersion
