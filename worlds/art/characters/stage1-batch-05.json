@@ -1,0 +1,77 @@
+{
+  "version": "riverside-adults-art-v6-preview",
+  "base": "riverside-adults-art-v5-preview",
+  "source": "ImageGen, 2026-12-08; transparent 4x4 source, extracted poses; Teo and Uma; candidate art, not yet accepted.",
+  "frame": {
+    "width": 96,
+    "height": 144,
+    "anchor": [
+      48,
+      140
+    ],
+    "facing": "right",
+    "order": [
+      "idle",
+      "travel-a",
+      "passing-or-reset",
+      "travel-b"
+    ]
+  },
+  "activityFrameOrder": [
+    "read",
+    "work",
+    "greet",
+    "listen"
+  ],
+  "assets": [
+    {
+      "id": "teo.activities",
+      "file": "production/teo-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "d4857fe043d3dc6d4f74d4758f09fc27319c7ac9cda3c175283bce2b88faeb0b"
+    },
+    {
+      "id": "teo.portrait",
+      "file": "production/teo-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "8397ba62570654a1cf2e0a40023d374f65861ffc19a646839895e943c6a3a202"
+    },
+    {
+      "id": "teo.walk",
+      "file": "production/teo-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "7e734446b38c29c30006e371d653b6fa03f302ddb348c750116cc83da33fb29d"
+    },
+    {
+      "id": "uma.activities",
+      "file": "production/uma-activities.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "9bb14a98df919d1b2b8d68f52a85bc5441960cf151ce79a3fe60ae69c9e0c274"
+    },
+    {
+      "id": "uma.portrait",
+      "file": "production/uma-portrait.png",
+      "width": 128,
+      "height": 128,
+      "sha256": "d76d1d1fe745b09a92e6f02f8f4186f5a7cc9abf4b7e27d3004cc7b1d7a2b4c3"
+    },
+    {
+      "id": "uma.walk",
+      "file": "production/uma-walk.png",
+      "width": 384,
+      "height": 144,
+      "sha256": "f6f2034238ee0387017080acfcdd9ccb5cf0be603853bc75fbf921c073c0a993"
+    },
+    {
+      "id": "teo-uma-stage1",
+      "file": "source/teo-uma-stage1.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "2656869f6fdf8385cd906b3945b922cd2328bb54523bbb98517d6d1cbc8a1298"
+    }
+  ]
+}
