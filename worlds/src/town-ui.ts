@@ -4,6 +4,10 @@ import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {escape} from './view.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
+import './town-art.css';
+import {applyTownArt, portraitUrl} from './town-art.ts';
+import {isMapStyle, mapStyles, mapStyleLabels, venuePositions} from './town-presentation.ts';
+import type {MapStyle} from './town-presentation.ts';
 
 const openTown = (config?: Town['config'], model?: Town['model']) =>
   advanceTown(advanceTown(createTown(config, model)));
@@ -17,6 +21,7 @@ let residentView = false;
 let guide: 'pick' | 'step' | 'watch' | 'done' = 'pick';
 let playing = true;
 let speed = 1;
+let mapStyle: MapStyle = 'diagram';
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
@@ -43,8 +48,10 @@ export function townPage() {
     <div class="town-layout">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-heading"><h2 id="town-map-title">Where is everyone?</h2><span data-town-population></span></div>
+        <div class="town-map-style"><strong data-town-map-name>Venue diagram</strong><label>Map style <select data-town-map-style-picker>${mapStyles.map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select></label></div>
+        <p class="town-art-notice" data-town-art-notice hidden>Illustrated prototype · shared placeholder portraits and cropped venue artwork. Same simulation, different scenery.</p>
         <div class="town-map">
-          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> ${name}</h3></section>`).join('')}
+          ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
         </div>
         <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label></div>
@@ -104,7 +111,7 @@ export function townPage() {
 function residents(root: HTMLElement) {
   by(root, '.town-cast').innerHTML = world.people.map((p, i) =>
     `<button type="button" class="town-person" data-town-agent="${p.id}" aria-pressed="false" aria-label="${escape(p.name)}"
-      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
+      style="--skin:${palette[i % palette.length]};--tilt:${(i % 5 - 2) * 3}deg"><span class="town-face" aria-hidden="true"><i></i><b></b></span><img class="town-art-face" src="${portraitUrl(p.id)}" alt="" aria-hidden="true"><span class="town-person-name">${escape(p.name)}</span></button>`).join('');
   by(root, '[data-town-resident]').innerHTML = '<option value="">Select a resident</option>' +
     world.people.map(p => '<option value="' + p.id + '">' + escape(p.name) + '</option>').join('');
 }
@@ -121,14 +128,14 @@ function placeResidents(root: HTMLElement) {
     .map(t => t.a === selected ? t.b : t.a);
   for (const [venue, people] of groups.entries()) {
     const room = by(root, '.town-room-' + venue).getBoundingClientRect();
-    const columns = Math.max(1, Math.min(people.length, Math.floor((room.width - 6) / (room.width < 130 ? 26 : 36))));
-    const rows = Math.ceil(people.length / columns);
-    const step = Math.min(37, (room.height - 30) / Math.max(1, rows));
+    const header = mapStyle === 'diagram' || venue >= 5 ? 25 : 65;
+    const positions = venuePositions(people.length, room.width, room.height, header);
     people.forEach((p, i) => {
       const btn = buttons[p.id];
-      btn.style.setProperty('--x', (room.left - bounds.left + (i % columns + .5) * room.width / columns) + 'px');
-      btn.style.setProperty('--y', (room.top - bounds.top + 25 + (Math.floor(i / columns) + .5) * step) + 'px');
-      btn.style.setProperty('--person-size', Math.max(16, Math.min(29, step - 2)) + 'px');
+      const pos = positions[i];
+      btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
+      btn.style.setProperty('--y', (room.top - bounds.top + pos.y) + 'px');
+      btn.style.setProperty('--person-size', pos.size + 'px');
       btn.dataset.mood = p.mood;
       btn.classList.toggle('town-connected', connected.includes(p.id));
       btn.classList.toggle('town-followed', following && p.id === selected);
@@ -259,6 +266,8 @@ function refresh(root: HTMLElement) {
   by(root, '[data-town=swap]').hidden = !alternate;
   by(root, '[data-town=compare]').hidden = !alternate;
   by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
+  applyTownArt(root, mapStyle, venues);
+  by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = mapStyle;
   placeResidents(root);
   inspector(root);
   observedFeed(root);
@@ -370,6 +379,10 @@ export function mountTown(root: HTMLElement) {
   target.onchange = async event => {
     const control = event.target as HTMLInputElement;
     if ('townSpeed' in control.dataset) { speed = Number(control.value); run(); }
+    else if ('townMapStylePicker' in control.dataset) {
+      if (!isMapStyle(control.value)) return;
+      mapStyle = control.value;
+    }
     else if ('townResearch' in control.dataset) research = control.checked;
     else if ('townResident' in control.dataset) select(control.value === '' ? undefined : Number(control.value));
     else if ('townImport' in control.dataset && control.files?.[0]) {

@@ -4,7 +4,7 @@ This directory is the staging area for the reference-locked asset work from [PR 
 
 ## Status
 
-The raster starter ZIP exists in the conversation, but the available repository connection cannot transfer its binary bytes from local storage. It has **not** been committed yet. This change adds a tested importer, original 24-symbol SVG UI icon sheet and proposed CSS tokens; these are not a new game renderer. No production-ready maps or atlases exist yet.
+The raster starter kit was committed in 7088272; all 89 files match the original archive's Git blob inventory. The importer, 24-symbol SVG UI icon sheet and CSS tokens remain available. Fieldwork now has an opt-in illustrated venue preview (Riverside and Hill Campus) using a small subset of prototype crops via Vite asset imports. It is not the final painted map or a sprite atlas. The original diagram remains the default.
 
 Download the exact `frt-reference-art-starter-kit.zip` from the conversation. From the repository root, run:
 
@@ -29,7 +29,7 @@ Archive SHA-256: `fb1009d6a187cecf329f321c4d3e2b26b17a18d0d65d3d1719bcf1d53d44d9
 | Expressions | 6 |
 | Total | 78 |
 
-Do not copy the prototype crops into public runtime assets. They are low-resolution examples with possible paper remnants and neighboring fragments. The portrait IDs are not approved character names.
+Prototype crops are low-resolution examples with possible paper remnants and neighboring fragments. Use only in explicitly marked, opt-in preview; do not promote to production art before review. The portrait IDs are not approved character names.
 
 ## New UI source kit
 
