@@ -181,8 +181,9 @@ function inspector(root: HTMLElement) {
   const profile=profileFor(world.model,p.id);
   const mapInspector=!!world.geography&&section==='town'&&mapStyle!=='diagram';
   const roleLabel=by(root,'[data-town-inspector-role]');
-  roleLabel.hidden=!profile||!mapInspector;
-  const roleText=profile&&mapInspector?profile.occupation+' · '+profile.pronouns:'';
+  const showRole=mapInspector||(residentView&&journal);
+  roleLabel.hidden=!profile||!showRole;
+  const roleText=profile&&showRole?profile.occupation+' · '+profile.pronouns:'';
   if(roleLabel.textContent!==roleText)roleLabel.textContent=roleText;
   const art = actorArt(p.id, world.model, world.config.castArtVersion);
   const task = world.geography ? seatFor(world.geography,p.id)?.task : mapStyle === 'riverside' ? riversideTask(p) : undefined;

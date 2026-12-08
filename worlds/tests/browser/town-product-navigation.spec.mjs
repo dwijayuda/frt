@@ -127,6 +127,7 @@ test('What-if replay names the trajectories and reports only executed changes',a
  await page.goto('./#town/research');
  await page.getByLabel('Import town replay').setInputFiles({name:'original.json',mimeType:'application/json',buffer:Buffer.from(townRecord(original))});
  await expect(screen.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await expect(screen.getByRole('region',{name:'What-if replay',exact:true})).toBeVisible();
  await expect(screen.getByText('Current simulation',{exact:true})).toBeVisible();
  await expect(result).toBeEmpty();
  await screen.getByRole('button',{name:'Fork current town',exact:true}).click();
@@ -169,8 +170,6 @@ test('What-if replay names the trajectories and reports only executed changes',a
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
   await page.screenshot({path:testInfo.outputPath(`reference-review-what-if-${width}.png`),animations:'disabled'});
  }
- const check=await new AxeBuilder({page}).include('.town-what-if').analyze();
- expect(check.violations).toEqual([]);
  const exported=async()=>{
   const [download]=await Promise.all([page.waitForEvent('download'),screen.getByRole('button',{name:'Export replay'}).click()]);
   return JSON.parse(await readFile(await download.path(),'utf8'));
@@ -187,6 +186,11 @@ test('What-if replay names the trajectories and reports only executed changes',a
  await expect(compare).toBeDisabled();
  await page.getByRole('button',{name:'Return to present',exact:true}).click();
  expect(await exported()).toEqual(JSON.parse(townRecord(original)));
+ await compare.click();
+ await expect(result.getByRole('group',{name:'Original results',exact:true})).toBeVisible();
+ // Keep the scan last, so the pinned Firefox need not run its label locators after axe.
+ const check=await new AxeBuilder({page}).include('.town-what-if').analyze();
+ expect(check.violations).toEqual([]);
 });
 
 

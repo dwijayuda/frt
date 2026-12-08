@@ -118,8 +118,8 @@ export function townLayout(mapStyle: MapStyle) {
     <section class="town-lab town-screen" data-town-screen="research" aria-label="Research Desk" hidden>
       <h2 tabindex="-1" data-town-screen-title>Research Desk</h2>
       <div class="town-lab-body">
-      <section class="town-what-if" aria-labelledby="town-what-if-title">
-        <h3 id="town-what-if-title">What-if replay</h3>
+      <section class="town-what-if" aria-label="What-if replay">
+        <h3>What-if replay</h3>
         <div data-town-fork></div>
         <div class="town-records">
           <button type="button" data-town="fork">Fork current town</button>
@@ -134,8 +134,8 @@ export function townLayout(mapStyle: MapStyle) {
           <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label><button type="button" data-town="cancel-import" hidden>Cancel replay import</button>
         </div>
       </section>
-      <section class="town-research-settings" aria-labelledby="town-study-title">
-      <h3 id="town-study-title">Study the active town</h3>
+      <section class="town-research-settings" aria-label="Study the active town">
+      <h3>Study the active town</h3>
       <label>Research resident <select data-town-research-resident></select></label>
       <div data-town-inspector-slot="research" hidden></div>
       <div><button type="button" data-town="diagram">Open venue diagram</button></div>

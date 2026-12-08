@@ -392,6 +392,7 @@ test('calendar resident journal and directional pair records use only the select
  await expect(page.locator('[data-town-journal-cutoff]')).toContainText(await page.locator('[data-town-clock]').innerText());
  const journalExpected=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:32}).map(row=>row.event.text);
  await expect(page.locator('[data-town-journal] li p')).toHaveText(journalExpected);
+ await expect(page.locator('[data-town-inspector-role]')).toHaveText('Community planner · she/her');
  await expect(page.getByRole('heading',{name:'Current Activity',exact:true})).toBeVisible();
  await expect(page.locator('[data-town-inspect]')).not.toContainText('Last seen impressions');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-resident-journal.png'),animations:'disabled',fullPage:true});
