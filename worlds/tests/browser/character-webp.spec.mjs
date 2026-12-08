@@ -66,7 +66,7 @@ test('optimized build serves all 140 exact historical character derivatives', as
     diagnostics.push({source:row.source,source_sha256:row.source_sha256,
       derivative_sha256:row.derivative_sha256,...comparison});
   }
-  await writeFile(testInfo.outputPath('reference-review-character-webp-diagnostics.json'),JSON.stringify({browser:browserName,version:browser.version(),assets:diagnostics},null,2)+'\n');
+  await writeFile(testInfo.outputPath('reference-review-character-webp-diagnostics.json'),JSON.stringify({codec,browser:browserName,version:browser.version(),assets:diagnostics},null,2)+'\n');
   const differing=diagnostics.filter(row=>!row.equalDimensions||row.normal.differingChannels);
   console.log('STAGE35B_PIXEL_DIAGNOSTICS '+JSON.stringify({count:diagnostics.length,
     differing:differing.length,alphaDifferences:differing.reduce((n,r)=>n+(r.normal?.alphaDifferences??0),0),
@@ -123,9 +123,11 @@ test('record cold Town asset requests for the optimized hosted build', async ({p
     return {requests:network.length,transferBytes:network.reduce((n,e)=>n+e.transferSize,0),
       encodedBytes:network.reduce((n,e)=>n+e.encodedBodySize,0),
       decodedBytes:network.reduce((n,e)=>n+e.decodedBodySize,0),
-      webp:network.filter(e=>e.name.endsWith('.webp')).map(e=>({path:new URL(e.name).pathname,transferBytes:e.transferSize}))};
+      characterRequests:network.filter(e=>/-(portrait|walk|activities)(-r\d+)?-[^/]+\.(png|webp)$/.test(new URL(e.name).pathname)).map(e=>({path:new URL(e.name).pathname,transferBytes:e.transferSize}))};
   });
   expect(metrics.requests).toBeGreaterThan(0);
-  expect(metrics.webp.length).toBeGreaterThan(0);
+  expect(metrics.characterRequests.length).toBeGreaterThan(0);
+  expect(metrics.characterRequests.every(entry=>entry.path.endsWith('.'+codec))).toBe(true);
+  expect(metrics.transferBytes).toBeLessThan(3_000_000);
   console.log('STAGE35B_COLD_TOWN '+JSON.stringify({browserName,...metrics}));
 });
