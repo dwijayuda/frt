@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CALENDAR_MODEL,advanceTown,changeTownSchedule,createTown,defaults,townRecord} from '../src/town.ts';
-import {advanceChronicle,appendChronicle,authorized,forkChronicle,inspectChronicle,loadChronicle,newChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
+import {advanceChronicle,appendChronicle,authorized,chronicleConnections,forkChronicle,inspectChronicle,loadChronicle,newChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
 
 test('calendar appointments reserve actual slots and record birthdays and private attendance',()=>{
   const world=createTown(defaults,CALENDAR_MODEL);
@@ -76,4 +76,30 @@ test('interactive, worker and fork archive ownership preserve exact replay witho
  const privateEvents=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:280});
  assert.ok(privateEvents.length>0);
  assert.equal(queryChronicle(history,{view:'observer',kind:'appointment',until:280}).length,0);
+});
+
+test('archive cursor seek preserves pages, directional audience and public-place limits',()=>{
+ const run=runChronicle(createTown(defaults,CALENDAR_MODEL),{tick:150});
+ const history=run.history;
+ const query={view:'observer',until:150,limit:40};
+ const page1=queryChronicle(history,query);
+ const page2=queryChronicle(history,{...query,before:page1.at(-1).id});
+ assert.deepEqual([...page1,...page2],queryChronicle(history,{...query,limit:80}));
+ const privateRow=history.events.find(row=>row.event.kind==='appointment'&&row.event.people.includes(0));
+ assert.ok(privateRow);
+ assert.deepEqual(queryChronicle(history,{...query,before:privateRow.id}),[]);
+ assert.deepEqual(queryChronicle(history,{...query,before:'999999.0'}),[]);
+ assert.deepEqual(queryChronicle(history,{...query,before:page1[0].id,until:page1[0].event.tick-1}),[]);
+ const privatePlace=history.events.find(row=>row.placeId?.includes(':home:'));
+ assert.ok(privatePlace);
+ assert.deepEqual(queryChronicle(history,{view:'resident',resident:privatePlace.event.people[0],until:150,placeId:privatePlace.placeId}),[]);
+ for(const view of ['observer','resident']){
+  for(const person of [0,1,6]){
+   const expected=new Set(queryChronicle(history,{view,resident:view==='resident'?person:undefined,person,until:150,limit:Infinity}).flatMap(row=>row.event.people).filter(id=>id!==person));
+   assert.deepEqual(new Set(chronicleConnections(history,view,person,150,32)),expected);
+  }
+ }
+ const own=queryChronicle(history,{view:'resident',resident:0,until:150,kind:'appointment'});
+ assert.ok(own.length>0);
+ assert.ok(own.every(row=>!row.placeId||!row.placeId.includes(':home:')));
 });
