@@ -3,6 +3,14 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      character_codec:
+        description: Character asset verification mode
+        type: choice
+        options:
+          - png
+          - webp-experiment
+        default: png
 
 permissions:
   contents: read
@@ -171,29 +179,38 @@ jobs:
           diff -u worlds/fixtures/ah04.json "$RUNNER_TEMP/ah04.json"
       - name: Install and verify Worlds
         working-directory: worlds
+        env:
+          CHARACTER_CODEC: ${{ inputs.character_codec || 'png' }}
         run: |
           npm ci
           node scripts/verify-riverside-art.mjs
           python3 -m venv "$RUNNER_TEMP/frt-image-tools"
-          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
-          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-webp.py
-          FRT_CHARACTER_WEBP=1 npm run build
+          if [ "$CHARACTER_CODEC" = webp-experiment ]; then
+            export FRT_CHARACTER_WEBP=1
+            "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+            "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-webp.py
+          else
+            export FRT_CHARACTER_PNG=1
+            "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+            "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          fi
+          npm run build
           npm test
           node --experimental-strip-types scripts/profile-history-transfer.mjs > "$RUNNER_TEMP/frt-history-transfer.json"
           cat "$RUNNER_TEMP/frt-history-transfer.json"
-          FRT_CHARACTER_WEBP=1 node scripts/package-town.mjs
+          node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
           chromium_status=0
           firefox_status=0
-          FRT_CHARACTER_WEBP=1 npm run test:e2e -- --output test-results/chromium || chromium_status=$?
-          FRT_CHARACTER_WEBP=1 FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
+          npm run test:e2e -- --output test-results/chromium || chromium_status=$?
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
           test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
       - name: Archive character derivative manifest
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: frt-character-webp-manifest
-          path: worlds/.generated/character-webp/manifest.json
+          name: frt-character-derivative-manifest
+          path: worlds/.generated/character-*/manifest.json
           include-hidden-files: true
           if-no-files-found: warn
       - name: Archive browser pixel diagnostics separately
