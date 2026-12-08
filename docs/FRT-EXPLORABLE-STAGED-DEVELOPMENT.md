@@ -30,3 +30,7 @@ Art manifest covers 46 SVGs (24 character states, 10 props, 7 navigation, 5 scen
 
 ## Ready-to-use authorization
 Approve E0 at the exact reviewed commit and authorize E1 only: one complete chapter and its opening/shell, using production spec, curriculum and art kit. Preserve current Worlds and formal guarantees. Implement exact three-world T03 model with independent fixture parity, actual browser screenshots and scoped preview publication only after explicit approval. Do not begin E2, change default entry, or merge without authorization.
+
+
+## Coordinated-track gate (E0 addition)
+Follow [shared ownership and synchronization](FRT-DEVELOPMENT-COORDINATION.md), [experiment contract](FRT-THEORY-GAME-INTERFACE.md) and [chapter dependencies](FRT-CROSS-TRACK-DEPENDENCIES.md). At each gate review pinned accepted formal claims, adapter parity and permitted narrative separately; no unapproved SR dependency. E1 C01 remains independent of SR0–SR7. Record exact revision, source and fixture digest, status and limitations in the shared status and handoff. Preserve all existing stage criteria, including independent visual approval and learner trial requirements. Legacy calendar-navigation failure remains an explicit regression investigation; no assertion weakening or Worlds modification in E0. See [status](FRT-DEVELOPMENT-STATUS.md).
