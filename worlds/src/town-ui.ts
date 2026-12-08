@@ -1,5 +1,5 @@
 import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
-  townFeed, townRecord, traits, venues} from './town.ts';
+  townFeed, townRecord, townLimit, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
@@ -7,6 +7,8 @@ import {districtLabels,districts,place,publicLocation,seatFor,travelView,ownGrou
 import {townObserverScene} from './town-scene-registry.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import {calendarClock,daylightAt} from './town-lighting.ts';
+import {calendarAt,calendarTick,dateKey,parseDateKey} from './town-calendar.ts';
+import HistoryWorker from './town-history-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
 import './town-screens.css';
@@ -46,6 +48,7 @@ let mapZoom = false;
 let locatePending = false;
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
+let historyWorker: Worker | undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 const palette = ['#eab683', '#f1ce74', '#9fcbb9', '#a4bce0', '#d7aad1', '#e3a492', '#c8c88e', '#8fc5ca'];
 const venueIcons = ['▤', '▥', '✿', '◒', '⊙', '◈', '⌂'];
@@ -67,6 +70,12 @@ export function townPage() {
       <button type="button" data-town="step">Next moment</button>
       <button type="button" data-town="restart">Restart</button></div>
     </div>
+    <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
+      <label>Advance to date <input type="date" name="date" required data-town-target-date></label>
+      <button type="submit" data-town-calendar-advance>Advance to date</button>
+      <button type="button" data-town="cancel-calendar" hidden>Cancel advance</button>
+      <small role="status" data-town-calendar-status></small>
+    </form>
     <div class="town-layout" data-town-screen="town">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2>
@@ -152,7 +161,7 @@ export function townPage() {
       <p class="town-art-notice" data-town-art-notice hidden></p>
       <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a local landscape and its layout JSON. Art previews do not enter the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
-      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="calendar-start">Start Calendar &amp; Life History preview</button><p>Experimental Stage 3 calendar and dated daylight; starts a new world. History and accelerated controls are still in development. Export first if needed.</p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Experimental Stage 2: real travel and separate locations; Hill Campus artwork is provisional. Starts a new world.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
+      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="calendar-start">Start Calendar &amp; Life History preview</button><p>Experimental Stage 3 calendar and dated daylight; starts a new world. Date advancement is experimental; durable journal and historical navigation are still in development. Export first if needed.</p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Experimental Stage 2: real travel and separate locations; Hill Campus artwork is provisional. Starts a new world.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
       <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
       <form data-town-influence>
@@ -553,7 +562,19 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by(root, '[data-town=guide]').textContent = action;
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = world.model===CALENDAR_MODEL?calendarClock(world.tick):'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
-  by(root, '[data-town-running]').textContent = playing ? 'Live simulation' : 'Paused';
+  by(root, '[data-town-running]').textContent = historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
+  const calendarForm=by(root,'[data-town-calendar-run]');
+  calendarForm.hidden=world.model!==CALENDAR_MODEL;
+  const date=by<HTMLInputElement>(root,'[data-town-target-date]');
+  if(world.model===CALENDAR_MODEL){
+    const nextMorning=calendarAt(world.tick).dayIndex*4+5;
+    date.min=dateKey(calendarAt(Math.min(nextMorning,townLimit(world.model))).date);
+    date.max=dateKey(calendarAt(townLimit(world.model)).date);
+    if(!date.value||date.value<date.min||date.value>date.max)date.value=date.min;
+    date.disabled=!!historyWorker||nextMorning>townLimit(world.model);
+    by<HTMLButtonElement>(root,'[data-town-calendar-advance]').disabled=date.disabled;
+  }
+  by(root,'[data-town=cancel-calendar]').hidden=!historyWorker;
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   const pending=isAuthoredModel(world.model)?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
@@ -644,6 +665,7 @@ export function stopTown() {
 export function leaveTown() {
   stopTown();
   stopExperiment();
+  stopHistory();
   clearLocalScene();
   section = 'town';
   residentView = research = journal = false;
@@ -654,21 +676,32 @@ function stopExperiment() {
   experimentWorker = undefined;
 }
 
+function stopHistory(){
+  historyWorker?.terminate();
+  historyWorker=undefined;
+}
+
 export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   stopTown();
   const target = by(root, '.town');
   const status = (message: string) => { by(target, '[data-town-status]').textContent = message; };
+  const calendarStatus=(message:string)=>{by(target,'[data-town-calendar-status]').textContent=message;};
+  const cancelHistory=()=>{
+    if(!historyWorker)return;
+    stopHistory();
+    calendarStatus('Advance cancelled. World unchanged.');
+  };
   const run = () => {
     stopTown();
     if (playing) interval = window.setInterval(() => {
       const previous=world;
-      if (world.tick >= 2000) { playing = false; stopTown(); status('Replay limit reached. Restart to continue.'); }
+      if (world.tick >= townLimit(world.model)) { playing = false; stopTown(); status('Replay limit reached. Restart to continue.'); }
       else world = advanceTown(world);
       refresh(target, playing,previous);
     }, (world.geography?2400:1500) / speed);
   };
   const stepOnce = () => {
-    if (world.tick < 2000) world = advanceTown(world);
+    if (world.tick < townLimit(world.model)) world = advanceTown(world);
     playing = false;
     run();
     if (guide === 'step') guide = 'watch';
@@ -690,6 +723,8 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (!btn) return;
     const action = btn.dataset.town;
     const previous = world;
+    if(action==='cancel-calendar'){cancelHistory();refresh(target);return;}
+    if(historyWorker&&action&&['pause','step','guide','restart','emotional-start','social-life-start','curated-start','connected-start','calendar-start','legacy-start','fork','swap','compare'].includes(action))cancelHistory();
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if (btn.dataset.townPick !== undefined) select(Number(btn.dataset.townPick));
     else if (action === 'overview' || action === 'journal') {
@@ -745,6 +780,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
       else { navigate('#town/research'); return; }
     } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start' || action === 'curated-start' || action === 'connected-start' || action === 'calendar-start' || action === 'legacy-start') {
+      calendarStatus('');
       guide = selected === undefined ? 'pick' : 'step';
       const {castArtVersion: _oldArtVersion,...legacyConfig}=world.config;
       const nextConfig=(action==='curated-start'||action==='connected-start'||action==='calendar-start')?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
@@ -813,6 +849,8 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       select(control.value === '' ? undefined : Number(control.value));
     else if ('townCounterpart' in control.dataset) counterpart = Number(control.value);
     else if ('townImport' in control.dataset && control.files?.[0]) {
+      cancelHistory();
+      playing=false;run();
       try {
         if (control.files[0].size > 65_536) throw Error('Town record too large');
         const imported = replayTown(await control.files[0].text());
@@ -836,7 +874,36 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     event.stopPropagation();
     const form = event.target;
     const data = new FormData(form);
-    if ('townInfluence' in form.dataset) {
+    if ('townCalendarRun' in form.dataset) {
+      if(world.model!==CALENDAR_MODEL||historyWorker)return;
+      try{
+        const tick=calendarTick(parseDateKey(String(data.get('date'))));
+        if(tick<=world.tick||tick>townLimit(world.model))throw Error('Choose a later supported date.');
+        playing=false;run();
+        const start=world,worker=new HistoryWorker();
+        historyWorker=worker;
+        calendarStatus('Advancing to '+calendarClock(tick)+'…');
+        const failed=(message:string)=>{
+          if(historyWorker!==worker)return;
+          stopHistory();
+          if(target.isConnected){calendarStatus(message);refresh(target);}
+        };
+        worker.onerror=()=>failed('Calendar advance failed. World unchanged.');
+        worker.onmessage=({data}:MessageEvent<{kind:'progress';tick:number}|{kind:'done';world:Town}|{kind:'error';message:string}>)=>{
+          if(historyWorker!==worker)return;
+          if(!target.isConnected||world!==start){stopHistory();return;}
+          if(data.kind==='progress'){calendarStatus('Simulating '+calendarClock(data.tick)+'…');return;}
+          if(data.kind==='error'){failed(data.message);return;}
+          if(data.world.tick!==tick||data.world.model!==start.model){failed('Invalid calendar result. World unchanged.');return;}
+          stopHistory();world=data.world;
+          calendarStatus('Reached '+calendarClock(world.tick)+'.');
+          refresh(target);
+        };
+        worker.postMessage({kind:'run',world:start,target:{tick}});
+        refresh(target);
+      }catch(error){stopHistory();calendarStatus(error instanceof Error?error.message:'Calendar advance failed.');refresh(target);}
+    } else if ('townInfluence' in form.dataset) {
+      cancelHistory();
       if (selected === undefined) { status('Select a resident first.'); return; }
       const base = {at: world.tick, agent: selected};
       const action = (event.submitter as HTMLButtonElement | null)?.value;
