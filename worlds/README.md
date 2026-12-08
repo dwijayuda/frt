@@ -2,6 +2,10 @@
 
 Fieldwork opens into Living Town, a running simulation of 32 fictional adults. Click a resident or open **Residents** to see their activity. Use **Pause** to read and **Next moment** to advance one slot. **Research Desk** gives access to replays, experiments, the Guided tutorial, and Library After Hours. See the [player and operator guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md).
 
+## Play online
+
+[Open FRT Worlds on GitHub Pages](https://dwijayuda.github.io/frt/worlds/play/). Choose a resident, pause to read, or use Next moment. For dated history and What-if replay, opt into the Calendar & Life History preview in Research Desk. The live preview uses the verified milestone build; public offline download is deferred.
+
 ## Play offline
 
 Sign into GitHub and open a successful [FRT verification run](https://github.com/dwijayuda/frt/actions/workflows/ci.yml). Download the **frt-worlds-offline** artifact, extract it, and open **fieldwork.html** in your browser. The separate **frt-worlds-static** artifact is the hosted web tree; earlier runs packaged both editions together. The standalone game includes its art, fonts, and simulation.

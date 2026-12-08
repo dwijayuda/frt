@@ -1,0 +1,67 @@
+name: FRT Pages release preflight
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: frt-pages-preflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Fetch exact approved immutable archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in hosted:16183970255 offline:16182697304; do
+            name="${pair%%:*}"
+            id="${pair##*:}"
+            curl --fail --silent --show-error --location --retry 2 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/dwijayuda/frt/actions/artifacts/$id/zip" \
+              -o "$RUNNER_TEMP/frt-$name.zip"
+          done
+          python3 worlds/scripts/prepare-pages-release.py \
+            "$RUNNER_TEMP/frt-hosted.zip" "$RUNNER_TEMP/frt-offline.zip" \
+            worlds/.generated/pages-preflight
+      - name: Install pinned test tools
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+      - name: Rehearse exact artifact under /frt/worlds/play/ in both engines
+        working-directory: worlds
+        run: |
+          set -euo pipefail
+          chromium_status=0
+          firefox_status=0
+          npm run test:e2e -- --config playwright.pages.config.mjs --output test-results/pages-chromium || chromium_status=$?
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --config playwright.pages.config.mjs --output test-results/pages-firefox || firefox_status=$?
+          test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
+      - name: Archive verified manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-pages-preflight-manifest
+          path: worlds/.generated/pages-preflight/release-manifest.json
+          if-no-files-found: warn
+      - name: Archive rehearsal evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-pages-preflight-review
+          path: worlds/test-results/pages-*/**
+          if-no-files-found: warn

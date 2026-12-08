@@ -1,0 +1,89 @@
+name: Stage verified Worlds online preview
+on:
+  push:
+    branches: [feature/worlds-pages-release]
+    paths: ['.github/workflows/pages-stage-online.yml']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful FRT verification run ID
+        required: true
+        type: string
+      artifact_id:
+        description: Hosted frt-worlds-static artifact ID
+        required: true
+        type: string
+      source_sha:
+        description: Verified source commit on main
+        required: true
+        type: string
+      archive_sha256:
+        description: Published artifact SHA-256 without prefix
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: worlds-preview-staging
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'dwijayuda/frt' && (github.ref == 'refs/heads/feature/worlds-pages-release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id || '48092900755' }}
+      ARTIFACT_ID: ${{ inputs.artifact_id || '16183970255' }}
+      SOURCE_SHA: ${{ inputs.source_sha || 'e1aa14c2b8171af44fb8b821c302c29c7594f998' }}
+      ARCHIVE_SHA: ${{ inputs.archive_sha256 || 'b7cf6d387789d34450bc73f6058754006d74dd9455951044a27abaafed309c94' }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+      - name: Confirm successful verified source and exact artifact
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ARTIFACT_ID" =~ ^[0-9]+$ && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git fetch origin main
+          git merge-base --is-ancestor "$SOURCE_SHA" origin/main
+          gh api --method GET "repos/dwijayuda/frt/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          gh api --method GET "repos/dwijayuda/frt/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/artifact.json"
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .conclusion=="success" and .name=="FRT verification"' "$RUNNER_TEMP/run.json"
+          jq -e --arg run "$RUN_ID" --arg sha "$ARCHIVE_SHA" '.name=="frt-worlds-static" and (.expired|not) and (.workflow_run.id|tostring)==$run and .digest==("sha256:"+$sha)' "$RUNNER_TEMP/artifact.json"
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/dwijayuda/frt/actions/artifacts/$ARTIFACT_ID/zip" -o "$RUNNER_TEMP/hosted.zip"
+          python3 worlds/scripts/stage-online-preview.py "$RUNNER_TEMP/hosted.zip" "$ARCHIVE_SHA" "$SOURCE_SHA" "$RUNNER_TEMP/online-preview" > "$RUNNER_TEMP/online-preview-manifest.json"
+          jq '{source_commit,hosted_bytes,published_bytes,approved_files:(.approved_files|length)}' "$RUNNER_TEMP/online-preview-manifest.json"
+      - name: Commit only the generated game directory to a review branch
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" = refs/heads/feature/worlds-pages-release ]; then
+            branch=feature/worlds-pages-release
+            test "$SOURCE_SHA" = e1aa14c2b8171af44fb8b821c302c29c7594f998
+            test "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$GITHUB_SHA"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            branch="preview/worlds-$RUN_ID"
+            test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+            test -z "$(git ls-remote origin "refs/heads/$branch")"
+          else
+            exit 1
+          fi
+          git rm -r -- worlds/play
+          mkdir -p worlds/play
+          cp -a "$RUNNER_TEMP/online-preview/." worlds/play/
+          git add -- worlds/play
+          git diff --cached --name-only | python3 -c 'import sys; paths=sys.stdin.read().splitlines(); assert paths and all(p.startswith("worlds/play/") for p in paths), paths'
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Stage verified Worlds preview from $SOURCE_SHA"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "STAGED_BRANCH=$branch"
+          echo "STAGED_COMMIT=$(git rev-parse HEAD)"
+      - name: Archive staged file hashes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-online-preview-manifest
+          path: ${{ runner.temp }}/online-preview-manifest.json
+          if-no-files-found: warn

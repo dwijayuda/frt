@@ -1,0 +1,76 @@
+name: FRT public Pages inventory
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+  actions: read
+  deployments: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Inspect anonymous Pages status and existing public routes
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request, urllib.error
+          from pathlib import Path
+          root = Path("pages-inventory")
+          root.mkdir()
+          endpoints = {
+              "settings": "https://api.github.com/repos/dwijayuda/frt/pages",
+              "latest-build": "https://api.github.com/repos/dwijayuda/frt/pages/builds/latest",
+              "root": "https://dwijayuda.github.io/frt/",
+              "legacy": "https://dwijayuda.github.io/frt/worlds/play/",
+              "evidence": "https://dwijayuda.github.io/frt/evidence/",
+              "legacy-evidence": "https://dwijayuda.github.io/frt/worlds/play/evidence/",
+          }
+          results = {}
+          for name, url in endpoints.items():
+              req = urllib.request.Request(url, headers={"User-Agent":"FRT-release-preflight", "Accept":"application/vnd.github+json" if name in ("settings", "latest-build") else "text/html"})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as res:
+                      body = res.read(2_000_001)
+                      row = {"status": res.status, "url": res.url, "type": res.headers.get("Content-Type"), "bytes_read": len(body), "sha256": hashlib.sha256(body).hexdigest(), "truncated":len(body)>2_000_000}
+                      if name in ("settings", "latest-build"):
+                          data = json.loads(body)
+                          keys = ("status", "html_url", "cname", "build_type", "source", "public", "https_enforced", "commit", "updated_at")
+                          row["public_metadata"] = {k:data[k] for k in keys if k in data}
+                      elif len(body)<=2_000_000 and res.status==200 and "text/html" in (row["type"] or ""):
+                          (root/(name+".html")).write_bytes(body)
+              except urllib.error.HTTPError as err:
+                  row = {"status": err.code, "url": err.url}
+              except Exception as err:
+                  row = {"error": type(err).__name__, "message":str(err)}
+              results[name]=row
+          (root/"inventory.json").write_text(json.dumps(results,indent=2)+"\n")
+          print(json.dumps(results,indent=2))
+          PY
+      - name: Read authoritative source and deployment policies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # GET only, repository-scoped read token. Never archive credentials or reviewer identities.
+          repo="repos/dwijayuda/frt"
+          inspect() {
+            local name="$1" endpoint="$2" filter="$3"
+            if gh api --method GET "$endpoint" --jq "$filter" > "pages-inventory/$name.json"; then
+              cat "pages-inventory/$name.json"
+            else
+              rm -f "pages-inventory/$name.json"
+              printf '%s\n' '{"available":false}' > "pages-inventory/$name.json"
+            fi
+          }
+          inspect authenticated-pages "$repo/pages" '{status,html_url,cname,build_type,source,public,https_enforced}'
+          inspect authenticated-build "$repo/pages/builds/latest" '{status,commit,updated_at}'
+          inspect pages-environment "$repo/environments/github-pages" '{name,deployment_branch_policy,protection_rules:[.protection_rules[]? | {type,wait_timer,prevent_self_review,reviewer_count:(.reviewers // [] | length)}]}'
+          inspect pages-branch-policies "$repo/environments/github-pages/deployment-branch-policies" '{total_count,branch_policies:[.branch_policies[]? | {name,type}]}'
+          inspect recent-deployments "$repo/deployments?environment=github-pages&per_page=5" '[.[] | {id,ref,sha,environment,created_at,updated_at}]'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-public-pages-inventory
+          path: pages-inventory/
+          if-no-files-found: error

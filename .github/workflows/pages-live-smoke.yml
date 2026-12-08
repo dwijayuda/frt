@@ -1,0 +1,51 @@
+name: Verify live Worlds preview
+on:
+  push:
+    branches: [main]
+    paths: ['worlds/play/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Wait for Pages to serve the committed preview
+        run: |
+          set -euo pipefail
+          expected="$(cat worlds/play/source-commit.txt)"
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 15 "https://dwijayuda.github.io/frt/worlds/play/source-commit.txt?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-source.txt" &&
+               test "$(cat "$RUNNER_TEMP/live-source.txt")" = "$expected" &&
+               curl -fsS --max-time 15 "https://dwijayuda.github.io/frt/worlds/play/?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-index.html" &&
+               cmp worlds/play/index.html "$RUNNER_TEMP/live-index.html"; then
+              echo "Live entry and source marker match $expected"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Expected preview not yet served"
+          exit 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Test anonymous desktop and mobile gameplay
+        working-directory: worlds
+        env:
+          FRT_PAGES_TEST_URL: https://dwijayuda.github.io/frt/worlds/play/
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          npm run test:e2e -- --config playwright.pages.config.mjs --grep 'approved Pages entry' --output test-results/live-chromium
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --config playwright.pages.config.mjs --grep 'approved Pages entry' --output test-results/live-firefox
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-live-preview-smoke
+          path: worlds/test-results/live-*/**
+          if-no-files-found: warn
