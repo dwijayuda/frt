@@ -189,11 +189,27 @@ jobs:
           FRT_CHARACTER_WEBP=1 FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
           test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
       - name: Archive character derivative manifest
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: frt-character-webp-manifest
           path: worlds/.generated/character-webp/manifest.json
-          if-no-files-found: error
+          include-hidden-files: true
+          if-no-files-found: warn
+      - name: Archive browser pixel diagnostics separately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-webp-browser-diagnostics
+          path: worlds/test-results/**/reference-review-character-webp-diagnostics.json
+          if-no-files-found: warn
+      - name: Archive history transfer profile separately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-history-transfer-profile
+          path: ${{ runner.temp }}/frt-history-transfer.json
+          if-no-files-found: warn
       - name: Record synthetic Town baseline audit
         working-directory: worlds
         run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json
