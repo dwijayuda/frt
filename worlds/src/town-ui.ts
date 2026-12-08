@@ -360,7 +360,16 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by(root, '[data-town=guide]').textContent = action;
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = world.model===CALENDAR_MODEL?calendarClock(world.tick):'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
-  by(root, '[data-town-running]').textContent = historicalPresent?'Inspecting history':historyOperation==='load'?'Loading replay':historyOperation==='compare'?'Comparing branches':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
+  const playbackMode=historicalPresent?'history':historyWorker?'busy':playing?'live':'paused';
+  root.dataset.townPlayback=playbackMode;
+  const playbackStatus=by(root, '[data-town-running]');
+  const playbackText=historicalPresent?'Inspecting history':historyOperation==='load'?'Loading replay':historyOperation==='compare'?'Comparing branches':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
+  if(playbackStatus.textContent!==playbackText)playbackStatus.textContent=playbackText;
+  const branchLabel=by(root,'[data-town-branch-label]');
+  branchLabel.hidden=!originalBranch;
+  const branchText=originalBranch==='alternate'?'Alternate trajectory':originalBranch==='active'?'Original trajectory':'';
+  if(branchLabel.textContent!==branchText)branchLabel.textContent=branchText;
+  by(root,'[data-town-history-notice]').hidden=!historicalPresent;
   const calendarForm=by(root,'[data-town-calendar-run]');
   calendarForm.hidden=world.model!==CALENDAR_MODEL||!!historicalPresent;
   const historyDrawer=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
