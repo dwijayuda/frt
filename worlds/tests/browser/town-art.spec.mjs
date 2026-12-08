@@ -21,7 +21,9 @@ test('art previews switch scenery without changing a paused replay or resident s
   await expect(page.locator('.town-art-face')).toHaveCount(32);
   await expect(page.locator('.town-inspector-portrait')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Current Activity'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Event Timeline Public events'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Event Timeline',exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Event Timeline',exact:true})).toHaveAccessibleDescription('Town-wide public events');
+  await expect(page.locator('[data-town-timeline-scope]')).toBeVisible();
   await expect.poll(()=>page.locator('.town-venue-art:not([hidden]),.town-art-face').evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
   await picker.selectOption('campus');
   await expect(page.locator('[data-town-map-name]')).toHaveText('Hill Campus');

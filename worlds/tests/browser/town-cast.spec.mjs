@@ -219,8 +219,10 @@ test('the whole cast retains its identities in relationship, journal and event v
   const history=relationshipEpisodes(world,p.id).find(entry=>related.includes(entry.other));
   const other=history?.other??related[0];
   await connection.selectOption(String(other));
-  await expect(pair.nth(0)).toHaveText(p.name);
-  await expect(pair.nth(1)).toHaveText(residentCast[other].name);
+  await expect(pair.nth(0).locator('[data-town-pair-name]')).toHaveText(p.name);
+  await expect(pair.nth(1).locator('[data-town-pair-name]')).toHaveText(residentCast[other].name);
+  await expect(pair.nth(0).locator('[data-town-pair-role]')).toHaveText('Resident');
+  await expect(pair.nth(1).locator('[data-town-pair-role]')).toHaveText('Resident');
   await expect(pair.nth(0).locator('img')).toHaveAttribute('src',portraits[p.id]);
   await expect(pair.nth(1).locator('img')).toHaveAttribute('src',portraits[other]);
   await expect(page.locator('.town-episode-list li')).toHaveCount(history?.episodes.length??0);

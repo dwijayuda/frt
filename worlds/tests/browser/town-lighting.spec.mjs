@@ -5,6 +5,12 @@ import {daylightPhases} from '../../src/town-lighting.ts';
 import {runChronicle,queryChronicle,chronicleConnections} from '../../src/town-chronicle.ts';
 import AxeBuilder from '@axe-core/playwright';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
+const openTimeTools=async(page)=>{
+ const panel=page.locator('[data-town-time-disclosure]');
+ await expect(panel).toBeVisible();
+ if(!await panel.evaluate(el=>el.open))await panel.locator(':scope > summary').click();
+ await expect(panel).toHaveJSProperty('open',true);
+};
 test('calendar daylight follows simulated slots on both districts without changing replay or historic models',async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:900});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -55,6 +61,7 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  const date=page.locator('[data-town-target-date]');
  await date.fill('2028-03-02');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
@@ -74,6 +81,7 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  for(let i=0;i<13;i++)expected=advanceTown(expected);
  expect(before).toEqual(JSON.parse(townRecord(expected)));
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await date.fill('2033-02-28');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
@@ -92,6 +100,7 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await page.locator('[data-town-target-date]').fill('2028-04-01');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached');
@@ -107,21 +116,27 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(newer).toBeFocused();
  await newer.press('Enter');
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first,{useInnerText:true});
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-03-01');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-03-01');
  await expect(page.locator('[data-town-running]')).toHaveText('Inspecting history');
+ await expect(page.locator('.town')).toHaveAttribute('data-town-playback','history');
+ await expect(page.locator('[data-town-history-notice]')).toBeVisible();
  await expect(page.getByRole('button',{name:'Next moment',exact:true})).toBeDisabled();
  await expect(page.locator('[data-town-event-log]')).not.toContainText('2028-04-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-historical-events.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Return to present',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
+ await expect(page.locator('[data-town-history-notice]')).toBeHidden();
  await page.locator('[data-town-history-date]').fill('2028-03-01');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
  await page.getByRole('button',{name:'Branch from this date',exact:true}).click();
  await expect(page.locator('[data-town-running]')).toHaveText('Paused');
  await expect(page.getByRole('button',{name:'Switch to original present'})).toBeFocused();
+ await expect(page.locator('[data-town-branch-label]')).toHaveText('Alternate trajectory');
+ await expect(page.locator('[data-town-history-notice]')).toBeHidden();
  await page.locator('[data-town-history-date]').fill('2028-02-29');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
  await page.getByRole('button',{name:'Branch from this date',exact:true}).click();
@@ -129,11 +144,17 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await nav(page,'Research Desk').click();
  await page.getByRole('button',{name:'Switch branch',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
+ await expect(page.locator('[data-town-branch-label]')).toHaveText('Original trajectory');
  await page.getByRole('button',{name:'Switch branch',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
  await page.getByRole('button',{name:'Compare next 24 slots',exact:true}).click();
  await expect(page.locator('[data-town-status]')).toHaveText('Comparison complete.');
- await expect(page.locator('[data-town-pair]')).toContainText('active / alternate');
+ const result=page.locator('[data-town-pair]');
+ for(const name of ['Original results','Alternate results']){
+  const group=result.getByRole('group',{name,exact:true});
+  await expect(group.locator('dt')).toHaveText(['Relationships begun','Separations','Development gains']);
+  await expect(group.locator('dd')).toHaveCount(3);
+ }
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
 });
 
@@ -224,6 +245,7 @@ test('advance stops at public birthday rather than private events or later date'
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await page.locator('[data-town-target-date]').fill('2028-03-03');
  await page.getByText('Advance options',{exact:true}).click();
  await page.getByLabel('Stop early at').selectOption('birthday');
@@ -272,6 +294,7 @@ test('measure exact five-year browser advancement, import and cancellation respo
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  const date=page.locator('[data-town-target-date]');
  await date.fill('2033-02-28');
  await page.getByText('Advance options',{exact:true}).click();
@@ -327,6 +350,7 @@ test('measure exact five-year browser advancement, import and cancellation respo
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-final-slot.png'),animations:'disabled'});
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-02-29');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
@@ -364,8 +388,22 @@ test('calendar resident journal and directional pair records use only the select
  await page.getByRole('button',{name:'Journal',exact:true}).click();
  await page.getByLabel('Known event type').selectOption('appointment');
  await expect(page.locator('[data-town-journal]')).toContainText(appointment.event.text);
+ await expect(page.locator('[data-town-journal-owner]')).toHaveText(run.world.people[0].name+'’s known events');
+ await expect(page.locator('[data-town-journal-cutoff]')).toContainText(await page.locator('[data-town-clock]').innerText());
+ const journalExpected=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-journal] li p')).toHaveText(journalExpected);
+ await expect(page.locator('[data-town-inspector-role]')).toHaveText('Community planner · she/her');
+ await expect(page.getByRole('heading',{name:'Current Activity',exact:true})).toBeVisible();
+ await expect(page.locator('[data-town-inspect]')).not.toContainText('Last seen impressions');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-resident-journal.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-desktop-resident-journal.png'),animations:'disabled'});
+ await page.setViewportSize({width:390,height:900});
  await nav(page,'Town').click();
+ await expect(page.locator('[data-town-journal]')).toBeEmpty();
+ await expect(page.locator('[data-town-journal-owner]')).toBeEmpty();
+ await expect(page.locator('.town')).not.toContainText(appointment.event.text);
  await page.getByLabel('Find a resident').selectOption('1');
  await page.getByRole('button',{name:'View as resident',exact:true}).click();
  await page.getByRole('button',{name:'Journal',exact:true}).click();
@@ -375,13 +413,46 @@ test('calendar resident journal and directional pair records use only the select
  await page.locator('[data-town-relation-resident]').selectOption(String(owner));
  await page.locator('[data-town-counterpart]').selectOption(String(other));
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText('Public record');
+ await expect(page.locator('.town-pair-portraits')).toHaveAttribute('data-town-direction','public');
+ const publicExpected=queryChronicle(history,{view:'observer',person:owner,counterpart:other,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(publicExpected);
  await page.getByRole('combobox',{name:'History perspective',exact:true}).selectOption('resident');
  await page.locator('[data-town-counterpart]').selectOption(String(other));
  await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[owner].name+'’s known history');
+ await expect(page.locator('.town-pair-portraits')).toHaveAttribute('data-town-direction','resident');
+ await expect(page.locator('[data-town-pair-name]')).toHaveText([run.world.people[owner].name,run.world.people[other].name]);
+ await expect(page.locator('[data-town-pair-role]')).toHaveText(['Selected perspective','Counterpart']);
+ const directionalExpected=queryChronicle(history,{view:'resident',resident:owner,person:owner,counterpart:other,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(directionalExpected);
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-directional-record.png'),animations:'disabled',fullPage:true});
+ for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(width===1440)await page.screenshot({path:testInfo.outputPath('reference-review-calendar-desktop-directional-record.png'),animations:'disabled'});
+ }
  await page.locator('[data-town-relation-resident]').selectOption(String(other));
  await page.locator('[data-town-counterpart]').selectOption(String(owner));
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[other].name+'’s known history');
+ await expect(page.locator('[data-town-pair-name]')).toHaveText([run.world.people[other].name,run.world.people[owner].name]);
+ await expect(page.locator('[data-town-pair-role]')).toHaveText(['Selected perspective','Counterpart']);
+ const reverseExpected=queryChronicle(history,{view:'resident',resident:other,person:other,counterpart:owner,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(reverseExpected);
+ await page.locator('[data-town-relation-resident]').selectOption(String(owner));
+ await page.locator('[data-town-counterpart]').selectOption(String(other));
+ await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-relationship]')).toBeEmpty();
+ await expect(page.locator('[data-town-counterpart]')).toBeEmpty();
+ await expect(page.locator('.town')).not.toContainText(pair.event.text);
+ await nav(page,'Relationships').click();
+ await expect(page.locator('[data-town-relationship-scope]')).toHaveValue('observer');
+ await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await nav(page,'Research Desk').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+ expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(run.world)));
 });
 
 test('cancel a calendar import without replacing the active replay',async({page})=>{
@@ -421,6 +492,9 @@ test('research schedule changes stay private and survive export and replay',asyn
  const record=await readFile(await download.path());
  expect(JSON.parse(record.toString()).scheduleChanges.map(change=>[change.id,change.start])).toEqual([['book-review',14],['terrace-check',null]]);
  await page.getByLabel('Show synthetic private state').uncheck();
+ await expect(editor.locator('[data-town-schedule-choice]')).toBeEmpty();
+ await expect(editor.locator('[data-town-schedule-note]')).toBeEmpty();
+ await expect(editor.getByRole('status',{includeHidden:true})).toBeEmpty();
  await page.getByLabel('Import town replay').setInputFiles({name:'updated-schedule.json',mimeType:'application/json',buffer:record});
  await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
  await nav(page,'Events').click();
@@ -442,9 +516,11 @@ test('calendar controls and history drawer remain usable across phone and deskto
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await openTimeTools(page);
   await expect(page.getByRole('button',{name:'Advance to date',exact:true})).toBeVisible();
   if([320,768,1024].includes(width))await page.screenshot({path:testInfo.outputPath('reference-review-calendar-width-'+width+'.png'),animations:'disabled'});
  }
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  // Target the new calendar controls, not unrelated inherited UI.
  const result=await new AxeBuilder({page}).include('[data-town-calendar-run]').include('[data-town-history-drawer]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();

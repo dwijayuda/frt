@@ -70,6 +70,32 @@
 .town-record-list strong {font-size:.75rem;color:#5d563f;}
 .town-record-list p {margin:.15em 0;font-size:.88rem;}
 .town-research-library a {padding:9px 11px;border-radius:7px;border:1px solid #ded3b7;color:#34462a;background:#f4f2dd;}
+.town-what-if,.town-research-settings{padding:clamp(10px,2vw,18px);border:1px solid #d8cdb8;border-radius:9px;background:#fffdf6;min-width:0;}
+.town-what-if{display:grid;gap:10px;background:#f8f2e4;}
+.town-what-if>p[role=status]:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.town-what-if>h3,.town-research-settings>h3{font:1.55rem/1.15 "Instrument Serif",Georgia,serif;}
+.town-what-if p{font-size:.86rem;line-height:1.45;margin:0;}
+.town-what-if [data-town-fork]>p+p{margin-top:5px;}
+.town-trajectory-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;}
+.town-trajectory{padding:9px;border:1px solid #bebd9b;border-radius:8px;background:#f0efd9;}
+.town-trajectory+ .town-trajectory{border-color:#cabcce;background:#efe7f2;}
+.town-trajectory h4,.town-comparison-result h4{font-size:.87rem;margin:0 0 4px;}
+.town-trajectory small{display:block;margin-top:4px;font-weight:600;font-size:.76rem;color:#3c5037;}
+.town-replay-history{margin-bottom:8px!important;padding:7px 9px;background:#f7e9c6;border-left:3px solid #a17a3a;color:#573d20;}
+.town-comparison-result{padding:8px 10px;background:#fffdf6;border-radius:7px;}
+.town-comparison-result:empty{display:none;}
+.town-comparison-result h5{margin:0;font-size:.82rem;}
+.town-comparison-result dl{display:grid;gap:4px;margin:5px 0 0;font-size:.77rem;line-height:1.35;}
+.town-comparison-result dl div{display:flex;justify-content:space-between;gap:4px 8px;align-items:baseline;}
+.town-comparison-result dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600;}
+.town-transfer{border-top:1px solid #d8cdb8;padding-top:9px;}
+.town-transfer label{font-size:.82rem;display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;}
+.town-research-settings{display:grid;gap:9px;}
+.town-research-settings p{font-size:.85rem;}
+@media(max-width:650px){
+ .town-research-library a{display:inline-flex;align-items:center;min-height:44px;}
+ .town-transfer input[type=file]{min-height:44px;}
+}
 .town[data-active-town-screen=research] .town-lab {margin-top:0;}
 .town-lab.town-screen .town-lab-body {padding:0;}
 @media(min-width:1070px){
@@ -102,4 +128,98 @@
  .town :is([data-town-event-filter-control],[data-town-place-filter-control],[data-town-journal-filter-control], [data-town-relationship-scope-control]){display:flex;flex-wrap:wrap;width:100%;justify-content:space-between;}
  .town :is([data-town-event-filter],[data-town-place-filter],[data-town-journal-filter],[data-town-relationship-scope]){min-height:44px;}
  .town [data-town-relationship-scope]{max-width:100%;}
+}
+
+/* Stage 3.5c: reference-led playback and navigation chrome. No map transforms. */
+.town .town-clock{min-width:0;gap:6px 9px;}
+.town .town-clock strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.town .town-clock .town-clock-status,.town .town-branch-label{display:inline-flex;align-items:center;border:1px solid #b7c39c;border-radius:7px;padding:4px 7px;background:#e4e8bf;color:#29361f;font-size:.75rem;font-weight:600;line-height:1.25;}
+.town[data-town-playback=history] .town-clock .town-clock-status{background:#f5dfad;border-color:#bd9e63;color:#573d20;}
+.town[data-town-playback=paused] .town-clock .town-clock-status,.town[data-town-playback=busy] .town-clock .town-clock-status{background:#f4eedf;border-color:#d4c6a8;color:#514633;}
+.town .town-branch-label{background:#e5dceb;border-color:#c6b6ce;color:#42344b;}
+.town .town-toolbar .town-history-notice{flex:1 0 100%;margin:0;padding:6px 8px;border-left:3px solid #a17a3a;color:#573d20;font-size:.83rem;background:#fbf1d9;}
+.town .town-toolbar [role=group]{min-width:0;}
+.town .town-game-nav [data-town-nav=research]:not([aria-current]){color:#605a4e;border-left-color:#d8cdb8;}
+@media(max-width:650px){
+  .town .town-toolbar{align-items:flex-start;flex-wrap:wrap;}
+  .town .town-clock,.town .town-toolbar [role=group]{width:100%;}
+  .town .town-toolbar [role=group]{justify-content:flex-start;gap:6px;}
+  .town .town-toolbar :is(button,select),.town .town-inspect-controls button{min-height:44px;}
+  .town .town-game-nav a{min-height:48px;}
+  .town :is(button,a,select,input,summary,[tabindex]):focus-visible{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom));}
+}
+
+/* Stage 3.5c Slice B — compact time tools, no changes to scene geometry. */
+.town-time-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px 10px;align-items:start;margin-bottom:10px;}
+.town-time-tools:not(:has(> :not([hidden]))){display:none;}
+.town-time-tools> :not([hidden]):only-child,.town-time-tools:has(> [hidden])> :not([hidden]){grid-column:1/-1;}
+.town-time-tools:has(.town-history-drawer[open],.town-event-stop[open]){grid-template-columns:minmax(0,1fr);}
+.town-time-tools>.town-calendar-controls,.town-time-tools>.town-history-drawer{margin:0;min-width:0;}
+.town-time-tools>.town-calendar-controls{min-height:36px;padding:4px 8px;}
+.town-time-tools .town-calendar-controls>small:empty{display:none;}
+.town-time-tools>.town-history-drawer>summary{min-height:36px;align-content:center;}
+.town-inspector-identity{flex:1;min-width:0;}
+.town .town-inspector-role{margin:4px 0 0;font-size:.8rem;line-height:1.35;color:#59645a;}
+.town .town-inspect-heading{justify-content:flex-start;align-items:center;}
+.town .town-inspect-heading [data-town=close]{margin-inline-start:auto;flex:none;}
+.town-timeline-heading{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:5px;}
+.town-timeline-heading a{font-size:.76rem;line-height:1.4;color:#344b36;}
+@media(max-width:850px){
+ .town-time-tools{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:650px){
+ .town-time-tools{gap:5px;margin-bottom:7px;}
+ .town-time-tools>.town-calendar-controls{gap:4px 6px;padding:4px 6px;align-items:center;}
+ .town-time-tools>.town-calendar-controls>label{flex:1 1 auto;gap:4px;justify-content:flex-start;min-width:0;}
+ .town-time-tools>.town-calendar-controls>label input{min-width:0;max-width:100%;}
+ .town-time-tools>.town-calendar-controls>.town-event-stop{flex:1 1 100%;margin:0;}
+ .town-time-tools>.town-calendar-controls>.town-event-stop>summary{min-height:44px;align-content:center;}
+ .town-time-tools>.town-history-drawer>summary{min-height:44px;}
+ .town-timeline-heading a{display:inline-flex;align-items:center;min-height:44px;}
+ .town .town-inspector-role{font-size:.8rem;}
+}
+
+.town-timeline-heading .town-timeline-scope{font-size:.75rem;color:#59645a;line-height:1.35;margin-inline-end:auto;}
+
+/* Stage 3.5c Slice C — paper records and explicit directional context. */
+.town-record-context{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:10px 12px;margin:0 0 12px;border:1px solid #d8cdb8;border-radius:9px;background:#f3efdc;color:#394631;}
+.town-record-context strong{font-size:.96rem;overflow-wrap:anywhere;}
+.town-record-context span{font-size:.78rem;color:#59645a;font-variant-numeric:tabular-nums;}
+.town-record-context p{flex:1 0 100%;font-size:.85rem;line-height:1.45;margin:0;}
+.town-pair-portraits{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,.65fr) minmax(0,1fr);gap:8px;}
+.town-pair-portraits figure{min-width:0;overflow-wrap:anywhere;}
+.town-pair-portraits figcaption small{display:block;font-size:.72rem;font-weight:400;color:#59645a;line-height:1.4;}
+.town-pair-direction{text-align:center;min-width:0;color:#465731;}
+.town-pair-direction span{display:block;font-size:2rem;line-height:1.1;}
+.town-pair-direction small{display:block;font-size:.72rem;line-height:1.3;overflow-wrap:anywhere;}
+.town-record-title{margin-top:16px!important;}
+.town :is([data-town-journal],[data-town-relationship]) .town-record-list li{position:relative;gap:12px;padding:10px 6px;}
+.town :is([data-town-journal],[data-town-relationship]) .town-record-icon{position:relative;z-index:1;border:1px solid #c6c9a8;background:#f0eed8;}
+.town :is([data-town-journal],[data-town-relationship]) .town-record-list li:not(:last-child)::before{content:'';position:absolute;inset:23px auto -12px 19px;width:1px;background:#b4b99b;}
+.town .town-episode-list{padding-inline-start:1.4rem;line-height:1.5;}
+@media(max-width:650px){
+ .town .town-pair-picker label{width:100%;min-width:0;justify-content:space-between;}
+ .town .town-pair-picker select{min-width:0;max-width:100%;min-height:44px;}
+ .town .town-pair-picker label select{flex:1 1 140px;}
+ .town .town-perspective-nav button,.town .town-archive-nav button{min-height:44px;}
+ .town-record-context p,.town :is([data-town-journal],[data-town-relationship]) .town-record-list p{font-size:1rem;line-height:1.45;}
+ .town-record-context{padding:9px;}
+}
+
+/* Slice D: keep ordinary play map-first; one native disclosure retains all calendar controls. */
+.town-time-disclosure{min-width:0;margin:0 0 5px;border:1px solid #d8cdb8;border-radius:9px;background:#fffdf6;}
+.town-time-disclosure>summary{padding:7px 10px;color:#394631;font-size:.82rem;font-weight:600;cursor:pointer;}
+.town-time-disclosure>summary[aria-disabled=true],.town-history-drawer>summary[aria-disabled=true]{cursor:default;}
+.town-time-disclosure[open]>summary{border-bottom:1px solid #e1d8c4;}
+.town-time-disclosure>.town-time-tools{margin:0;padding:3px 7px;}
+@media(max-width:850px){
+ .town-time-disclosure>summary{min-height:44px;align-content:center;}
+ .town-time-disclosure{margin-bottom:6px;}
+ .town .town-time-disclosure .town-time-tools{padding:4px;}
+}
+@media(max-width:350px){
+ .town .town-clock strong{font-size:.86rem;}
+ .town-clock>span[aria-hidden=true]{display:none;}
+ .town .town-speed-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+ .town .town-toolbar [role=group] button{padding-inline:6px;}
 }
