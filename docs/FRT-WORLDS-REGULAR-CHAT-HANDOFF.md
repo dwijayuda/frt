@@ -2,6 +2,8 @@
 
 ## Current Stage 3.5b handoff
 
+Slice B candidate: generated lossless WebPs (original PNG registry unchanged), build-only Vite substitution, pinned isolated encoder, browser-wide asset parity/size/offline/cold-load tests and archive-transfer diagnostics. See Stage 3.5b report. Recover current exact head of PR #26; check CI and actual artifacts, fix failures, then profile worker ownership and select measured optimization. Do not treat projected size or new tests as passing until exact-head results exist.
+
 Stage 3.5a approved at `2c73512c188b1985344e615ca23c78dddcf7f2d4` and merged as `3620d5bd70b6ce9c576e333b61734f38be42ad42`. Work only on `feature/worlds-runtime-optimization`. Read [Stage 3.5b report](FRT-WORLDS-STAGE35B-REPORT.md) and staged plan. Slice A splits hosted/offline CI artifacts and adds a read-only lossless WebP audit; no simulation or artwork changes. Recover exact current head, CI and artifacts, verify split and audit, then integrate derivatives with exact replay/visual parity. Profile before changing worker/archive ownership. Update report and handoff after each slice. Do not merge or start 3.5c/3.5d/Stage 4 without explicit approval. The prior checkpoints below are historical.
 
 ## Current Stage 3.5a handoff
