@@ -1,14 +1,14 @@
 import {test, expect} from '@playwright/test';
-import {readFile, readdir, stat} from 'node:fs/promises';
+import {readFile, readdir, stat, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
-test('optimized build serves all 140 exact historical character derivatives', async ({page}) => {
+test('optimized build serves all 140 exact historical character derivatives', async ({page}, testInfo) => {
   test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const generated = resolve('.generated/character-webp');
   const manifest = JSON.parse(await readFile(join(generated, 'manifest.json'), 'utf8'));
   expect(manifest.assets).toHaveLength(140);
@@ -19,6 +19,7 @@ test('optimized build serves all 140 exact historical character derivatives', as
     hosted.push({file, hash: digest(bytes)});
   }
   const matches = new Set();
+  const diagnostics = [];
   await page.goto('./');
   for (const row of manifest.assets) {
     const source = await readFile(join('art/characters/production', row.source));
@@ -28,28 +29,46 @@ test('optimized build serves all 140 exact historical character derivatives', as
     expect(asset, row.source).toBeTruthy();
     matches.add(asset.file);
     const comparison = await page.evaluate(async ({original, derivative}) => {
-      async function decode(url) {
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d', {willReadFrequently: true});
-        ctx.drawImage(img, 0, 0);
-        return {width: canvas.width, height: canvas.height,
-          pixels: ctx.getImageData(0, 0, canvas.width, canvas.height).data};
+      async function load(url) {
+        const img=new Image(); img.src=url; await img.decode(); return img;
       }
-      const [a,b] = await Promise.all([decode(original),decode(derivative)]);
-      let difference = 0;
-      for(let i=0;i<a.pixels.length;i++) if(a.pixels[i] !== b.pixels[i]) difference++;
-      return {width:b.width,height:b.height,difference,
-        equalDimensions:a.width===b.width&&a.height===b.height};
+      const [a,b]=await Promise.all([load(original),load(derivative)]);
+      function pixels(img,background) {
+        const canvas=document.createElement('canvas');
+        canvas.width=img.width; canvas.height=img.height;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        if(background){ctx.fillStyle=background;ctx.fillRect(0,0,canvas.width,canvas.height);}
+        ctx.drawImage(img,0,0);
+        return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      }
+      function compare(x,y){
+        let differingChannels=0,maxDifference=0,alphaDifferences=0,opaqueDifferences=0,sum=0;
+        for(let i=0;i<x.length;i++){
+          const d=Math.abs(x[i]-y[i]);
+          if(d){differingChannels++;maxDifference=Math.max(maxDifference,d);sum+=d;
+            if(i%4===3)alphaDifferences++;
+            if(x[i-i%4+3]===255)opaqueDifferences++;
+          }
+        }
+        return {differingChannels,maxDifference,alphaDifferences,opaqueDifferences,meanAbsoluteDifference:sum/x.length};
+      }
+      const equalDimensions=a.width===b.width&&a.height===b.height;
+      if(!equalDimensions)return {width:b.width,height:b.height,equalDimensions};
+      const normal=compare(pixels(a),pixels(b));
+      const backgrounds={};
+      if(normal.differingChannels)for(const bg of ['#ffffff','#000000','#eee1cc'])
+        backgrounds[bg]=compare(pixels(a,bg),pixels(b,bg));
+      return {width:b.width,height:b.height,equalDimensions,normal,backgrounds};
     }, {original:'data:image/png;base64,' + source.toString('base64'),
       derivative:'./assets/' + asset.file});
-    expect(comparison, row.source).toEqual({width:row.width,height:row.height,
-      difference:0,equalDimensions:true});
+    diagnostics.push({source:row.source,...comparison});
   }
+  await writeFile(testInfo.outputPath('reference-review-character-webp-diagnostics.json'),JSON.stringify(diagnostics,null,2)+'\n');
+  const differing=diagnostics.filter(row=>!row.equalDimensions||row.normal.differingChannels);
+  console.log('STAGE35B_PIXEL_DIAGNOSTICS '+JSON.stringify({count:diagnostics.length,
+    differing:differing.length,alphaDifferences:differing.reduce((n,r)=>n+(r.normal?.alphaDifferences??0),0),
+    maxDifference:Math.max(0,...differing.map(r=>r.normal?.maxDifference??0)),
+    opaqueDifferences:differing.reduce((n,r)=>n+(r.normal?.opaqueDifferences??0),0)}));
   expect(matches.size).toBe(140);
   expect(files.filter(file => /-(portrait|walk|activities)(-r\d+)?-[^/]+\.png$/.test(file))).toEqual([]);
   async function treeBytes(dir) {
@@ -64,6 +83,7 @@ test('optimized build serves all 140 exact historical character derivatives', as
   const hostedBytes = await treeBytes('dist');
   console.log('STAGE35B_HOSTED_BYTES ' + hostedBytes);
   expect(hostedBytes).toBeLessThan(10_000_000);
+  expect(differing.map(r=>r.source), 'browser rendering parity must be investigated, not waived').toEqual([]);
 });
 
 test('optimized standalone edition plays without HTTP requests', async ({page}) => {
@@ -85,8 +105,11 @@ test('record cold Town asset requests for the optimized hosted build', async ({p
   test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
   await page.goto('./#town');
   await expect(page.locator('[data-town-agent]').first()).toBeVisible();
+  // Town can replace lazy images while rendering. Bound the observation rather
+  // than wait indefinitely for decode() on detached elements.
   await page.evaluate(async()=>{
-    await Promise.allSettled([...document.images].map(img=>img.decode()));
+    await Promise.race([Promise.allSettled([...document.images].filter(img=>img.complete&&img.naturalWidth).map(img=>img.decode())),
+      new Promise(resolve=>setTimeout(resolve,1500))]);
   });
   const metrics=await page.evaluate(()=>{
     const entries=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')];
