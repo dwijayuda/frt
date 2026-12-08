@@ -95,6 +95,7 @@ export function townPage() {
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
       <label>Advance to date <input type="date" name="date" required data-town-target-date></label>
       <button type="submit" data-town-calendar-advance>Advance to date</button>
+      <details class="town-event-stop"><summary>Optional public event stop</summary><label>Stop early at <select name="event"><option value="">Date only</option><option value="birthday">Public birthday</option><option value="meeting">Public first meeting</option><option value="formation">Public relationship begins</option><option value="separation">Public relationship ends</option></select></label></details>
       <button type="button" data-town="cancel-calendar" hidden>Cancel advance</button>
       <small role="status" data-town-calendar-status></small>
     </form>
@@ -956,6 +957,8 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       try{
         const tick=calendarTick(parseDateKey(String(data.get('date'))));
         if(tick<=world.tick||tick>townLimit(world.model))throw Error('Choose a later supported date.');
+        const event=String(data.get('event')??'');
+        if(event&&!['birthday','meeting','formation','separation'].includes(event))throw Error('Choose a supported public event.');
         playing=false;run();
         const start=world,worker=new HistoryWorker();
         historyWorker=worker;
@@ -966,18 +969,18 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
           if(target.isConnected){calendarStatus(message);refresh(target);}
         };
         worker.onerror=()=>failed('Calendar advance failed. World unchanged.');
-        worker.onmessage=({data}:MessageEvent<{kind:'progress';tick:number}|{kind:'done';world:Town;history:Chronicle}|{kind:'error';message:string}>)=>{
+        worker.onmessage=({data}:MessageEvent<{kind:'progress';tick:number}|{kind:'done';world:Town;history:Chronicle;matched:boolean}|{kind:'error';message:string}>)=>{
           if(historyWorker!==worker)return;
           if(!target.isConnected||world!==start){stopHistory();return;}
           if(data.kind==='progress'){calendarStatus('Simulating '+calendarClock(data.tick)+'…');return;}
           if(data.kind==='error'){failed(data.message);return;}
-          if(data.world.tick!==tick||data.world.model!==start.model){failed('Invalid calendar result. World unchanged.');return;}
+          if(data.world.tick<=start.tick||data.world.tick>tick||(!event||!data.matched)&&data.world.tick!==tick||data.world.model!==start.model){failed('Invalid calendar result. World unchanged.');return;}
           try{if(!chronicle)throw Error('Missing active chronicle');appendChronicle(chronicle,data.history,start.tick,data.world.tick);}catch(error){failed(error instanceof Error?error.message:'Archive update failed.');return;}
           stopHistory();resetArchivePage();world=data.world;
-          calendarStatus('Reached '+calendarClock(world.tick)+'.');
+          calendarStatus(data.matched?'Stopped after a public '+event+' · '+calendarClock(world.tick)+'.':'Reached '+calendarClock(world.tick)+'.'+(event?' No matching public event.':''));
           refresh(target);
         };
-        worker.postMessage({kind:'run',world:start,target:{tick}});
+        worker.postMessage({kind:'run',world:start,target:{tick,...(event?{event:{kind:event,view:'observer'}}:{})}});
         refresh(target);
       }catch(error){stopHistory();calendarStatus(error instanceof Error?error.message:'Calendar advance failed.');refresh(target);}
     } else if ('townInfluence' in form.dataset) {
