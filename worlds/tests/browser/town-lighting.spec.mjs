@@ -135,3 +135,52 @@ test('calendar night masks stay aligned on both mobile districts',async({page},t
   await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-night-'+district+'.png'),animations:'disabled'});
  }
 });
+
+test('advance stops at public birthday rather than private events or later date',async({page})=>{
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ await page.locator('[data-town-target-date]').fill('2028-03-03');
+ await page.getByText('Optional public event stop',{exact:true}).click();
+ await page.getByLabel('Stop early at').selectOption('birthday');
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toContainText('Stopped after a public birthday');
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-event-log]')).toContainText('turned');
+});
+
+test('measure actual five-year browser advancement and cancellation responsiveness',async({page,browserName})=>{
+ test.setTimeout(120000);
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ const date=page.locator('[data-town-target-date]');
+ await date.fill('2033-02-28');
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ const cancelStart=performance.now();
+ await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toHaveText('Advance cancelled. World unchanged.');
+ const cancelUiMs=performance.now()-cancelStart;
+ await page.evaluate(()=>{
+   let previous=performance.now();
+   window.__calendarTiming={start:previous,largestGapMs:0,timer:setInterval(()=>{
+     const now=performance.now();
+     window.__calendarTiming.largestGapMs=Math.max(window.__calendarTiming.largestGapMs,now-previous);
+     previous=now;
+   },16)};
+ });
+ const start=performance.now();
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached',{timeout:90000});
+ await expect(page.locator('[data-town-clock]')).toContainText('2033-02-28');
+ const advanceUiMs=performance.now()-start;
+ const measurements=await page.evaluate(async()=>{
+   await new Promise(resolve=>setTimeout(resolve,100));
+   clearInterval(window.__calendarTiming.timer);
+   return {largestTimerGapMs:window.__calendarTiming.largestGapMs,jsHeapBytes:performance.memory?.usedJSHeapSize??null};
+ });
+ console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,cancelUiMs,advanceUiMs,...measurements}));
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
+});
