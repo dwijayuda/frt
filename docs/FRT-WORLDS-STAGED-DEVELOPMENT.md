@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-Status 2026-12-08 WIB: Stages 0–2 approved and merged. Stage 3 is in development. Life Journeys draft PR #20 remains a design source. Review latest repository state each session.
+As of 2026-12-08 WIB, Stages 0–2 are approved and merged and Stage 3 is in candidate review. Life Journeys draft PR #20 remains a design source. The Stage log links to the current evidence.
 
 ## Goal
 
@@ -108,7 +108,7 @@ For each newly authorized environment, demonstrate a resident independently choo
 | 0 | ACCEPTED | Maintainer approved 7ebc1768c23dcef85abeb2e56eed5a798ddfbeff on 2026-12-07; [verified report](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488530559), [approval](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488576832); merged as 52c0b8959068dfced65978a2f03b6616475103ac. |
 | 1 | ACCEPTED | Maintainer approved 1b99c17440285fb619f0a8799adb76c130b38cec on 2026-12-08 WIB; PR #22 merged as 2ebb190dde4ff0eb347751b49e21784df944c9d5. See [stage report](../worlds/art/COHERENT-RESIDENTS-STAGE1.md). |
 | 2 | ACCEPTED | Maintainer approved `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB. [PR #23](https://github.com/dwijayuda/frt/pull/23) merged at `3fa6d6309635721b66411f843ce9774784684c2d` after [exact-head CI](https://github.com/dwijayuda/frt/actions/runs/47988015237). |
-| 3 | IN DEVELOPMENT | Branch `feature/worlds-calendar-history`. See the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md). |
+| 3 | REVIEW CANDIDATE | Branch `feature/worlds-calendar-history`. See the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md) and [draft PR #24](https://github.com/dwijayuda/frt/pull/24) for evidence and the exact candidate. Explicit approval required. |
 | 4–8 | LOCKED | Await preceding accepted gate and explicit authorization. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.

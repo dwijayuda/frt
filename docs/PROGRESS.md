@@ -1,5 +1,9 @@
 # Progress
 
+## Worlds calendar and durable history
+
+Stage 3 adds a five-year opt-in calendar with deterministic schedule revisions and audience-specific event histories. Reproducible checks cover the stage's implementation contract and compare exact records across playback, import and historical forks. Existing formal results continue to apply under their stated assumptions. See the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md) for measured limits and candidate status.
+
 ## 2026-12-06
 
 Read all three tracked files at base `de478acbabf02866dcc360d5157bfc8bdd4ba7cb` and inspected the three-commit history. Created and checked out `research/frt-foundations-v0.1`. The local Elan shim had no configured default in the sandbox. Builds use the installed Lean 4.36.0 and matching Lake directly.

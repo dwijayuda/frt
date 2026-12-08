@@ -100,7 +100,7 @@ export function townPage() {
       <button type="button" data-town="restart">Restart</button></div>
     </div>
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
-      <label>Advance to date <input type="date" name="date" required data-town-target-date></label>
+      <label>Target date <input type="date" name="date" required data-town-target-date></label>
       <button type="submit" data-town-calendar-advance>Advance to date</button>
       <details class="town-event-stop"><summary>Advance options</summary><label>Target daypart <select name="phase" data-town-target-phase><option value="0">Morning</option><option value="1">Afternoon</option><option value="2">Evening</option><option value="3">Night</option></select></label><label>Stop early at <select name="event"><option value="">Date only</option><option value="birthday">Public birthday</option><option value="meeting">Public first meeting</option><option value="formation">Public relationship begins</option><option value="separation">Public relationship ends</option></select></label></details>
       <button type="button" data-town="cancel-calendar" hidden>Cancel advance</button>
@@ -202,7 +202,7 @@ export function townPage() {
       <p class="town-art-notice" data-town-art-notice hidden></p>
       <details class="town-scene-tools" hidden><summary>Painted scene calibration</summary><p>Load a local landscape and its layout JSON. Art previews do not enter the replay.</p><label>Landscape image <input type="file" data-town-plate accept="image/png,image/webp,image/jpeg"></label><label>Scene layout JSON <input type="file" data-town-layout accept=".json,application/json"></label><div><button type="button" data-town="load-plate">Preview painted scene</button> <button type="button" data-town="clear-plate">Clear painted scene</button></div><p role="status" data-town-plate-status></p></details>
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
-      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="calendar-start">Start Calendar &amp; Life History preview</button><p>Experimental Stage 3 calendar and dated daylight; starts a new world. Date advancement is experimental; durable journal and historical navigation are still in development. Export first if needed.</p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Experimental Stage 2: real travel and separate locations; Hill Campus artwork is provisional. Starts a new world.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
+      <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="calendar-start">Start Calendar &amp; Life History preview</button><p>Start a new town with a civil calendar, resident journals and recorded history. Export the active replay before starting over.</p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Start a new town with autonomous travel between Riverside and Hill Campus.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
       <details data-town-appointment-editor hidden><summary>Change a scheduled activity</summary>
         <form data-town-schedule>
@@ -854,7 +854,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       else archiveBefore=archiveBack.pop();
       const container=btn.closest<HTMLElement>('[data-town-event-log],[data-town-journal],[data-town-relationship]');
       playing=false;run();refresh(target);
-      container?.querySelector<HTMLButtonElement>(`[data-town="${action}"]:enabled, [data-town$="-archive"]:enabled`)?.focus({preventScroll:true});
+      const nextButton=container?.querySelector<HTMLButtonElement>(`[data-town="${action}"]:enabled`)??
+        container?.querySelector<HTMLButtonElement>('[data-town$="-archive"]:enabled');
+      nextButton?.focus({preventScroll:true});
       return;
     }
     if((action==='return-present'||action==='fork-history')&&historicalPresent&&chronicle){
@@ -867,6 +869,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
           alternate=historicalPresent;alternateChronicle=chronicle;originalBranch='alternate';
         }
         comparison=world;chronicle=forkChronicle(chronicle,world.tick);
+        by(target,'[data-town-pair]').textContent='';
         feedback.textContent='Created an alternate branch. You can switch to the original present.';
       }
       historicalPresent=undefined;resetArchivePage();refresh(target);
@@ -970,6 +973,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       [world, alternate] = [alternate, world]; [chronicle,alternateChronicle]=[alternateChronicle,chronicle];
       if(originalBranch)originalBranch=originalBranch==='active'?'alternate':'active';
       if(chronicle){playing=false;run();}
+      if(chronicle)by(target,'[data-town-pair]').textContent='';
       resetArchivePage();status('Switched branches.');
       by(target,'[data-town-history-status]').textContent=originalBranch==='active'?'Viewing the original trajectory.':'Viewing the alternate trajectory.';
     } else if (action === 'compare' && alternate) {

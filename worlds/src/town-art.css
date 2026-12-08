@@ -339,7 +339,7 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-calendar-controls small{color:#59645a;font-size:.75rem;overflow-wrap:anywhere;}
 @media(max-width:600px){
  .town-calendar-controls label{flex:1 1 100%;justify-content:space-between;}
- .town-calendar-controls :is(input,button){min-height:44px;}
+ .town-calendar-controls :is(input,button,select),[data-town-appointment-editor] :is(input,button,select,summary){min-height:44px;}
  .town-calendar-controls small{flex-basis:100%;}
 }
 
@@ -357,7 +357,7 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
 @media(max-width:600px){.town-history-drawer summary{min-height:44px;display:list-item;align-content:center;}.town-archive-nav button{min-height:44px;}}
 
-/* Separate gradient paths tint the original sky rather than replacing art. */
+/* Continuous ambient gradients retain the sky painted into each plate. */
 .town-environment-light :is(.town-sky-dusk,.town-sky-night){opacity:0;}
 .town-map[data-town-light=evening] .town-sky-dusk{opacity:1;}
 .town-map[data-town-light=night] .town-sky-night{opacity:1;}

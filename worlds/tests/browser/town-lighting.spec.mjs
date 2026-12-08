@@ -93,9 +93,12 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2028-');
  const first=await page.locator('[data-town-event-log] .town-record-list li').first().innerText();
- await page.getByRole('button',{name:'Older records',exact:true}).click();
+ const older=page.getByRole('button',{name:'Older records',exact:true});
+ await older.click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).not.toHaveText(first,{useInnerText:true});
  const newer=page.getByRole('button',{name:'Newer records',exact:true});
+ await expect(older).toBeFocused();
+ await older.press('Shift+Tab');
  await expect(newer).toBeFocused();
  await newer.press('Enter');
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first,{useInnerText:true});
@@ -123,6 +126,31 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
  await page.getByRole('button',{name:'Switch branch',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
+ await page.getByRole('button',{name:'Compare next 24 slots',exact:true}).click();
+ await expect(page.locator('[data-town-status]')).toHaveText('Comparison complete.');
+ await expect(page.locator('[data-town-pair]')).toContainText('active / alternate');
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
+});
+
+test('one and four times playback produce the same five-slot replay',async({page})=>{
+ await page.clock.install({time:new Date('2030-01-01T00:00:00Z')});
+ await page.clock.pauseAt(new Date('2030-01-01T00:00:01Z'));
+ await page.goto('./#town/research');
+ const branch=async(speed,elapsed)=>{
+  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+  await nav(page,'Town').click();
+  await page.getByRole('combobox',{name:'Speed',exact:true}).selectOption(speed);
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await page.clock.runFor(elapsed);
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29 · Morning');
+  await nav(page,'Research Desk').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+  return readFile(await download.path(),'utf8');
+ };
+ const normal=await branch('1',7200);
+ expect(JSON.parse(normal).tick).toBe(5);
+ expect(await branch('4',1800)).toEqual(normal);
 });
 
 test('calendar night masks stay aligned on both mobile districts',async({page},testInfo)=>{
@@ -145,6 +173,46 @@ test('calendar night masks stay aligned on both mobile districts',async({page},t
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-night-'+district+'.png'),animations:'disabled'});
  }
+});
+
+test('calendar follow preserves authorized locations and the canonical 32-resident scene',async({browser,baseURL},testInfo)=>{
+ const context=await browser.newContext({baseURL,viewport:{width:390,height:900},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage();
+  let world=createTown({...defaults,seed:73},CALENDAR_MODEL);
+  const importWorld=async()=>{
+   await nav(page,'Research Desk').click();
+   await page.getByLabel('Import town replay').setInputFiles({name:'scene.json',mimeType:'application/json',buffer:Buffer.from(townRecord(world))});
+   await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+   await nav(page,'Town').click();
+   await page.getByLabel('Map style').selectOption('riverside');
+   await page.getByLabel('Find a resident').selectOption('0');
+  };
+  await page.goto('./#town');
+  for(let i=0;i<4;i++)world=advanceTown(world);
+  await importWorld();
+  await page.getByRole('button',{name:'Follow resident',exact:true}).tap();
+  await expect(page.locator('[data-town-follow-context]')).toContainText('Private context');
+  await page.getByRole('button',{name:'Next moment',exact:true}).tap();
+  await expect(page.locator('[data-town-follow-context]')).toContainText('In transit');
+  await expect(page.getByRole('region',{name:'Travel progress'})).not.toContainText('Destination:');
+  await page.getByRole('button',{name:'Next moment',exact:true}).tap();
+  await expect(page.getByLabel('Map style')).toHaveValue('campus');
+  await expect(page.locator('[data-town-inspect]')).toContainText('Spending personal time');
+  await expect(page.locator('[data-town-inspect]')).not.toContainText(/appointment/i);
+  await expect(page.locator('[data-town-agent="0"]')).toHaveAttribute('title',/Spending personal time/);
+  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-follow-arrival.png'),animations:'disabled'});
+  await nav(page,'Research Desk').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+  world=advanceTown(advanceTown(world));
+  expect(await readFile(await download.path(),'utf8')).toEqual(townRecord(world));
+  while(world.tick<42)world=advanceTown(world);
+  await importWorld();
+  await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-reference-390.png'),animations:'disabled'});
+  await page.setViewportSize({width:1440,height:900});
+  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-reference-1440.png'),animations:'disabled'});
+ }finally{await context.close();}
 });
 
 test('advance stops at public birthday rather than private events or later date',async({page})=>{
@@ -225,6 +293,14 @@ test('measure exact five-year browser advancement, import and cancellation respo
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-final-slot.png'),animations:'disabled'});
+ await page.getByText('Explore recorded history',{exact:true}).click();
+ await page.locator('[data-town-history-date]').fill('2028-02-29');
+ await page.getByRole('button',{name:'Inspect date',exact:true}).click();
+ await page.getByRole('combobox',{name:'Event type',exact:true}).selectOption('birthday');
+ await expect(page.locator('[data-town-event-log]')).toContainText('Rina turned 28');
+ await expect(page.locator('[data-town-event-log]')).not.toContainText('2033-');
+ await page.getByRole('button',{name:'Return to present',exact:true}).click();
+ await expect(page.locator('[data-town-clock]')).toContainText('2033-02-28 · Night');
 });
 
 test('calendar resident journal and directional pair records use only the selected audience',async({page},testInfo)=>{
@@ -325,7 +401,7 @@ test('research schedule changes stay private and survive export and replay',asyn
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-schedule-journal.png'),animations:'disabled'});
 });
 
-test('calendar controls and history drawer remain usable across phone and desktop widths',async({page,browserName})=>{
+test('calendar controls and history drawer remain usable across phone and desktop widths',async({page},testInfo)=>{
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
@@ -333,6 +409,7 @@ test('calendar controls and history drawer remain usable across phone and deskto
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await expect(page.getByRole('button',{name:'Advance to date',exact:true})).toBeVisible();
+  if([320,768,1024].includes(width))await page.screenshot({path:testInfo.outputPath('reference-review-calendar-width-'+width+'.png'),animations:'disabled'});
  }
  await page.getByText('Explore recorded history',{exact:true}).click();
  // Target the new calendar controls, not unrelated inherited UI.

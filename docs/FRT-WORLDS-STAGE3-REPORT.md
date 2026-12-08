@@ -1,6 +1,6 @@
 # Stage 3 — Calendar, Durable Life History and Long-Run Simulation
 
-Status: in development. Stage 2 was approved at `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB and merged at `3fa6d6309635721b66411f843ce9774784684c2d`. Its accepted tree matches the merge tree. [Approved PR and exact-head CI](https://github.com/dwijayuda/frt/pull/23)
+Stage 3 is a review candidate in [draft PR #24](https://github.com/dwijayuda/frt/pull/24). Stage 2 was approved at `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB and merged at `3fa6d6309635721b66411f843ce9774784684c2d`. Its accepted tree matches the merge tree. [Stage 2 PR and exact-head CI](https://github.com/dwijayuda/frt/pull/23)
 
 ## Stage 3A — Research and protocol
 
@@ -118,4 +118,80 @@ The public inspector and actor tooltip show personal time during a private booki
 
 Two branch slots retain the original trajectory through repeated historical forks. A second fork replaces the active alternate. The original remains available through the history drawer. Export records the active branch. The calendar branch comparison runs in a cancellable worker. Local Chromium completed the ten calendar scenarios, including slot 7,312, successful full import, import cancellation, revised schedule export, directional histories and a repeated historical fork. The browser harness measures chunk transfer separately from full operation time. The Node benchmark sums serialized archive entries individually and includes measurements for older paging and connection lookup.
 
-Exact-head CI, browser measurements and visual review remain part of the candidate's final acceptance.
+
+### Review candidate and acceptance evidence
+
+The gameplay and measurement baseline is `d27c2dcb27b7611a7e551210be6340d1271b8ef0`, with 155 unit tests, 67 Chromium tests, 67 Firefox tests, Lean and the static lab passing. The final candidate adds a fixed seed/slot art review, touch-driven follow through a private home, an in-transit state and a public arrival, keyboard paging, old-record retrieval after a full five-year import, and an adversarial private-mutual-interest fixture. The exact revision and its qualifying CI are recorded in the draft PR. [Baseline CI](https://github.com/dwijayuda/frt/actions/runs/48027743021) · [Stage 3 draft PR](https://github.com/dwijayuda/frt/pull/24)
+
+| Acceptance gate | Evidence |
+| --- | --- |
+| Civil date, daypart, birthdays and ages | Calendar unit fixtures cover leap-day and Gregorian century rules, age updates and the 2033 endpoint. Playwright reaches the public leap-day birthday and exports 7,312 after selecting Night. |
+| Duration, openings, recurrence, conflict and travel | The Rina pilot travels to the Campus bookshop and spends two reserved slots there. Tests cover a recurring terrace visit, travel across calendar boundaries, priority clashes and closed arrival slots. Private schedule revisions replay to the same state and event stream. |
+| Determinism and durable history | Tests match interactive and worker transitions, replay and archive contents. Browser playback at 1× and 4× exports the same five-slot replay. Same-slot revisions at checkpoint 256 preserve stable event IDs and whole-history replay. Legacy controls and fixture replay run in the full suite. |
+| Authorized history and scene following | The archive tests authorization before filters and pagination. Unit fixtures exercise guessed private cursors, private place projection, researcher-only mutual interest and branch cutoffs. The browser covers private appointment and revision journals, reverse direction, public-place filtering and truthful travel and arrival. |
+| Historical inspection and branches | Browser tests verify the recorded-time cutoff, step control lock, return to present, repeated forks and both branch directions. Export and compare use the active branch. Comparisons run in the worker. |
+| Five-year browser playback, import, responsiveness | Full run and full worker import reach 7,312. Advance and import cancellation preserve the prior replay. Timing and memory evidence appears below. |
+| Desktop and mobile gameplay | Both district plates and all four dayparts are captured at 1,440 px. The mobile capture includes both districts at night, actual follow arrival, calendar, journal and directional history. The reference-lock fixture uses seed 73, slot 42 and resident 0 at 390 and 1,440 px. |
+| Accessibility | Browser layout checks at 320, 390, 768, 1,024 and 1,440 px, scoped axe scans, keyboard paging and focus after a fork, labeled selectors, reduced-motion lighting and touch-driven follow. The inherited Firefox native interaction with full Town axe remains outside that automated scan, so the baseline uses Chromium for the full automated scan and both engines for the calendar controls and real interaction checks. |
+| Population limits and stage boundaries | The authored scenario admits 32 residents. Tests measure admission rejection for 64, 100 and 200 at both horizons. The cast, panoramas, legacy model and approved geography retain their existing versions. Later institutional behaviors remain in the staged plan. |
+
+### Measured performance
+
+The following Linux CI measurements use seed 73 and the 32 named residents. Archive and checkpoint bytes are serialized JSON sizes. The canonical record reconstructs all events and checkpoints from versioned inputs, so an export can be small even when replay retains a large archive. The measured fixture preserves all 554,884 events through the final slot and import.
+
+| Metric | One year | Five years |
+| --- | ---: | ---: |
+| Slot | 1,468 | 7,312 |
+| Simulation | 500.86 ms | 3,011.61 ms |
+| Replay reconstruction | 450.38 ms | 2,593.27 ms |
+| Events | 114,783 | 554,884 |
+| Archive | 19,091,678 B | 92,863,997 B |
+| Checkpoints | 5 / 2,159,727 B | 28 / 13,601,294 B |
+| Canonical save and serialization | 400 B / 0.04 ms | 400 B / 0.09 ms |
+| Historical state | 41.86 ms | 69.38 ms |
+| Old event query / next page | 0.08 / 0.14 ms | 0.44 / 0.12 ms |
+| Historical connection discovery | 4.40 ms | 6.36 ms |
+| Cumulative process peak after simulation | 644,468 KiB | 357,028 KiB |
+| Cumulative process peak after all measurements | 703,608 KiB | 598,516 KiB |
+
+CI executes the five-year test first. The one-year RSS therefore includes the previous benchmark's high-water mark. Two separate Windows Node 22.23.5 invocations gave one-year peaks of 142,940 KiB after simulation and 196,432 KiB after measurements, and five-year peaks of 312,248 and 561,852 KiB respectively. These Windows runs shared the host with other checks, so their runtimes do not serve as isolated CPU comparisons. The earlier Linux CI at `77b34ba0` measured 315 / 2,727 ms for simulation and 279 / 2,300 ms for replay. The newer qualification sample was slower on both horizons. It preserved identical record counts and sizes, and its five-year completed-process peak was lower by 29,772 KiB. The newer size measurement avoids creating a second full archive string.
+
+| Browser on Linux CI | Chromium | Firefox |
+| --- | ---: | ---: |
+| Advance and commit to 7,312 | 3,381.60 ms | 3,946.26 ms |
+| Result transfer and acknowledgments | 963.70 ms | 1,550 ms |
+| Full save import | 2,809.15 ms | 4,428.86 ms |
+| Import result transfer and acknowledgments | 954.80 ms | 2,316 ms |
+| Advance cancellation UI | 58.30 ms | 87.26 ms |
+| Import cancellation UI | 63.62 ms | 78.56 ms |
+| Largest observed 16-ms timer gap | 68.40 ms | 67 ms |
+| Browser-reported JavaScript heap | 177,000,000 B | API unavailable |
+
+The earlier single-message Chromium run had a 761.9 ms gap. The later chunked run that targeted Morning on the final date measured 65.5 ms in Chromium and 70 ms in Firefox. Current measurements target Night and verify the exported slot. The notable remaining cost is cloning and delivering the complete archive to the main thread. The worker exchanges one chunk at a time with acknowledgments, and an import or advance commits atomically only when the last chunk arrives. JavaScript heap estimates exclude other browser allocations. [Browser and Node benchmark logs](https://github.com/dwijayuda/frt/actions/runs/48027743021/job/147344576260)
+
+### Architecture and limitations
+
+The scheduler uses stable activity and place keys, half-open slot intervals, a weekly opening-window helper and injected geography/availability lookups. A transport service can register a boarding window and a physically feasible trip. Later transport stages own transfer chains, waiting and service exceptions. The clinic, civic office, voluntary worship, work/business and leisure policy stays with Stage 4. Civic ceremony commitments stay with Stage 5. Home, school, childcare and caregiving stay with Stage 6. Town networks and migration stay with Stage 7. Generic dates and fixtures introduce no production rules about health, belief, families or marriage.
+
+Canonical model state, stable location topology, navigation geometry, painted plates, art versions, scene selection and the camera remain separate. A turning point in the calendar can change activity and movement only through the engine. Lighting and camera actions consume no random draws. One replay contains one branch. The session retains the original and one alternate and writes neither history nor checkpoints to a persistent browser database. Checkpoints accelerate historical inspection. Imports regenerate the archive from scenario inputs and ordered commands.
+
+The epistemic boundaries apply to application projections. A user inspecting browser process memory can access synthetic engine state. The existing observation rule and consent transitions remain in place. Stage 3 verifies audience, time and branch separation with executable fixtures. Existing Lean results apply under their own stated hypotheses. The new calendar and appointment code has executable tests and no additional Lean correspondence claim. Dawn and night use non-destructive grades of the painted vistas. No astronomical or seasonal simulation is claimed. Night fixtures legitimately show residents returning home or in transit. Character readability is also checked during the warm evening phase and through readable private-context and travel fallbacks. Maintainer art approval remains a separate review.
+
+### Reproduce
+
+From `worlds/` with Node 22.18 or newer:
+
+```sh
+npm ci
+node scripts/verify-riverside-art.mjs
+npm run build
+npm test
+node scripts/package-town.mjs
+npx playwright install chromium firefox
+npm run test:e2e -- --output test-results/chromium
+FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox
+node --experimental-strip-types --test --test-name-pattern "one calendar year" tests/town-calendar-long-run.test.mjs
+node --experimental-strip-types --test --test-name-pattern "five calendar years" tests/town-calendar-long-run.test.mjs
+```
+
+In PowerShell, set `$env:FRT_BROWSER_NAME='firefox'` before the Firefox command. Use the [player workflow](../worlds/README.md#calendar-and-life-history-stage-3-preview) to inspect the packaged or locally served town. The accepted Stage 2 code and files are the comparison baseline. There is no design approval until the maintainer reviews the exact Stage 3 candidate.

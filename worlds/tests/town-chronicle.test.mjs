@@ -126,3 +126,20 @@ test('same-slot schedule edits at a checkpoint replay without crossing repeated 
   assert.equal(queryChronicle(earlier,{view:'resident',resident:0,until:256,kind:'appointment-revision'}).length,0);
   assert.equal(queryChronicle(history,{view:'resident',resident:1,until:256,kind:'appointment-revision'}).length,0);
 });
+
+test('mutual private interest grants neither participant knowledge of the other direction',()=>{
+  const {history}=runChronicle(createTown({...defaults,seed:73},CALENDAR_MODEL),{tick:160});
+  const [mutual]=queryChronicle(history,{view:'researcher',kind:'mutual',until:160});
+  assert.ok(mutual);
+  const [a,b]=mutual.event.people,until=mutual.event.tick;
+  const pair={person:a,counterpart:b,until};
+  const research=queryChronicle(history,{...pair,view:'researcher',kind:'interest'});
+  assert.equal(research.length,2);
+  for(const resident of [a,b]){
+    const own=queryChronicle(history,{...pair,view:'resident',resident,kind:'interest'});
+    assert.deepEqual(own.map(row=>row.id),research.filter(row=>row.event.people[0]===resident).map(row=>row.id));
+    assert.deepEqual(queryChronicle(history,{...pair,view:'resident',resident,kind:'mutual'}),[]);
+  }
+  assert.deepEqual(queryChronicle(history,{...pair,view:'observer',kind:'interest'}),[]);
+  assert.deepEqual(queryChronicle(history,{...pair,view:'observer',kind:'mutual'}),[]);
+});

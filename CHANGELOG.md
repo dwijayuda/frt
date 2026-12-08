@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the opt-in Calendar and Life History preview with civil dates, feasible appointments, authorized journals, read-only historical inspection, alternate branches and cancellable five-year replay. [Stage 3 report](docs/FRT-WORLDS-STAGE3-REPORT.md)
 - Characterize which independent project options a learner can prepare to retain after closing joint scopes, including shared skills across changing goals.
 - Distinguish dormant control, actual substitution and action permission with Lean proofs and a headless Worlds comparison.
 
