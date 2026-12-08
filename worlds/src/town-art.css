@@ -350,3 +350,9 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-map[data-town-light=night] .town-environment-light{opacity:1;}
 .town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:filter .35s ease;}
 @media(prefers-reduced-motion:reduce){.town-map .town-environment-light,.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:none;}}
+
+.town-history-drawer{margin:0 0 12px;border:1px solid #d6cbb3;border-radius:9px;background:#fffdf6;}
+.town-history-drawer summary{font-size:.83rem;padding:8px 10px;color:#394631;cursor:pointer;}
+.town-history-drawer .town-calendar-controls{border:0;border-top:1px solid #d6cbb3;border-radius:0;margin:0;}
+.town-archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+@media(max-width:600px){.town-history-drawer summary{min-height:44px;display:list-item;align-content:center;}.town-archive-nav button{min-height:44px;}}
