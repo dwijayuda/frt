@@ -11,8 +11,12 @@ export default defineConfig({
     url:'http://127.0.0.1:4177/',
     reuseExistingServer: !process.env.CI,
   }, ...(process.env.FRT_PROFILE_CANONICAL === '1' ? [{
-    command:'npm run preview -- --outDir .generated/canonical-dist --host 127.0.0.1 --port 4178 --strictPort',
+    command:'python3 -m http.server 4178 --bind 127.0.0.1 --directory .generated/canonical-dist',
     url:'http://127.0.0.1:4178/',
+    reuseExistingServer: false,
+  }, {
+    command:'python3 -m http.server 4179 --bind 127.0.0.1 --directory dist',
+    url:'http://127.0.0.1:4179/',
     reuseExistingServer: false,
   }] : [])],
 });
