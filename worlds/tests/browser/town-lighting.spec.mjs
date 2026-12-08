@@ -90,9 +90,9 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2028-');
  const first=await page.locator('[data-town-event-log] .town-record-list li').first().innerText();
  await page.getByRole('button',{name:'Older records',exact:true}).click();
- await expect(page.locator('[data-town-event-log] .town-record-list li').first()).not.toHaveText(first);
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).not.toHaveText(first,{useInnerText:true});
  await page.getByRole('button',{name:'Newer records',exact:true}).click();
- await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first);
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first,{useInnerText:true});
  await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-03-01');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
