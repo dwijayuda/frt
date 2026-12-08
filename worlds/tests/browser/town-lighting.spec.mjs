@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {createTown,advanceTown,townRecord,defaults,CALENDAR_MODEL,CONNECTED_MODEL} from '../../src/town.ts';
 import {daylightPhases} from '../../src/town-lighting.ts';
+import {runChronicle,queryChronicle,chronicleConnections} from '../../src/town-chronicle.ts';
+import AxeBuilder from '@axe-core/playwright';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 test('calendar daylight follows simulated slots on both districts without changing replay or historic models',async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:900});
@@ -184,4 +186,81 @@ test('measure actual five-year browser advancement and cancellation responsivene
  console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,cancelUiMs,advanceUiMs,...measurements}));
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
+});
+
+test('calendar resident journal and directional pair records use only the selected audience',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:900});
+ const run=runChronicle(createTown({...defaults,seed:73},CALENDAR_MODEL),{tick:32});
+ const history=run.history;
+ const appointment=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:32})[0];
+ expect(appointment).toBeTruthy();
+ const pair=history.events.find(row=>row.event.kind==='interest'&&row.audience!=='public'&&row.audience!=='researcher'&&row.event.people.length===2&&
+   chronicleConnections(history,'observer',row.event.people[0],32,32).includes(row.event.people[1])&&
+   queryChronicle(history,{view:'resident',resident:row.event.people[0],person:row.event.people[0],counterpart:row.event.people[1],until:32}).some(e=>e.id===row.id));
+ expect(pair).toBeTruthy();
+ const [owner,other]=pair.event.people;
+ await page.goto('./#town/research');
+ await page.getByLabel('Import town replay').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(townRecord(run.world))});
+ await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-event-log]')).not.toContainText(appointment.event.text);
+ await page.getByLabel('Event type').selectOption('arrival');
+ await page.getByLabel('Public place').selectOption('campus:4');
+ const placeExpected=queryChronicle(history,{view:'observer',until:32,kind:'arrival',placeId:'campus:4'}).map(row=>row.event.text);
+ expect(placeExpected.length).toBeGreaterThan(0);
+ await expect(page.locator('[data-town-event-log] li p')).toHaveText(placeExpected);
+ await nav(page,'Town').click();
+ await page.getByLabel('Find a resident').selectOption('0');
+ await page.getByRole('button',{name:'View as resident',exact:true}).click();
+ await page.getByRole('button',{name:'Journal',exact:true}).click();
+ await page.getByLabel('Known event type').selectOption('appointment');
+ await expect(page.locator('[data-town-journal]')).toContainText(appointment.event.text);
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-resident-journal.png'),animations:'disabled',fullPage:true});
+ await nav(page,'Town').click();
+ await page.getByLabel('Find a resident').selectOption('1');
+ await page.getByRole('button',{name:'View as resident',exact:true}).click();
+ await page.getByRole('button',{name:'Journal',exact:true}).click();
+ await page.getByLabel('Known event type').selectOption('appointment');
+ await expect(page.locator('[data-town-journal]')).not.toContainText(appointment.event.text);
+ await nav(page,'Relationships').click();
+ await page.locator('[data-town-relation-resident]').selectOption(String(owner));
+ await page.locator('[data-town-counterpart]').selectOption(String(other));
+ await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await page.getByLabel('Perspective').selectOption('resident');
+ await page.locator('[data-town-counterpart]').selectOption(String(other));
+ await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-directional-record.png'),animations:'disabled',fullPage:true});
+ await page.locator('[data-town-relation-resident]').selectOption(String(other));
+ await page.locator('[data-town-counterpart]').selectOption(String(owner));
+ await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+});
+
+test('cancel a calendar import without replacing the active replay',async({page})=>{
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ const exportReplay=async()=>{
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+  return JSON.parse(await readFile(await download.path(),'utf8'));
+ };
+ const initial=await exportReplay();
+ const target={...initial,tick:7312};
+ await page.getByLabel('Import town replay').setInputFiles({name:'five-years.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(target))});
+ await page.getByRole('button',{name:'Cancel replay import',exact:true}).click();
+ await expect(page.locator('[data-town-status]')).toHaveText('Import cancelled. World unchanged.');
+ expect(await exportReplay()).toEqual(initial);
+});
+
+test('calendar controls and history drawer remain usable across phone and desktop widths',async({page,browserName})=>{
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await expect(page.getByRole('button',{name:'Advance to date',exact:true})).toBeVisible();
+ }
+ await page.getByText('Explore recorded history',{exact:true}).click();
+ // Target the new calendar controls, not unrelated inherited UI.
+ const result=await new AxeBuilder({page}).include('[data-town-calendar-run]').include('[data-town-history-drawer]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+ expect(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
 });
