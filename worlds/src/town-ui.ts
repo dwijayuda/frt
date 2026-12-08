@@ -1045,6 +1045,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         world=imported;chronicle=loadedHistory;alternateChronicle=undefined;originalBranch=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
         selected=undefined;following=false;residentView=false;guide='pick';alternate=comparison=undefined;
         stopExperiment();
+        calendarStatus('');
+        by(target,'[data-town-history-status]').textContent='';
+        by(target,'[data-town-schedule-status]').textContent='';
         by(target,'[data-town-pair]').textContent='';
         by(target,'[data-town-results]').innerHTML='';
         playing=false;run();residents(target);status('Replayed the imported town.');

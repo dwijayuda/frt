@@ -195,3 +195,5 @@ node --experimental-strip-types --test --test-name-pattern "five calendar years"
 ```
 
 In PowerShell, set `$env:FRT_BROWSER_NAME='firefox'` before the Firefox command. Use the [player workflow](../worlds/README.md#calendar-and-life-history-stage-3-preview) to inspect the packaged or locally served town. The accepted Stage 2 code and files are the comparison baseline. There is no design approval until the maintainer reviews the exact Stage 3 candidate.
+
+The review at `6dc0ea2d1cd136a2eb94fce3c6a88c0fb7437ce1` passed 156 units and 69 cases per browser. Both browsers exported and imported slot 7,312. The final interaction review found that a completed import could leave an earlier advance cancellation message beside the imported date. A successful commit now clears advance, historical and schedule feedback from the superseded session. The regression reproduces cancel → import → re-export and verifies the new file and the cleared live region. [Qualification run](https://github.com/dwijayuda/frt/actions/runs/48029652245)

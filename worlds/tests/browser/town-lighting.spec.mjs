@@ -79,6 +79,11 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
  await expect(page.locator('[data-town-calendar-status]')).toHaveText('Advance cancelled. World unchanged.');
  expect(await exportReplay()).toEqual(before);
+ const restored=advanceTown(expected);
+ await page.getByLabel('Import town replay').setInputFiles({name:'next-moment.json',mimeType:'application/json',buffer:Buffer.from(townRecord(restored))});
+ await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await expect(page.locator('[data-town-calendar-status]')).toBeEmpty();
+ expect(await exportReplay()).toEqual(JSON.parse(townRecord(restored)));
 });
 
 test('calendar history is dated, read-only until explicit branch, and keeps the former present',async({page},testInfo)=>{
