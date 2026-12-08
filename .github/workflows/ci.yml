@@ -184,6 +184,8 @@ jobs:
         run: |
           npm ci
           node scripts/verify-riverside-art.mjs
+          npm run build -- --outDir .generated/canonical-dist
+          export FRT_PROFILE_CANONICAL=1
           python3 -m venv "$RUNNER_TEMP/frt-image-tools"
           if [ "$CHARACTER_CODEC" = webp-experiment ]; then
             export FRT_CHARACTER_WEBP=1
@@ -219,6 +221,15 @@ jobs:
         with:
           name: frt-character-webp-browser-diagnostics
           path: worlds/test-results/**/reference-review-character-webp-diagnostics.json
+          if-no-files-found: warn
+      - name: Archive historical asset and paired load profiles
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-history-and-load-profiles
+          path: |
+            worlds/test-results/**/reference-review-historical-art.json
+            worlds/test-results/**/reference-review-paired-profile.json
           if-no-files-found: warn
       - name: Archive history transfer profile separately
         if: always()
