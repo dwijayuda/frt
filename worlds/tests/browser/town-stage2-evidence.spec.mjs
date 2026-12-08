@@ -17,7 +17,7 @@ async function openMoment(page,world,district) {
   await page.getByLabel('Map style').selectOption(district);
 }
 
-test('connected town fits phone, tablet and desktop widths with accessible controls and reduced motion',async({page})=>{
+test('connected town fits phone, tablet and desktop widths with accessible controls and reduced motion',async({page,browserName})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   let world=starts(73);
   while(world.tick<42)world=advanceTown(world);
@@ -44,7 +44,10 @@ test('connected town fits phone, tablet and desktop widths with accessible contr
   await expect(page.getByLabel('Find a resident')).toBeFocused();
   await page.getByRole('button',{name:'Next moment'}).press('Enter');
   await expect(page.locator('.town-riverside-walking')).toHaveCount(0);
-  const scan=await new AxeBuilder({page}).include('.town-layout').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  const axe=new AxeBuilder({page}).include('.town-layout').withTags(['wcag2a','wcag2aa','wcag21aa']);
+  // The partial-frame scan crashes Firefox on the frameless painted Town.
+  if(browserName==='firefox')axe.setLegacyMode();
+  const scan=await axe.analyze();
   expect(scan.violations).toEqual([]);
 });
 

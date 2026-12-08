@@ -9,6 +9,8 @@ The two revised empty watercolor plates preserve the architectural landmarks and
 
 The candidate builds on the approved roadmap revision `cfdaac318db0f873b7345be14f93ee58edcff950`. The Stage 2 scene registry maps stable public place IDs to versioned views without exposing a private home or a pending destination. Actual public arrival drives follow. Manual browse and resume preserve resident selection, clock and replay. Public district totals exclude private and online contexts, whose totals are shown across both districts. The test-only reading room and entry verify an added scene without extending the current topology or introducing future institution mechanics. The revised stage ownership for future locations remains as approved. See the [scene architecture](FRT-WORLDS-ARCHITECTURE.md#connected-geography-and-observer-scenes).
 
+First candidate `09635ed71ecb34d57940d6a52a70204a776e356b` passed 141 unit tests, all 57 Chromium checks, Lean and the static laboratory. The [first CI run](https://github.com/dwijayuda/frt/actions/runs/47985953625) failed because Firefox's partial-frame axe evaluation crashed in the new compact Town test. The follow-up uses the established frameless Town scan mode in Firefox and retains the same accessibility target, rules and expected result. A separate comparison with `cfdaac3` checked 1,600 successive states in 25 model/seed runs and found identical simulated states and exported records.
+
 ## Acceptance evidence
 
 | Gate | Evidence |
