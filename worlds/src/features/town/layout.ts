@@ -24,6 +24,7 @@ export function townLayout(mapStyle: MapStyle) {
       <button type="button" data-town="restart">Restart</button></div>
       <p class="town-history-notice" data-town-history-notice hidden>Recorded history is read-only. Return to the present to continue, or explicitly branch from the recorded date.</p>
     </div>
+    <details class="town-time-disclosure" data-town-time-disclosure hidden open><summary data-town-time-summary>Calendar &amp; recorded history</summary>
     <div class="town-time-tools">
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
       <label>Target date <input type="date" name="date" required data-town-target-date></label>
@@ -42,7 +43,7 @@ export function townLayout(mapStyle: MapStyle) {
       <button type="button" data-town="swap-history" hidden></button>
       <small role="status" data-town-history-status></small>
     </form></details>
-    </div>
+    </div></details>
     <div class="town-layout" data-town-screen="town">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2>
@@ -105,7 +106,7 @@ export function townLayout(mapStyle: MapStyle) {
     <section class="town-screen" data-town-screen="relationships" aria-label="Relationships" hidden>
       <h2 tabindex="-1" data-town-screen-title>Relationships</h2>
       <div class="town-pair-picker"><label>Resident <select data-town-relation-resident></select></label>
-        <label>Connection <select data-town-counterpart></select></label><label data-town-relationship-scope-control hidden><span id="town-relationship-scope-label">History perspective</span> <select aria-labelledby="town-relationship-scope-label" data-town-relationship-scope><option value="observer">Public record</option><option value="resident">Selected resident’s known history</option></select></label></div>
+        <label>Connection <select data-town-counterpart></select></label><label data-town-relationship-scope-control hidden><span id="town-relationship-scope-label">History perspective</span> <select aria-labelledby="town-relationship-scope-label" data-town-relationship-scope><option value="observer">Public record</option><option value="resident">Resident’s known history</option></select></label></div>
       <div class="town-relationship-paper" data-town-relationship></div>
     </section>
     <section class="town-screen" data-town-screen="events" aria-label="Events" hidden>
