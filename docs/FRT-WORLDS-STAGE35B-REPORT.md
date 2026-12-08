@@ -121,3 +121,30 @@ Shared decimal-byte budgets now drive the full distribution audit, hosted pixel/
 At recovery, Slice F exact-head PR/push CI 48055984246 / 48055978761 had passed Lean/static lab and Worlds remained in progress; final fourteen-version and paired-profile results still required. Do not merge or start later stages before explicit Stage 3.5b acceptance.
 
 Repository integrity note: an attempted multi-file tree construction on the draft branch omitted the base tree because the normalized commit response did not expose a tree SHA. The accidental commit `bd0ce97fbbba3d057d0fa2fe0e201a4de7d3dee7` was immediately rolled back to the exact known prior head `1d811360e5fe4c73b0b823869940c1577287e413` using a checked ref lease. Main was not touched. Intended edits reapplied via individual contents updates, with no source or artwork removal. Verify final diff before acceptance.
+
+### Completed Slice F acceptance evidence
+
+Both exact-head Slice F workflows completed successfully at `1d811360e5fe4c73b0b823869940c1577287e413`: [PR 48055984246](https://github.com/dwijayuda/frt/actions/runs/48055984246) and [push 48055978761](https://github.com/dwijayuda/frt/actions/runs/48055978761). [Worlds logs](https://github.com/dwijayuda/frt/actions/runs/48055984246/job/147441500213): 182 unit tests, 75 Chromium, 75 Firefox, Lean and static lab; all passed. Zero canvas differences on all 140 PNGs in both browsers. Five-year browser advance/import/cancel tests passed (Chromium 2853/2296/36 ms; Firefox 2897/3356/68 ms). Independent archive benchmark: unchanged 554,884 events, 29 checkpoints, 136 chunks and identical world/event/checkpoint hashes; midpoint retained heap 217,822,640 → 106,613,136 bytes (51.05% reduction). No universal speed or peak-browser-RSS claim.
+
+Downloaded and verified actual CI ZIPs against GitHub SHA-256 and CRC:
+- [Hosted 16166541123](https://github.com/dwijayuda/frt/actions/runs/48055984246/artifacts/16166541123), 184 entries, 11,740,837 raw bytes, SHA-256 4b79772edac00b6be99d150b4e688eb6b347aaf05d49d510b58c33c818bd9212.
+- [Offline 16166351725](https://github.com/dwijayuda/frt/actions/runs/48055984246/artifacts/16166351725), 1 entry, 15,386,691 raw bytes, SHA-256 682a0ade7f66c04c5692d94f7d986aa63e3a80fadc45aa239540c9f86e128b70. All hosted and offline payload files byte-identical to independently reviewed Slice D artifacts.
+- [Visual 16166426454](https://github.com/dwijayuda/frt/actions/runs/48055984246/artifacts/16166426454), 174 entries, SHA-256 698f9885a1143dcd12f0448b44a67253aa6c3e09f15138539a624e9e6c107865; compared 170 matching screenshot paths to Stage 3.5a: 80/85 Chromium and 81/85 Firefox exactly equal. Remaining screenshots are not claimed equal; earlier motion timing caveat applies.
+- [History and load profiles 16166192144](https://github.com/dwijayuda/frt/actions/runs/48055984246/artifacts/16166192144), SHA-256 7ca6c60cdf732e45607e7c06a01147772189cc67d065bd4af49d78d04c00e883. Both 14-version tests passed (896 resident-version checks across browsers); all 14 canonical export hashes match between browsers. All 44 historical-only assets present. Historical-only network requests across sequential imports: 8 Chromium / 11 Firefox, descriptive and cache/scene dependent, not evidence all files requested.
+- Audit 16165936564, transfer 16166072733, browser diagnostics 16166490457 and manifest 16165983062 all passed independent ZIP SHA-256/CRC checks. Same-source canonical 11,959,934 → candidate 11,740,837 raw bytes; 219,097 bytes saved. Both 184 files and 140 character files, all 44 historical-only assets retained. The prior audit reports the then-current 10 MB research target as false; the revised 12 MB gate has not yet completed CI.
+
+Paired profiles (three fresh contexts per edition per browser, uncompressed identical Python servers, medians; elapsed is not pure parse time):
+| Browser / phase | Canonical transfer bytes | Candidate transfer bytes | Canonical / candidate elapsed ms |
+|---|---:|---:|---:|
+| Chromium cold | 2,208,171 | 2,169,964 | 600 / 599 |
+| Chromium Riverside | 1,743,995 | 1,721,947 | 148 / 138 |
+| Chromium Campus | 2,033,789 | 2,005,929 | 39 / 35 |
+| Chromium historical v1 | 0 | 0 | 143 / 141 |
+| Firefox cold | 2,208,804 | 2,170,597 | 626 / 633 |
+| Firefox Riverside | 1,691,454 | 1,670,593 | 270 / 259 |
+| Firefox Campus | 1,252,267 | 896,609 | 58 / 57 |
+| Firefox historical v1 | 81,002 | 832,696 | 239 / 236 |
+
+Both cold-load reductions are 38,207 bytes; 3 MB budget passed. Chromium median CDP cold ScriptDuration 24.167 → 24.429 ms, not a demonstrated parse improvement; Firefox equivalent unavailable. Later-phase request counts vary with cache and scheduling; Firefox historical transfer increased in this small experiment. Do not treat these phase medians as a universal improvement. No further runtime changes proposed without measured benefit.
+
+Final acceptance remains subject to exact current revised-budget head CI and artifact inspection, plus explicit maintainer approval. Stage 3.5c/3.5d/4 remain locked.
