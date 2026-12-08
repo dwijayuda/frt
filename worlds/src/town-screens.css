@@ -179,3 +179,15 @@
  .town-record-context p,.town :is([data-town-journal],[data-town-relationship]) .town-record-list p{font-size:1rem;line-height:1.45;}
  .town-record-context{padding:9px;}
 }
+
+/* Slice D: keep ordinary play map-first; one native disclosure retains all calendar controls. */
+.town-time-disclosure{min-width:0;margin:0 0 8px;border:1px solid #d8cdb8;border-radius:9px;background:#fffdf6;}
+.town-time-disclosure>summary{padding:7px 10px;color:#394631;font-size:.82rem;font-weight:600;cursor:pointer;}
+.town-time-disclosure>summary[aria-disabled=true],.town-history-drawer>summary[aria-disabled=true]{cursor:default;}
+.town-time-disclosure[open]>summary{border-bottom:1px solid #e1d8c4;}
+.town-time-disclosure>.town-time-tools{margin:0;padding:5px 7px;}
+@media(max-width:650px){
+ .town-time-disclosure>summary{min-height:44px;align-content:center;}
+ .town-time-disclosure{margin-bottom:6px;}
+ .town .town-time-disclosure .town-time-tools{padding:4px;}
+}
