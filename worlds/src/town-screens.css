@@ -152,3 +152,5 @@
  .town-timeline-heading a{display:inline-flex;align-items:center;min-height:44px;}
  .town .town-inspector-role{font-size:.8rem;}
 }
+
+.town-timeline-heading .town-timeline-scope{font-size:.75rem;color:#59645a;line-height:1.35;margin-inline-end:auto;}
