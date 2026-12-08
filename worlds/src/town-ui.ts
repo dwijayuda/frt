@@ -761,7 +761,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (guide === 'step') guide = 'watch';
   };
   const select = (id?: number) => {
-    if (id !== selected) counterpart = undefined;
+    if (id !== selected){counterpart=undefined;resetArchivePage();}
     selected = id;
     locatePending=false;
     following = false;
@@ -787,7 +787,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if (btn.dataset.townPick !== undefined) select(Number(btn.dataset.townPick));
     else if (action === 'overview' || action === 'journal') {
-      journal = action === 'journal';
+      journal = action === 'journal';resetArchivePage();
       refresh(target);
       if (journal) by(target, '#town-journal-title').focus({preventScroll: true});
       return;
@@ -828,7 +828,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       by<HTMLInputElement>(target,'[data-town-plate]').value='';
       by<HTMLInputElement>(target,'[data-town-layout]').value='';
     }
-    else if (action === 'pause') { playing = !playing; run(); }
+    else if (action === 'pause') { playing = !playing; if(playing)resetArchivePage();run(); }
     else if (action === 'step') stepOnce();
     else if (action === 'guide') {
       if (guide === 'pick') {
@@ -839,7 +839,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       else if (guide === 'watch') { guide = 'done'; playing = true; run(); }
       else { navigate('#town/research'); return; }
     } else if (action === 'restart' || action === 'emotional-start' || action === 'social-life-start' || action === 'curated-start' || action === 'connected-start' || action === 'calendar-start' || action === 'legacy-start') {
-      calendarStatus('');
+      calendarStatus('');by(target,'[data-town-history-status]').textContent='';
       guide = selected === undefined ? 'pick' : 'step';
       const {castArtVersion: _oldArtVersion,...legacyConfig}=world.config;
       const nextConfig=(action==='curated-start'||action==='connected-start'||action==='calendar-start')?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
@@ -880,10 +880,10 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         let simulation = branch;
         while (simulation.tick < baseline) simulation = advanceTown(simulation);
         const starting = simulation.totals;
-        for (let i = 0; i < 24; i++) simulation = advanceTown(simulation);
+        for (let i = 0; i < 24 && simulation.tick<townLimit(simulation.model); i++) simulation = advanceTown(simulation);
         return ['formation', 'separation', 'growth'].map(kind => (simulation.totals[kind] ?? 0) - (starting[kind] ?? 0));
       });
-      by(target, '[data-town-pair]').textContent = 'Slots ' + (baseline + 1) + '–' + (baseline + 24) + ' · active / alternate: ' +
+      by(target, '[data-town-pair]').textContent = 'Slots ' + (baseline + 1) + '–' + Math.min(baseline+24,townLimit(world.model),townLimit(alternate.model)) + ' · active / alternate: ' +
         summaries[0][0] + ' / ' + summaries[1][0] + ' formations, ' + summaries[0][1] + ' / ' + summaries[1][1] +
         ' separations, ' + summaries[0][2] + ' / ' + summaries[1][2] + ' development gains. Both branches remain unchanged.';
     } else if (action === 'export') {
