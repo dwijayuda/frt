@@ -54,3 +54,7 @@ We cannot always see attraction -> but opportunities can be absent before choice
 
 ## Social theory research dependencies
 Use [the source-level coverage audit](FRT-EXPLORABLE-SOCIAL-THEORY-AUDIT.md) to choose exact existing mechanisms before introducing additional hypotheses. C01 has no SR dependency. C02–04 can use restricted RM/EN/CI and ED01; C05–09 use PT/ED/FC/PC/PE within scope; C10 uses CF/PA. Social norms, actual/perceived third-party approval, dynamic reputation, concurrent episode/context policies and general network interference require separate stated toy assumptions or accepted formal extensions. Do not silently claim these are already proved. Narrow or defer unsupported scene content rather than block the full learning journey. SR0–SR7 are a proposed independent formal research roadmap, not authorized by E0 or E1.
+
+
+## Coordination and progressive context
+The [chapter dependency matrix](FRT-CROSS-TRACK-DEPENDENCIES.md) records all eleven human questions, minimum social scale, existing anchors and optional SR extensions. Follow [the experiment contract](FRT-THEORY-GAME-INTERFACE.md) and [shared coordination](FRT-DEVELOPMENT-COORDINATION.md). Each lesson's final claim is contingent on its own accepted evidence; conceptual contextual questions need no new simulator. No E1 code or fixture is implemented by this documentation.
