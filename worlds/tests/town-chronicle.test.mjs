@@ -1,0 +1,54 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CALENDAR_MODEL,advanceTown,changeTownSchedule,createTown,defaults,townRecord} from '../src/town.ts';
+import {authorized,forkChronicle,inspectChronicle,loadChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
+
+test('calendar appointments reserve actual slots and record birthdays and private attendance',()=>{
+  const world=createTown(defaults,CALENDAR_MODEL);
+  const run=runChronicle(world,{tick:18});
+  assert.equal(world.people[0].age,27);
+  assert.equal(run.world.people[0].age,28);
+  assert.equal(run.history.events.find(row=>row.event.kind==='birthday'&&row.event.people.includes(0)).event.tick,5);
+  const days=run.history.events.filter(row=>row.event.kind==='appointment'&&row.event.people.includes(0));
+  assert.deepEqual(days.map(row=>row.event.tick),[6,18]);
+  assert.equal(days.every(row=>!authorized(row,'observer')&&!authorized(row,'resident',1)&&authorized(row,'resident',0)),true);
+  const mid=runChronicle(world,{tick:7}).world;
+  assert.equal(mid.geography.positions[0].at,'campus:4');
+  assert.equal(mid.geography.positions[0].available,false);
+  assert.ok(mid.geography.contacts.every(row=>!row.people.includes(0)));
+  assert.equal(queryChronicle(run.history,{view:'observer',until:4,kind:'birthday',person:0}).length,0);
+  assert.equal(queryChronicle(run.history,{view:'observer',until:18,kind:'appointment'}).length,0);
+  assert.ok(queryChronicle(run.history,{view:'resident',resident:0,until:18,kind:'appointment'}).length>0);
+  const own=queryChronicle(run.history,{view:'resident',resident:0,until:18});
+  assert.ok(own.every(item=>!item.placeId?.includes(':home:')));
+});
+
+test('scheduled revisions serialize, seeded batches and checkpoints preserve the complete replay',()=>{
+  let initial=createTown(defaults,CALENDAR_MODEL);
+  initial=changeTownSchedule(initial,{at:0,resident:0,id:'book-review',start:10});
+  initial=changeTownSchedule(initial,{at:0,resident:0,id:'terrace-check',start:null});
+  const run=runChronicle(initial,{tick:270});
+  const loaded=loadChronicle(townRecord(run.world));
+  assert.deepEqual(loaded.world,run.world);
+  assert.ok(loaded.history.events.some(row=>row.event.kind==='appointment-revision'));
+  assert.ok(loaded.history.events.some(row=>row.event.kind==='appointment'&&row.event.tick===10));
+  assert.ok(!loaded.history.events.some(row=>row.event.kind==='appointment'&&row.event.tick===18));
+  const old=inspectChronicle(loaded.world,loaded.history,262);
+  assert.equal(old.tick,262);
+  assert.deepEqual(runChronicle(old,{tick:270}).world,loaded.world);
+  const branch=forkChronicle(loaded.history,old.tick);
+  assert.ok(branch.events.length<loaded.history.events.length);
+  assert.ok(branch.events.every(row=>row.event.tick<=old.tick));
+  for(let tick=1;tick<=12;tick++)initial=advanceTown(initial);
+  assert.deepEqual(initial,inspectChronicle(loaded.world,loaded.history,12));
+  assert.throws(()=>inspectChronicle(loaded.world,loaded.history,271));
+});
+
+test('advance-to-event stops only on events authorized to its audience',()=>{
+  const w=createTown(defaults,CALENDAR_MODEL);
+  assert.equal(runChronicle(w,{tick:20,event:{kind:'appointment',view:'observer'}}).world.tick,20);
+  assert.equal(runChronicle(w,{tick:20,event:{kind:'appointment',view:'resident',resident:1}}).world.tick,20);
+  const own=runChronicle(w,{tick:20,event:{kind:'appointment',view:'resident',resident:0}});
+  assert.equal(own.matched,true);
+  assert.equal(own.world.tick,6);
+});

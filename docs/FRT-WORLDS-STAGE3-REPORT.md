@@ -27,12 +27,16 @@ Templates identify stable activities and places independent of the calendar. Occ
 
 ## Acceptance matrix
 
+## Stage 3B–C — Runtime foundation
+
+The opt-in calendar model derives birthdays and ages from its dated scenario registry and retains the accepted 32 portraits. An actual bookshop appointment reserves two slots after feasible cross-district travel. The recurring terrace visit uses the same registration interface. Test-only venues exercise overnight travel, weekday access, longer duration, priorities, cancellation and rescheduling. The event archive captures the engine's audience at emission. An observer cannot stop an accelerated run on a private appointment. The checkpointed history and canonical save contract pass matched unit fixtures. Word for word legacy replay and exact live browser verification are still required for release.
+
 | Gate | Status |
 | --- | --- |
-| Calendar, birthdays and date boundaries | In development |
-| Recurrence, obligations, duration, cancel/reschedule, appointments and travel | NOT RUN |
-| Authorized durable archive and relationship retrieval | NOT RUN |
-| Batch, checkpoint, save/load, fork and legacy parity | NOT RUN |
+| Calendar, birthdays and date boundaries | PASS in calendar unit fixtures |
+| Recurrence, obligations, duration, cancel/reschedule, appointments and travel | PASS in runtime and test-only schedule fixtures |
+| Authorized durable archive and relationship retrieval | PASS in audience and cutoff unit fixtures. Long-run retrieval pending |
+| Batch, checkpoint, save/load, fork and legacy parity | PASS in new-model replay fixtures. Complete legacy regression pending |
 | Worker and cancellation responsiveness | NOT RUN |
 | Actual watercolor desktop/mobile playback, history, geography and accessibility | NOT RUN |
 | Five-year 32-resident run and larger population measurements | NOT RUN |

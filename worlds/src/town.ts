@@ -6,9 +6,14 @@ import type {AffectState} from './town-affect.ts';
 import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
 import type {SocialLife} from './town-social-life.ts';
 
-import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
-export {CURATED_MODEL, CONNECTED_MODEL} from './town-cast.ts';
-import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance} from './town-geography.ts';
+import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
+export {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL} from './town-cast.ts';
+import {CALENDAR_LIMIT,CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
+import {agendaDecision,createAgenda,currentAges} from './town-agenda.ts';
+import type {Agenda} from './town-agenda.ts';
+import {reviseSchedule} from './town-schedule.ts';
+import type {ScheduleChange} from './town-schedule.ts';
+import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance,tallyAttendance} from './town-geography.ts';
 import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 
@@ -17,7 +22,7 @@ export const VENUE_MODEL = 'frt-town-v2';
 export const LEGACY_MODEL = 'frt-town-v1';
 export const EMOTIONAL_MODEL = 'frt-town-v4';
 export const SOCIAL_LIFE_MODEL = 'frt-town-v5';
-const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, CURATED_MODEL, CONNECTED_MODEL] as const;
+const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, CURATED_MODEL, CONNECTED_MODEL,CALENDAR_MODEL] as const;
 const hasAffect=(model:TownModel)=>model===EMOTIONAL_MODEL||model===SOCIAL_LIFE_MODEL;
 const hasEpisodes = (model:TownModel) => model===MODEL||isAuthoredModel(model)||hasAffect(model);
 export type TownModel = typeof models[number];
@@ -55,7 +60,9 @@ type Edge = {
   episodes?: {ledger: Ledger; history: EpisodeHistory[]};
 };
 export type Event = {tick: number; kind: string; people: number[]; text: string; private: boolean; episode?: number};
-type EventAudience = 'public' | 'researcher' | readonly number[];
+export type EventAudience = 'public' | 'researcher' | readonly number[];
+export type EventCapture = (event:Event,audience:EventAudience,placeId?:string)=>void;
+const captureEvents=new WeakMap<Town,EventCapture>();
 type EventFeeds = {public: Event[]; followed: Record<number, Event[]>; resident: Record<number, Event[]>};
 export type TownPerspective = 'observer' | 'resident' | 'researcher';
 type Counts = Record<Trait, [number, number, number]>;
@@ -71,7 +78,9 @@ export type Town = {
   affect?: AffectState[];
   socialLife?: SocialLife[];
   geography?: Geography;
+  agenda?:Agenda;
 };
+export const townLimit=(model:TownModel)=>model===CALENDAR_MODEL?CALENDAR_LIMIT:2000;
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
 const counts = () => Object.fromEntries(traits.map(t => [t, [0, 0, 0]])) as Counts;
@@ -91,7 +100,7 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!models.includes(model)) throw Error('Invalid town model');
-  if(model===CONNECTED_MODEL&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
+  if((model===CONNECTED_MODEL||model===CALENDAR_MODEL)&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
@@ -117,7 +126,8 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
     ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
     ...(hasAffect(model)?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{}),
     ...(model===SOCIAL_LIFE_MODEL?{socialLife:people.map(()=>createSocialLife())}:{}),
-    ...(model===CONNECTED_MODEL?{geography:createGeography()}:{})};
+    ...(model===CONNECTED_MODEL||model===CALENDAR_MODEL?{geography:createGeography()}:{}),
+    ...(model===CALENDAR_MODEL?{agenda:createAgenda(people.map(p=>p.age))}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -127,11 +137,18 @@ function retain(feed: Event[], event: Event) {
 }
 
 function note(w: Town, kind: string, people: number[], text: string, audience: EventAudience = 'public',
-              episode?: number) {
+              episode?: number, location?:string) {
   w.totals[kind] = (w.totals[kind] ?? 0) + 1;
   const event = {tick:w.tick, kind, people, text, private:audience !== 'public',
     ...(episode === undefined ? {} : {episode})};
   w.events.push(event);
+  const capture=captureEvents.get(w);
+  if(capture){
+    const positions=w.geography?.positions;
+    const site=positions?.[people[0]]?.at;
+    const shared=site&&people.every(id=>positions?.[id]?.at===site&&!positions[id].online);
+    capture(event,audience,location??(shared?site:undefined));
+  }
   if(w.affect)eventAffect(w.affect,kind,people);
   const feeds = w.feeds;
   if (!feeds || audience === 'researcher') return;
@@ -224,8 +241,14 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
 
 /** New model only: the intended activity is not executed until travel and capacity permit it. */
 function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
- const slot=(w.tick-1)%4,day=Math.floor((w.tick-1)/4),district=homeDistrict(p.id);
+ const time=w.agenda?calendarAt(w.tick):undefined;
+ const slot=time?.slot??(w.tick-1)%4,day=time?.dayIndex??Math.floor((w.tick-1)/4),district=homeDistrict(p.id);
  const g=w.geography!;const home=homePlace(p.id);
+ const previousSite=w.agenda?g.positions[p.id].at:undefined;
+ const previousActivity=w.agenda?p.activity:undefined;
+ const appointment=w.agenda?agendaDecision(w.agenda,g,p.id,w.tick):undefined;
+ for(const missed of appointment?.missed??[])note(w,'appointment-missed',[p.id],missed.plan.activity+' could not be attended.',[p.id]);
+ const scheduled=appointment?.selected;
  let intent:Intent={destination:home,venue:6,activity:'Personal time'};
  if(slot===3||p.energy<2)intent.activity='Resting';
  else if(slot===0&&hasMorningCommitment(p.id,day)){
@@ -248,11 +271,28 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
     {destination:d+':'+venue,venue,activity:['Studying','Working','At a community event','Recreation','Visiting the square'][venue]};
   }
  }
+ if(scheduled)intent={destination:scheduled.plan.place,venue:place(scheduled.plan.place).venue,activity:'Attending an appointment'};
  const result=move(g,p.id,intent,w.tick);
+ if(w.agenda){
+  const position=g.positions[p.id];
+  if(result.travel>0&&previousSite)note(w,'departure',[p.id],p.name+' left for another place.',[p.id],undefined,previousSite);
+  if(position.at&&position.at!==previousSite){
+   const site=place(position.at);
+   note(w,'arrival',[p.id],p.name+' arrived'+(site.exposure==='public'?' at '+site.label:'')+'.',site.exposure==='public'?'public':[p.id]);
+  }
+  if(scheduled&&w.tick===scheduled.start){
+   const attended=position.at===scheduled.plan.place&&!!result.intent;
+   note(w,attended?'appointment':'appointment-missed',[p.id],scheduled.plan.activity+(attended?' began.':' could not be attended.'),[p.id]);
+   if(!attended)delete w.agenda.active[p.id];
+  }
+ }
  p.mood='calm';
  if(!result.intent){p.venue=g.positions[p.id].at?place(g.positions[p.id].at!).venue:6;p.activity=g.positions[p.id].trip?'Travelling':'Arriving';p.rationale='Travel or opening hours leave no activity window';return;}
  const actual=result.intent;
  p.venue=actual.venue;p.activity=actual.activity;p.rationale='Feasible scheduled activity after travel';
+ if(w.agenda&&p.activity!==previousActivity&&p.venue<5){
+  note(w,'activity',[p.id],p.name+' · '+p.activity+'.',scheduled?[p.id]:'public');
+ }
  recordGroupAttendance(g,p.id,actual,w.tick);
  if(actual.activity==='Studying'||actual.activity==='Working')reserveSeat(g,p.id,actual.activity==='Studying'?'study':'work',w.tick);
  if(actual.growth!==undefined){
@@ -262,7 +302,8 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  else if(p.venue===6){p.energy=clamp(p.energy+(slot===3?5:3));if(slot===3)p.recovery=Math.max(0,p.recovery-1);}
  else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1)p.money+=3;}
  else p.energy=Math.max(0,p.energy-1);
- if(p.venue!==6){
+ if(scheduled&&w.tick>=scheduled.start&&p.activity==='Attending an appointment')g.positions[p.id].available=false;
+ if(p.venue!==6&&g.positions[p.id].available){
   const k=p.venue===5?'online':g.positions[p.id].at!;
   const group=groups.get(k)??[];group.push(p);groups.set(k,group);
  }
@@ -478,13 +519,41 @@ function relationship(w: Town, e: Edge) {
 
 // Immutable entry point. Matching partitions by venue, with independently drawn order each slot.
 export function advanceTown(previous: Town): Town {
-  const w = structuredClone(previous);
+  return advanceTownOwned(structuredClone(previous));
+}
+
+/** Internal batch transition. The caller must exclusively own this snapshot. */
+export function advanceTownOwned(w:Town,capture?:EventCapture):Town {
+  if(capture)captureEvents.set(w,capture);
+  try{return advanceSlot(w);}finally{if(capture)captureEvents.delete(w);}
+}
+
+function advanceSlot(w:Town):Town {
   w.tick++;
+  if(w.agenda&&calendarAt(w.tick).slot===0){
+    const ages=currentAges(w.agenda,w.tick);
+    for(const p of w.people)if(p.age!==ages[p.id]){
+      p.age=ages[p.id];
+      note(w,'birthday',[p.id],p.name+' turned '+p.age+'.');
+    }
+  }
   if(w.affect)for(const state of w.affect)decayAffect(state);
   if(w.socialLife)for(const p of w.people)beginSocialSlot(w.socialLife[p.id],p.social,sample(w,p.id,0,84),w.affect![p.id].retention);
   const places = venues.map((): Agent[] => []);
   const connectedGroups=new Map<string,Agent[]>();
-  if(w.geography){w.geography.contacts=[];w.geography.seats=[];beginGroupAttendance(w.geography,w.tick);for(const p of w.people)connectedActivity(w,p,connectedGroups);}
+  if(w.geography){
+    const g=w.geography;
+    g.contacts=[];g.seats=[];
+    if(w.agenda)g.attendance=[];
+    beginGroupAttendance(g,w.tick);
+    for(const p of w.people)connectedActivity(w,p,connectedGroups);
+    if(w.agenda){
+      tallyAttendance(g);
+      for(const session of g.attendance){
+        for(const id of session.present)note(w,'group',[id],w.people[id].name+' took part in a group session at '+place(session.site).label+'.',[id]);
+      }
+    }
+  }
   else for (const p of w.people) activity(w, p, places);
   for (const e of Object.values(w.ties)) if (e.phase === 'together') relationship(w, e);
   if(w.geography){
@@ -545,25 +614,46 @@ export function intervene(previous: Town, move: Intervention): Town {
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:GEOGRAPHY_VERSION}:{})});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:GEOGRAPHY_VERSION}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{})});
 }
 
-export function replayTown(source: string) {
+export function changeTownSchedule(w:Town,change:ScheduleChange,capture?:EventCapture):Town {
+  if(!w.agenda||change.at!==w.tick||!Number.isInteger(change.resident)||!w.people[change.resident]||
+    typeof change.id!=='string'||(change.start!==null&&(!Number.isSafeInteger(change.start)||change.start>CALENDAR_LIMIT))||
+    w.agenda.active[change.resident]?.plan.id===change.id||w.agenda.changes.length>=200)throw Error('Invalid calendar change');
+  const next=structuredClone(w);
+  const agenda=next.agenda!;
+  const plan=agenda.plans[change.resident].find(p=>p.id===change.id);
+  agenda.plans[change.resident]=reviseSchedule(agenda.plans[change.resident],change.id,change.at,change.start);
+  agenda.changes.push({at:change.at,resident:change.resident,id:change.id,start:change.start});
+  if(capture)captureEvents.set(next,capture);
+  try {
+    note(next,'appointment-revision',[change.resident],plan!.activity+(change.start===null?' was cancelled.':' was rescheduled.'),[change.resident]);
+    return next;
+  } finally { if(capture)captureEvents.delete(next); }
+}
+
+export function replayTown(source: string,capture?:EventCapture,checkpoint?:(world:Town)=>void) {
   if (source.length > 65_536) throw Error('Town record too large');
   const record = JSON.parse(source);
   if (!record || !models.includes(record.model) ||
       !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
-      record.tick > 2000 || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
+      record.tick > townLimit(record.model) || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
         move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
   validateCastRecord(record);
-  if(record.model===CONNECTED_MODEL&&record.geographyVersion!==GEOGRAPHY_VERSION)throw Error('Unsupported geography version');
+  if((record.model===CONNECTED_MODEL||record.model===CALENDAR_MODEL)&&record.geographyVersion!==GEOGRAPHY_VERSION)throw Error('Unsupported geography version');
+  const changes:ScheduleChange[]=record.model===CALENDAR_MODEL?record.scheduleChanges:[];
+  if(record.model===CALENDAR_MODEL&&(record.calendarVersion!==CALENDAR_VERSION||!Array.isArray(changes)||changes.length>200||
+    !changes.every((move,j)=>move&&Number.isInteger(move.at)&&move.at>=(j?changes[j-1].at:0)&&move.at<=record.tick)))throw Error('Unsupported calendar record');
   let w = createTown(record.config, record.model);
-  let i = 0;
+  let i = 0,j=0;
   while (true) {
     while (record.interventions[i]?.at === w.tick) w = intervene(w, record.interventions[i++]);
+    while (changes[j]?.at===w.tick)w=changeTownSchedule(w,changes[j++],capture);
+    checkpoint?.(w);
     if (w.tick === record.tick) return w;
-    w = advanceTown(w);
+    w = advanceTownOwned(w,capture);
   }
 }
 

@@ -72,7 +72,8 @@ export function castArtFiles(version: CastArtVersion): string[] {
 }
 export const CURATED_MODEL = 'frt-town-curated-v1';
 export const CONNECTED_MODEL = 'frt-town-connected-v1';
-export function isAuthoredModel(model:string){return model===CURATED_MODEL||model===CONNECTED_MODEL;}
+export const CALENDAR_MODEL = 'frt-town-calendar-v1';
+export function isAuthoredModel(model:string){return model===CURATED_MODEL||model===CONNECTED_MODEL||model===CALENDAR_MODEL;}
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;
   routine:0|1; morningDays:string; goal:string; appearance:string|null;
