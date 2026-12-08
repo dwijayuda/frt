@@ -147,6 +147,7 @@ test('advance stops at public birthday rather than private events or later date'
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Stopped after a public birthday');
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
  await nav(page,'Events').click();
+ await page.getByLabel('Event type').selectOption('birthday');
  await expect(page.locator('[data-town-event-log]')).toContainText('turned');
 });
 
