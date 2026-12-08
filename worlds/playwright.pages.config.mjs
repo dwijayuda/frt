@@ -1,7 +1,7 @@
 import {defineConfig} from '@playwright/test';
 
-const local = 'http://127.0.0.1:4188/frt/';
-const live = 'https://dwijayuda.github.io/frt/';
+const local = 'http://127.0.0.1:4188/frt/worlds/play/';
+const live = 'https://dwijayuda.github.io/frt/worlds/play/';
 const baseURL = process.env.FRT_PAGES_TEST_URL || local;
 if (![local, live].includes(baseURL)) throw Error('Unexpected Pages test target');
 

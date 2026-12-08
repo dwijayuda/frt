@@ -44,7 +44,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox
-      - name: Rehearse exact artifact under /frt/ in both engines
+      - name: Rehearse exact artifact under /frt/worlds/play/ in both engines
         working-directory: worlds
         run: |
           set -euo pipefail

@@ -1,16 +1,17 @@
 import {test, expect} from '@playwright/test';
+import {createHash} from 'node:crypto';
 
-test('approved Pages entry, default model, deep link refresh and evidence work beneath /frt/', async ({page,baseURL},testInfo)=>{
+test('approved Pages entry, default model, deep link refresh and evidence work beneath the existing game path', async ({page,baseURL},testInfo)=>{
   const failures=[];
   const escaped=[];
-  const origin=new URL(baseURL).origin;
+  const {origin,pathname:gamePath}=new URL(baseURL);
   page.on('pageerror', error=>failures.push(error.message));
   page.on('response', response=>{
     if(response.status()>=400)failures.push(response.status()+' '+response.url());
   });
   page.on('request', request=>{
     const url=new URL(request.url());
-    if(url.origin===origin && !url.pathname.startsWith('/frt/'))escaped.push(url.pathname);
+    if(url.origin===origin && !url.pathname.startsWith(gamePath))escaped.push(url.pathname);
   });
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
@@ -35,4 +36,12 @@ test('approved Pages entry, default model, deep link refresh and evidence work b
   await page.waitForLoadState('load');
   expect(failures).toEqual([]);
   expect(escaped).toEqual([]);
+});
+
+
+test('separate offline ZIP is anonymously accessible and exactly approved', async ({request,baseURL})=>{
+  const response=await request.get(new URL('../downloads/frt-worlds-offline.zip',baseURL).href);
+  expect(response.ok()).toBe(true);
+  const bytes=await response.body();
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe('ded9292c147329707fe2094409d87993360a694add51ad02d46008a88a195164');
 });

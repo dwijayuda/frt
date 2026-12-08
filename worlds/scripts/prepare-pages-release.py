@@ -85,13 +85,19 @@ def main():
     for name in ("evidence/app.mjs", "evidence/styles.css"):
         require(files[name], f"Empty evidence asset: {name}")
     require(not args.output.exists(), "Output already exists; use a fresh staging directory")
-    site = args.output / "frt"
+    site = args.output / "frt" / "worlds" / "play"
     site.mkdir(parents=True)
     for name, data in sorted(files.items()):
         path = site / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    manifest = {"approved_commit": APPROVED, "hosted_sha256": HOSTED_SHA,
+    # Separate public download candidate; never include the standalone archive in the hosted game tree.
+    downloads = site.parent / "downloads"
+    downloads.mkdir()
+    (downloads / "frt-worlds-offline.zip").write_bytes(args.offline.read_bytes())
+    manifest = {"game_path": "/frt/worlds/play/",
+                "offline_path": "/frt/worlds/downloads/frt-worlds-offline.zip",
+                "approved_commit": APPROVED, "hosted_sha256": HOSTED_SHA,
                 "offline_sha256": OFFLINE_SHA, "hosted_bytes": sum(map(len, files.values())),
                 "files": {name: {"bytes": len(data), "sha256": digest(data)}
                           for name, data in sorted(files.items())}}
