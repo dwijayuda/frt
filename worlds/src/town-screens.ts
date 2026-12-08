@@ -1,6 +1,6 @@
 import {DAYS, townFeed} from './town.ts';
 import {calendarClock} from './town-lighting.ts';
-import {queryChronicle} from './town-chronicle.ts';
+import {chronicleConnections} from './town-chronicle.ts';
 import type {Chronicle} from './town-chronicle.ts';
 import type {Event, Town} from './town.ts';
 import {relationshipEpisodes} from './town-lifecycle.ts';
@@ -52,8 +52,7 @@ export function townEntries(events: readonly Event[], empty: string, civil=false
 }
 
 export function publicConnections(world: Town, id: number, chronicle?:Chronicle, view:'observer'|'resident'='observer') {
-  const mentioned = (chronicle?queryChronicle(chronicle,{view,resident:view==='resident'?id:undefined,person:id,until:world.tick,limit:Number.MAX_SAFE_INTEGER}).map(row=>row.event):townFeed(world, 'observer', id)).filter(event => event.people.includes(id))
-    .flatMap(event => event.people);
+  const mentioned = chronicle?chronicleConnections(chronicle,view,id,world.tick,world.people.length):townFeed(world, 'observer', id).filter(event=>event.people.includes(id)).flatMap(event=>event.people);
   const episodes = relationshipEpisodes(world, id).map(entry => entry.other);
   return [...new Set([...mentioned, ...episodes])].filter(other => other !== id && world.people[other])
     .sort((a, b) => world.people[a].name.localeCompare(world.people[b].name));
