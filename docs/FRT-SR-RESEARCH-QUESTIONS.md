@@ -20,3 +20,12 @@ Extend research/QUESTIONS.md without changing it. Every question declares target
 | Can models compose safely? | Shared write, lost action, spurious path, omitted observer or joint noise; check exact projection | SR7 |
 
 Research design backlog: longitudinal repeated consented measures across actors and network groups; distinguish actual vs reported and subjective expectations; network missingness and correlated error; temporal ordering, measurement invariance, heterogeneity by context without essentializing groups; preregister target/estimand, sampling, assignment exposure and missingness strategy. No private communications or actual participant records in repository. Voluntary withdrawal, independent goals, abstention and no-contact are valid outcomes. Do not infer motive, sincerity, safety or moral standing from a synthetic trace. Negative results document changed assumptions and original counterexample.
+
+## SR0.7 discriminators added from review #6250393072
+| Question | Required contrast | Stage |
+|---|---|---|
+| Does equal initial support imply equal observed law? | Same identity kernel and state record; initial weights (3,1) vs (1,3); compare normalized transcript probabilities | SR4/7 |
+| Can separate policies be composed from marginals? | Shared coin vs opposed coin with identical local marginals and opposite joint equality probability; hidden abstract action choice vs authorized concrete record | SR4/7 |
+| Does an indirect stakeholder have a veto? | Disapproving C versus C as actual required participant or resource controller; reject omission of B and extraneous personal veto; validate instantiated footprint | SR1/2 |
+| Can closure be wrongly blocked or forged? | Authenticated live participant versus outsider, stale ID, unrelated denial; simultaneous revoke/propose ordering and independent duties | SR1/5 |
+| What evidence supports each claimed mechanism? | Available source vs executed fixture, mathematical prior art vs empirical construct study, external association vs validation of precise FRT mechanism | All |
