@@ -70,6 +70,8 @@ test('compact calendar chrome and public timeline preserve the matched seed 73 s
  }
  await page.getByRole('button',{name:'Follow resident',exact:true}).click();
  await expect(scope).toHaveText('Public events for '+world.people[0].name);
+ await expect(page.getByRole('heading',{name:'Event Timeline',exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Event Timeline',exact:true})).toHaveAccessibleDescription('Public events for '+world.people[0].name);
  await page.getByRole('button',{name:'Stop following',exact:true}).click();
  await expect(scope).toHaveText('Town-wide public events');
  await page.getByRole('link',{name:'View public event log',exact:true}).click();
