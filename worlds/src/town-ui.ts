@@ -37,6 +37,7 @@ let chronicle:Chronicle|undefined;
 let alternateChronicle:Chronicle|undefined;
 let historicalPresent:Town|undefined;
 let relationshipScope:'observer'|'resident'='observer';
+let archiveKind='';
 let archiveBefore:string|undefined, archiveNext:string|undefined;
 let archiveBack:(string|undefined)[]=[];
 function resetArchivePage(){archiveBefore=archiveNext=undefined;archiveBack=[];}
@@ -50,7 +51,7 @@ function archiveMarkup(query:ArchiveQuery,empty:string){
 const advanceActive=()=>chronicle?advanceChronicle(world,chronicle):advanceTown(world);
 function resetChronicle(){
   chronicle=world.model===CALENDAR_MODEL?loadChronicle(townRecord(world)).history:undefined;
-  alternateChronicle=undefined;historicalPresent=undefined;relationshipScope='observer';resetArchivePage();
+  alternateChronicle=undefined;historicalPresent=undefined;relationshipScope='observer';archiveKind='';resetArchivePage();
 }
 let alternate: Town | undefined;
 let comparison: Town | undefined;
@@ -176,6 +177,7 @@ export function townPage() {
     </section>
     <section class="town-screen" data-town-screen="events" aria-label="Events" hidden>
       <h2 tabindex="-1" data-town-screen-title>Events</h2>
+      <label data-town-event-filter-control hidden>Event type <select data-town-event-filter><option value="">All public events</option><option value="birthday">Birthdays</option><option value="meeting">First meetings</option><option value="friendship">Friendships</option><option value="formation">Relationships begin</option><option value="separation">Relationships end</option><option value="arrival">Public arrivals</option><option value="activity">Public activities</option><option value="conflict">Conflicts</option><option value="repair">Repairs</option></select></label>
       <div class="town-journal" data-town-event-log></div>
     </section>
     <section class="town-lab town-screen" data-town-screen="research" aria-label="Research Desk" hidden>
@@ -569,8 +571,10 @@ function updateScreen(root: HTMLElement) {
   by(root, '[data-town-journal]').innerHTML = residentView && journal && selected !== undefined
     ? chronicle?archiveMarkup({view:'resident',resident:selected,until:world.tick},'No known events have been recorded yet.'):townEntries([...townFeed(world, 'resident', selected)].reverse(),'No known events have been recorded yet.') : '';
   if (section === 'events') {
+    by(root,'[data-town-event-filter-control]').hidden=!chronicle;
+    by<HTMLSelectElement>(root,'[data-town-event-filter]').value=archiveKind;
     by(root, '[data-town-event-log]').innerHTML =
-      chronicle?archiveMarkup({view:'observer',until:world.tick},'No public events have been recorded yet.'):townEntries([...townFeed(world, 'observer')].reverse(),'No public events have been recorded yet.');
+      chronicle?archiveMarkup({view:'observer',until:world.tick,kind:archiveKind||undefined},'No matching public events have been recorded yet.'):townEntries([...townFeed(world, 'observer')].reverse(),'No public events have been recorded yet.');
   }
   if (section === 'relationships') {
     by<HTMLSelectElement>(root, '[data-town-relation-resident]').value = selected === undefined ? '' : String(selected);
@@ -913,6 +917,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     else if ('townResident' in control.dataset || 'townRelationResident' in control.dataset || 'townResearchResident' in control.dataset)
       select(control.value === '' ? undefined : Number(control.value));
     else if ('townCounterpart' in control.dataset){counterpart = Number(control.value);resetArchivePage();}
+    else if('townEventFilter' in control.dataset){archiveKind=control.value;resetArchivePage();}
     else if ('townRelationshipScope' in control.dataset){relationshipScope=control.value==='resident'?'resident':'observer';counterpart=undefined;resetArchivePage();}
     else if ('townImport' in control.dataset && control.files?.[0]) {
       if(historicalPresent){status('Return to the present or explicitly branch first.');control.value='';return;}
@@ -922,7 +927,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       const commitImport=(imported:Town,loadedHistory?:Chronicle)=>{
         if(isAuthoredModel(imported.model)&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
         if(imported.config.population>40)throw Error('This map supports up to 40 residents');
-        world=imported;chronicle=loadedHistory;alternateChronicle=undefined;relationshipScope='observer';resetArchivePage();
+        world=imported;chronicle=loadedHistory;alternateChronicle=undefined;relationshipScope='observer';archiveKind='';resetArchivePage();
         selected=undefined;following=false;residentView=false;guide='pick';alternate=comparison=undefined;
         stopExperiment();
         by(target,'[data-town-pair]').textContent='';
