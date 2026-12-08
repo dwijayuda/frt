@@ -322,7 +322,7 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
    plate, including clipped depth slices, so no visible seams at occluders.
    Actor pixels stay a little brighter than scenery for legibility; labels,
    controls, selection outlines and the surrounding interface stay readable.
-   Deliberately no time interpolation or fictional illuminated windows yet. */
+   Separate authored window and lamp accents follow the same calendar. */
 .town-map[data-town-light=morning]{--scene-light:brightness(.99) saturate(.90) sepia(.10);--actor-light:brightness(1) saturate(.96);}
 .town-map[data-town-light=afternoon]{--scene-light:brightness(1) saturate(1);--actor-light:brightness(1) saturate(1);}
 .town-map[data-town-light=evening]{--scene-light:brightness(.79) sepia(.28) saturate(1.05);--actor-light:brightness(.92) sepia(.12);}
@@ -342,3 +342,11 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
  .town-calendar-controls :is(input,button){min-height:44px;}
  .town-calendar-controls small{flex-basis:100%;}
 }
+
+/* Independent illumination layer, aligned to the original 3:2 plate.
+   It sits behind the depth-sorted residents and foreground cutouts. */
+.town-map .town-environment-light{position:absolute;inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:3/2;z-index:1;pointer-events:none;user-select:none;opacity:0;transition:opacity .35s ease;}
+.town-map[data-town-light=evening] .town-environment-light{opacity:.42;}
+.town-map[data-town-light=night] .town-environment-light{opacity:1;}
+.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:filter .35s ease;}
+@media(prefers-reduced-motion:reduce){.town-map .town-environment-light,.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:none;}}
