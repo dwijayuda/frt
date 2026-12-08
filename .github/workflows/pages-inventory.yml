@@ -1,9 +1,5 @@
 name: FRT public Pages inventory
 on:
-  push:
-    branches: [feature/worlds-pages-release]
-    paths:
-      - '.github/workflows/pages-inventory.yml'
   workflow_dispatch:
 
 permissions:

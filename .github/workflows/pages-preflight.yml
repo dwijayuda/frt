@@ -1,7 +1,5 @@
 name: FRT Pages release preflight
 on:
-  push:
-    branches: [feature/worlds-pages-release]
   workflow_dispatch:
 
 permissions:
