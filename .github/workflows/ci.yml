@@ -179,6 +179,8 @@ jobs:
           "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-webp.py
           FRT_CHARACTER_WEBP=1 npm run build
           npm test
+          node --experimental-strip-types scripts/profile-history-transfer.mjs > "$RUNNER_TEMP/frt-history-transfer.json"
+          cat "$RUNNER_TEMP/frt-history-transfer.json"
           FRT_CHARACTER_WEBP=1 node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
           chromium_status=0
