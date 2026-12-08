@@ -1,0 +1,28 @@
+import {defineConfig} from '@playwright/test';
+
+const local = 'http://127.0.0.1:4188/frt/';
+const live = 'https://dwijayuda.github.io/frt/';
+const baseURL = process.env.FRT_PAGES_TEST_URL || local;
+if (![local, live].includes(baseURL)) throw Error('Unexpected Pages test target');
+
+export default defineConfig({
+  testDir: './tests',
+  testMatch: [
+    '**/pages/release.spec.mjs',
+    '**/browser/town-product-navigation.spec.mjs',
+    '**/browser/town-lighting.spec.mjs',
+    '**/browser/town-shell.spec.mjs',
+    '**/browser/town-art.spec.mjs',
+    '**/browser/town-cast.spec.mjs',
+    '**/browser/research-loading.spec.mjs',
+    '**/browser/worlds.spec.mjs',
+  ],
+  workers: 1,
+  timeout: 35000,
+  use: {baseURL, browserName: process.env.FRT_BROWSER_NAME || 'chromium'},
+  webServer: baseURL === local ? {
+    command: 'python3 -m http.server 4188 --bind 127.0.0.1 --directory .generated/pages-preflight',
+    url: local,
+    reuseExistingServer: false,
+  } : undefined,
+});

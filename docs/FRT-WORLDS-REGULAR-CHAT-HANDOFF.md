@@ -1,6 +1,10 @@
 # FRT Worlds — regular chat handoff
 
-## Current Stage 3.5c handoff (active)
+## Current Stage 3.5d handoff (active)
+
+Maintainer approved Stage 3.5c at e1aa14c2b8171af44fb8b821c302c29c7594f998 and merge of PR #27; merged 0528a0b275d49bf548006879de92c09b0a8a53ea with zero approved-tree differences. Stage 3.5d only. Work on feature/worlds-pages-release. See [Stage 3.5d report](FRT-WORLDS-STAGE35D-REPORT.md). Existing pages-worlds branch retained, rollback/worlds-pages-before-35d created at 1de392c6d3ead3a67f09ec948bb2b3f23da547d5. Actual Pages source/environment and live site not confirmed; no publishing mutation. Read-only exact-archive /frt/ rehearsal workflow added; recover CI, fix failures, confirm actual settings and rollback before publishing. Preserve default model, all guarantees and separate offline distribution. Stage 4 locked.
+
+## Stage 3.5c handoff (historical)
 
 Review candidate: Slice D passed exact PR and push CI (48076304578 / 48076296175). Slice E completes compact panorama placement, the first-fold public timeline, stale record cleanup and executed what-if presentation. See the [Slice E report](FRT-WORLDS-STAGE35C-REPORT.md#slice-e--map-composition-and-executed-replay) and [draft PR #27](https://github.com/dwijayuda/frt/pull/27) for exact-head test status, paired screenshots, artifact sizes and hash verification. Use the paused Calendar & Life History replay at seed 73, slot 42, Rina selected for the same comparison. Keep this branch at the maintainer review gate. Stage 3.5d and Stage 4 require separate authorization.
 

@@ -139,8 +139,8 @@ Advance through the four review gates in order. Each gate gets a separate branch
 | 3 | ACCEPTED | The maintainer approved `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7`. Approval covers the simulation foundation and recorded limits. |
 | 3.5a | ACCEPTED | Maintainer approved `2c73512c188b1985344e615ca23c78dddcf7f2d4` on 2026-12-08 WIB; [PR #25](https://github.com/dwijayuda/frt/pull/25) merged as `3620d5bd70b6ce9c576e333b61734f38be42ad42`. [CI](https://github.com/dwijayuda/frt/actions/runs/48042234554). |
 | 3.5b | ACCEPTED | Maintainer approved `8f93cc8d9b95c8a9e9fe9f64d8c26ecd85c4157d` on 2026-12-08 WIB; [PR #26](https://github.com/dwijayuda/frt/pull/26) merged as `c51342cd74055f642b52c588583df29cac9aceca` with identical approved tree. [CI](https://github.com/dwijayuda/frt/actions/runs/48057870698). |
-| 3.5c | AUTHORIZED | Branch `feature/worlds-product-navigation`; [Stage 3.5c report](FRT-WORLDS-STAGE35C-REPORT.md). |
-| 3.5d | LOCKED | Requires explicit visual acceptance and authorization. |
+| 3.5c | ACCEPTED | Maintainer approved `e1aa14c2b8171af44fb8b821c302c29c7594f998`; [PR #27](https://github.com/dwijayuda/frt/pull/27) merged at `0528a0b275d49bf548006879de92c09b0a8a53ea` with identical approved tree. [Independent review](https://github.com/dwijayuda/frt/pull/27#issuecomment-7523447327). |
+| 3.5d | AUTHORIZED | Maintainer authorized public release only; `feature/worlds-pages-release`; [Stage 3.5d report](FRT-WORLDS-STAGE35D-REPORT.md). |
 | 4–8 | LOCKED | Await preceding accepted gate and explicit authorization. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
