@@ -103,3 +103,22 @@
  .town :is([data-town-event-filter],[data-town-place-filter],[data-town-journal-filter],[data-town-relationship-scope]){min-height:44px;}
  .town [data-town-relationship-scope]{max-width:100%;}
 }
+
+/* Stage 3.5c: reference-led playback and navigation chrome. No map transforms. */
+.town .town-clock{min-width:0;gap:6px 9px;}
+.town .town-clock strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.town .town-clock .town-clock-status,.town .town-branch-label{display:inline-flex;align-items:center;border:1px solid #b7c39c;border-radius:7px;padding:4px 7px;background:#e4e8bf;color:#29361f;font-size:.75rem;font-weight:600;line-height:1.25;}
+.town[data-town-playback=history] .town-clock .town-clock-status{background:#f5dfad;border-color:#bd9e63;color:#573d20;}
+.town[data-town-playback=paused] .town-clock .town-clock-status,.town[data-town-playback=busy] .town-clock .town-clock-status{background:#f4eedf;border-color:#d4c6a8;color:#514633;}
+.town .town-branch-label{background:#e5dceb;border-color:#c6b6ce;color:#42344b;}
+.town .town-toolbar .town-history-notice{flex:1 0 100%;margin:0;padding:6px 8px;border-left:3px solid #a17a3a;color:#573d20;font-size:.83rem;background:#fbf1d9;}
+.town .town-toolbar [role=group]{min-width:0;}
+.town .town-game-nav [data-town-nav=research]:not([aria-current]){color:#605a4e;border-left-color:#d8cdb8;}
+@media(max-width:650px){
+  .town .town-toolbar{align-items:flex-start;flex-wrap:wrap;}
+  .town .town-clock,.town .town-toolbar [role=group]{width:100%;}
+  .town .town-toolbar [role=group]{justify-content:flex-start;gap:6px;}
+  .town .town-toolbar :is(button,select),.town .town-inspect-controls button{min-height:44px;}
+  .town .town-game-nav a{min-height:48px;}
+  .town :is(button,a,select,input,summary,[tabindex]):focus-visible{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom));}
+}
