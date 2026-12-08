@@ -120,3 +120,26 @@ export function runChronicle(initial:Town,target:RunTarget,progress?:(tick:numbe
   }
   return {world,history,matched};
 }
+
+/** Append a completed worker delta to its original branch. The caller must
+ * also verify that the active world is still the same start snapshot.
+ * Validate the entire delta before mutating either array. */
+export function appendChronicle(history:Chronicle,delta:Chronicle,start:number,end:number):void {
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start)throw Error('Invalid chronicle interval');
+  let previous=start,ordinal=-1;
+  for(const row of delta.events){
+    const tick=row.event.tick;
+    if(!Number.isSafeInteger(tick)||tick<=start||tick>end||tick<previous)throw Error('Invalid chronicle event interval');
+    ordinal=tick===previous?ordinal+1:0;
+    if(row.id!==`${tick}.${ordinal}`)throw Error('Invalid chronicle event identifier');
+    previous=tick;
+  }
+  previous=start;
+  for(const cp of delta.checkpoints){
+    if(cp.tick<=previous||cp.tick>end||cp.tick!==cp.world.tick||cp.tick%CHECKPOINT_INTERVAL!==0)throw Error('Invalid chronicle checkpoint interval');
+    previous=cp.tick;
+  }
+  if((history.events.at(-1)?.event.tick??0)>start||(history.checkpoints.at(-1)?.tick??0)>start)throw Error('Chronicle branch mismatch');
+  for(const row of delta.events)history.events.push(row);
+  for(const cp of delta.checkpoints)history.checkpoints.push(cp);
+}
