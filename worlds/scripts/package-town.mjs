@@ -5,7 +5,12 @@ import {build} from 'vite';
 const outputFile = resolve(process.argv[2] ?? 'dist/fieldwork.html');
 const result = await build({
   publicDir: false,
-  build: {assetsInlineLimit: Number.MAX_SAFE_INTEGER, modulePreload: false, write: false},
+  build: {
+    assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+    modulePreload: false,
+    rolldownOptions: {output: {codeSplitting: false}},
+    write: false,
+  },
 });
 if (Array.isArray(result)) throw Error('Expected one browser build');
 const {output} = result;

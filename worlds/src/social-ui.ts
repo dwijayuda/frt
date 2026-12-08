@@ -4,7 +4,7 @@ import {person,relation,ids} from './life.ts';
 import type {Id} from './life.ts';
 import {socialArt,positions} from './story-art.ts';
 import {beginSocialStory} from './story-ui.ts';
-import {escape,icon} from './view.ts';
+import {escape,icon} from './shared/markup.ts';
 let s=startSocial();
 const e=escape;
 const button=(cmd:string,label:string,detail:string,disabled=false)=>'<button class="story-choice" type="button" data-social="'+cmd+'" data-focus="social-'+cmd+'"'+(disabled?' disabled':'')+'><strong>'+e(label)+'</strong><span>'+e(detail)+'</span>'+icon('arrow')+'</button>';

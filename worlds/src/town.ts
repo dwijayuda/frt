@@ -6,8 +6,13 @@ import type {AffectState} from './town-affect.ts';
 import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewal,finishSocialSlot,chooseSolitude} from './town-social-life.ts';
 import type {SocialLife} from './town-social-life.ts';
 
-import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
-export {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL} from './town-cast.ts';
+import {residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
+import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL,
+  hasAffect, hasEpisodes, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
+import type {TownModel} from './town-model-registry.ts';
+export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL,
+  EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, townLimit} from './town-model-registry.ts';
+export type {TownModel} from './town-model-registry.ts';
 import {CALENDAR_LIMIT,CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
 import {agendaDecision,createAgenda,currentAges} from './town-agenda.ts';
 import type {Agenda} from './town-agenda.ts';
@@ -17,15 +22,6 @@ import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,rese
 import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 
-export const MODEL = 'frt-town-v3';
-export const VENUE_MODEL = 'frt-town-v2';
-export const LEGACY_MODEL = 'frt-town-v1';
-export const EMOTIONAL_MODEL = 'frt-town-v4';
-export const SOCIAL_LIFE_MODEL = 'frt-town-v5';
-const models = [MODEL, VENUE_MODEL, LEGACY_MODEL, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, CURATED_MODEL, CONNECTED_MODEL,CALENDAR_MODEL] as const;
-const hasAffect=(model:TownModel)=>model===EMOTIONAL_MODEL||model===SOCIAL_LIFE_MODEL;
-const hasEpisodes = (model:TownModel) => model===MODEL||isAuthoredModel(model)||hasAffect(model);
-export type TownModel = typeof models[number];
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
 export const policies = ['mixed', 'similarity', 'preference', 'upward', 'reciprocal', 'exchange', 'opportunity'] as const;
@@ -80,7 +76,6 @@ export type Town = {
   geography?: Geography;
   agenda?:Agenda;
 };
-export const townLimit=(model:TownModel)=>model===CALENDAR_MODEL?CALENDAR_LIMIT:2000;
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
 const counts = () => Object.fromEntries(traits.map(t => [t, [0, 0, 0]])) as Counts;
@@ -99,7 +94,7 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 }
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
-  if (!models.includes(model)) throw Error('Invalid town model');
+  if (!isTownModel(model)) throw Error('Invalid town model');
   if((model===CONNECTED_MODEL||model===CALENDAR_MODEL)&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
@@ -636,7 +631,7 @@ export function changeTownSchedule(w:Town,change:ScheduleChange,capture?:EventCa
 export function replayTown(source: string,capture?:EventCapture,checkpoint?:(world:Town)=>void) {
   if (source.length > 65_536) throw Error('Town record too large');
   const record = JSON.parse(source);
-  if (!record || !models.includes(record.model) ||
+  if (!record || !isTownModel(record.model) ||
       !record.config || !Number.isInteger(record.tick) || record.tick < 0 ||
       record.tick > townLimit(record.model) || !Array.isArray(record.interventions) || record.interventions.length > 200 ||
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&

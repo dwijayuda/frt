@@ -1,7 +1,7 @@
 import {active,axes,ids,localEvaluation,motives,person,relation,dimensions,rankEffort,policies,environments,opportunity} from './life.ts';
 import type {Axis,Id,Move,Profile,World,Motive,Policy,Environment} from './life.ts';
 import {agents} from './domain.ts';
-import {escape,icon} from './view.ts';
+import {escape,icon} from './shared/markup.ts';
 import {exportLife,importLife} from './life-record.ts';
 import {advanceLife,currentLife,currentBranch,startLife,seekLife,switchLife,forkLife,comparisonSummary,BRANCH_LIMIT,policyExperiment} from './life-history.ts';
 

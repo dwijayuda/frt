@@ -1,4 +1,11 @@
 # FRT Worlds — regular chat handoff
+
+## Current Stage 3.5a handoff
+
+The maintainer approved Stage 3 at `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7`, with the approved tree unchanged. Approval covers the calendar foundation and its documented limits. Work only on `feature/worlds-modular-architecture`, the Stage 3.5a review branch. Read [the updated staged plan](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release) and [the Stage 3.5a report](FRT-WORLDS-STAGE35A-REPORT.md) before editing. Resolve exact-head failures, compare the accepted baseline and final candidate, and capture live desktop/mobile plus offline playback. The earlier checkpoints below are historical. A branch for Stage 3.5b, UI work, deployment and Stage 4 each require their own authorization.
+
+## Historical checkpoints
+
 Stage 1 approved by maintainer on 2026-12-08 WIB at 1b99c17440285fb619f0a8799adb76c130b38cec; PR #22 merged at 2ebb190dde4ff0eb347751b49e21784df944c9d5. Stage 2 only authorized. Stage 3 locked.
 
 ## Current Stage 3 checkpoint

@@ -1,5 +1,9 @@
 # Progress
 
+## Worlds product architecture
+
+Stage 3 was approved and merged. Stage 3.5a keeps the accepted simulation and visual baseline while separating entry routes, research lifecycle, model metadata and Town presentation. The hosted build defers optional research routes. The standalone build still runs from one file. See the [architecture audit](FRT-WORLDS-STAGE35A-REPORT.md) and the [maintainer gates](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release).
+
 ## Worlds calendar and durable history
 
 Stage 3 adds a five-year opt-in calendar with deterministic schedule revisions and audience-specific event histories. Reproducible checks cover the stage's implementation contract and compare exact records across playback, import and historical forks. Existing formal results continue to apply under their stated assumptions. See the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md) for measured limits and candidate status.

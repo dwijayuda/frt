@@ -1,6 +1,6 @@
 # Stage 3 — Calendar, Durable Life History and Long-Run Simulation
 
-Stage 3 is a review candidate in [draft PR #24](https://github.com/dwijayuda/frt/pull/24). Stage 2 was approved at `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB and merged at `3fa6d6309635721b66411f843ce9774784684c2d`. Its accepted tree matches the merge tree. [Stage 2 PR and exact-head CI](https://github.com/dwijayuda/frt/pull/23)
+The maintainer approved the Stage 3 simulation foundation and documented limits on 2026-12-08 WIB at `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7` after both exact-head workflows passed. The merged tree `3054b84774fd1d3c7549a4921fdef300db9c1e5d` matches the approved tree. Product design review belongs to Stage 3.5. [Push CI](https://github.com/dwijayuda/frt/actions/runs/48033056898) · [PR CI](https://github.com/dwijayuda/frt/actions/runs/48033071392)
 
 ## Stage 3A — Research and protocol
 

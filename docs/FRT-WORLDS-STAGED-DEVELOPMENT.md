@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-08 WIB, Stages 0–2 are approved and merged and Stage 3 is in candidate review. Life Journeys draft PR #20 remains a design source. The Stage log links to the current evidence.
+As of 2026-12-08 WIB, Stages 0–3 are approved and merged. The maintainer authorized Stage 3.5a and planning for 3.5b–d. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -71,6 +71,34 @@ For each newly authorized environment, demonstrate a resident independently choo
 
 **Gate:** leap/calendar/birthday tests; five-year 32-resident run completed with measured runtime/memory/archive size; batch and checkpoint parity, cancellability, no future/private event leakage, durable old relationships and history, old records accepted, usable calendar/journal on desktop/mobile, appointment/recurrence and travel feasibility across day/month boundaries, no private location leakage from archived scene following, CI. Larger runs report measured limits; user reviews playable calendar and history.
 
+## Stage 3.5 — Product Architecture, Navigation & Web Release
+
+Advance through the four review gates in order. Each gate gets a separate branch or PR, an exact-head evidence record, and explicit maintainer approval. The accepted Stage 3 simulation and replay contract is the baseline. Preparation for later gates consists of design and acceptance criteria. Stage 4 retains the behavior and environments assigned above.
+
+### Stage 3.5a — Modular Architecture and Legacy Separation
+
+**Continuation prompt.** Implement Stage 3.5a from the accepted Stage 3 merge. Audit dependencies and measure Git storage, tracked source, artwork generations, research, web and offline distributions, cold-load transfer and browser execution, and archive/checkpoint memory. Read the reference lock and UI studies. Keep Living Town as the home route, and separate optional research, old previews and educational routes through explicit ownership and loading boundaries. Preserve the eight version identifiers, all save formats, all 32 residents, v14 art, default model, audience boundaries and transition order. Use the existing TypeScript/Vite toolchain. Keep offline packaging functional while making the hosted route boundary measurable.
+
+**Gate.** Compare identical seeded traces with the accepted build, including old saves, imported revisions and the five-year calendar. Verify navigation, delayed imports, legacy tools, scene following, desktop/mobile, offline package, Lean, unit, Chromium, Firefox and static lab. Measure source and bundles before and after. Document remaining coupling and prepare the 3.5b scope. Request approval for the exact draft revision. [Architecture and evidence](FRT-WORLDS-STAGE35A-REPORT.md)
+
+### Stage 3.5b — Asset, Build and Runtime Optimization
+
+**Continuation prompt.** After explicit 3.5a approval, start a new optimization branch. Separate the hosted static directory, single-file offline edition and visual review archive in CI. Reproduce the 140-file lossless conversion using pinned settings and compare decoded RGBA and dimensions for each file. Preserve source hashes, version bindings, attribution, and old replay artwork. Profile cold loads, including district and historical artwork, before changing requests. Profile the five-year worker, checkpointing and queries before choosing a memory change. Compare worker-owned archives, shared prefixes and compact records only against measured bottlenecks.
+
+**Gate and risks.** Aim for a hosted distribution below 10 MB and cold gameplay transfer below 3 MB where supported by evidence. Publish measured before/after sizes, load and parse time, memory and cancellation. Verify complete private and public history, exact replay, accessibility and offline operation. Avoid decoder-driven pixel or alpha changes, font coverage regressions and cache/version mismatch. Request approval before 3.5c.
+
+### Stage 3.5c — Reference-Driven Product UI/UX
+
+**Continuation prompt.** After explicit 3.5b approval, start a separate UI branch. Compare the supplied resident/journal, pathing, Riverside, Hill Campus, Night Market and alternate layout boards with a real build. Keep the canonical cast identities and artwork. Establish a map-first Town with clear playback and live versus historical context, accessible drawers and scene follow, a compact public timeline, and a resident panel with authorized information. Present resident journals, directional relationships and explicit what-if branches using recorded facts. Put research controls behind visible secondary navigation. Keep unsupported dialogue, emotions, projects, goals, relationships and future environments out of the playable interface.
+
+**Gate and risks.** Inspect real desktop and mobile gameplay at 320, 360, 390, 412, 768, 1024 and 1440 CSS px with Chromium and Firefox. Verify keyboard, screen reader names, touch, contrast, reduced motion, focus and no horizontal page overflow. Include reference comparisons and gameplay captures or walkthroughs. Validate authorized projections and deterministic replay. Seek explicit visual approval before any public deployment.
+
+### Stage 3.5d — GitHub Pages Public Release
+
+**Continuation prompt.** After explicit 3.5c approval, recover actual Pages settings, branch and environment permissions, and existing site content. Research the current official Pages and Vite deployment contracts. Verify the approved candidate and publish only the web build under `/frt/` using a scoped workflow and a previously approved rollback revision. Keep evidence access, attribution, worker paths and separately downloadable offline edition. Add a short first-play path. Present evidence for any proposed default-model change for separate approval. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Vite static deployment](https://vite.dev/guide/static-deploy.html#github-pages)
+
+**Gate and risks.** Verify the live unauthenticated URL on desktop and mobile in Chromium and Firefox. Test deep links and refresh, assets, workers, chronology, journals, relationship history, branch comparison, replay transfers, legacy routes and evidence. Verify accessibility, performance, notices, rollback and existing site preservation. Seek explicit release approval. Stage 4 stays locked until separately authorized.
+
 ## Stage 4 — realistic observation, autonomous goals and social behavior
 
 **Prompt:** Execute Stage 4 only. Replace perfect encounter knowledge in new model with evidence records, uncertainty, selective disclosure, memory aging and belief updates. Implement bounded goal/plan-based decision policies with feasibility, resource costs, recurring social ties, independent aspirations, work and rest. Compare current random mixing/perfect observation and advanced policy across matched seeds; document assumptions and sensitivity. Integrate v5 affect explicitly as experimental baseline or justify changes; avoid diagnostic labels. Distinguish directed preferences, actual qualities, beliefs, trust and observable behavior. Make existing refusal and unilateral exit independent of accumulated strain in new model; fresh approval for new relationship scopes. Provide resident-perspective UI and separate researcher trace. No LLM-dependent authoritative transitions. Add bounded autonomous destination policies for meaningful adult healthcare, civic/public services, optional worship/spiritual reflection or secular alternatives, volunteering, work/business, libraries and leisure. Implement a small functioning clinic/hospital, civic service and optional worship/community scene vertical slice using the shared scene registry; research need/appointment/visiting rules, voluntary care, resources, availability and privacy. Beliefs and clothing do not determine personality, moral rank or relationship outcomes; no compulsory religion or illness as a romantic reward. Preserve independent goals, abstention and nonparticipation. No family transitions yet.
@@ -108,7 +136,9 @@ For each newly authorized environment, demonstrate a resident independently choo
 | 0 | ACCEPTED | Maintainer approved 7ebc1768c23dcef85abeb2e56eed5a798ddfbeff on 2026-12-07; [verified report](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488530559), [approval](https://github.com/dwijayuda/frt/pull/21#issuecomment-7488576832); merged as 52c0b8959068dfced65978a2f03b6616475103ac. |
 | 1 | ACCEPTED | Maintainer approved 1b99c17440285fb619f0a8799adb76c130b38cec on 2026-12-08 WIB; PR #22 merged as 2ebb190dde4ff0eb347751b49e21784df944c9d5. See [stage report](../worlds/art/COHERENT-RESIDENTS-STAGE1.md). |
 | 2 | ACCEPTED | Maintainer approved `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB. [PR #23](https://github.com/dwijayuda/frt/pull/23) merged at `3fa6d6309635721b66411f843ce9774784684c2d` after [exact-head CI](https://github.com/dwijayuda/frt/actions/runs/47988015237). |
-| 3 | REVIEW CANDIDATE | Branch `feature/worlds-calendar-history`. See the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md) and [draft PR #24](https://github.com/dwijayuda/frt/pull/24) for evidence and the exact candidate. Explicit approval required. |
+| 3 | ACCEPTED | The maintainer approved `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7`. Approval covers the simulation foundation and recorded limits. |
+| 3.5a | AUTHORIZED | Branch `feature/worlds-modular-architecture`. See the [Stage 3.5a report](FRT-WORLDS-STAGE35A-REPORT.md). |
+| 3.5b–d | PLANNING | Each implementation depends on approval of the preceding review gate. |
 | 4–8 | LOCKED | Await preceding accepted gate and explicit authorization. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
