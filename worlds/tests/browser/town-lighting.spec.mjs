@@ -40,3 +40,35 @@ test('calendar daylight follows simulated slots on both districts without changi
  await expect(page.locator('.town-map')).not.toHaveAttribute('data-town-light',/./);
  expect(await page.locator('.town-local-plate').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
 });
+
+test('calendar worker advances every slot and cancellation leaves canonical replay unchanged',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ const date=page.locator('[data-town-target-date]');
+ await date.fill('2028-03-02');
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached Thursday · 2028-03-02 · Morning');
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-03-02');
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-advance.png'),animations:'disabled'});
+ let expected=createTown(defaults,CALENDAR_MODEL);
+ for(let i=0;i<13;i++)expected=advanceTown(expected);
+ const exportReplay=async()=>{
+  await nav(page,'Research Desk').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+  return JSON.parse(await readFile(await download.path(),'utf8'));
+ };
+ const before=await exportReplay();
+ // The preview uses the installed art version and current seed; replay from those exact inputs.
+ expected=createTown(before.config,CALENDAR_MODEL);
+ for(let i=0;i<13;i++)expected=advanceTown(expected);
+ expect(before).toEqual(JSON.parse(townRecord(expected)));
+ await nav(page,'Town').click();
+ await date.fill('2033-02-28');
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toHaveText('Advance cancelled. World unchanged.');
+ expect(await exportReplay()).toEqual(before);
+});
