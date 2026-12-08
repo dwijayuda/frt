@@ -210,5 +210,13 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: frt-worlds-static
-          path: worlds/dist
+          path: |
+            worlds/dist
+            !worlds/dist/fieldwork.html
+          if-no-files-found: error
+      - name: Archive standalone offline edition
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-offline
+          path: worlds/dist/fieldwork.html
           if-no-files-found: error
