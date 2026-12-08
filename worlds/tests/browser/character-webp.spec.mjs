@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
-test('optimized build serves all 140 exact historical character derivatives', async ({page}, testInfo) => {
+test('optimized build serves all 140 exact historical character derivatives', async ({page,browserName,browser}, testInfo) => {
   test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
   test.setTimeout(180_000);
   const generated = resolve('.generated/character-webp');
@@ -61,9 +61,10 @@ test('optimized build serves all 140 exact historical character derivatives', as
       return {width:b.width,height:b.height,equalDimensions,normal,backgrounds};
     }, {original:'data:image/png;base64,' + source.toString('base64'),
       derivative:'./assets/' + asset.file});
-    diagnostics.push({source:row.source,...comparison});
+    diagnostics.push({source:row.source,source_sha256:row.source_sha256,
+      derivative_sha256:row.derivative_sha256,...comparison});
   }
-  await writeFile(testInfo.outputPath('reference-review-character-webp-diagnostics.json'),JSON.stringify(diagnostics,null,2)+'\n');
+  await writeFile(testInfo.outputPath('reference-review-character-webp-diagnostics.json'),JSON.stringify({browser:browserName,version:browser.version(),assets:diagnostics},null,2)+'\n');
   const differing=diagnostics.filter(row=>!row.equalDimensions||row.normal.differingChannels);
   console.log('STAGE35B_PIXEL_DIAGNOSTICS '+JSON.stringify({count:diagnostics.length,
     differing:differing.length,alphaDifferences:differing.reduce((n,r)=>n+(r.normal?.alphaDifferences??0),0),
