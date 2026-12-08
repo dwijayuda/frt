@@ -3,7 +3,6 @@ import type {Perspective,Possibility} from './model.ts';
 
 const art={
  meeting:new URL('../art/scenes/first-meeting.svg',import.meta.url).href,
- perspectives:new URL('../art/scenes/two-perspectives.svg',import.meta.url).href,
  alex:new URL('../art/characters/alex-neutral.svg',import.meta.url).href,
  mira:new URL('../art/characters/mira-neutral.svg',import.meta.url).href,
  ren:new URL('../art/characters/ren-curious.svg',import.meta.url).href,
@@ -36,7 +35,7 @@ function route():Scene{
 let current:Scene='cover';
 function path(scene:Scene){return '#c01/'+scene}
 function go(scene:Scene){if(location.hash===path(scene)){render(true);return}location.hash=path(scene)}
-function normalize(){if(location.hash!==path(current)&&location.hash!=='#main')history.replaceState(null,'',path(current))}
+function normalize(){if(location.hash!==path(current))history.replaceState(null,'',path(current))}
 function stage(scene:Scene,body:string){return '<section class="stage '+(scene==='cover'?'cover':'')+'" aria-labelledby="scene-title" data-scene="'+scene+'">'+body+'</section>'}
 function eyebrow(text:string){return '<p class="eyebrow">'+text+'</p>'}
 function heading(text:string){return '<h1 id="scene-title" tabindex="-1">'+text+'</h1>'}
@@ -87,7 +86,7 @@ function render(focus=false){
  const index=sceneIds.indexOf(current);
  document.title=labels[current]+' — The Science of Relationships';
  footer.className='footer';
- footer.innerHTML='<nav class="footer-inner" aria-label="Chapter 1 navigation"><button type="button" class="back" data-action="back" '+(index===0?'disabled':'')+'>← Back</button><div class="chapter"><span>Chapter 1 · '+(index+1)+' / '+sceneIds.length+'</span><span class="dots" aria-hidden="true">'+sceneIds.map(s=>'<span class="dot '+(s===current?'current':'')+'"></span>').join('')+'</span><span class="note" style="color:#ddd">'+labels[current]+'</span></div><button type="button" class="next" data-action="next" '+(index===sceneIds.length-1||!eligible(current)?'disabled':'')+'>Next →</button></nav><div class="footer-actions"><button type="button" data-action="reset">Restart chapter</button></div>';
+ footer.innerHTML='<nav class="footer-inner" aria-label="Chapter 1 navigation"><button type="button" class="back" data-action="back" '+(index===0?'disabled':'')+'>← Back</button><div class="chapter"><span>Chapter 1 · '+(index+1)+' / '+sceneIds.length+'</span><span class="dots" aria-hidden="true">'+sceneIds.map(s=>'<span class="dot '+(s===current?'current':'')+'"></span>').join('')+'</span><span class="note" style="color:#ddd">'+labels[current]+'</span></div><button type="button" class="next" data-action="next" '+(index===0?'hidden disabled':index===sceneIds.length-1||!eligible(current)?'disabled':'')+'>Next →</button></nav><div class="footer-actions"><button type="button" data-action="reset">Restart chapter</button></div>';
  if(focus){main.querySelector<HTMLElement>('#scene-title')?.focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function reset(){for(const q of ['prediction','transfer','context'] as const)delete choices[q];delete selections.Alex;delete selections.Mira;persist();go('cover')}
@@ -108,5 +107,6 @@ document.addEventListener('click',e=>{
   main.querySelector('#possibility-feedback')!.textContent='In this possibility, '+(mutual(w.bits)?'both like each other.':'only one likes the other.')+' '+a+' observes the same own interest in both possibilities.';
  }
 });
-window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return}current=route();normalize();render(true)});
+document.querySelector('.skip')?.addEventListener('click',event=>{event.preventDefault();main.focus()});
+window.addEventListener('hashchange',()=>{current=route();normalize();render(true)});
 current=route();normalize();render();
