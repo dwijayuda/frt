@@ -317,3 +317,16 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 @media(max-width:850px){.town-map-key:has(+.town-map-viewport){padding:0 2px 7px!important;gap:5px 8px;}}
 @media(max-width:600px){.town-map-key:has(+.town-map-viewport) label{flex:1 1 180px;width:auto!important;gap:5px;}.town-map-key:has(+.town-map-viewport) [data-town=locate]{flex:0 1 auto;min-height:44px;}.town-map-key:has(+.town-map-viewport) select{width:min(54%,160px)!important;}}
 @media(hover:none){.town-person:not([aria-pressed=true]):not(:focus-visible):hover .town-person-name{opacity:0;}}
+
+/* Stage 3 only. The same filter covers each copy of the pinned watercolor
+   plate, including clipped depth slices, so no visible seams at occluders.
+   Actor pixels stay a little brighter than scenery for legibility; labels,
+   controls, selection outlines and the surrounding interface stay readable.
+   Deliberately no time interpolation or fictional illuminated windows yet. */
+.town-map[data-town-light=morning]{--scene-light:brightness(.99) saturate(.90) sepia(.10);--actor-light:brightness(1) saturate(.96);}
+.town-map[data-town-light=afternoon]{--scene-light:brightness(1) saturate(1);--actor-light:brightness(1) saturate(1);}
+.town-map[data-town-light=evening]{--scene-light:brightness(.79) sepia(.28) saturate(1.05);--actor-light:brightness(.92) sepia(.12);}
+.town-map[data-town-light=night]{--scene-light:brightness(.53) saturate(.64) contrast(.93);--actor-light:brightness(.82) saturate(.76);}
+.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){filter:var(--scene-light);}
+.town-map[data-town-light] .town-riverside-actor .town-riverside-sprite{filter:var(--actor-light);}
+.town-map[data-town-light] .town-riverside-actor[aria-pressed=true] .town-riverside-sprite{filter:var(--actor-light) drop-shadow(1px 0 0 #fff6d5) drop-shadow(-1px 0 0 #fff6d5) drop-shadow(0 1px 0 #7b472e);}
