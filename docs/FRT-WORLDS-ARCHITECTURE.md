@@ -2,6 +2,14 @@
 
 The application lives in `worlds/`. Vite builds it and the retained static evidence experiments. It uses no server-side service, accounts, or analytics.
 
+## Web entry and historical models
+
+`app.ts` owns hash navigation and mounts one experience in the document. `app-routing.ts` owns route and section identifiers. The Living Town controller and its state remain in `town-ui.ts`. It consumes a template and a renderer with explicit inputs in `features/town/`; the renderer updates the viewport and actor presentation from the supplied world and camera state. It does not own world advancement. The research controller in `features/research/routes.ts` owns those sessions and timers, including file-read cancellation across navigation. Vite loads that controller on demand over HTTP. `shared/markup.ts` supplies escape and icon functions without taking a dependency on either experience.
+
+`town-model-registry.ts` records the eight accepted identifiers, the default and known model capabilities. `town.ts` owns deterministic transitions and validates replay records. The existing geography, cast, calendar, schedule, archive and worker modules retain their domain responsibilities and versions. The earlier Town models still share this deterministic kernel and remain accessible from Research Desk. They continue to participate in historical replay. The older independent experiments use the deferred route module. The original evidence lab has its own static entry. The offline packager inlines dynamic imports and keeps a single local HTML file.
+
+See the [Stage 3.5a audit](FRT-WORLDS-STAGE35A-REPORT.md) for measured module boundaries, remaining dependencies and acceptance evidence.
+
 | Layer | Implemented responsibility |
 |---|---|
 | Formal sources | The existing Lean library and registry define conditional results and their scope. |

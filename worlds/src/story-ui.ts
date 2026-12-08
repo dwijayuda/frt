@@ -3,7 +3,7 @@ import {person,ids} from './life.ts';
 import type {Id,World} from './life.ts';
 import {names} from './social.ts';
 import {socialArt} from './story-art.ts';
-import {escape,icon} from './view.ts';
+import {escape,icon} from './shared/markup.ts';
 let story=startStory(),initialStory=story,showAlternative=false;
 let reflectionAnswers:Record<number,number>={};
 const e=(s:string)=>escape(s.replaceAll('Sol',names[story.target]));

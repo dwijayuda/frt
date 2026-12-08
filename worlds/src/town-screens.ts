@@ -6,21 +6,9 @@ import type {Event, Town} from './town.ts';
 import {relationshipEpisodes} from './town-lifecycle.ts';
 import {portraitUrl, actorArt} from './town-art.ts';
 import {profileFor} from './town-cast.ts';
-import {escape, icon} from './view.ts';
+import {escape, icon} from './shared/markup.ts';
+import {townSections} from './app-routing.ts';
 import hall from '../art/reference-kit/prototype/buildings/community-hall.png?url';
-
-export const townSections = {
-  town: ['Town', 'home'],
-  residents: ['Residents', 'people'],
-  relationships: ['Relationships', 'network'],
-  events: ['Events', 'history'],
-  research: ['Research Desk', 'book'],
-} as const;
-export type TownSection = keyof typeof townSections;
-
-export function townSectionFromHash(value?: string): TownSection {
-  return value && Object.hasOwn(townSections, value) ? value as TownSection : 'town';
-}
 
 export function townHeader() {
   return `<header class="town-masthead">

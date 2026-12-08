@@ -1,3 +1,6 @@
+import {isAuthoredModel} from './town-model-registry.ts';
+export {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel} from './town-model-registry.ts';
+
 /** Authored fictional scenario. Do not modify these rows in place after release. */
 export const CAST_VERSION = 'riverside-adults-v1';
 export const CAST_ART_VERSION = 'riverside-adults-art-v1-preview';
@@ -70,10 +73,6 @@ export function castArtFilename(design: string, kind: ArtKind, version: CastArtV
 export function castArtFiles(version: CastArtVersion): string[] {
   return castArtKeys(version).flatMap(key => castArtKinds.map(kind => castArtFilename(key, kind, version)));
 }
-export const CURATED_MODEL = 'frt-town-curated-v1';
-export const CONNECTED_MODEL = 'frt-town-connected-v1';
-export const CALENDAR_MODEL = 'frt-town-calendar-v1';
-export function isAuthoredModel(model:string){return model===CURATED_MODEL||model===CONNECTED_MODEL||model===CALENDAR_MODEL;}
 export type ResidentProfile = Readonly<{
   id:number; key:string; name:string; age:number; pronouns:string; occupation:string; education:string;
   routine:0|1; morningDays:string; goal:string; appearance:string|null;
