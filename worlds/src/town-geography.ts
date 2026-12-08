@@ -23,7 +23,8 @@ export const places:readonly Place[]=Object.freeze([
  ...districts.map(d=>Object.freeze({id:d+':hub',district:d,venue:6,label:'District arrival area',capacity:32,open:allSlots,exposure:'off-map' as const})),
  ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots,exposure:'private' as const})),
 ]);
-export function place(id:string):Place {const p=places.find(p=>p.id===id);if(!p)throw Error('Unknown place '+id);return p;}
+const placesById=new Map(places.map(p=>[p.id,p]));
+export function place(id:string):Place {const p=placesById.get(id);if(!p)throw Error('Unknown place '+id);return p;}
 type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean;circulation:'off-map'|'stair-shortcut'}>;
 export const links:readonly Link[]=Object.freeze([
  ...places.filter(p=>!p.id.endsWith(':hub')).map(p=>Object.freeze({a:p.id,b:p.district+':hub',duration:1,accessible:true,circulation:'off-map' as const})),
@@ -31,8 +32,12 @@ export const links:readonly Link[]=Object.freeze([
  Object.freeze({a:'campus:0',b:'campus:3',duration:1,accessible:false,circulation:'stair-shortcut' as const})
 ]);
 export type Route={nodes:string[];duration:number};
+const routes=new Map<string,Route>();
 export function route(from:string,to:string,accessible:boolean):Route {
  place(from);place(to);
+ const key=JSON.stringify([from,to,accessible]);
+ const cached=routes.get(key);
+ if(cached)return {nodes:[...cached.nodes],duration:cached.duration};
  const pending=new Set(places.map(p=>p.id)),dist=new Map([[from,0]]),prev=new Map<string,string>();
  while(pending.size){
   const current=[...pending].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity)||(a<b?-1:a>b?1:0))[0];
@@ -45,6 +50,7 @@ export function route(from:string,to:string,accessible:boolean):Route {
  }
  const duration=dist.get(to);if(duration===undefined)throw Error('No feasible route');
  const nodes=[to];while(nodes[0]!==from){const p=prev.get(nodes[0]);if(!p)throw Error('Broken route');nodes.unshift(p);}
+ routes.set(key,{nodes:[...nodes],duration});
  return {nodes,duration};
 }
 export type Intent={destination:string;venue:number;activity:string;growth?:number};
@@ -58,7 +64,8 @@ export type SeatReservation={resident:number;site:string;index:number;task:SeatT
  * membership or inferred social interaction. Community sessions record
  * scheduled absences as well as attendance. */
 export type GroupAttendance={group:string;site:string;tick:number;present:number[]};
-export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[];attendance:GroupAttendance[]};
+type AttendanceTotal={sessions:number;byResident:Record<number,{attended:number;lastAttended:number}>};
+export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[];attendance:GroupAttendance[];attendanceTotals?:Record<string,AttendanceTotal>};
 /** Synthetic portable chairs, separate from building occupancy. No claim of
  * an accessible desk or extra mobility equipment. Task completion can occur
  * standing; seating does not change utility, encounters or random draws. */
@@ -119,10 +126,26 @@ export function recordGroupAttendance(g:Geography,id:number,intent:Intent,tick:n
 export function ownGroupAttendance(g:Geography,id:number,authorized:boolean){
  if(!authorized)return [];
  return g.socialGroups.filter(group=>group.members.includes(id)).map(group=>{
+  if(g.attendanceTotals){
+   const total=g.attendanceTotals[group.id],row=total?.byResident[id];
+   return {group:group.id,kind:group.kind,site:place(group.site).label,scheduled:group.kind==='community'?total?.sessions??0:undefined,attended:row?.attended??0,lastAttended:row?.lastAttended};
+  }
   const sessions=g.attendance.filter(s=>s.group===group.id);
   const attended=sessions.filter(s=>s.present.includes(id));
   return {group:group.id,kind:group.kind,site:place(group.site).label,scheduled:group.kind==='community'?sessions.length:undefined,attended:attended.length,lastAttended:attended.at(-1)?.tick};
  });
+}
+
+export function tallyAttendance(g:Geography){
+ const totals=g.attendanceTotals??={};
+ for(const attendance of g.attendance){
+  const summary=totals[attendance.group]??={sessions:0,byResident:{}};
+  summary.sessions++;
+  for(const resident of attendance.present){
+   const row=summary.byResident[resident]??={attended:0,lastAttended:attendance.tick};
+   row.attended++;row.lastAttended=attendance.tick;
+  }
+ }
 }
 export function invitationFor(g:Geography,id:number,tick:number):Invitation|undefined {
  return g.invitations.find(i=>i.status==='accepted'&&i.due===tick&&(i.from===id||i.to===id));
@@ -136,7 +159,7 @@ export function invite(g:Geography,from:number,to:number,tick:number,due:number,
 }
 function reserved(p:Position){return p.trip?.to??p.at;}
 export function occupancy(g:Geography,id:string){return g.positions.filter(p=>reserved(p)===id).length;}
-function openAt(id:string,tick:number){return place(id).open.includes((tick-1)%4);}
+export function openAt(id:string,tick:number){return place(id).open.includes((tick-1)%4);}
 export function destination(g:Geography,id:number,intent:Intent,tick:number):Intent {
  const current=g.positions[id].at;
  if(!current)throw Error('Resident already travelling');

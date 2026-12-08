@@ -1,4 +1,7 @@
 import {DAYS, townFeed} from './town.ts';
+import {calendarClock} from './town-lighting.ts';
+import {chronicleConnections} from './town-chronicle.ts';
+import type {Chronicle} from './town-chronicle.ts';
 import type {Event, Town} from './town.ts';
 import {relationshipEpisodes} from './town-lifecycle.ts';
 import {portraitUrl, actorArt} from './town-art.ts';
@@ -40,33 +43,33 @@ export function townDate(tick: number) {
   return `Day ${1 + Math.floor(slot / DAYS.length)} · ${DAYS[slot % DAYS.length]}`;
 }
 
-export function townEntries(events: readonly Event[], empty: string) {
+export function townEntries(events: readonly Event[], empty: string, civil=false) {
   if (!events.length) return `<p>${empty}</p>`;
   return `<ol class="town-record-list">${events.map(event => `<li>
     <span class="town-record-icon">${icon(event.kind === 'meeting' ? 'people' : 'book')}</span>
-    <div><strong>${townDate(event.tick)}</strong><p>${escape(event.text)}</p></div>
+    <div><strong>${civil?calendarClock(event.tick):townDate(event.tick)}</strong><p>${escape(event.text)}</p></div>
   </li>`).join('')}</ol>`;
 }
 
-export function publicConnections(world: Town, id: number) {
-  const mentioned = townFeed(world, 'observer', id).filter(event => event.people.includes(id))
-    .flatMap(event => event.people);
+export function publicConnections(world: Town, id: number, chronicle?:Chronicle, view:'observer'|'resident'='observer') {
+  const mentioned = chronicle?chronicleConnections(chronicle,view,id,world.tick,world.people.length):townFeed(world, 'observer', id).filter(event=>event.people.includes(id)).flatMap(event=>event.people);
   const episodes = relationshipEpisodes(world, id).map(entry => entry.other);
   return [...new Set([...mentioned, ...episodes])].filter(other => other !== id && world.people[other])
     .sort((a, b) => world.people[a].name.localeCompare(world.people[b].name));
 }
 
-export function publicRelationship(world: Town, id: number, other: number) {
+export function publicRelationship(world: Town, id: number, other: number, chronicle?:Chronicle, view:'observer'|'resident'='observer', recordMarkup?:string) {
   const a = world.people[id], b = world.people[other];
   const history = relationshipEpisodes(world, id).find(entry => entry.other === other);
-  const events = townFeed(world, 'observer', id)
+  const events = chronicle?[]:townFeed(world, 'observer', id)
     .filter(e => e.people.includes(id) && e.people.includes(other));
+  const date=chronicle?calendarClock:townDate;
   return `<div class="town-pair-portraits">
     <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}</figcaption></figure>
     ${icon('network', 24)}
     <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}</figcaption></figure>
     </div>
-    <h3>Recent public moments</h3>${townEntries(events, 'The recent public feed has no entries for this pair.')}
+    <h3>${chronicle?(view==='resident'?escape(a.name)+'’s known moments with '+escape(b.name):'Recorded public moments'):'Recent public moments'}</h3>${recordMarkup??townEntries(events, 'The recent public feed has no entries for this pair.')}
     ${history ? `<h3>Relationship episodes</h3><ol class="town-episode-list">${history.episodes.map(episode =>
-      `<li><strong>Episode ${episode.id}</strong> · ${episode.formedAt === undefined ? 'Start date unavailable' : townDate(episode.formedAt)} · ${episode.endedAt === undefined ? 'Ongoing' : 'Ended ' + townDate(episode.endedAt)}</li>`).join('')}</ol>` : ''}`;
+      `<li><strong>Episode ${episode.id}</strong> · ${episode.formedAt === undefined ? 'Start date unavailable' : date(episode.formedAt)} · ${episode.endedAt === undefined ? 'Ongoing' : 'Ended ' + date(episode.endedAt)}</li>`).join('')}</ol>` : ''}`;
 }

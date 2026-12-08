@@ -40,6 +40,14 @@ Riverside is the default district. The panorama, character art, and bridge foreg
 
 Research Desk → Start new Emotional Lives (v4) town or Start new Social Lives (v5) town. These start a new paused town; export first to keep the active history. The v5 optional quiet-time checkbox affects only a new v5 town. Open resident perspective to inspect private synthetic states. v3 remains default. See [v4 research](../research/WORLDS-ADDITIONAL-RELATIONSHIP-PRIORITIES.md) and [v5 research](../research/WORLDS-SOCIAL-LIVES-V5.md). Run the matched-seed comparison with `node --experimental-strip-types scripts/compare-social-lives.mjs`.
 
+## Calendar and Life History (Stage 3 preview)
+
+Open `#town/research` and select **Start Calendar & Life History preview**. The town starts paused. From **Town**, play at 1×, 2× or 4×, step one moment, or advance to a target date. **Advance options** adds a daypart or an early stop on a public milestone. **Cancel advance** keeps the last committed date.
+
+Find a resident, choose **View as resident**, then open **Journal**. **Events** shows town-wide public records with event and place filters. In **Relationships**, choose a resident and connection, then choose the desired history perspective. Use **Explore recorded history** to inspect an earlier date and daypart, return to the present, or explicitly create an alternate branch. You can switch back to the original trajectory. The Research Desk exports the active branch and imports a replay with its complete dated history. An export is the authoritative record for one branch.
+
+The [Stage 3 report](../docs/FRT-WORLDS-STAGE3-REPORT.md) records the five-year horizon, model limits, evidence and commands for replay and performance verification.
+
 ## Library After Hours
 
 Open **Library After Hours** from Research Desk or go to `#library`. Compare the helpers in **Rehearsed request**, **A new visitor**, and **Changed request**. Ask the visitor about the card while conversation is open, then try a proposal. **Audio permission withdrawn** shows what happens to a remembered response when its scope closes. In **A different convention**, record the clarification for the annex or for both workshops, then **Return to the main workshop** and compare again.

@@ -317,3 +317,48 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 @media(max-width:850px){.town-map-key:has(+.town-map-viewport){padding:0 2px 7px!important;gap:5px 8px;}}
 @media(max-width:600px){.town-map-key:has(+.town-map-viewport) label{flex:1 1 180px;width:auto!important;gap:5px;}.town-map-key:has(+.town-map-viewport) [data-town=locate]{flex:0 1 auto;min-height:44px;}.town-map-key:has(+.town-map-viewport) select{width:min(54%,160px)!important;}}
 @media(hover:none){.town-person:not([aria-pressed=true]):not(:focus-visible):hover .town-person-name{opacity:0;}}
+
+/* Stage 3 only. The same filter covers each copy of the pinned watercolor
+   plate, including clipped depth slices, so no visible seams at occluders.
+   Actor pixels stay a little brighter than scenery for legibility; labels,
+   controls, selection outlines and the surrounding interface stay readable.
+   Separate authored window and lamp accents follow the same calendar. */
+.town-map[data-town-light=morning]{--scene-light:brightness(.99) saturate(.90) sepia(.10);--actor-light:brightness(1) saturate(.96);}
+.town-map[data-town-light=afternoon]{--scene-light:brightness(1) saturate(1);--actor-light:brightness(1) saturate(1);}
+.town-map[data-town-light=evening]{--scene-light:brightness(.79) sepia(.28) saturate(1.05);--actor-light:brightness(.92) sepia(.12);}
+.town-map[data-town-light=night]{--scene-light:brightness(.53) saturate(.64) contrast(.93);--actor-light:brightness(.82) saturate(.76);}
+.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){filter:var(--scene-light);}
+.town-map[data-town-light] .town-riverside-actor .town-riverside-sprite{filter:var(--actor-light);}
+.town-map[data-town-light] .town-riverside-actor[aria-pressed=true] .town-riverside-sprite{filter:var(--actor-light) drop-shadow(1px 0 0 #fff6d5) drop-shadow(-1px 0 0 #fff6d5) drop-shadow(0 1px 0 #7b472e);}
+
+/* Calendar preview controls retain the established paper and sage palette. */
+.town-calendar-controls{padding:7px 10px;margin:0 0 12px;border:1px solid #d6cbb3;border-radius:9px;background:#fffdf6;gap:7px 10px;}
+.town-calendar-controls label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.town-calendar-controls input[type=date]{font:inherit;font-size:.85rem;max-width:100%;min-width:0;padding:6px;border:1px solid #a6b088;border-radius:6px;color:#394631;background:#fffdf6;}
+.town-calendar-controls [data-town-calendar-advance]{background:#edf0da;border:1px solid #a6b088;color:#394631;}
+.town-calendar-controls small{color:#59645a;font-size:.75rem;overflow-wrap:anywhere;}
+@media(max-width:600px){
+ .town-calendar-controls label{flex:1 1 100%;justify-content:space-between;}
+ .town-calendar-controls :is(input,button,select),[data-town-appointment-editor] :is(input,button,select,summary){min-height:44px;}
+ .town-calendar-controls small{flex-basis:100%;}
+}
+
+/* Independent illumination layer, aligned to the original 3:2 plate.
+   It sits behind the depth-sorted residents and foreground cutouts. */
+.town-map .town-environment-light{position:absolute;inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:3/2;z-index:1;pointer-events:none;user-select:none;opacity:0;transition:opacity .35s ease;}
+.town-map[data-town-light=evening] .town-environment-light{opacity:.42;}
+.town-map[data-town-light=night] .town-environment-light{opacity:1;}
+.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:filter .35s ease;}
+@media(prefers-reduced-motion:reduce){.town-map .town-environment-light,.town-map[data-town-light] :is(.town-local-plate,.town-depth-slice,.town-bridge-foreground){transition:none;}}
+
+.town-history-drawer{margin:0 0 12px;border:1px solid #d6cbb3;border-radius:9px;background:#fffdf6;}
+.town-history-drawer summary{font-size:.83rem;padding:8px 10px;color:#394631;cursor:pointer;}
+.town-history-drawer .town-calendar-controls{border:0;border-top:1px solid #d6cbb3;border-radius:0;margin:0;}
+.town-archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+@media(max-width:600px){.town-history-drawer summary{min-height:44px;display:list-item;align-content:center;}.town-archive-nav button{min-height:44px;}}
+
+/* Continuous ambient gradients retain the sky painted into each plate. */
+.town-environment-light :is(.town-sky-dusk,.town-sky-night){opacity:0;}
+.town-map[data-town-light=evening] .town-sky-dusk{opacity:1;}
+.town-map[data-town-light=night] .town-sky-night{opacity:1;}
+.town-map[data-town-light=night]{--scene-light:brightness(.48) saturate(.70) contrast(1.04);--actor-light:brightness(.84) saturate(.76);}
