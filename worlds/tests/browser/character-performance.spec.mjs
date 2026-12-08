@@ -4,7 +4,7 @@ import {createTown,defaults,CURATED_MODEL,townRecord} from '../../src/town.ts';
 import {CAST_ART_VERSION} from '../../src/town-cast.ts';
 
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
-const origins={canonical:'http://127.0.0.1:4178/',candidate:'http://127.0.0.1:4177/'};
+const origins={canonical:'http://127.0.0.1:4178/',candidate:'http://127.0.0.1:4179/'};
 
 test('paired cold gameplay and district/history resource profiles',async({browser,browserName},testInfo)=>{
   test.skip(process.env.FRT_PROFILE_CANONICAL!=='1','Paired build not requested');
@@ -72,7 +72,7 @@ test('paired cold gameplay and district/history resource profiles',async({browse
   }
   const report={browserName,results,limitations:['Fresh context per sequence; later phases share its cache.',
     'Elapsed includes network-idle wait; CDP ScriptDuration is not a parse-only metric.',
-    'Preview server local measurements, not public network or device performance.']};
+    'Identical Python static HTTP servers without compression; local measurements, not public network or device performance.']};
   console.log('STAGE35B_PAIRED_PROFILE '+JSON.stringify(report));
   await writeFile(testInfo.outputPath('reference-review-paired-profile.json'),JSON.stringify(report,null,2)+'\n');
 });
