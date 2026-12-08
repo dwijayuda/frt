@@ -24,6 +24,7 @@ export function townLayout(mapStyle: MapStyle) {
       <button type="button" data-town="restart">Restart</button></div>
       <p class="town-history-notice" data-town-history-notice hidden>Recorded history is read-only. Return to the present to continue, or explicitly branch from the recorded date.</p>
     </div>
+    <div class="town-time-tools">
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
       <label>Target date <input type="date" name="date" required data-town-target-date></label>
       <button type="submit" data-town-calendar-advance>Advance to date</button>
@@ -41,6 +42,7 @@ export function townLayout(mapStyle: MapStyle) {
       <button type="button" data-town="swap-history" hidden></button>
       <small role="status" data-town-history-status></small>
     </form></details>
+    </div>
     <div class="town-layout" data-town-screen="town">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2>
@@ -68,7 +70,7 @@ export function townLayout(mapStyle: MapStyle) {
           <p data-town-hint></p><button type="button" data-town="guide"></button>
         </section>
         <div class="town-panel-anchor" data-town-inspector-slot="town"></div>
-        <section class="town-inspector" hidden><div class="town-inspect-heading"><img class="town-inspector-portrait" alt="" hidden><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
+        <section class="town-inspector" hidden><div class="town-inspect-heading"><img class="town-inspector-portrait" alt="" hidden><div class="town-inspector-identity"><h2 data-town-name>Resident</h2><p class="town-inspector-role" data-town-inspector-role hidden></p></div><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
           <p data-town-follow-context class="town-follow-context" role="status" hidden></p>
           <div class="town-inspect-controls">
@@ -80,7 +82,7 @@ export function townLayout(mapStyle: MapStyle) {
         <div class="town-panel-anchor" data-town-feed-slot="town"></div>
         <section class="town-discovery" data-town-discovery hidden></section>
       </aside>
-      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><h3 id="town-art-timeline-title">Event Timeline <small>Public events</small></h3><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
+      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" hidden><div class="town-timeline-heading"><h3 id="town-art-timeline-title">Event Timeline <small data-town-timeline-scope>Public events</small></h3><a href="#town/events" data-route>View public event log</a></div><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
     </div>
     <section class="town-screen" data-town-screen="residents" aria-label="Residents" hidden>
       <h2 id="town-residents-title" tabindex="-1" data-town-screen-title>Residents</h2>
