@@ -122,3 +122,33 @@
   .town .town-game-nav a{min-height:48px;}
   .town :is(button,a,select,input,summary,[tabindex]):focus-visible{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom));}
 }
+
+/* Stage 3.5c Slice B — compact time tools, no changes to scene geometry. */
+.town-time-tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px 10px;align-items:start;margin-bottom:10px;}
+.town-time-tools:not(:has(> :not([hidden]))){display:none;}
+.town-time-tools> :not([hidden]):only-child,.town-time-tools:has(> [hidden])> :not([hidden]){grid-column:1/-1;}
+.town-time-tools:has(.town-history-drawer[open],.town-event-stop[open]){grid-template-columns:minmax(0,1fr);}
+.town-time-tools>.town-calendar-controls,.town-time-tools>.town-history-drawer{margin:0;min-width:0;}
+.town-time-tools>.town-calendar-controls{min-height:36px;padding:4px 8px;}
+.town-time-tools .town-calendar-controls>small:empty{display:none;}
+.town-time-tools>.town-history-drawer>summary{min-height:36px;align-content:center;}
+.town-inspector-identity{flex:1;min-width:0;}
+.town .town-inspector-role{margin:4px 0 0;font-size:.8rem;line-height:1.35;color:#59645a;}
+.town .town-inspect-heading{justify-content:flex-start;align-items:center;}
+.town .town-inspect-heading [data-town=close]{margin-inline-start:auto;flex:none;}
+.town-timeline-heading{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:5px;}
+.town-timeline-heading a{font-size:.76rem;line-height:1.4;color:#344b36;}
+@media(max-width:850px){
+ .town-time-tools{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:650px){
+ .town-time-tools{gap:5px;margin-bottom:7px;}
+ .town-time-tools>.town-calendar-controls{gap:4px 6px;padding:4px 6px;align-items:center;}
+ .town-time-tools>.town-calendar-controls>label{flex:1 1 auto;gap:4px;justify-content:flex-start;min-width:0;}
+ .town-time-tools>.town-calendar-controls>label input{min-width:0;max-width:100%;}
+ .town-time-tools>.town-calendar-controls>.town-event-stop{flex:1 1 100%;margin:0;}
+ .town-time-tools>.town-calendar-controls>.town-event-stop>summary{min-height:36px;align-content:center;}
+ .town-time-tools>.town-history-drawer>summary{min-height:44px;}
+ .town-timeline-heading a{display:inline-flex;align-items:center;min-height:44px;}
+ .town .town-inspector-role{font-size:.8rem;}
+}
