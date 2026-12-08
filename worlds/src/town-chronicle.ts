@@ -43,21 +43,31 @@ export function authorized(entry:ChronicleEntry,view:TownPerspective,resident?:n
     entry.audience!=='researcher'&&entry.audience.includes(resident);
 }
 
+/** Upper bound for a recorded slot. Stable event IDs are tick.ordinal. */
+function endAt(history:Chronicle,tick:number):number{
+  let lo=0,hi=history.events.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(history.events[mid].event.tick<=tick)lo=mid+1;else hi=mid;}
+  return lo;
+}
+/** Only an existing, authorized cursor at or before the cutoff may page.
+ * Seek directly to its slot instead of rescanning the newer history. */
+function cursorEnd(history:Chronicle,query:ArchiveQuery):number{
+  if(query.before===undefined)return endAt(history,query.until);
+  if(!/^\d+\.\d+$/.test(query.before))return 0;
+  const [tick,ordinal]=query.before.split('.').map(Number);
+  if(!Number.isSafeInteger(tick)||!Number.isSafeInteger(ordinal)||tick>query.until||tick<(query.from??0))return 0;
+  const i=endAt(history,tick-1)+ordinal;
+  const entry=history.events[i];
+  return i<endAt(history,tick)&&entry?.id===query.before&&authorized(entry,query.view,query.resident)?i:0;
+}
 /** Filter only after authorization. Return a projection without its disclosure ledger. */
 export function queryChronicle(history:Chronicle,query:ArchiveQuery) {
   const rows:Array<{id:string;event:Event;placeId?:string}>=[];
   const limit=query.limit??40;
-  const findEnd=()=>{
-    let lo=0,hi=history.events.length;
-    while(lo<hi){const mid=(lo+hi)>>>1;if(history.events[mid].event.tick<=query.until)lo=mid+1;else hi=mid;}
-    return lo;
-  };
-  let before=query.before===undefined;
-  for(let i=findEnd()-1;i>=0&&rows.length<limit;i--){
+  for(let i=cursorEnd(history,query)-1;i>=0&&rows.length<limit;i--){
     const row=history.events[i];
     if(row.event.tick<(query.from??0))break;
     if(!authorized(row,query.view,query.resident))continue;
-    if(!before){if(row.id===query.before)before=true;continue;}
     const placeId=row.placeId&&publicPlaces.has(row.placeId)?row.placeId:undefined;
     if(query.kind&&row.event.kind!==query.kind||query.placeId&&placeId!==query.placeId||
       query.person!==undefined&&!row.event.people.includes(query.person)||
@@ -65,6 +75,18 @@ export function queryChronicle(history:Chronicle,query:ArchiveQuery) {
     rows.push({id:row.id,event:row.event,...(placeId?{placeId}:{})});
   }
   return rows;
+}
+
+/** Deduplicate connections while scanning, without allocating all matching
+ * event projections. A pair is discoverable only from authorized records. */
+export function chronicleConnections(history:Chronicle,view:'observer'|'resident',person:number,until:number,population:number):number[]{
+  const found=new Set<number>();
+  for(let i=endAt(history,until)-1;i>=0&&found.size<population-1;i--){
+    const row=history.events[i];
+    if(!authorized(row,view,view==='resident'?person:undefined)||!row.event.people.includes(person))continue;
+    for(const other of row.event.people)if(other!==person&&other>=0&&other<population)found.add(other);
+  }
+  return [...found];
 }
 
 export function advanceChronicle(world:Town,history:Chronicle):Town {
