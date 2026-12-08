@@ -68,6 +68,7 @@ try{
     await expect(page.locator('#possibility-feedback')).toContainText('only one');
     await activate(page.locator('[data-world="0"]'));
     await expect(page.locator('#possibility-feedback')).toContainText('both like');
+    await page.screenshot({path:resolve(out,engineName+'-'+width+'-alex-selected.png'),fullPage:true});
     await next();await scene('mira');
     assert.deepEqual(await page.locator('[data-world]').evaluateAll(bs=>bs.map(b=>b.dataset.world)),['0','2']);
     await activate(page.locator('[data-world="2"]'));await expect(page.locator('#possibility-feedback')).toContainText('only one');
@@ -75,9 +76,11 @@ try{
     await expect(page.getByText('Alex knows mutuality:')).toContainText('no');
     await expect(page.getByText('Mira knows mutuality:')).toContainText('no');
     await activate(page.locator('summary'));await expect(page.getByText('Exactly three worlds',{exact:false})).toBeVisible();
+    await page.screenshot({path:resolve(out,engineName+'-'+width+'-analyst-sources.png'),fullPage:true});
     await next();await scene('transfer');await activate(page.getByRole('button',{name:'Yes',exact:true}));
     await expect(page.locator('#feedback')).toContainText('Not necessarily');
     await activate(page.getByRole('button',{name:'No',exact:true}));await expect(page.locator('#feedback')).toContainText('Exactly');
+    await page.screenshot({path:resolve(out,engineName+'-'+width+'-transfer-feedback.png'),fullPage:true});
     await next();await scene('context');await activate(page.getByRole('button',{name:'Not necessarily',exact:true}));await expect(page.locator('#feedback')).toContainText('source');
     await next();await scene('recap');await expect(page.getByText('Chapter 2 is not available yet.')).toBeVisible();
     await expect(page.getByRole('link',{name:'Explore the existing Living Town (advanced)'})).toHaveAttribute('href','https://dwijayuda.github.io/frt/worlds/play/');
