@@ -5,16 +5,18 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const codec = process.env.FRT_CHARACTER_WEBP === '1' ? 'webp' :
+  process.env.FRT_CHARACTER_PNG === '1' ? 'png' : undefined;
 
 test('optimized build serves all 140 exact historical character derivatives', async ({page,browserName,browser}, testInfo) => {
-  test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
+  test.skip(!codec, 'Canonical development build');
   test.setTimeout(180_000);
-  const generated = resolve('.generated/character-webp');
+  const generated = resolve('.generated/character-' + codec);
   const manifest = JSON.parse(await readFile(join(generated, 'manifest.json'), 'utf8'));
   expect(manifest.assets).toHaveLength(140);
   const files = await readdir('dist/assets');
   const hosted = [];
-  for (const file of files.filter(file => file.endsWith('.webp'))) {
+  for (const file of files.filter(file => file.endsWith('.' + codec))) {
     const bytes = await readFile(join('dist/assets', file));
     hosted.push({file, hash: digest(bytes)});
   }
@@ -25,7 +27,7 @@ test('optimized build serves all 140 exact historical character derivatives', as
     const source = await readFile(join('art/characters/production', row.source));
     expect(digest(source)).toBe(row.source_sha256);
     const asset = hosted.find(file => file.hash === row.derivative_sha256 &&
-      file.file.startsWith(row.derivative.replace(/\.webp$/, '-') ));
+      file.file.startsWith(row.derivative.replace(/\.(png|webp)$/, '-') ));
     expect(asset, row.source).toBeTruthy();
     matches.add(asset.file);
     const comparison = await page.evaluate(async ({original, derivative}) => {
@@ -71,7 +73,8 @@ test('optimized build serves all 140 exact historical character derivatives', as
     maxDifference:Math.max(0,...differing.map(r=>r.normal?.maxDifference??0)),
     opaqueDifferences:differing.reduce((n,r)=>n+(r.normal?.opaqueDifferences??0),0)}));
   expect(matches.size).toBe(140);
-  expect(files.filter(file => /-(portrait|walk|activities)(-r\d+)?-[^/]+\.png$/.test(file))).toEqual([]);
+  const otherCodec=codec==='webp'?'png':'webp';
+  expect(files.filter(file => /-(portrait|walk|activities)(-r\d+)?-[^/]+\.(png|webp)$/.test(file) && file.endsWith('.'+otherCodec))).toEqual([]);
   async function treeBytes(dir) {
     let bytes = 0;
     for (const entry of await readdir(dir, {withFileTypes:true})) {
@@ -83,12 +86,14 @@ test('optimized build serves all 140 exact historical character derivatives', as
   }
   const hostedBytes = await treeBytes('dist');
   console.log('STAGE35B_HOSTED_BYTES ' + hostedBytes);
-  expect(hostedBytes).toBeLessThan(10_000_000);
+  // The 10 MB goal remains a measured research target. The conservative PNG
+  // candidate must not regress the accepted hosted baseline (11,959,758 bytes).
+  expect(hostedBytes).toBeLessThan(codec==='webp'?10_000_000:11_959_758);
   expect(differing.map(r=>r.source), 'browser rendering parity must be investigated, not waived').toEqual([]);
 });
 
 test('optimized standalone edition plays without HTTP requests', async ({page}) => {
-  test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
+  test.skip(!codec, 'Canonical development build');
   test.setTimeout(60_000);
   const remote = [];
   await page.route(/^https?:\/\//, route => {remote.push(route.request().url()); return route.abort();});
@@ -97,13 +102,13 @@ test('optimized standalone edition plays without HTTP requests', async ({page}) 
   await page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name:'Town',exact:true}).click();
   await expect(page.locator('[data-town-agent]')).toHaveCount(32);
   const portrait=page.locator('[data-town-agent] img').first();
-  await expect(portrait).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await expect(portrait).toHaveAttribute('src', new RegExp('^data:image/'+codec+';base64,'));
   expect(await portrait.evaluate(async img=>{await img.decode();return img.naturalWidth;})).toBe(128);
   expect(remote).toEqual([]);
 });
 
 test('record cold Town asset requests for the optimized hosted build', async ({page,browserName}) => {
-  test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
+  test.skip(!codec, 'Canonical development build');
   await page.goto('./#town');
   await expect(page.locator('[data-town-agent]').first()).toBeVisible();
   // Town can replace lazy images while rendering. Bound the observation rather
