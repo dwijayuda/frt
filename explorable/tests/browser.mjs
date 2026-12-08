@@ -25,6 +25,7 @@ const server=createServer((req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+prefix;
 const results=[];
+const reflowResults=[];
 try{
  for(const [engineName,engine] of [['chromium',chromium],['firefox',firefox]]){
   const browser=await engine.launch();
@@ -49,7 +50,7 @@ try{
      assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Patrick Hand')&&f.status==='loaded')),true);
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
      const buttons=await page.getByRole('button').all();
-     for(const b of buttons){const rect=await b.boundingBox();if(rect)assert.ok(rect.height>=44,await b.textContent())}
+     for(const b of buttons){const rect=await b.boundingBox();if(rect)assert.ok(rect.height>=44 && rect.width>=44,JSON.stringify({engine:engineName,width,scene:id,control:await b.textContent(),rect}))}
      const axeViolations=await audit(id);
      await page.screenshot({path:resolve(out,engineName+'-'+width+'-'+id+'.png'),fullPage:true,animations:'disabled'});
      results.push({engine:engineName,width,scene:id,axeViolations});
@@ -108,8 +109,22 @@ try{
    await expect(fallback.locator('#scene-title')).toBeVisible();
    await fallback.screenshot({path:resolve(out,engineName+'-320-font-fallback.png'),fullPage:true});
    await fallback.close();
+   // 320 CSS px corresponds to 400% reflow on a 1280px-wide viewport; text enlargement is tested separately.
+   const zoom=await browser.newPage({viewport:{width:320,height:256},reducedMotion:'reduce'});
+   for(const id of ['cover','alex','analyst','transfer','context','recap']){
+    await zoom.goto(base+'#c01/'+id);
+    await expect(zoom.locator('[data-scene]')).toHaveAttribute('data-scene',id);
+    await zoom.evaluate(async()=>{await document.fonts.ready;document.documentElement.style.fontSize='40px'});
+    assert.equal(await zoom.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,engineName+' reflow '+id);
+    await zoom.locator('[data-action=reset]').scrollIntoViewIfNeeded();
+    await expect(zoom.locator('[data-action=reset]')).toBeVisible();
+    reflowResults.push({engine:engineName,scene:id,width:320,height:256,rootFontSize:'40px'});
+    await zoom.screenshot({path:resolve(out,engineName+'-reflow-'+id+'.png'),fullPage:true});
+   }
+   await zoom.close();
   }finally{await browser.close()}
  }
  writeFileSync(resolve(out,'browser-results.json'),JSON.stringify(results,null,2));
+ writeFileSync(resolve(out,'reflow-results.json'),JSON.stringify(reflowResults,null,2));
  console.log('E1_BROWSER_SCENES '+results.length);
-}finally{server.close()}
+}finally{writeFileSync(resolve(out,'browser-partial-results.json'),JSON.stringify(results,null,2));server.close()}
