@@ -1,6 +1,6 @@
 # Stage 3.5c — Reference-Driven Product UI/UX
 
-Status: IMPLEMENTING / VERIFYING (Slice B). No visual acceptance or release authorization.
+Status: IMPLEMENTING / VERIFYING (Slice C). No visual acceptance or release authorization.
 
 ## Accepted baseline and scope
 
@@ -65,3 +65,16 @@ Exact head `df0c87297792708b484219978d3e8542b4565909`: [PR CI](https://github.co
 Independently downloaded the failed-head [visual archive](https://github.com/dwijayuda/frt/actions/runs/48063622874/artifacts/16168574139), verified SHA-256 `04dd1ae3b40142038b3c65f8c00d7429640aa32f3b5c84d82d4c4f1efb954242` and all ZIP CRCs. Directly inspected matched Chromium Slice A/B calendar preview captures (same displayed clock 2028-02-28 Afternoon, same selected Rina and district counts). Panorama top approximately 284→229 px at 1440×900 and 498→475 px at 390×900; 55 and 23 px gains respectively. Desktop inspector identity is clearer; mobile portrait appears above fixed navigation but activity is still below it; desktop timeline is still below fold. These captures precede semantic correction and are not release acceptance. New seed-73 slot-42 captures are present in both browser folders; compare at final head. Full mobile-first composition still open.
 
 Five follow-up boards recovered and visually inspected from prior user uploads, as recorded in [PR #27 reference recovery](https://github.com/dwijayuda/frt/pull/27#issuecomment-7517549960). Visual correspondence, not original registered WebP byte identity. Scope and query authorization audit complete; Slice C implementation stays gated on corrected Slice B passing.
+
+
+## Slice B corrected exact-head checkpoint
+
+At `a0112f39d98e00447adb31b57fc1d8016be2d01c` both [PR CI](https://github.com/dwijayuda/frt/actions/runs/48067395883) and [push CI](https://github.com/dwijayuda/frt/actions/runs/48067388286) passed all jobs. PR logs confirm 182 units, 77 Chromium and 77 Firefox tests; the hosted audit target passed. [Visual](https://github.com/dwijayuda/frt/actions/runs/48067395883/artifacts/16171481048), [hosted audit](https://github.com/dwijayuda/frt/actions/runs/48067395883/artifacts/16171551957), [hosted build](https://github.com/dwijayuda/frt/actions/runs/48067395883/artifacts/16171317623). This clears the implementation gate for Slice C, not final visual acceptance.
+
+## Slice C — directional records and resident journal
+
+Implemented explicit public vs selected resident scope, existing pair portraits with textual role labels and an arrow only for the selected-resident direction, current recorded date cutoff, and clearer paper timeline. Journal identifies its owner, cutoff and known records; differentiates appointments from accomplished activities. No invented first-person diary, dialogue, metrics, reciprocal feelings or new data. Existing queryChronicle and relationshipEpisodes remain unchanged; scope remains controlled by the existing perspective and resident selectors.
+
+Found an inherited stale DOM issue: directional record markup was only regenerated when Relationships was active, leaving previously selected private records in a hidden panel after navigation. Clear that panel on exit, and clear journal owner/cutoff when inactive. No new disclosure permissions. Existing journal records were already cleared when inactive.
+
+Extended the existing seed-73 slot-32 browser fixture to check exact authorized row text against queryChronicle for journal, public pair, selected direction and reverse direction; owner and cutoff labels; no stale hidden private pair or journal markup; seven widths with desktop capture; export equality after navigation. No tests removed. New implementation and tests are unverified pending exact-head CI. Further review must include journal and directional screenshots in both engines, keyboard/contrast/axe, all required width checks, complete replay/artwork/size gates. Map-first mobile compactness, desktop timeline first-fold placement, research/what-if presentation and final independent artifact checks remain open. No merge or release.
