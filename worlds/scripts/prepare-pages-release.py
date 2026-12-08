@@ -95,7 +95,24 @@ def main():
     downloads = site.parent / "downloads"
     downloads.mkdir()
     (downloads / "frt-worlds-offline.zip").write_bytes(args.offline.read_bytes())
-    manifest = {"game_path": "/frt/worlds/play/",
+    # Compatibility and guide files are outside the approved archive inventory.
+    # Keep the legacy URL available without publishing stale standalone code.
+    compatibility = {
+        "fieldwork.html": b'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRT Worlds offline</title><main><h1>FRT Worlds offline edition</h1><p>The standalone game is now distributed as a separate ZIP. Extract it and open fieldwork.html on your device.</p><p><a href="../downloads/frt-worlds-offline.zip" download>Download offline game (ZIP)</a></p><p><a href="./">Play online</a> | <a href="../downloads/">First-play guide</a></p></main></html>\n',
+        "source-commit.txt": (APPROVED + "\n").encode("ascii"),
+    }
+    require(not (compatibility.keys() & files.keys()), "Compatibility file collides with approved game")
+    for name, data in compatibility.items():
+        (site / name).write_bytes(data)
+    published_game_bytes = sum(map(len, files.values())) + sum(map(len, compatibility.values()))
+    require(published_game_bytes < 11959758 and published_game_bytes < 12000000,
+            "Compatibility overhead exceeds accepted game budget")
+    guide = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRT Worlds first play</title><main><h1>Play FRT Worlds</h1><p>Observe fictional adults in an autonomous synthetic town.</p><ol><li><a href="../play/">Open Town</a>, choose a resident, and use Pause or Next moment.</li><li>Visit Residents and Relationships to inspect recorded events and perspectives.</li><li>Open Research Desk and choose Start Calendar &amp; Life History preview for dated journals and branching. Export your active replay before switching models.</li></ol><p><a href="frt-worlds-offline.zip" download>Download the standalone offline ZIP</a>. Extract it and open fieldwork.html locally. No account required.</p><p><a href="../play/evidence/">Evidence laboratory</a> · <a href="../../">Research documentation</a></p><p>Fictional agents; conditional mathematical models, not predictions about people.</p></main></html>\n"""
+    (downloads / "index.html").write_text(guide, encoding="utf-8")
+    manifest = {"published_game_bytes": published_game_bytes,
+                "compatibility_files": {name: {"bytes": len(data), "sha256": digest(data)}
+                                        for name, data in compatibility.items()},
+                "game_path": "/frt/worlds/play/",
                 "offline_path": "/frt/worlds/downloads/frt-worlds-offline.zip",
                 "approved_commit": APPROVED, "hosted_sha256": HOSTED_SHA,
                 "offline_sha256": OFFLINE_SHA, "hosted_bytes": sum(map(len, files.values())),

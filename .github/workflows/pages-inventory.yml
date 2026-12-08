@@ -8,6 +8,9 @@ on:
 
 permissions:
   contents: read
+  pages: read
+  actions: read
+  deployments: read
 
 jobs:
   inventory:
@@ -49,6 +52,27 @@ jobs:
           (root/"inventory.json").write_text(json.dumps(results,indent=2)+"\n")
           print(json.dumps(results,indent=2))
           PY
+      - name: Read authoritative source and deployment policies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # GET only, repository-scoped read token. Never archive credentials or reviewer identities.
+          repo="repos/dwijayuda/frt"
+          inspect() {
+            local name="$1" endpoint="$2" filter="$3"
+            if gh api --method GET "$endpoint" --jq "$filter" > "pages-inventory/$name.json"; then
+              cat "pages-inventory/$name.json"
+            else
+              rm -f "pages-inventory/$name.json"
+              printf '%s\n' '{"available":false}' > "pages-inventory/$name.json"
+            fi
+          }
+          inspect authenticated-pages "$repo/pages" '{status,html_url,cname,build_type,source,public,https_enforced}'
+          inspect authenticated-build "$repo/pages/builds/latest" '{status,commit,updated_at}'
+          inspect pages-environment "$repo/environments/github-pages" '{name,deployment_branch_policy,protection_rules:[.protection_rules[]? | {type,wait_timer,prevent_self_review,reviewer_count:(.reviewers // [] | length)}]}'
+          inspect pages-branch-policies "$repo/environments/github-pages/deployment-branch-policies" '{total_count,branch_policies:[.branch_policies[]? | {name,type}]}'
+          inspect recent-deployments "$repo/deployments?environment=github-pages&per_page=5" '[.[] | {id,ref,sha,environment,created_at,updated_at}]'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: frt-public-pages-inventory

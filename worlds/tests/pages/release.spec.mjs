@@ -45,3 +45,20 @@ test('separate offline ZIP is anonymously accessible and exactly approved', asyn
   const bytes=await response.body();
   expect(createHash('sha256').update(bytes).digest('hex')).toBe('ded9292c147329707fe2094409d87993360a694add51ad02d46008a88a195164');
 });
+
+
+test('legacy offline link, provenance and first-play guide remain reachable', async ({page,request,baseURL})=>{
+  await page.goto(new URL('fieldwork.html',baseURL).href);
+  await expect(page.getByRole('heading',{name:'FRT Worlds offline edition'})).toBeVisible();
+  const link=page.getByRole('link',{name:'Download offline game (ZIP)'});
+  await expect(link).toHaveAttribute('href','../downloads/frt-worlds-offline.zip');
+  await expect(page.getByRole('link',{name:'Play online'})).toHaveAttribute('href','./');
+  const provenance=await request.get(new URL('source-commit.txt',baseURL).href);
+  expect(provenance.ok()).toBe(true);
+  expect((await provenance.text()).trim()).toBe('e1aa14c2b8171af44fb8b821c302c29c7594f998');
+  await page.getByRole('link',{name:'First-play guide'}).click();
+  await expect(page.getByRole('heading',{name:'Play FRT Worlds'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Download the standalone offline ZIP'})).toBeVisible();
+  await page.getByRole('link',{name:'Open Town'}).click();
+  await expect(page.getByRole('navigation',{name:'Town navigation'})).toBeVisible();
+});
