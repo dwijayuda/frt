@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {createTown,defaults,CURATED_MODEL,townRecord} from '../../src/town.ts';
 import {CAST_ART_VERSION} from '../../src/town-cast.ts';
+import {COLD_LIMIT_BYTES} from '../../scripts/stage35b-budgets.mjs';
 
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 const origins={canonical:'http://127.0.0.1:4178/',candidate:'http://127.0.0.1:4179/'};
@@ -65,7 +66,7 @@ test('paired cold gameplay and district/history resource profiles',async({browse
           await expect(page.locator('[data-town-agent][data-art-pending="true"]')).toHaveCount(24);
         }));
         expect(phases[0].transferBytes).toBeGreaterThan(0);
-        if(edition==='candidate')expect(phases[0].transferBytes).toBeLessThan(3_000_000);
+        if(edition==='candidate')expect(phases[0].transferBytes).toBeLessThan(COLD_LIMIT_BYTES);
         results.push({edition,repeat,phases});
       }finally{await context.close();}
     }
