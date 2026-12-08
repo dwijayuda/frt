@@ -26,7 +26,7 @@ import {riversideTask} from './riverside-staging.ts';
 import {isMapStyle, mapStyleLabels} from './town-presentation.ts';
 import type {MapStyle} from './town-presentation.ts';
 import {applyLocalScene,clearLocalScene,hasLocalScene,hasBundledScene,loadLocalScene,localSceneTitle} from './town-scene-ui.ts';
-import {publicConnections, publicRelationship, townDirectory, townEntries} from './town-screens.ts';
+import {publicConnections, publicRelationship, townDirectory, townEntries, townDate} from './town-screens.ts';
 import type {TownSection} from './app-routing.ts';
 
 const openTown = (config?: Town['config'], model?: Town['model']) =>
@@ -331,6 +331,13 @@ function updateScreen(root: HTMLElement) {
   }
   by(root,'[data-town-journal-filter-control]').hidden=!chronicle;
   by<HTMLSelectElement>(root,'[data-town-journal-filter]').value=journalKind;
+  const journalOwner=residentView&&journal&&selected!==undefined?world.people[selected]:undefined;
+  by(root,'[data-town-journal-context]').hidden=!journalOwner;
+  const ownerLabel=journalOwner?journalOwner.name+'’s known events':'';
+  const cutoffLabel=journalOwner?'Through '+(chronicle?calendarClock(world.tick):townDate(world.tick)):'';
+  const ownerNode=by(root,'[data-town-journal-owner]'),cutoffNode=by(root,'[data-town-journal-cutoff]');
+  if(ownerNode.textContent!==ownerLabel)ownerNode.textContent=ownerLabel;
+  if(cutoffNode.textContent!==cutoffLabel)cutoffNode.textContent=cutoffLabel;
   by(root, '[data-town-journal]').innerHTML = residentView && journal && selected !== undefined
     ? chronicle?archiveMarkup({view:'resident',resident:selected,until:world.tick,kind:journalKind||undefined},'No matching known events have been recorded yet.'):townEntries([...townFeed(world, 'resident', selected)].reverse(),'No known events have been recorded yet.') : '';
   if (section === 'events') {
@@ -354,6 +361,10 @@ function updateScreen(root: HTMLElement) {
     if (counterpart !== undefined) picker.value = String(counterpart);
     by(root, '[data-town-relationship]').innerHTML = selected !== undefined && counterpart !== undefined
       ? publicRelationship(world,selected,counterpart,chronicle,relationshipScope,chronicle?archiveMarkup({view:relationshipScope,resident:relationshipScope==='resident'?selected:undefined,person:selected,counterpart,until:world.tick},'No authorized moments have been recorded for this pair.'):undefined) : '<p>Choose a resident with a recorded connection.</p>';
+  } else {
+    // Never leave a prior resident's directional records in a hidden screen.
+    const pairPaper=by(root,'[data-town-relationship]');
+    if(pairPaper.childNodes.length)pairPaper.replaceChildren();
   }
 }
 
