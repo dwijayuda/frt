@@ -127,7 +127,7 @@ test('real study, work and public encounters select loaded poses at arrival', as
     await expect(actor(id)).toHaveAttribute('data-riverside-pose', scene.pose);
     await expect(actor(id)).toHaveAttribute('data-riverside-facing', scene.facing);
     const sprite = actor(id).locator('.town-riverside-sprite');
-    await expect(sprite).toHaveCSS('background-image', /-activities[^"]+\.png/);
+    await expect(sprite).toHaveCSS('background-image', /-activities[^"]+\.(?:png|webp)/);
     expect(await sprite.evaluate(async el => {
       const src = getComputedStyle(el).backgroundImage.slice(5, -2);
       const image = new Image();
@@ -143,7 +143,7 @@ test('real study, work and public encounters select loaded poses at arrival', as
   const worker = morningScenes.find(([,scene]) => scene.pose === 'work')[0];
   const picker = page.getByRole('combobox', {name:'Find a resident'});
   await picker.selectOption(String(worker));
-  await expect(page.locator('.town-activity-art[data-task=work]')).toHaveCSS('background-image', /-activities[^"]+\.png/);
+  await expect(page.locator('.town-activity-art[data-task=work]')).toHaveCSS('background-image', /-activities[^"]+\.(?:png|webp)/);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path:testInfo.outputPath('reference-review-riverside-activities-1440.png')});
 
