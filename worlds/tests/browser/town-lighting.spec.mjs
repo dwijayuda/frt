@@ -315,12 +315,15 @@ test('measure exact five-year browser advancement, import and cancellation respo
  console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,target:7312,cancelUiMs,advanceUiMs,advanceTransferMs,importUiMs,importTransferMs,...measurements}));
  const profiles=await page.evaluate(()=>window.archiveTransferProfiles);
  expect(profiles).toHaveLength(2);
+ console.log('STAGE35B_ARCHIVE_TRANSFER '+JSON.stringify({browserName,profiles}));
+ // Advance transfers only its delta; import reconstructs the complete archive.
+ expect(profiles[1].events).toBe(554884);
+ expect(profiles[0].events).toBeGreaterThan(0);
+ expect(profiles[0].events).toBeLessThanOrEqual(profiles[1].events);
  for(const profile of profiles){
-   expect(profile.events).toBe(554884);
    expect(profile.maxEvents).toBeLessThanOrEqual(4096);
    expect(profile.maxCheckpoints).toBeLessThanOrEqual(1);
  }
- console.log('STAGE35B_ARCHIVE_TRANSFER '+JSON.stringify({browserName,profiles}));
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-final-slot.png'),animations:'disabled'});
