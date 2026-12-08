@@ -1,0 +1,16 @@
+import {execFileSync} from 'node:child_process';
+import {copyFileSync,writeFileSync,readdirSync,statSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const run=(file,args)=>execFileSync(process.execPath,[resolve(root,file),...args],{cwd:root,stdio:'inherit'});
+run('worlds/node_modules/typescript/bin/tsc',['--noEmit','--strict','--target','ES2022','--module','ESNext','--moduleResolution','bundler','--allowImportingTsExtensions','--lib','ES2022,DOM,DOM.Iterable','explorable/src/main.ts','explorable/src/model.ts']);
+run('worlds/node_modules/vite/bin/vite.js',['build','explorable','--base=./','--emptyOutDir']);
+const dist=resolve(root,'explorable/dist');
+copyFileSync(resolve(root,'explorable/art/fonts/OFL.txt'),resolve(dist,'PatrickHand-OFL.txt'));
+copyFileSync(resolve(root,'LICENSING.md'),resolve(dist,'LICENSING.md'));
+writeFileSync(resolve(dist,'source-revision.txt'),execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}));
+const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(resolve(dir,e.name)):[resolve(dir,e.name)]);
+const bytes=files(dist).reduce((sum,file)=>sum+statSync(file).size,0);
+console.log('E1_HOSTED_BYTES '+bytes);
+if(bytes>1_000_000)throw new Error('Pilot exceeds 1 MB uncompressed budget');
