@@ -38,6 +38,11 @@ try{
     page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:'))errors.push('unexpected request '+r.url())});
     const activate=async locator=>{if(width===390)await locator.tap();else await locator.click()};
     const next=()=>activate(page.getByRole('button',{name:'Next →',exact:true}));
+    const audit=async(id)=>{
+     const a=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+     assert.deepEqual(a.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),[]);
+     return a.violations.length;
+    };
     const scene=async(id)=>{
      await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene',id);
      await page.evaluate(async()=>{await document.fonts.load('20px "Patrick Hand"');await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
@@ -45,10 +50,9 @@ try{
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
      const buttons=await page.getByRole('button').all();
      for(const b of buttons){const rect=await b.boundingBox();if(rect)assert.ok(rect.height>=44,await b.textContent())}
-     const a=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-     assert.deepEqual(a.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),[]);
+     const axeViolations=await audit(id);
      await page.screenshot({path:resolve(out,engineName+'-'+width+'-'+id+'.png'),fullPage:true,animations:'disabled'});
-     results.push({engine:engineName,width,scene:id,axeViolations:a.violations.length});
+     results.push({engine:engineName,width,scene:id,axeViolations});
     };
     await page.goto(base);await scene('cover');
     await page.getByRole('link',{name:'Skip to lesson'}).focus();await page.keyboard.press('Enter');
@@ -68,19 +72,19 @@ try{
     await expect(page.locator('#possibility-feedback')).toContainText('only one');
     await activate(page.locator('[data-world="0"]'));
     await expect(page.locator('#possibility-feedback')).toContainText('both like');
-    await page.screenshot({path:resolve(out,engineName+'-'+width+'-alex-selected.png'),fullPage:true});
+    await audit('alex-selected');await page.screenshot({path:resolve(out,engineName+'-'+width+'-alex-selected.png'),fullPage:true});
     await next();await scene('mira');
     assert.deepEqual(await page.locator('[data-world]').evaluateAll(bs=>bs.map(b=>b.dataset.world)),['0','2']);
     await activate(page.locator('[data-world="2"]'));await expect(page.locator('#possibility-feedback')).toContainText('only one');
     await next();await scene('analyst');
-    await expect(page.getByText('Alex knows mutuality:')).toContainText('no');
-    await expect(page.getByText('Mira knows mutuality:')).toContainText('no');
+    await expect(page.getByText('Does Alex know both like each other?')).toContainText('No');
+    await expect(page.getByText('Does Mira know both like each other?')).toContainText('No');
     await activate(page.locator('summary'));await expect(page.getByText('Exactly three worlds',{exact:false})).toBeVisible();
-    await page.screenshot({path:resolve(out,engineName+'-'+width+'-analyst-sources.png'),fullPage:true});
+    await audit('analyst-sources');await page.screenshot({path:resolve(out,engineName+'-'+width+'-analyst-sources.png'),fullPage:true});
     await next();await scene('transfer');await activate(page.getByRole('button',{name:'Yes',exact:true}));
     await expect(page.locator('#feedback')).toContainText('Not necessarily');
     await activate(page.getByRole('button',{name:'No',exact:true}));await expect(page.locator('#feedback')).toContainText('Exactly');
-    await page.screenshot({path:resolve(out,engineName+'-'+width+'-transfer-feedback.png'),fullPage:true});
+    await audit('transfer-feedback');await page.screenshot({path:resolve(out,engineName+'-'+width+'-transfer-feedback.png'),fullPage:true});
     await next();await scene('context');await activate(page.getByRole('button',{name:'Not necessarily',exact:true}));await expect(page.locator('#feedback')).toContainText('source');
     await next();await scene('recap');await expect(page.getByText('Chapter 2 is not available yet.')).toBeVisible();
     await expect(page.getByRole('link',{name:'Explore the existing Living Town (advanced)'})).toHaveAttribute('href','https://dwijayuda.github.io/frt/worlds/play/');
