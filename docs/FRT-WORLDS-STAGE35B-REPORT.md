@@ -29,3 +29,29 @@ Reproduced the 140-image conversion against the accepted CI archive locally: tot
 - Existing five-year browser benchmark now records chunk/event/checkpoint counts and sampled page heap around transfer. The worker currently retains the source archive through ACK-paced transfer of up to 4,096 events and one checkpoint per message. UI accumulates pending chunks before committing atomically and terminates the worker. This supports a hypothesis of overlapping archive lifetimes, not proof of worker peak memory. Chromium performance.memory is coarse and may omit worker heaps; Firefox returns null. [MDN performance.memory limitations](https://developer.mozilla.org/en-US/docs/Web/API/Performance/memory). No runtime behavior changed in this slice. Evaluate bounded ownership release or persistent worker queries only against measured evidence and preserve cancellation, history and authorization.
 
 Slice A PR run 48048215626 was still in progress at inspection (Lean and static lab passed). Slice B exact-head CI, manifest and screenshots pending; inspect and resolve failures before claiming acceptance. Next: verify browser/asset parity, package separation and cold measurements; measure comparable worker transfer/memory before selecting an optimization; test all historical versions and actual offline replay. No merge or later-stage work.
+
+## Slice C — verified packaging, transfer optimization, browser parity blocker
+
+### Packaging acceptance
+
+[Slice A CI 48048215626](https://github.com/dwijayuda/frt/actions/runs/48048215626) completed all three jobs successfully at `2bc1b8051ca699be8295632288747a17bc8fc5a5`. Independently downloaded both archives, validated ZIP CRC and matched published SHA-256. Hosted artifact [16161029675](https://github.com/dwijayuda/frt/actions/runs/48048215626/artifacts/16161029675): 184 entries, 11,959,758 raw bytes, 11,598,809 ZIP bytes, no fieldwork.html, digest 1db5ca3037037b2a8e25c28137550558929fff5afffad46887033beb3b3c5c85. Offline artifact [16162831413](https://github.com/dwijayuda/frt/actions/runs/48048215626/artifacts/16162831413): exactly fieldwork.html, 15,678,627 raw bytes, 11,586,556 ZIP bytes, digest 1934aeef23801f52977a87de2102e51d900d1e37a32c405dd99e92df3d882cc5.
+
+### Actual memory experiment
+
+Extracted the inline history worker from the verified hosted artifact; evaluated the actual worker in isolated Node 22.16.0 processes, with the full seed-73 slot-7312 load request. Compared the original slice/offset implementation against a local variant reversing the owned arrays once and consuming chronological chunks from their tails. Each chunk was structured-cloned and hashed in original order; receiver copies were discarded. Forced GC at specific ACK boundaries; this measures retained worker-side heap under controlled conditions, NOT total browser/process peak memory. Both sent 136 chunks, 554,884 events and 29 checkpoints (full import includes initial checkpoint). Matched final world SHA-256 f7e14ab6308519733ca61dce2782a5834bfb052b89d267308380e7a81c18227f; ordered events SHA-256 b7e3b8189c8bbbd96001bb5f0ce155bd7f9206ecd844d51945d48fad9fc35b39; ordered checkpoints SHA-256 ce25823d1194a5a743e3c53d16abc6e064c8740bc1a84a037c6fe8ffa9acc986 (newline-separated JSON rows).
+
+| Worker-side sample after forced GC | Original bytes | Drain variant bytes |
+|---|---:|---:|
+| Transfer start | 215108280 | 215206416 |
+| After chunk 1 | 215087976 | 213808720 |
+| After chunk 68 | 213589592 | 102477976 |
+| After chunk 135 | 212098368 | 11446824 |
+| Done | 5429424 | 5529512 |
+
+Midpoint retained heap fell 52.0%; near completion 94.6%. RSS did not show a corresponding peak reduction (allocator retention); timing was one controlled run each with hashing and forced GC, not a browser speed claim. The simulation's generation-time peak remains. Implemented `drainChronicle` in a new small module with chronological order, bounded chunk size and exclusive ownership; no changes to event content, ACK pacing, UI commit/cancel or replay format. Added eight boundary tests and an independent source-level benchmark with separate processes and complete digest comparison. CI for these changes pending.
+
+### WebP rendering parity is unresolved
+
+[Slice B exact-head CI 48049381992](https://github.com/dwijayuda/frt/actions/runs/48049381992/job/147418821151) at `4b87e14caa681af0eccdd4c746c85f749b86dbe5` passed Lean and static lab, generated 140 derivatives at the same measured 6,240,358 bytes, built the candidate and ran Chromium (67 passed, 6 failed). Firefox was not reached because Chromium failed. Three legacy assertions assumed .png filenames; fixed to admit WebP only while preserving specific pose/version checks. Cold profile blocked on decode of replaced/lazy images; now uses a bounded observation. Archive diagnostic counted advance delta as full history; actual 554,636 delta is not the full 554,884 import, fixed assertion accordingly.
+
+Critical: the first asset arden-activities-r2 had 30,558 differing canvas channel values in Chromium despite exact Pillow RGBA equality. No claim of browser equivalence. Added all-asset diagnostics (alpha, opaque channel differences, max/mean differences and three opaque backgrounds) with strict canvas equality still required, and configured both browser suites to run even if one fails. Keep candidate unmerged and no approval until the discrepancy is understood; use browser-qualified subset or canonical PNG fallback if necessary, not arbitrary tolerance. A quick local PNG recompression experiment on all 140 assets using Pillow optimize saved only 105,884 bytes before metadata-preservation review, insufficient by itself. Do not substitute unreviewed PNG derivatives. Local Chromium launch did not complete, so CI remains the browser evidence source. Candidate diagnostics and current exact-head CI pending.
