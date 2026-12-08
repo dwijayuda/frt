@@ -3,7 +3,8 @@ import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, po
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
 import {escape} from './view.ts';
-import {residentDistrict,publicLocation,seatFor,travelView,ownGroupAttendance} from './town-geography.ts';
+import {districtLabels,districts,place,publicLocation,seatFor,travelView,ownGroupAttendance} from './town-geography.ts';
+import {townObserverScene} from './town-scene-registry.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import './town.css';
 import './town-art.css';
@@ -13,7 +14,7 @@ import {publicCue,cueLabels,relationshipEpisodes,ownState,ownAffect,ownSocialLif
 import {actorArt, applyTownArt, portraitUrl, castArtVersionInstalled, latestInstalledCastArtVersion} from './town-art.ts';
 import {isRiversideVenue,riversideRoute} from './riverside-paths.ts';
 import {campusRoute} from './campus-paths.ts';
-import {paintedRoute} from './painted-walkways.ts';
+import {paintedEntries,paintedRoute} from './painted-walkways.ts';
 import {campusStaging} from './campus-staging.ts';
 import {leaveRiverside, placeRiverside} from './riverside-motion.ts';
 import {riversideStaging, riversideTask, riversideWaiting} from './riverside-staging.ts';
@@ -68,6 +69,7 @@ export function townPage() {
     <div class="town-layout" data-town-screen="town">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2>
+          <p class="town-connected-summary" data-town-connected-summary hidden></p>
           <div class="town-map-options"><span data-town-population></span><span data-town-cast-label class="town-cast-label"></span>
             <label data-town-district-picker><span class="town-map-style-label">District</span>
               <select aria-label="Map style" data-town-map-style-picker>${(['riverside','campus'] as const).map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select>
@@ -76,11 +78,11 @@ export function townPage() {
             <button type="button" data-town="zoom" aria-pressed="false" hidden>Zoom map</button>
           </div>
         </div>
-        <p class="town-connected-summary" data-town-connected-summary hidden></p>
         <div class="town-map-viewport"><div class="town-map">
           <img class="town-local-plate" alt="" hidden>
           ${venues.map((name, i) => `<section class="town-room town-room-${i}" aria-label="${name}"><h3><span aria-hidden="true">${venueIcons[i]}</span> <span data-town-venue-label>${name}</span><span data-town-venue-short aria-hidden="true"></span><span class="town-room-count" hidden></span></h3><img class="town-venue-art" alt="" hidden></section>`).join('')}
           <div class="town-cast" role="group" aria-label="Town residents"></div>
+          <span class="town-district-entry" data-town-district-entry hidden></span>
           <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
         <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><button type="button" data-town="locate" hidden>Locate on map</button><small data-town-locate-status hidden role="status"></small><small data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small></div>
@@ -93,6 +95,7 @@ export function townPage() {
         <div class="town-panel-anchor" data-town-inspector-slot="town"></div>
         <section class="town-inspector" hidden><div class="town-inspect-heading"><img class="town-inspector-portrait" alt="" hidden><h2 data-town-name>Resident</h2><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
+          <p data-town-follow-context class="town-follow-context" role="status" hidden></p>
           <div class="town-inspect-controls">
             <button type="button" data-town="follow" aria-pressed="false">Follow resident</button>
             <button type="button" data-town="perspective" aria-pressed="false">View as resident</button>
@@ -206,7 +209,7 @@ function arrangeMapControls(root:HTMLElement){
   focused?.focus({preventScroll:true});
 }
 
-function placeResidents(root: HTMLElement, animate = false) {
+function placeResidents(root: HTMLElement, animate = false, previous?:Town) {
   if (section !== 'town') return;
   arrangeMapControls(root);
   positionLocalRegions(root);
@@ -222,15 +225,39 @@ function placeResidents(root: HTMLElement, animate = false) {
   cast.inert = compactOverview;
   by(root, '[data-town-map-zoom-hint]').hidden = !compactOverview;
   const plate = by<HTMLImageElement>(map, '.town-local-plate');
+  const district=world.geography&&painted&&mapStyle!=='diagram'?mapStyle:undefined;
+  const entry=by(map,'[data-town-district-entry]');
+  entry.hidden=!district;
+  if(district){
+    const [x,y]=paintedEntries[district];
+    entry.style.left=x*plate.clientWidth/1536+'px';
+    entry.style.top=y*plate.clientHeight/1024+'px';
+    entry.textContent=district==='riverside'?'East bank path':'South campus path';
+  }
+  const arrivalFor=(id:number)=>{
+    const last=previous?.geography;
+    if(!district||!last||!previous)return;
+    const prior=townObserverScene(last,id);
+    if(prior.kind==='scene'&&prior.scene.id===district)return;
+    const trip=last.positions[id].trip;
+    return trip&&place(trip.from).district!==district?paintedEntries[district]:'off-map' as const;
+  };
   const bounds = map.getBoundingClientRect();
   const groups = venues.map((): Agent[] => []);
+  const projected=world.geography?world.people.map(p=>townObserverScene(world.geography!,p.id)):undefined;
+  const isVisibleInMap=(id:number)=>{
+    if(!projected||mapStyle==='diagram')return true;
+    const location=projected[id];
+    return location.kind==='scene'&&location.scene.id===mapStyle;
+  };
   for (const person of world.people) {
-    if(!world.geography||mapStyle==='diagram'||residentDistrict(world.geography,person.id)===mapStyle)groups[person.venue].push(person);
+    if(isVisibleInMap(person.id))groups[person.venue].push(person);
   }
   const staged = painted&&!campusPainted ? riversideStaging(world) : undefined;
   const campusStages=campusPainted?campusStaging(world):undefined;
+  const motionDuration=!animate?0:world.geography?(playing?2150:3100)/speed:Math.min(1150,1200/speed);
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-town-agent]')];
-  if(world.geography)for(const p of world.people){const btn=buttons[p.id];if(mapStyle!=='diagram'&&residentDistrict(world.geography,p.id)!==mapStyle){if(document.activeElement===btn)by<HTMLSelectElement>(root,'[data-town-resident]').focus();btn.hidden=true;leaveRiverside(btn);}}
+  if(projected)for(const p of world.people){const btn=buttons[p.id];if(!isVisibleInMap(p.id)){if(document.activeElement===btn)by<HTMLSelectElement>(root,'[data-town-resident]').focus();btn.hidden=true;leaveRiverside(btn);}}
   const connected = selected === undefined ? [] : Object.values(world.ties)
     .filter(t => (t.a === selected || t.b === selected) && (t.friendship >= 2 || t.phase === 'together'))
     .map(t => t.a === selected ? t.b : t.a);
@@ -238,7 +265,10 @@ function placeResidents(root: HTMLElement, animate = false) {
     const roomElement = by(root, '.town-room-' + venue);
     const count = by(roomElement, '.town-room-count');
     count.hidden = !painted || isRiversideVenue(venue);
-    if (!count.hidden) count.textContent = ' · ' + people.length;
+    if (!count.hidden) {
+      const total=projected?projected.filter(location=>venue===5?location.kind==='online':location.kind==='private'||location.kind==='off-map').length:people.length;
+      count.textContent=' · '+total;
+    }
     const room = roomElement.getBoundingClientRect();
     const header = mapStyle === 'diagram' || venue >= 5 || map.classList.contains('town-has-plate') ? 25 : 65;
     const positions = venuePositions(people.length, room.width, room.height, header);
@@ -254,14 +284,14 @@ function placeResidents(root: HTMLElement, animate = false) {
       if(campusPainted&&isRiversideVenue(venue)&&plate.clientWidth){
         const stage=campusStages!.get(p.id)!;
         btn.dataset.riversidePose=stage.pose;
-        placeRiverside(btn,venue,stage.point,plate,animate?Math.min(1150,1200/speed):0,stage.facing,campusRoute,(a,b)=>paintedRoute('campus',a,b,p.id===6));
+        placeRiverside(btn,venue,stage.point,plate,motionDuration,stage.facing,campusRoute,(a,b)=>paintedRoute('campus',a,b,p.id===6),arrivalFor(p.id));
       }else if (waiting && plate.clientWidth) {
         const scene = staged?.get(p.id);
         btn.dataset.riversidePose = scene?.pose ?? 'idle';
         placeRiverside(btn, venue, scene?.point ?? waiting.get(p.id)!, plate,
-          animate ? Math.min(1150, 1200 / speed) : 0, scene?.facing,
+          motionDuration, scene?.facing,
           world.geography&&p.id===6?(from,to)=>riversideRoute(from,to,true):riversideRoute,
-          world.geography?(a,b)=>paintedRoute('riverside',a,b,p.id===6):undefined);
+          world.geography?(a,b)=>paintedRoute('riverside',a,b,p.id===6):undefined,arrivalFor(p.id));
       } else {
         leaveRiverside(btn);
         btn.style.setProperty('--x', (room.left - bounds.left + pos.x) + 'px');
@@ -367,21 +397,34 @@ function inspector(root: HTMLElement) {
   const groupRows=world.geography?ownGroupAttendance(world.geography,p.id,residentView||research):[];
   const groupCard=groupRows.length?'<section class="town-group-card" aria-label="My group attendance"><h3>My groups</h3><p>Recorded participation in this simulation.</p><ul>'+groupRows.map(row=>'<li><strong>'+escape(row.site)+'</strong> · '+escape(row.kind)+'<br>'+row.attended+' attended'+(row.scheduled===undefined?'':' of '+row.scheduled+' scheduled sessions')+(row.lastAttended===undefined?'':' · Last: '+date(row.lastAttended))+'</li>').join('')+'</ul></section>':'';
   const profile=profileFor(world.model,p.id);
+  const mapInspector=!!world.geography&&section==='town'&&mapStyle!=='diagram';
   const art = actorArt(p.id, world.model, world.config.castArtVersion);
   const task = world.geography ? seatFor(world.geography,p.id)?.task : mapStyle === 'riverside' ? riversideTask(p) : undefined;
   const trip=world.geography?travelView(world.geography,p.id,residentView||research):undefined;
   const travelCard=trip?'<section class="town-travel-card" aria-label="Travel progress"><h3>In transit</h3><progress aria-label="Travel progress" max="'+trip.total+'" value="'+(trip.total-trip.remaining)+'"></progress><p>'+trip.remaining+' of '+trip.total+' synthetic travel units remaining · '+trip.slotsRemaining+' simulation slot'+(trip.slotsRemaining===1?'':'s')+'</p>'+(trip.destination?'<p>Destination: '+escape(trip.destination)+'</p>':'')+'<p>'+ (trip.mode==='off-map'?'Off-map circulation':trip.mode==='stair-shortcut'?'Stair shortcut':'Mixed circulation')+' · '+(trip.stepFree?'Step-free in model':'Includes stairs')+'</p><small>Abstract itinerary, not a mapped walking route.</small></section>':'';
+  const location=world.geography?townObserverScene(world.geography,p.id):undefined;
+  const followContext=by(root,'[data-town-follow-context]');
+  const context=following&&location&&location.kind!=='scene'?{
+    travel:'Following · In transit. The map will resume at a public arrival.',
+    private:'Following · Private context. The map will resume at a public arrival.',
+    online:'Following · Online App. The map will resume at a public arrival.',
+    'off-map':'Following · Off map. The map will resume at a public arrival.',
+    unavailable:'Following · Location unavailable.',
+  }[location.kind]:'';
+  followContext.hidden=!context;
+  if(followContext.textContent!==context)followContext.textContent=context;
   const taskAtlas = task ? art.activities : art.atlas;
   const taskArt = taskAtlas && (task || (profile && mapStyle !== 'diagram'))
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
-    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
     ${travelCard}
-    ${profile?`<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`:''}
+    ${profile?(mapInspector?`<p class="town-map-occupation">${escape(profile.occupation)} · ${escape(profile.pronouns)}</p>`:
+      `<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`):''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
-    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${groupCard}${stateCard}${affectCard}${socialCard}${cycleCard}`;
+    ${history.length ? '<p>Past relationships: ' + history.map(escape).join(', ') + '</p>' : ''}${researchDetails}${residentDetails}${groupCard}${stateCard}${affectCard}${socialCard}${mapInspector?'':cycleCard}`;
 }
 
 function observedFeed(root: HTMLElement) {
@@ -499,8 +542,9 @@ function updateScreen(root: HTMLElement) {
   }
 }
 
-function refresh(root: HTMLElement, animate = false) {
+function refresh(root: HTMLElement, animate = false, previous?:Town) {
   root.classList.toggle('town-resident-view', residentView);
+  root.classList.toggle('town-connected-layout',!!world.geography);
   root.dataset.activeTownScreen = section;
   const [lesson, hint, action] = hints[guide];
   by(root, '[data-town-lesson]').textContent = lesson;
@@ -512,6 +556,8 @@ function refresh(root: HTMLElement, animate = false) {
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   const pending=isAuthoredModel(world.model)?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
+  by(root,'[data-town-cast-label]').hidden=!!world.geography&&!pending;
+  by(root,'[data-town-population]').hidden=!!world.geography;
   by(root,'[data-town-cast-label]').textContent = isAuthoredModel(world.model)
     ? pending ? 'Curated cast preview · ' + pending + ' illustrations pending' : 'Curated residents'
     : 'Legacy experiment · placeholder appearances';
@@ -524,13 +570,14 @@ function refresh(root: HTMLElement, animate = false) {
   by(root, '[data-town=compare]').hidden = !alternate;
   by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
   if(world.geography&&following&&selected!==undefined&&mapStyle!=='diagram'){
-    const district=residentDistrict(world.geography,selected);if(district)mapStyle=lastDistrict=district;
+    const location=townObserverScene(world.geography,selected);
+    if(location.kind==='scene')mapStyle=lastDistrict=location.scene.id;
   }
   applyTownArt(root, mapStyle, venues);
   by(root,'.town-scene-tools').hidden = mapStyle === 'diagram';
   const campus=mapStyle==='campus'&&!!world.geography;
   applyLocalScene(root,mapStyle==='riverside'||campus,campus?'campus':'riverside',!!world.geography);
-  const bundled=campus?hasBundledScene('campus'):mapStyle==='riverside'&&hasBundledScene()&&!hasLocalScene();
+  const bundled=campus?hasBundledScene('campus',true):mapStyle==='riverside'&&hasBundledScene('riverside',!!world.geography)&&!hasLocalScene();
   by(root, '.town-map-viewport').classList.toggle('town-zoomed', bundled && mapZoom);
   const zoom = by<HTMLButtonElement>(root, '[data-town=zoom]');
   zoom.hidden = !bundled;
@@ -539,10 +586,11 @@ function refresh(root: HTMLElement, animate = false) {
   const locate=by<HTMLButtonElement>(root,'[data-town=locate]');
   const locationStatus=by(root,'[data-town-locate-status]');
   const person=selected===undefined?undefined:world.people[selected];
-  const district=world.geography&&person?residentDistrict(world.geography,person.id):undefined;
+  const location=world.geography&&person?townObserverScene(world.geography,person.id):undefined;
+  const district=location?.kind==='scene'?location.scene.id:undefined;
   locate.hidden=!world.geography||mapStyle==='diagram';
-  locate.disabled=!person||!district||person.venue>=5||!hasBundledScene(district)||(district==='riverside'&&hasLocalScene());
-  const reason=!person?'Choose a resident first.':!district?'Resident is travelling.':person.venue>=5?'Resident is in an off-map context.':district==='riverside'&&hasLocalScene()?'Clear local calibration to locate residents.':!hasBundledScene(district)?'District panorama unavailable.':'';
+  locate.disabled=!person||!district||person.venue>=5||!hasBundledScene(district,true)||(district==='riverside'&&hasLocalScene());
+  const reason=!person?'Choose a resident first.':!district?(location?.kind==='travel'?'Resident is travelling.':'Resident is in an off-map context.'):district==='riverside'&&hasLocalScene()?'Clear local calibration to locate residents.':!hasBundledScene(district,true)?'District panorama unavailable.':'';
   const message=!locate.hidden&&locate.disabled?reason:'';
   locationStatus.hidden=!message;
   if(locationStatus.textContent!==message)locationStatus.textContent=message;
@@ -557,15 +605,16 @@ function refresh(root: HTMLElement, animate = false) {
   if(world.geography){
     const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');
     picker.options[0].textContent='Riverside';picker.options[1].textContent='Hill Campus';
-    const count=(d:string)=>world.people.filter(p=>residentDistrict(world.geography!,p.id)===d).length;
-    summary.textContent='Riverside '+count('riverside')+' · Hill Campus '+count('campus')+' · Travelling '+(world.people.length-count('riverside')-count('campus'))+(campus&&!bundled?' · Campus panorama pending':'')+' · Off-map connections use arrival transitions';
-    by(root,'[data-town-art-notice]').textContent=summary.textContent;
+    const resolved=world.people.map(p=>townObserverScene(world.geography!,p.id));
+    const counts=districts.map(id=>districtLabels[id]+' '+resolved.filter(loc=>loc.kind==='scene'&&loc.scene.id===id).length);
+    summary.textContent=counts.join(' · ')+' · Travelling '+resolved.filter(loc=>loc.kind==='travel').length;
+    by(root,'[data-town-art-notice]').textContent=summary.textContent+' · District paths connect beyond the maps.';
   }else{const picker=by<HTMLSelectElement>(root,'[data-town-map-style-picker]');picker.options[0].textContent=mapStyleLabels.riverside;picker.options[1].textContent=mapStyleLabels.campus;}
   by<HTMLSelectElement>(root, '[data-town-map-style-picker]').value = lastDistrict;
   by(root, '[data-town-district-picker]').hidden = mapStyle === 'diagram';
   by(root, '[data-town=return-district]').hidden = mapStyle !== 'diagram';
   updateScreen(root);
-  placeResidents(root, animate);
+  placeResidents(root, animate,previous);
   inspector(root);
   observedFeed(root);
   metrics(root);
@@ -608,10 +657,11 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   const run = () => {
     stopTown();
     if (playing) interval = window.setInterval(() => {
+      const previous=world;
       if (world.tick >= 2000) { playing = false; stopTown(); status('Replay limit reached. Restart to continue.'); }
       else world = advanceTown(world);
-      refresh(target, playing);
-    }, 1500 / speed);
+      refresh(target, playing,previous);
+    }, (world.geography?2400:1500) / speed);
   };
   const stepOnce = () => {
     if (world.tick < 2000) world = advanceTown(world);
@@ -635,7 +685,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     const btn = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!btn) return;
     const action = btn.dataset.town;
-    const previousTick = world.tick;
+    const previous = world;
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if (btn.dataset.townPick !== undefined) select(Number(btn.dataset.townPick));
     else if (action === 'overview' || action === 'journal') {
@@ -651,8 +701,10 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       mapStyle = lastDistrict;
     } else if(action==='locate'){
       if(!world.geography||selected===undefined)return;
-      const district=residentDistrict(world.geography,selected);
-      if(!district||world.people[selected].venue>=5||!hasBundledScene(district)||(district==='riverside'&&hasLocalScene()))return;
+      const location=townObserverScene(world.geography,selected);
+      if(location.kind!=='scene')return;
+      const district=location.scene.id;
+      if(!hasBundledScene(district,true)||(district==='riverside'&&hasLocalScene()))return;
       mapStyle=lastDistrict=district;
       mapZoom=true;
       locatePending=true;
@@ -740,7 +792,8 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       anchor.href = url; anchor.download = 'frt-town.json'; anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } else return;
-    refresh(target, world.tick === previousTick + 1 && (action === 'step' || action === 'guide'));
+    const advanced=world.tick===previous.tick+1&&(action==='step'||action==='guide');
+    refresh(target,advanced,advanced?previous:undefined);
   };
   target.onchange = async event => {
     const control = event.target as HTMLInputElement;

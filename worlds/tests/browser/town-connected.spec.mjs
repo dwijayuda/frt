@@ -3,11 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {createTown,advanceTown,townRecord,defaults,CONNECTED_MODEL} from '../../src/town.ts';
 import {CAST_ART_REVISED,residentCast} from '../../src/town-cast.ts';
 import {residentDistrict,publicLocation} from '../../src/town-geography.ts';
-import {paintedSegment} from '../../src/painted-walkways.ts';
+import {paintedEntries,paintedSegment} from '../../src/painted-walkways.ts';
 import {foregroundSlices} from '../../src/painted-depth.ts';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 test('connected district cameras show the same world without changing its replay',async({page},testInfo)=>{
- let w=createTown({...defaults,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
+ let w=createTown({...defaults,seed:73,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
  for(let i=0;i<42;i++)w=advanceTown(w);
  const record=JSON.parse(townRecord(w));
  await page.goto('./#town/research');
@@ -40,6 +40,8 @@ test('connected district cameras show the same world without changing its replay
   await page.setViewportSize({width,height});
   for(const d of ['riverside','campus']){
    await visible(d);
+   await page.getByLabel('Find a resident').selectOption('0');
+   await page.screenshot({path:testInfo.outputPath('reference-review-stage2-canonical-'+d+'-'+width+'.png'),animations:'disabled'});
    const id=w.people.find(p=>residentDistrict(w.geography,p.id)===d)?.id;
    expect(id).not.toBeUndefined();
    await page.getByLabel('Find a resident').selectOption(String(id));
@@ -62,7 +64,7 @@ test('following a travelling resident switches the camera at arrival without alt
  let w=createTown({...defaults,seed:73,castArtVersion:CAST_ART_REVISED},CONNECTED_MODEL);
  let next=advanceTown(w),id;
  for(let i=0;i<120;i++){
-  id=w.people.find(p=>!residentDistrict(w.geography,p.id)&&residentDistrict(next.geography,p.id))?.id;
+  id=w.people.find(p=>!residentDistrict(w.geography,p.id)&&residentDistrict(next.geography,p.id)&&next.people[p.id].venue<5)?.id;
   if(id!==undefined)break;
   w=next;next=advanceTown(w);
  }
@@ -78,16 +80,57 @@ test('following a travelling resident switches the camera at arrival without alt
  await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('synthetic travel units remaining');
  await expect(page.getByRole('region',{name:'Travel progress'})).toContainText('Off-map circulation');
  await expect(page.getByRole('region',{name:'Travel progress'})).not.toContainText('Destination:');
- await page.screenshot({path:testInfo.outputPath('reference-review-connected-travel-progress.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Follow resident',exact:true}).click();
+ await expect(page.locator('[data-town-follow-context]')).toContainText('In transit');
+ await expect(page.getByLabel('Map style')).toHaveValue(destination==='campus'?'riverside':'campus');
+ await page.screenshot({path:testInfo.outputPath('reference-review-connected-travel-progress.png'),animations:'disabled'});
  await page.getByRole('button',{name:'Next moment',exact:true}).click();
  await expect(page.getByLabel('Map style')).toHaveValue(destination);
+ await expect(page.locator('[data-town-follow-context]')).toBeHidden();
+ await expect(page.locator('[data-town-district-entry]')).toBeVisible();
+ const arriving=page.locator('[data-town-agent="'+id+'"]');
+ const path=JSON.parse(await arriving.getAttribute('data-painted-path'));
+ expect(path[0]).toEqual(paintedEntries[destination]);
  await expect(page.getByRole('region',{name:'Travel progress'})).toHaveCount(0);
  await expect(page.locator('[data-town-inspect]')).toContainText(publicLocation(next.geography,id));
  await page.screenshot({path:testInfo.outputPath('reference-review-connected-follow-arrival.png')});
+ const clock=await page.locator('[data-town-clock]').textContent();
+ await page.getByLabel('Map style').selectOption(destination==='campus'?'riverside':'campus');
+ await expect(page.getByRole('button',{name:'Follow resident',exact:true})).toBeVisible();
+ await expect(page.getByLabel('Find a resident')).toHaveValue(String(id));
+ await page.getByRole('button',{name:'Follow resident',exact:true}).click();
+ await expect(page.getByLabel('Map style')).toHaveValue(destination);
+ await expect(page.getByLabel('Find a resident')).toHaveValue(String(id));
+ await expect(page.locator('[data-town-clock]')).toHaveText(clock);
  await nav(page,'Research Desk').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
  expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(next)));
+});
+
+test('following a private resident holds the map without disclosing a district',async({page},testInfo)=>{
+ const w=createTown({...defaults,seed:73},CONNECTED_MODEL);
+ await page.setViewportSize({width:390,height:900});
+ await page.goto('./#town/research');
+ await page.getByLabel('Import town replay').setInputFiles({name:'at-home.json',mimeType:'application/json',buffer:Buffer.from(townRecord(w))});
+ await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await nav(page,'Town').click();
+ await page.getByLabel('Map style').selectOption('campus');
+ await page.getByLabel('Find a resident').selectOption('0');
+ const mapSource=await page.locator('.town-local-plate').getAttribute('src');
+ const visibleCounts=await page.locator('.town-room-count:visible').allTextContents();
+ await page.getByRole('button',{name:'Follow resident',exact:true}).click();
+ await expect(page.locator('[data-town-follow-context]')).toContainText('Private context');
+ await expect(page.getByLabel('Map style')).toHaveValue('campus');
+ await expect(page.locator('.town-local-plate')).toHaveAttribute('src',mapSource);
+ await expect(page.locator('.town-current-activity')).toContainText('Home (private context)');
+ await expect(page.locator('.town-current-activity')).not.toContainText(/Riverside|Hill Campus|:home:/);
+ await expect(page.getByRole('button',{name:'Locate on map'})).toBeDisabled();
+ await expect(page.locator('[data-town-agent="0"]')).toBeHidden();
+ await page.screenshot({path:testInfo.outputPath('reference-review-stage2-private-follow.png'),animations:'disabled'});
+ await page.getByLabel('Map style').selectOption('riverside');
+ expect(await page.locator('.town-room-count:visible').allTextContents()).toEqual(visibleCounts);
+ await expect(page.getByLabel('Find a resident')).toHaveValue('0');
+ await expect(page.locator('[data-town-follow-context]')).toBeHidden();
 });
 
 test('connected movement uses guarded pavement or an arrival, not a fabricated walking segment',async({page},testInfo)=>{

@@ -1,4 +1,4 @@
-import {riversideFacings, riversideKeyframes, riversideRoute, pointAlongFrames} from './riverside-paths.ts';
+import {length, riversideFacings, riversideKeyframes, riversideRoute, pointAlongFrames} from './riverside-paths.ts';
 import type {Facing, Point} from './riverside-paths.ts';
 import {actorDepth,paintedPersonSize} from './painted-depth.ts';
 
@@ -25,7 +25,7 @@ const transform = ([x, y]: Point, width: number, height: number, anchor: string,
 export function placeRiverside(button: HTMLButtonElement, venue: number, point: Point,
   plate: HTMLImageElement, duration: number, destinationFacing?: Facing,
   route:(from:number,to:number)=>readonly Point[]=riversideRoute,
-  guardedRoute?:(from:Point,to:Point)=>readonly Point[]) {
+  guardedRoute?:(from:Point,to:Point)=>readonly Point[], arrival?:Point|'off-map') {
   const width = plate.clientWidth, height = plate.clientHeight;
   const prior=current.get(button),plateUrl=plate.getAttribute('src')??'';
   const before=prior?.plateUrl===plateUrl?prior:undefined;
@@ -54,19 +54,26 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
   button.style.setProperty('--town-depth', String(actorDepth(y)));
   const priorFacing = button.dataset.riversideFacing === 'left' ? 'left' : 'right';
   if (destinationFacing) button.dataset.riversideFacing = destinationFacing;
-  if (!before || before.width !== width || before.height !== height || duration === 0
-    || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const start=origin??before.point;
-  const waypoints = guardedRoute?guardedRoute(start,point):before.venue === venue ? [] : route(before.venue, venue);
+  if (duration === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const start=arrival==='off-map'?undefined:arrival??(before?.width===width&&before.height===height?origin:undefined);
+  if(!start&&!arrival)return;
+  const waypoints = guardedRoute&&start ? guardedRoute(start,point)
+    : !guardedRoute&&before&&before.venue!==venue ? route(before.venue,venue) : [];
   if (guardedRoute&&!waypoints.length){
-    // Show the new slot as an arrival, not a fabricated walk/roll through art.
+    // The last leg from home or a scene cut has no painted departure point.
     button.dataset.paintedMotion='arrival';
     placed.animation=button.animate([{opacity:.25},{opacity:1}],{duration:Math.min(220,duration),easing:'ease-out'});
     return;
   }
-  if (before.venue !== venue && !waypoints.length) return;
-  if(guardedRoute){button.dataset.paintedMotion='route';button.dataset.paintedPath=JSON.stringify(waypoints);}
-  const keyframes = riversideKeyframes([guardedRoute?start:before.point, ...waypoints, point]);
+  if (!start || (before&&before.venue!==venue&&!waypoints.length)) return;
+  const keyframes = riversideKeyframes(guardedRoute?waypoints:[start,...waypoints,point]);
+  if (keyframes.length < 2) return;
+  if(guardedRoute){
+    const distance=waypoints.slice(1).reduce((sum,p,i)=>sum+length(waypoints[i],p),0);
+    duration=Math.min(duration,Math.max(280,distance*3.7));
+    button.dataset.paintedMotion='route';
+    button.dataset.paintedPath=JSON.stringify(waypoints);
+  }
   const sprite = button.querySelector('.town-riverside-sprite');
   const anchor = sprite ? '97.222222%' : '100%';
   const frames = keyframes.map(frame => ({
@@ -74,7 +81,6 @@ export function placeRiverside(button: HTMLButtonElement, venue: number, point: 
     offset: frame.offset,
     zIndex: String(actorDepth(frame.point[1])),
   }));
-  if (frames.length < 2) return;
   const turns = riversideFacings(keyframes, priorFacing);
   button.dataset.riversideFacing = destinationFacing ?? turns.at(-1)?.facing ?? priorFacing;
   button.classList.add('town-riverside-walking');

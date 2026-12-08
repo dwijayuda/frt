@@ -5,8 +5,10 @@ import {residentCast} from './town-cast.ts';
 export const GEOGRAPHY_VERSION = 'riverside-campus-network-v1';
 export const districts = ['riverside','campus'] as const;
 export type District = typeof districts[number];
+export const districtLabels:Readonly<Record<District,string>>={riverside:'Riverside',campus:'Hill Campus'};
 export const SLOT_BUDGET = 4;
-export type Place = Readonly<{id:string;district:District;venue:number;label:string;capacity:number;open:readonly number[]}>;
+export type PlaceExposure = 'public'|'private'|'off-map';
+export type Place = Readonly<{id:string;district:District;venue:number;label:string;capacity:number;open:readonly number[];exposure:PlaceExposure}>;
 const allSlots=[0,1,2,3];
 const publicLabels = {
  riverside:['Campus annex','Coworking studio','Community hall','Garden terrace','Riverside café'],
@@ -16,10 +18,10 @@ export function homeDistrict(id:number):District {return id%2===0?'riverside':'c
 export function homePlace(id:number):string {return homeDistrict(id)+':home:'+id;}
 export const places:readonly Place[]=Object.freeze([
  ...districts.flatMap(d=>publicLabels[d].map((label,venue)=>Object.freeze({
-  id:d+':'+venue,district:d,venue,label,capacity:venue<2?12:8,open:venue<2?[0,1]:[0,1,2]
+  id:d+':'+venue,district:d,venue,label,capacity:venue<2?12:8,open:venue<2?[0,1]:[0,1,2],exposure:'public' as const
  }))),
- ...districts.map(d=>Object.freeze({id:d+':hub',district:d,venue:6,label:'District arrival area',capacity:32,open:allSlots})),
- ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots})),
+ ...districts.map(d=>Object.freeze({id:d+':hub',district:d,venue:6,label:'District arrival area',capacity:32,open:allSlots,exposure:'off-map' as const})),
+ ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots,exposure:'private' as const})),
 ]);
 export function place(id:string):Place {const p=places.find(p=>p.id===id);if(!p)throw Error('Unknown place '+id);return p;}
 type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean;circulation:'off-map'|'stair-shortcut'}>;
@@ -185,9 +187,13 @@ export function reserveContact(g:Geography,a:number,b:number,kind:Contact['kind'
 export function residentDistrict(g:Geography,id:number):District|null {
  const at=g.positions[id]?.at;return at?place(at).district:null;
 }
-export function publicLocation(g:Geography,id:number):string {
+export function publicLocation(g:Geography,id:number,ownOrResearch=false):string {
  const p=g.positions[id];if(!p.at)return 'Travelling between places';
- const site=place(p.at);return site.label+' · '+(site.district==='riverside'?'Riverside':'Hill Campus');
+ if(p.online)return 'Online App';
+ const site=place(p.at);
+ if(site.exposure==='private'&&!ownOrResearch)return 'Home (private context)';
+ if(site.exposure==='off-map'&&!ownOrResearch)return 'Off-map location';
+ return site.label+' · '+districtLabels[site.district];
 }
 
 /** A model route is an abstract itinerary, not a promise of a painted walkway.
@@ -208,5 +214,5 @@ export function travelView(g:Geography,id:number,ownOrResearch=false):TravelView
  const site=place(trip.to);
  return {remaining:trip.remaining,total:trip.route.duration,slotsRemaining:Math.ceil(trip.remaining/SLOT_BUDGET),
   mode,stepFree:segments.every(e=>e.accessible),
-  ...(ownOrResearch?{destination:site.label+' · '+(site.district==='riverside'?'Riverside':'Hill Campus')}:{})};
+  ...(ownOrResearch?{destination:site.label+' · '+districtLabels[site.district]}:{})};
 }

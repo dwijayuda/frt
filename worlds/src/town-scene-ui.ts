@@ -1,18 +1,27 @@
 import {parseSceneLayout,regionPixels} from './town-scene.ts';
 import type {SceneLayout} from './town-scene.ts';
 import {foregroundSlices,sliceClip} from './painted-depth.ts';
+import {townSceneArtwork} from './town-scene-registry.ts';
+import type {TownSceneArtwork} from './town-scene-registry.ts';
+import type {District} from './town-geography.ts';
 import riversideLayout from '../art/maps/production/riverside-layout.json';
 import campusLayout from '../art/maps/production/hill-campus-layout.json';
-// Vite handles the optional artwork as a normal bundled URL (including offline builds).
-const plates=import.meta.glob<string>('../art/maps/production/*.webp',{eager:true,query:'?url',import:'default'});
+import connectedRiversideUrl from '../art/maps/production/riverside-circulation.webp?url';
+import connectedCampusUrl from '../art/maps/production/hill-campus-circulation.webp?url';
+const plates=import.meta.glob<string>('../art/maps/production/riverside.webp',{eager:true,query:'?url',import:'default'});
 const riversideUrl=plates['../art/maps/production/riverside.webp'];
 type LocalScene={layout:SceneLayout;url:string};
 let scene:LocalScene|undefined;
-const bundledScene:LocalScene|undefined=riversideUrl?{layout:parseSceneLayout(JSON.stringify(riversideLayout)),url:riversideUrl}:undefined;
-const campusUrl=plates['../art/maps/production/hill-campus.webp'];
-const campusScene:LocalScene|undefined=campusUrl?{layout:parseSceneLayout(JSON.stringify(campusLayout)),url:campusUrl}:undefined;
+const riverside=parseSceneLayout(JSON.stringify(riversideLayout));
+const bundledScene:LocalScene|undefined=riversideUrl?{layout:riverside,url:riversideUrl}:undefined;
+const connectedScenes:Readonly<Record<TownSceneArtwork,LocalScene>>={
+  'riverside-circulation':{layout:riverside,url:connectedRiversideUrl},
+  'hill-campus-circulation':{layout:parseSceneLayout(JSON.stringify(campusLayout)),url:connectedCampusUrl},
+};
 const activeScenes=new WeakMap<HTMLElement,LocalScene>();
-export function hasBundledScene(district:'riverside'|'campus'='riverside'){return district==='campus'?!!campusScene:!!bundledScene;}
+export function hasBundledScene(district:District='riverside',connected=false){
+  return connected||district==='campus'?!!connectedScenes[townSceneArtwork[district]]:!!bundledScene;
+}
 let request=0;
 export function clearLocalScene(){
   request++;
@@ -43,12 +52,12 @@ export async function loadLocalScene(image:File, layoutFile:File){
     return true;
   }finally{if(!accepted)URL.revokeObjectURL(url);}
 }
-export function applyLocalScene(root:HTMLElement,enabled:boolean,district:'riverside'|'campus'='riverside',connected=false){
+export function applyLocalScene(root:HTMLElement,enabled:boolean,district:District='riverside',connected=false){
   const map=root.querySelector<HTMLElement>('.town-map')!;
   const plate=root.querySelector<HTMLImageElement>('.town-local-plate')!;
   const foreground=root.querySelector<HTMLImageElement>('.town-bridge-foreground')!;
   const local=district==='riverside'?scene:undefined;
-  const current=local??(district==='campus'?campusScene:bundledScene);
+  const current=local??(connected||district==='campus'?connectedScenes[townSceneArtwork[district]]:bundledScene);
   const active=enabled&&!!current;
   if(active&&current)activeScenes.set(root,current);else activeScenes.delete(root);
   map.classList.toggle('town-bundled-plate',active&&!local);
