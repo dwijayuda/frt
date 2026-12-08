@@ -147,7 +147,7 @@
  .town-time-tools>.town-calendar-controls>label{flex:1 1 auto;gap:4px;justify-content:flex-start;min-width:0;}
  .town-time-tools>.town-calendar-controls>label input{min-width:0;max-width:100%;}
  .town-time-tools>.town-calendar-controls>.town-event-stop{flex:1 1 100%;margin:0;}
- .town-time-tools>.town-calendar-controls>.town-event-stop>summary{min-height:36px;align-content:center;}
+ .town-time-tools>.town-calendar-controls>.town-event-stop>summary{min-height:44px;align-content:center;}
  .town-time-tools>.town-history-drawer>summary{min-height:44px;}
  .town-timeline-heading a{display:inline-flex;align-items:center;min-height:44px;}
  .town .town-inspector-role{font-size:.8rem;}
