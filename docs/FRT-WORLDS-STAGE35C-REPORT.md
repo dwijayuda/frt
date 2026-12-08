@@ -1,6 +1,6 @@
 # Stage 3.5c — Reference-Driven Product UI/UX
 
-Status: IMPLEMENTING / VERIFYING (Slice A). No visual acceptance or release authorization.
+Status: IMPLEMENTING / VERIFYING (Slice B). No visual acceptance or release authorization.
 
 ## Accepted baseline and scope
 
@@ -39,3 +39,20 @@ Changes confined to Town layout, UI projection, CSS, tests and docs. No world-st
 | Maintainer approval | PENDING |
 
 Next: recover exact PR head and CI, fix all failures before expanding. Inspect actual matched seed/tick 390px and 1440px captures against the reference boards and accepted baseline. Audit focus order and persistent navigation, tune scene/inspector/timeline proportions without changing actor geometry, refine journal and directional relationship cards using only authorized records, capture and test both browsers at all seven widths. Continue Stage 3.5c until all gates pass; no release or 3.5d without separate explicit authorization.
+
+
+## Slice A exact-head checkpoint (accepted for continuation, not visual approval)
+
+At `1f63f4fdd9b371c8d0ac44c3312744188f5026e2`, [PR CI](https://github.com/dwijayuda/frt/actions/runs/48061569026) and [push CI](https://github.com/dwijayuda/frt/actions/runs/48061530145) completed successfully. Push logs: 182 unit tests, 76 Chromium and 76 Firefox tests. Independently downloaded visual archive and distribution audit match published SHA-256 and ZIP CRC; inspected the new 390 and 1440 CSS px calendar Town captures. Complete hosted optimized distribution 11,743,014 bytes vs same-source canonical 11,962,102 and accepted baseline 11,959,758, retaining 140 character files including 44 historical-only assets. [Audit](https://github.com/dwijayuda/frt/actions/runs/48061530145/artifacts/16167334463) · [Visual review](https://github.com/dwijayuda/frt/actions/runs/48061530145/artifacts/16168239105). Slice A changed the approved Stage 3.5b hosted size by +2,177 bytes, still within gates. New artifact-level independent pixel/replay verification is deferred to final Stage 3.5c head; existing automated regressions passed.
+
+Directly reviewed the five archived reference images and accepted baseline captures; findings in [PR #27 reference audit](https://github.com/dwijayuda/frt/pull/27#issuecomment-7517274002). Slice A calendar captures confirm the map starts around y=498 at 390×900 and y=284 at 1440×900 for the initial calendar preview. The newer unarchived reference boards have not yet been retrieved. Baseline and current captures should be compared using the same scenario, model, seed, slot and resident; do not compare different calendar times as pixel parity.
+
+## Slice B — compact map-first chrome and existing resident identity
+
+- Group the existing calendar advance form and recorded-history drawer in a responsive container. Side-by-side at desktop widths when collapsed; expanded drawers use full rows; phone inputs wrap while retaining their DOM order and accessible labels. No duplication, loss of date controls, or cropping of the panorama.
+- Move the map inspector's existing authored occupation/pronouns into its portrait/name/age header. The fuller resident profile remains available in the existing perspective. No fabricated goals, trait tags or opinions.
+- Make the existing recorded public timeline's scope explicit (town-wide vs followed resident), and link to Events. The actual public feed query remains unchanged, no private cues or future events added.
+- Add a browser regression importing the seed-73 calendar slot-42 record, selecting resident 0, checking layout at all seven widths, capturing 390/1440 screenshots, verifying timeline scope and navigation and comparing canonical exported replay after those actions.
+- Source changes restricted to presentation, tests and docs. No new deps or changes to model/kernel/art. Slice B exact-head tests and measured layout gains pending; do not assert the map has moved by a particular number of pixels until captures are inspected.
+
+Next: inspect exact-head CI and new captures, fix failures, measure map position relative to matched Slice A scenario, then refine the authorized resident journal and directional relationship interface, compact public timeline and remaining first-fold/accessibility issues. Retain strict hosted and cold-transfer gates. No deployment or later stage.
