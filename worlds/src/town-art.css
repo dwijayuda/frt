@@ -254,3 +254,66 @@ body:has(.town:not([data-town-map-style=diagram])) .story-header{padding-block:5
 .town-authored-profile{margin:8px 0;padding:8px;border:1px solid #d8cdb8;border-radius:8px;background:#fffdf6;}
 .town-authored-profile p{margin:3px 0;font-size:.8rem;}
 .town-map-options{flex-wrap:wrap;}
+
+/* Candidate Campus panorama: independent actors and ivory labels, connected model only. */
+.town-connected-summary{font-size:.76rem;color:#59645a;margin:0 3px 7px;line-height:1.45;}
+.town[data-town-map-style=campus] .town-map.town-campus-plate{padding:0;gap:4px;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 29px;background:#f4efdf;overflow:hidden;}
+.town[data-town-map-style=campus] .town-zoomed .town-map.town-campus-plate{min-width:760px;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5){position:absolute;padding:3px;background:transparent;border:0;overflow:visible;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5) h3{display:inline-block;max-width:100%;padding:3px 5px;background:#fffaf0f2;border:1px solid #9e8f70;border-radius:5px;font-size:.7rem;box-shadow:0 1px 2px #49392535;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room-5{grid-column:1;grid-row:2;background:#fffdf6;border-style:solid;}
+.town[data-town-map-style=campus] .town-campus-plate .town-room-6{grid-column:2;grid-row:2;min-height:0;background:#fffdf6;border-style:solid;}
+.town[data-town-map-style=campus] .town-campus-plate .town-riverside-actor:has(.town-riverside-sprite) .town-art-face{display:none;}
+.town-campus-plate .town-bridge-foreground:not([hidden]){clip-path:polygon(61.1% 65.8%,61.6% 64.5%,61.5% 68.4%,62.5% 70.3%,65.5% 73.6%,68.1% 76.5%,70.0% 77.2%,70.2% 83.8%,69.1% 83.8%,69.2% 78.2%,65.0% 74.5%,62.0% 71.7%,61.0% 69.5%);}
+@media(max-width:600px){.town[data-town-map-style=campus] .town-campus-plate .town-room:nth-of-type(-n+5) h3{font-size:.6rem;padding:1px 3px;line-height:1.15;}}
+
+/* Connected preview depth space: the cast is a semantic group, not a
+   stacking context. Background slices are noninteractive and plate-sized. */
+.town-map.town-depth-layered{isolation:isolate;}
+.town-depth-layered .town-cast{z-index:auto;}
+.town-depth-layered .town-depth-slice{display:block;position:absolute;inset:0 auto auto 0;width:100%;height:auto;pointer-events:none;user-select:none;}
+.town-depth-layered .town-room:nth-of-type(-n+5){z-index:1200;}
+.town-depth-layered .town-person.town-riverside-actor:is(:focus-visible,[aria-pressed=true],:hover){z-index:var(--town-depth,1);}
+.town-district-entry:not([hidden]){position:absolute;z-index:1200;transform:translate(-100%,.4rem);pointer-events:none;
+  border:1px solid #ac9e78;border-radius:5px;background:#fffaf0f2;color:#37382d;padding:2px 5px;
+  font-size:clamp(.58rem,1vw,.75rem);font-weight:600;white-space:nowrap;}
+.town-campus-plate .town-district-entry:not([hidden]){transform:translate(-50%,.4rem);}
+.town-map-occupation{font-size:.78rem;color:#59645a;}
+.town-follow-context{font-size:.76rem;color:#59645a;}
+@media(min-width:851px){
+  .town-connected-layout .town-map-viewport:not(.town-zoomed) .town-bundled-plate .town-local-plate{margin-bottom:-6.5%;}
+  .town-connected-layout .town-map-style .town-connected-summary{margin:0 auto 0 8px;}
+}
+@media(min-width:1100px){
+  .town.town-connected-layout:not([data-town-map-style=diagram]) .town-layout{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);}
+  .town-connected-layout .town-map-key>span{display:none;}
+  .town-connected-layout .town-map-key{justify-content:flex-end;}
+}
+@media(max-width:850px){
+  .town.town-connected-layout:not([data-town-map-style=diagram]) .town-map-options :is(select,button){min-height:44px;}
+  .town-connected-layout .town-map-style .town-connected-summary{order:3;flex-basis:100%;margin:1px 0 0;}
+}
+
+.town-travel-card{border:1px solid #d6cbb3;border-radius:9px;background:#f6f1e4;padding:10px 12px;margin:8px 0;}
+.town-travel-card h3{font-size:.88rem;margin:0 0 5px;}
+.town-travel-card progress{display:block;width:100%;height:9px;accent-color:#849660;}
+.town-travel-card p{font-size:.79rem;line-height:1.4;margin:5px 0;}
+.town-travel-card small{font-size:.72rem;color:#59645a;}
+
+.town-group-card{border:1px solid #d6cbb3;border-radius:9px;background:#f6f1e4;padding:10px 12px;margin:8px 0;}
+.town-group-card h3{font-size:.9rem;margin:0 0 5px;}
+.town-group-card p,.town-group-card li{font-size:.79rem;line-height:1.45;margin:5px 0;}
+.town-group-card ul{padding-left:1rem;margin:5px 0;}
+
+/* Connected map locator: retain the full illustrated overview, with an
+   explicit close inspection action and no automatic page scrolling. */
+.town-map-key [data-town=locate]{font-size:.75rem;background:#edf0da;border:1px solid #a6b088;border-radius:7px;padding:7px 10px;color:#394631;}
+.town-map-key [data-town=locate]:disabled{opacity:.65;cursor:default;}
+[data-town-locate-status]{font-size:.73rem;color:#59645a;}
+@media(max-width:600px){.town-map-key [data-town=locate]{min-height:44px;flex:1 0 100%;}.town-map-key [data-town-locate-status]{flex-basis:100%;}}
+
+/* On phones the existing semantic control group moves before the panorama.
+   A single DOM control set preserves keyboard order and selection. */
+@media(max-width:850px){.town-map-key:has(+.town-map-viewport){padding:0 2px 7px!important;gap:5px 8px;}}
+@media(max-width:600px){.town-map-key:has(+.town-map-viewport) label{flex:1 1 180px;width:auto!important;gap:5px;}.town-map-key:has(+.town-map-viewport) [data-town=locate]{flex:0 1 auto;min-height:44px;}.town-map-key:has(+.town-map-viewport) select{width:min(54%,160px)!important;}}
+@media(hover:none){.town-person:not([aria-pressed=true]):not(:focus-visible):hover .town-person-name{opacity:0;}}

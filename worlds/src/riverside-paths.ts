@@ -31,7 +31,7 @@ export function isRiversideVenue(venue: number): boolean {
 }
 
 /** A deterministic shortest path across the authored pedestrian graph. */
-export function riversideRoute(from: number, to: number): readonly Point[] {
+export function riversideRoute(from: number, to: number, stepFree=false): readonly Point[] {
   if (!isRiversideVenue(from) || !isRiversideVenue(to)) return [];
   const start = destinations[from], end = destinations[to];
   const queue = new Set<Node>(Object.keys(riversideNodes) as Node[]);
@@ -50,6 +50,7 @@ export function riversideRoute(from: number, to: number): readonly Point[] {
     if (next === undefined || next === end) break;
     queue.delete(next);
     for (const [a, b] of riversideEdges) {
+      if(stepFree&&a==='stepsTop'&&b==='stepsBottom')continue;
       const neighbour = a === next ? b : b === next ? a : undefined;
       if (neighbour === undefined || !queue.has(neighbour)) continue;
       const candidate = shortest + length(riversideNodes[next], riversideNodes[neighbour]);
@@ -95,6 +96,21 @@ export function riversideKeyframes(points: readonly Point[]) {
     return [{point, distance}];
   });
   return offsets.map(({point, distance: at}) => ({point, offset: distance ? at / distance : 0}));
+}
+
+/** Sample a distance-parametrized route at the current linear animation
+ * progress. Interruption must start here, not at the previous destination. */
+export function pointAlongFrames(frames:readonly {point:Point;offset:number}[],progress:number):Point {
+ if(!frames.length)throw Error('Cannot sample an empty route');
+ const p=Math.max(0,Math.min(1,progress));
+ for(let i=1;i<frames.length;i++){
+  const a=frames[i-1],b=frames[i];
+  if(p<=b.offset){
+   const ratio=b.offset===a.offset?1:(p-a.offset)/(b.offset-a.offset);
+   return [a.point[0]+(b.point[0]-a.point[0])*ratio,a.point[1]+(b.point[1]-a.point[1])*ratio];
+  }
+ }
+ return frames[frames.length-1].point;
 }
 
 export type Facing = 'left' | 'right';
