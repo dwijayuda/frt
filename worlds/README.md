@@ -24,6 +24,19 @@ npm run dev
 
 For a production preview use `npm run build` followed by `npm run preview`. The `dist/` directory can be served at any static base path. Its bundled `evidence/` path must stay adjacent to the app. The font license notices, Apache 2.0 license, and CC BY 4.0 license are included.
 
+To reproduce the conservative optimized hosted and offline builds (from `worlds/`, on Linux/macOS or a compatible shell), use an isolated build-only Python environment:
+
+```sh
+npm ci
+python3 -m venv .generated/image-tools
+.generated/image-tools/bin/pip install --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+.generated/image-tools/bin/python scripts/generate-character-png.py
+FRT_CHARACTER_PNG=1 npm run build
+FRT_CHARACTER_PNG=1 node scripts/package-town.mjs
+```
+
+Original PNGs stay canonical; generated derivatives are ignored by Git. Normal development needs no Python image tools. Stage 3.5b CI enforces a 12 MB complete hosted ceiling, baseline non-regression, 3 MB cold transfer, exact browser artwork parity and historical replay preservation. WebP remains an isolated experiment, not the approved release path. See the [Stage 3.5b report](../docs/FRT-WORLDS-STAGE35B-REPORT.md).
+
 To verify, run `npm test`, `npx playwright install chromium firefox`, then `npm run test:e2e`. Set `FRT_BROWSER_NAME=firefox` for Firefox or `FRT_BROWSER_BIN` for an installed Chromium executable.
 
 [Scenario registry](../docs/FRT-WORLDS-SCENARIOS.md) · [Design](../docs/FRT-WORLDS-DESIGN.md) · [Verification](../docs/FRT-WORLDS-VERIFICATION.md)
