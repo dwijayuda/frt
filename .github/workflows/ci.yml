@@ -181,8 +181,11 @@ jobs:
           npm test
           FRT_CHARACTER_WEBP=1 node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
-          FRT_CHARACTER_WEBP=1 npm run test:e2e -- --output test-results/chromium
-          FRT_CHARACTER_WEBP=1 FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox
+          chromium_status=0
+          firefox_status=0
+          FRT_CHARACTER_WEBP=1 npm run test:e2e -- --output test-results/chromium || chromium_status=$?
+          FRT_CHARACTER_WEBP=1 FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
+          test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
       - name: Archive character derivative manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -215,6 +218,7 @@ jobs:
           path: |
             worlds/test-results/**/reference-review-*.png
             worlds/test-results/**/reference-review-cast-art-metrics.json
+            worlds/test-results/**/reference-review-character-webp-diagnostics.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
