@@ -10,6 +10,7 @@ import {calendarClock,daylightAt} from './town-lighting.ts';
 import {environmentalLight} from './town-environment-light.ts';
 import {calendarAt,calendarTick,dateKey,parseDateKey} from './town-calendar.ts';
 import HistoryWorker from './town-history-worker.ts?worker&inline';
+import type {HistoryReply} from './town-history-worker.ts';
 import {advanceChronicle,appendChronicle,loadChronicle,inspectChronicle,forkChronicle,queryChronicle} from './town-chronicle.ts';
 import type {ArchiveQuery,Chronicle} from './town-chronicle.ts';
 import './town.css';
@@ -939,7 +940,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         const source=await control.files[0].text();
         if(!target.isConnected||world!==start||historyWorker||historicalPresent)return;
         if(JSON.parse(source)?.model===CALENDAR_MODEL){
-          const worker=new HistoryWorker();
+          const worker=new HistoryWorker(),pending:Chronicle={events:[],checkpoints:[]};
           historyWorker=worker;historyOperation='load';
           status('Reconstructing calendar and archive…');
           const finish=(message?:string)=>{
@@ -948,12 +949,13 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
             if(target.isConnected){if(message)status(message);refresh(target);}
           };
           worker.onerror=()=>finish('Calendar import failed. World unchanged.');
-          worker.onmessage=({data}:MessageEvent<{kind:'done';world:Town;history:Chronicle}|{kind:'error';message:string}|{kind:'progress';tick:number}>)=>{
+          worker.onmessage=({data}:MessageEvent<HistoryReply>)=>{
             if(historyWorker!==worker)return;
             if(!target.isConnected||world!==start){stopHistory();return;}
             if(data.kind==='progress')return;
+            if(data.kind==='chunk'){pending.events.push(...data.history.events);pending.checkpoints.push(...data.history.checkpoints);worker.postMessage({kind:'ack'});return;}
             if(data.kind==='error'){finish(data.message);return;}
-            try{commitImport(data.world,data.history);finish();}catch(error){finish(error instanceof Error?error.message:'Could not import town');}
+            try{commitImport(data.world,pending);finish();}catch(error){finish(error instanceof Error?error.message:'Could not import town');}
           };
           worker.postMessage({kind:'load',source});
         }else commitImport(replayTown(source));
@@ -989,7 +991,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         const event=String(data.get('event')??'');
         if(event&&!['birthday','meeting','formation','separation'].includes(event))throw Error('Choose a supported public event.');
         playing=false;run();
-        const start=world,worker=new HistoryWorker();
+        const start=world,worker=new HistoryWorker(),pending:Chronicle={events:[],checkpoints:[]};
         historyWorker=worker;historyOperation='run';
         calendarStatus('Advancing to '+calendarClock(tick)+'…');
         const failed=(message:string)=>{
@@ -998,13 +1000,14 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
           if(target.isConnected){calendarStatus(message);refresh(target);}
         };
         worker.onerror=()=>failed('Calendar advance failed. World unchanged.');
-        worker.onmessage=({data}:MessageEvent<{kind:'progress';tick:number}|{kind:'done';world:Town;history:Chronicle;matched:boolean}|{kind:'error';message:string}>)=>{
+        worker.onmessage=({data}:MessageEvent<HistoryReply>)=>{
           if(historyWorker!==worker)return;
           if(!target.isConnected||world!==start){stopHistory();return;}
           if(data.kind==='progress'){calendarStatus('Simulating '+calendarClock(data.tick)+'…');return;}
+          if(data.kind==='chunk'){pending.events.push(...data.history.events);pending.checkpoints.push(...data.history.checkpoints);worker.postMessage({kind:'ack'});return;}
           if(data.kind==='error'){failed(data.message);return;}
           if(data.world.tick<=start.tick||data.world.tick>tick||(!event||!data.matched)&&data.world.tick!==tick||data.world.model!==start.model){failed('Invalid calendar result. World unchanged.');return;}
-          try{if(!chronicle)throw Error('Missing active chronicle');appendChronicle(chronicle,data.history,start.tick,data.world.tick);}catch(error){failed(error instanceof Error?error.message:'Archive update failed.');return;}
+          try{if(!chronicle)throw Error('Missing active chronicle');appendChronicle(chronicle,pending,start.tick,data.world.tick);}catch(error){failed(error instanceof Error?error.message:'Archive update failed.');return;}
           stopHistory();resetArchivePage();world=data.world;
           calendarStatus(data.matched?'Stopped after a public '+event+' · '+calendarClock(world.tick)+'.':'Reached '+calendarClock(world.tick)+'.'+(event?' No matching public event.':''));
           refresh(target);
