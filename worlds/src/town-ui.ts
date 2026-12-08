@@ -368,6 +368,31 @@ function updateScreen(root: HTMLElement) {
   }
 }
 
+/** Presentation-only time-tool disclosure. Never collapse while a return/fork/cancel action is required. */
+function syncTimeTools(root:HTMLElement){
+  const disclosure=by<HTMLDetailsElement>(root,'[data-town-time-disclosure]');
+  const summary=by(root,'[data-town-time-summary]');
+  const history=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
+  const available=world.model===CALENDAR_MODEL||!!chronicle;
+  const phone=window.matchMedia('(max-width:650px)').matches;
+  const mode=phone?'phone':'wide';
+  const locked=!!historicalPresent||historyOperation==='run';
+  const changed=disclosure.dataset.townCompact!==mode;
+  if(available&&(disclosure.hidden||changed)){
+    // Preserve focus and user input during breakpoint changes.
+    disclosure.open=!phone||disclosure.contains(document.activeElement);
+  }
+  disclosure.dataset.townCompact=mode;
+  disclosure.hidden=!available;
+  if(locked)disclosure.open=true;
+  if(historicalPresent)history.open=true;
+  if(locked)summary.setAttribute('aria-disabled','true');
+  else summary.removeAttribute('aria-disabled');
+  const historySummary=by(root,'[data-town-history-drawer]>summary');
+  if(historicalPresent)historySummary.setAttribute('aria-disabled','true');
+  else historySummary.removeAttribute('aria-disabled');
+}
+
 function refresh(root: HTMLElement, animate = false, previous?:Town) {
   root.classList.toggle('town-resident-view', residentView);
   root.classList.toggle('town-connected-layout',!!world.geography);
@@ -392,7 +417,7 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   calendarForm.hidden=world.model!==CALENDAR_MODEL||!!historicalPresent;
   const historyDrawer=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
   historyDrawer.hidden=!chronicle;
-  if(historicalPresent)historyDrawer.open=true;
+  syncTimeTools(root);
   const historyDate=by<HTMLInputElement>(root,'[data-town-history-date]');
   historyDate.min=dateKey(calendarAt(0).date);
   historyDate.max=dateKey(calendarAt(historicalPresent?.tick??world.tick).date);
@@ -576,9 +601,11 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   residents(target);
   refresh(target);
   run();
-  const resize = new ResizeObserver(() => { if (target.isConnected) placeResidents(target); else resize.disconnect(); });
+  const resize = new ResizeObserver(() => { if (target.isConnected) {syncTimeTools(target);placeResidents(target);} else resize.disconnect(); });
   resize.observe(by(target, '.town-map'));
+  resize.observe(target);
   target.onclick = event => {
+    if((event.target as Element).closest('summary[aria-disabled="true"]')){event.preventDefault();return;}
     const btn = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!btn) return;
     const action = btn.dataset.town;
