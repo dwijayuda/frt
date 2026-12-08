@@ -58,9 +58,9 @@ export function publicRelationship(world: Town, id: number, other: number, chron
     <strong data-town-pair-scope>${scope}</strong><span>Through ${date(world.tick)}</span>
     <p>${directional?'Only moments known to the selected resident. The other resident’s private perspective is not included.':'Only public moments and recorded public relationship episodes.'}</p>
     </div><div class="town-pair-portraits" data-town-direction="${directional?'resident':'public'}">
-    <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}<small>${directional?'Selected perspective':'Resident'}</small></figcaption></figure>
+    <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption><span data-town-pair-name>${escape(a.name)}</span> <small data-town-pair-role>${directional?'Selected perspective':'Resident'}</small></figcaption></figure>
     <div class="town-pair-direction"><span aria-hidden="true">${directional?'→':'↔'}</span><small>${directional?'Known moments':'Public record'}</small></div>
-    <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}<small>${directional?'Counterpart':'Resident'}</small></figcaption></figure>
+    <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption><span data-town-pair-name>${escape(b.name)}</span> <small data-town-pair-role>${directional?'Counterpart':'Resident'}</small></figcaption></figure>
     </div>
     <h3 class="town-record-title">${chronicle?(view==='resident'?escape(a.name)+'’s known moments with '+escape(b.name):'Recorded public moments'):'Recent public moments'}</h3>${recordMarkup??townEntries(events, 'The recent public feed has no entries for this pair.')}
     ${history ? `<h3>Relationship episodes</h3><ol class="town-episode-list">${history.episodes.map(episode =>
