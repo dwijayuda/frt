@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CALENDAR_MODEL,advanceTown,changeTownSchedule,createTown,defaults,townRecord} from '../src/town.ts';
-import {authorized,forkChronicle,inspectChronicle,loadChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
+import {advanceChronicle,appendChronicle,authorized,forkChronicle,inspectChronicle,loadChronicle,newChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
 
 test('calendar appointments reserve actual slots and record birthdays and private attendance',()=>{
   const world=createTown(defaults,CALENDAR_MODEL);
@@ -51,4 +51,29 @@ test('advance-to-event stops only on events authorized to its audience',()=>{
   const own=runChronicle(w,{tick:20,event:{kind:'appointment',view:'resident',resident:0}});
   assert.equal(own.matched,true);
   assert.equal(own.world.tick,6);
+});
+
+test('interactive, worker and fork archive ownership preserve exact replay without future events',()=>{
+ let world=createTown(defaults,CALENDAR_MODEL);
+ const history=newChronicle(world);
+ for(let i=0;i<8;i++)world=advanceChronicle(world,history);
+ const batch=runChronicle(world,{tick:280});
+ appendChronicle(history,batch.history,world.tick,batch.world.tick);
+ world=batch.world;
+ const loaded=loadChronicle(townRecord(world));
+ assert.deepEqual(history,loaded.history);
+ const past=inspectChronicle(world,history,12);
+ const fork=forkChronicle(history,past.tick);
+ const originalCount=history.events.length;
+ assert.ok(fork.events.every(e=>e.event.tick<=past.tick));
+ assert.ok(queryChronicle(history,{view:'observer',until:past.tick}).every(e=>e.event.tick<=past.tick));
+ const next=advanceChronicle(past,fork);
+ assert.equal(next.tick,13);
+ assert.equal(history.events.length,originalCount);
+ assert.deepEqual(fork,loadChronicle(townRecord(next)).history);
+ assert.throws(()=>appendChronicle(history,batch.history,8,280),/branch mismatch/);
+ assert.equal(history.events.length,originalCount);
+ const privateEvents=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:280});
+ assert.ok(privateEvents.length>0);
+ assert.equal(queryChronicle(history,{view:'observer',kind:'appointment',until:280}).length,0);
 });
