@@ -396,6 +396,8 @@ test('calendar resident journal and directional pair records use only the select
  await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
  await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[owner].name+'’s known history');
  await expect(page.locator('.town-pair-portraits')).toHaveAttribute('data-town-direction','resident');
+ await expect(page.locator('[data-town-pair-name]')).toHaveText([run.world.people[owner].name,run.world.people[other].name]);
+ await expect(page.locator('[data-town-pair-role]')).toHaveText(['Selected perspective','Counterpart']);
  const directionalExpected=queryChronicle(history,{view:'resident',resident:owner,person:owner,counterpart:other,until:32}).map(row=>row.event.text);
  await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(directionalExpected);
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-directional-record.png'),animations:'disabled',fullPage:true});
@@ -408,6 +410,8 @@ test('calendar resident journal and directional pair records use only the select
  await page.locator('[data-town-counterpart]').selectOption(String(owner));
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
  await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[other].name+'’s known history');
+ await expect(page.locator('[data-town-pair-name]')).toHaveText([run.world.people[other].name,run.world.people[owner].name]);
+ await expect(page.locator('[data-town-pair-role]')).toHaveText(['Selected perspective','Counterpart']);
  const reverseExpected=queryChronicle(history,{view:'resident',resident:other,person:other,counterpart:owner,until:32}).map(row=>row.event.text);
  await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(reverseExpected);
  await page.locator('[data-town-relation-resident]').selectOption(String(owner));
