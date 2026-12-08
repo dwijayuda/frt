@@ -197,6 +197,8 @@ jobs:
             "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
           fi
           npm run build
+          node --experimental-strip-types scripts/audit-hosted-distribution.mjs > "$RUNNER_TEMP/frt-hosted-distribution.json"
+          cat "$RUNNER_TEMP/frt-hosted-distribution.json"
           npm test
           node --experimental-strip-types scripts/profile-history-transfer.mjs > "$RUNNER_TEMP/frt-history-transfer.json"
           cat "$RUNNER_TEMP/frt-history-transfer.json"
@@ -230,6 +232,13 @@ jobs:
           path: |
             worlds/test-results/**/reference-review-historical-art.json
             worlds/test-results/**/reference-review-paired-profile.json
+          if-no-files-found: warn
+      - name: Archive full hosted distribution audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-hosted-distribution-audit
+          path: ${{ runner.temp }}/frt-hosted-distribution.json
           if-no-files-found: warn
       - name: Archive history transfer profile separately
         if: always()
