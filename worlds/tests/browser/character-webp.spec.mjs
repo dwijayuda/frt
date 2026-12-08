@@ -2,6 +2,7 @@ import {test, expect} from '@playwright/test';
 import {readFile, readdir, stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -63,4 +64,39 @@ test('optimized build serves all 140 exact historical character derivatives', as
   const hostedBytes = await treeBytes('dist');
   console.log('STAGE35B_HOSTED_BYTES ' + hostedBytes);
   expect(hostedBytes).toBeLessThan(10_000_000);
+});
+
+test('optimized standalone edition plays without HTTP requests', async ({page}) => {
+  test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
+  test.setTimeout(60_000);
+  const remote = [];
+  await page.route(/^https?:\/\//, route => {remote.push(route.request().url()); return route.abort();});
+  await page.goto(pathToFileURL(resolve('dist/fieldwork.html')).href + '#town/research');
+  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+  await page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name:'Town',exact:true}).click();
+  await expect(page.locator('[data-town-agent]')).toHaveCount(32);
+  const portrait=page.locator('[data-town-agent] img').first();
+  await expect(portrait).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  expect(await portrait.evaluate(async img=>{await img.decode();return img.naturalWidth;})).toBe(128);
+  expect(remote).toEqual([]);
+});
+
+test('record cold Town asset requests for the optimized hosted build', async ({page,browserName}) => {
+  test.skip(process.env.FRT_CHARACTER_WEBP !== '1', 'PNG development build');
+  await page.goto('./#town');
+  await expect(page.locator('[data-town-agent]').first()).toBeVisible();
+  await page.evaluate(async()=>{
+    await Promise.allSettled([...document.images].map(img=>img.decode()));
+  });
+  const metrics=await page.evaluate(()=>{
+    const entries=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')];
+    const network=entries.filter(entry=>entry.name.startsWith(location.origin));
+    return {requests:network.length,transferBytes:network.reduce((n,e)=>n+e.transferSize,0),
+      encodedBytes:network.reduce((n,e)=>n+e.encodedBodySize,0),
+      decodedBytes:network.reduce((n,e)=>n+e.decodedBodySize,0),
+      webp:network.filter(e=>e.name.endsWith('.webp')).map(e=>({path:new URL(e.name).pathname,transferBytes:e.transferSize}))};
+  });
+  expect(metrics.requests).toBeGreaterThan(0);
+  expect(metrics.webp.length).toBeGreaterThan(0);
+  console.log('STAGE35B_COLD_TOWN '+JSON.stringify({browserName,...metrics}));
 });
