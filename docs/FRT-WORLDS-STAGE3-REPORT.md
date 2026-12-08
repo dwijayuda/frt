@@ -44,3 +44,26 @@ The opt-in calendar model derives birthdays and ages from its dated scenario reg
 
 ## Stage 3B–C follow-up — calendar-driven daylight preview
 Maintainer noticed that Morning/Afternoon/Evening/Night all used the same daylight painting and asked to continue in regular chat. Recovered 3d2ec30df17d137cd51ac06bbf65db065bef7099, exact PR/push CI 47991768279/47991761925 passed (147 units, 57 Chromium, 57 Firefox, Lean/static lab). Added an explicit opt-in Calendar & Life History preview entry, civil-date clock, four calendar-slot-derived visual palettes for the bundled connected panoramas. Matching filters on plate and foreground copies preserve existing occlusion; actors are moderately lit and controls untouched. Original art bytes, geometry, decisions and legacy preview visuals are unchanged. No astronomical precision, seasonal effects, edited night paintings or fabricated window lights. This is a first color-grading pass, not final visual acceptance. Added leap-day unit test and actual browser screenshots for each phase/district, replay equality, foreground consistency and Stage 2 unchanged test. Exact new-head CI and screenshot review pending. Continue the already planned durable history, worker, cancellation, calendar UI and five-year evaluation gates; Stage 4 locked.
+
+
+## Stage 3D — date advancement and long-run evidence harness
+
+Recovered exact PR head `92204257cb78ae304572fbea6527b1fc0d01a462`; [CI 47994973207](https://github.com/dwijayuda/frt/actions/runs/47994973207) passed 148 units, 58 Chromium, 58 Firefox, Lean and static lab. Downloaded [visual artifact 16139012567](https://github.com/dwijayuda/frt/actions/runs/47994973207/artifacts/16139012567) (ZIP SHA-256 `380522ed83a4dfb66e52fa77315a617003da1d4075acb3fbf1665e41888db362`). Reviewed all eight real desktop calendar screenshots. The paintings remain coherent; morning/afternoon differ subtly, evening is visibly warm/dim and night is darker but still reads as a darkened daytime painting. Authored window/lamplight masks, local light pools, twilight sky treatment and mobile daypart review remain open. No change to art bytes or geometry.
+
+Implementation slices: `4f43f90970041ec9d69bfbb7210b0112b5b27ee3` removes hard-coded 2,000 slot playback cap and exposes future civil-date selection using the existing worker; `26f5ae37a27cc86896b6875201fda77becc73b63` tests mobile advancement to 2028-03-02 and cancelled long-run export parity; `498e949acfea2417e1340e2080456b72ddc918e5` adds an executable five-year benchmark, including replay, archive serialization, old public events, historical inspection and admission blockers for larger configurations; `9681b87f96445b028493594b0ae8746e504181e6` adds compact touch controls. Candidate exact-head CI and benchmark output are pending; do not report them as passing.
+
+Dedicated worker computation retains every slot transition. A paused start-world reference and worker identity guard prevent stale commits; cancellation terminates the worker and leaves the start world unchanged. This slice commits only the resulting world; integrating archive chunks with interactive steps, loaded records, schedule revisions, branch switching and authorized journal views is still required. Structured clone costs and the main-thread import path need profiling. [MDN Worker.terminate](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate), [MDN postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage), [web.dev off-main-thread design](https://web.dev/articles/off-main-thread). No external code or assets were imported.
+
+| Gate | Status after this slice |
+| --- | --- |
+| Recovered calendar/daylight CI | PASS at 92204257 only |
+| Both district/daypart desktop screenshot inspection | PASS for initial grade inspection; final lighting acceptance FAIL (unlit windows and daytime sky) |
+| Calendar and schedule fixtures | PASS at recovered checkpoint |
+| Date worker, cancellation and model-specific cap | NOT RUN at new candidate; browser regression committed |
+| Durable journal, relationship retrieval, historical navigation/forks in real UI | NOT RUN; UI integration incomplete |
+| Five-year run / runtime, peak RSS, archive, checkpoint, save/load and retrieval measures | NOT RUN; executable harness committed |
+| 64/100/200 residents | Existing model explicitly rejects non-32 authored populations; harness verifies blocker, not scalability |
+| Browser responsiveness, cancellation latency, mobile daypart and accessibility | NOT RUN at candidate |
+| Exact-head CI and maintainer approval | NOT RUN |
+
+Run the benchmark locally with Node 22.18+ from worlds: `node --experimental-strip-types --test tests/town-calendar-long-run.test.mjs`. It is included in the existing test glob; collect STAGE3_BENCHMARK JSON from actual CI logs. The harness measures peak process RSS, not isolated browser memory or cancellation latency. If the run fails or exceeds CI resources, profile before optimization and retain the failing gate. Larger authored populations require a separate model/design decision rather than silently synthesizing new residents. Next: verify exact-head CI, collect and inspect benchmark evidence, implement archive ownership and historical UI, then authored environmental lighting and full desktop/mobile acceptance. Stage 4 remains locked.
