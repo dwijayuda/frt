@@ -5,8 +5,8 @@
     {
       "id": "C01-E01",
       "chapter": "C01",
-      "status": "candidate",
-      "classification": "formally backed experiment, pending exact-head fixture parity and acceptance",
+      "status": "candidate; pending exact-head fixture parity and acceptance",
+      "classification": "formally backed experiment",
       "question": "Can mutual attraction exist without either agent knowing it?",
       "sourceRevision": "9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92",
       "source": "FRT/Examples/Epistemic.lean",
@@ -55,7 +55,8 @@
         "expectedRows": 6,
         "adapter": "explorable/src/model.ts",
         "test": "explorable/tests/model.test.mjs",
-        "digest": "record from exact-head CI artifact"
+        "digest": "record from exact-head CI artifact",
+        "expectedOutputReference": "explorable/tests/model.test.mjs, direct six-case reference plus actual Lean execution"
       },
       "observationBoundary": "learner projection by own bit, no actual-world ID; analyst separate",
       "authorizationBoundary": "no contact permission, consent or relationship choice inferred",
@@ -78,7 +79,7 @@
     {
       "id": "C01-Q01",
       "chapter": "C01",
-      "classification": "open research question / conceptual transfer",
+      "classification": "open research question",
       "scene": "context",
       "conclusion": "A third-party report needs source, truth and delivery assumptions; no new formal mechanism."
     }
