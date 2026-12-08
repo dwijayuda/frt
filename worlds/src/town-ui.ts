@@ -7,6 +7,7 @@ import {districtLabels,districts,place,publicLocation,seatFor,travelView,ownGrou
 import {townObserverScene} from './town-scene-registry.ts';
 import TownWorker from './town-worker.ts?worker&inline';
 import {calendarClock,daylightAt} from './town-lighting.ts';
+import {environmentalLight} from './town-environment-light.ts';
 import {calendarAt,calendarTick,dateKey,parseDateKey} from './town-calendar.ts';
 import HistoryWorker from './town-history-worker.ts?worker&inline';
 import {advanceChronicle,appendChronicle,loadChronicle,inspectChronicle,forkChronicle,queryChronicle} from './town-chronicle.ts';
@@ -629,8 +630,15 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   applyLocalScene(root,mapStyle==='riverside'||campus,campus?'campus':'riverside',!!world.geography);
   const bundled=campus?hasBundledScene('campus',true):mapStyle==='riverside'&&hasBundledScene('riverside',!!world.geography)&&!hasLocalScene();
   const map=by(root,'.town-map');
-  if(world.model===CALENDAR_MODEL&&bundled)map.dataset.townLight=daylightAt(world.tick);
-  else delete map.dataset.townLight;
+  const lightDistrict=campus?'campus':'riverside';
+  const existingLight=map.querySelector<SVGElement>('.town-environment-light');
+  if(world.model===CALENDAR_MODEL&&bundled){
+    map.dataset.townLight=daylightAt(world.tick);
+    if(existingLight?.dataset.lightDistrict!==lightDistrict){
+      existingLight?.remove();
+      map.insertAdjacentHTML('beforeend',environmentalLight(lightDistrict));
+    }
+  }else{delete map.dataset.townLight;existingLight?.remove();}
   by(root, '.town-map-viewport').classList.toggle('town-zoomed', bundled && mapZoom);
   const zoom = by<HTMLButtonElement>(root, '[data-town=zoom]');
   zoom.hidden = !bundled;
