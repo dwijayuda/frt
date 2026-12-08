@@ -1,7 +1,11 @@
 # FRT Worlds — regular chat handoff
 Stage 1 approved by maintainer on 2026-12-08 WIB at 1b99c17440285fb619f0a8799adb76c130b38cec; PR #22 merged at 2ebb190dde4ff0eb347751b49e21784df944c9d5. Stage 2 only authorized. Stage 3 locked.
 
-## Current Stage 2 checkpoint
+## Current Stage 3 checkpoint
+
+The maintainer approved Stage 2 at `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB. PR #23 merged at `3fa6d6309635721b66411f843ce9774784684c2d`. Stage 3 work is on `feature/worlds-calendar-history`. Use the [Stage 3 report](FRT-WORLDS-STAGE3-REPORT.md) for verification and scope.
+
+## Stage 2 implementation checkpoint
 
 Slice M recovered actual Slice L `f832f140517c0456666704bbbb752ae11e474a37`, CI run `47948963627`, then fast-forwarded to the maintainer-approved roadmap `cfdaac318db0f873b7345be14f93ee58edcff950` before integrating. Read the [acceptance evidence](FRT-WORLDS-STAGE2-REPORT.md#acceptance-evidence), [scene architecture](FRT-WORLDS-ARCHITECTURE.md#connected-geography-and-observer-scenes) and [circulation study](../research/WORLDS-STAGE2-CIRCULATION.md). The connected preview bundles the two revised plates and follows arrived public places through a versioned scene registry. Inspect truthfully handled travel, private and off-map contexts, manual browse/resume, and replay parity. Review painted route coverage, motion and actual 1440×900 and 390×900 runtime captures. Launch through Research Desk → Start Connected Districts preview → Town. The stage ownership for future environments remains as approved in the staged plan. PR #23 is draft and exact-head maintainer approval is pending. Stage 3 is locked.
 

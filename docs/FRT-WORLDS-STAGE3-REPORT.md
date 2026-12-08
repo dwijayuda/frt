@@ -1,0 +1,39 @@
+# Stage 3 — Calendar, Durable Life History and Long-Run Simulation
+
+Status: in development. Stage 2 was approved at `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB and merged at `3fa6d6309635721b66411f843ce9774784684c2d`. Its accepted tree matches the merge tree. [Approved PR and exact-head CI](https://github.com/dwijayuda/frt/pull/23)
+
+## Stage 3A — Research and protocol
+
+The accepted runtime advances four activity slots per day. It has stable topology and physical reservations but no civil calendar, constant ages, recent audience buffers, a 2,000-slot replay ceiling, and a worker only for comparative experiments. Whole-state cloning and growing attendance arrays are likely long-run costs. Life Journeys PR #20 contains a design study and illustrated prototype. Its calendar, temporal authorization, and journal principles inform this branch. Its unrelated institutional proposals and preview HTML stay on their own branch. [Life Journeys research](https://github.com/dwijayuda/frt/blob/c721bf37b872bff9e2ddfc7078cd00764cf568bc/research/WORLDS-LIFE-JOURNEYS.md)
+
+The Stage 3 model retains four slots and observes an integer clock. Event-only simulation could jump across quiet periods efficiently but would reorder or skip daily FRT decisions unless its transition equivalence were established. A hybrid model retains every slot transition and uses explicitly ordered appointments, recurring occurrences, and departure windows inside the slot. SimPy's deterministic same-time ordering is a useful example. A TypeScript implementation keeps the current offline browser build and avoids a Python runtime or a dependency on the MIT-licensed SimPy framework. [SimPy time and scheduling](https://simpy.readthedocs.io/en/stable/topical_guides/time_and_scheduling.html)
+
+A proleptic Gregorian calendar maps to UTC civil dates as a timezone-independent day serial. Start on Monday, 28 February 2028, to make month rollover and leap day observable early. A 29 February birthday is observed on 28 February in common years. Birth dates added to the Stage 3 scenario preserve accepted starting ages and are designated synthetic scenario data. Each archive entry records the original slot, a stable within-slot ordinal, participants, and authorization. A bounded live state contains the information needed to continue simulation. A separate append-only history and periodic checkpoints support retrieval. Snapshots accelerate rehydration without changing the replay authority. In the browser, Worker messages exchange snapshots and progress, and user cancellation stops a run before it commits. Canonical saves rederive state by replaying validated inputs and commands. [Event sourcing and snapshots](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) · [Worker messaging](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
+
+The Sims 4 combines obligations and holidays in one calendar. Stardew Valley's release notes show the importance of supporting coincident birthdays, events, and changing venue schedules. Worlds uses progressive disclosure, with a compact date/playback strip, a calendar drawer for date selection and run status, and journals with recorded activity organized by date. Preserve the ivory panels, serif headings, sage controls and versioned v14 portraits from the supplied board pack. Game-design references provide patterns only. Source code, text and artwork are original to FRT Worlds or already licensed in the project. [The Sims 4 calendar](https://www.ea.com/able/news/seasons-release) · [Stardew Valley calendar and schedule changes](https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/)
+
+### Temporal extension contract
+
+| Future context | Temporal requirements |
+| --- | --- |
+| Healthcare and civic services | Appointment windows, duration, admission and opening rules, cancellation and rescheduling, participant-only history when authorized. |
+| Worship and community gatherings | Voluntary recurring periods, exceptions and overlapping priorities, scoped attendance. |
+| Work, school and childcare | Weekly schedules, longer reserved blocks, overlapping duties, holidays and feasible handoffs. |
+| Household and civil commitments | Concurrent obligations, explicit priorities and revision history, with private place and audience policies. |
+| Transportation and other towns | Departure windows, nonzero travel cost, accessibility and transfer intervals across date boundaries. |
+| Festivals and markets | One-off or recurring windows, multiple coincident events and venue availability. |
+
+Templates identify stable activities and places independent of the calendar. Occurrences use half-open slot intervals, deterministic priority, an opening-hours callback and physical travel budgets. Cancellation and rescheduling are explicit commands. Existing public venues supply production fixtures. Future categories are validated by test-only registries and stay assigned to their stages.
+
+## Acceptance matrix
+
+| Gate | Status |
+| --- | --- |
+| Calendar, birthdays and date boundaries | In development |
+| Recurrence, obligations, duration, cancel/reschedule, appointments and travel | NOT RUN |
+| Authorized durable archive and relationship retrieval | NOT RUN |
+| Batch, checkpoint, save/load, fork and legacy parity | NOT RUN |
+| Worker and cancellation responsiveness | NOT RUN |
+| Actual watercolor desktop/mobile playback, history, geography and accessibility | NOT RUN |
+| Five-year 32-resident run and larger population measurements | NOT RUN |
+| Exact-head CI and maintainer approval | NOT RUN |
