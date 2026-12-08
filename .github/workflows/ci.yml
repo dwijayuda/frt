@@ -178,8 +178,8 @@ jobs:
           npm test
           node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
-          npm run test:e2e
-          FRT_BROWSER_NAME=firefox npm run test:e2e
+          npm run test:e2e -- --output test-results/chromium
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox
       - name: Record synthetic Town baseline audit
         working-directory: worlds
         run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json

@@ -119,7 +119,12 @@ export function inspectChronicle(present:Town,history:Chronicle,tick:number):Tow
 }
 
 export function forkChronicle(source:Chronicle,tick:number):Chronicle {
-  return {events:source.events.filter(row=>row.event.tick<=tick),checkpoints:source.checkpoints.filter(row=>row.tick<=tick)};
+  return {events:source.events.slice(0,endAt(source,tick)),checkpoints:source.checkpoints.filter(row=>row.tick<=tick)};
+}
+
+export function recordChronicleChange(history:Chronicle,world:Town):void {
+  const last=history.checkpoints.at(-1);
+  if(last?.tick===world.tick)history.checkpoints[history.checkpoints.length-1]={tick:world.tick,world:structuredClone(world)};
 }
 
 export type RunTarget={tick:number;event?:{kind:string;view:TownPerspective;resident?:number}};

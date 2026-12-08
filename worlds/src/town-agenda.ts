@@ -1,6 +1,6 @@
 import {ageOn, calendarAt, CALENDAR_START, daysInMonth} from './town-calendar.ts';
 import type {CivilDate} from './town-calendar.ts';
-import {byPriority, canSchedule, occurrences} from './town-schedule.ts';
+import {chooseObligation, occurrences} from './town-schedule.ts';
 import type {Obligation, Occurrence, ScheduleChange} from './town-schedule.ts';
 import {openAt, route, SLOT_BUDGET} from './town-geography.ts';
 import type {Geography} from './town-geography.ts';
@@ -42,14 +42,12 @@ export function agendaDecision(agenda:Agenda,g:Geography,id:number,tick:number):
   const p=g.positions[id];
   const plans=agenda.plans[id];
   const due=plans.flatMap(plan=>occurrences(plan,tick,tick));
-  let selected=agenda.active[id];
+  let selected:Occurrence|undefined=agenda.active[id];
   const origin=p.at;
-  const ready=selected||p.trip||!origin?[]:plans.flatMap(plan=>{
-    const cost=route(origin,plan.place,id===6).duration;
-    const start=tick+Math.floor(cost/SLOT_BUDGET);
-    return occurrences(plan,start,start).filter(candidate=>canSchedule(candidate,tick,cost,SLOT_BUDGET,openAt));
-  }).sort(byPriority);
-  if(!selected&&ready.length){selected=ready[0];agenda.active[id]=selected;}
+  if(!selected&&!p.trip&&origin&&plans.length){
+    selected=chooseObligation(plans,origin,tick,{slotBudget:SLOT_BUDGET,travel:(from,to)=>route(from,to,id===6).duration,isOpen:openAt});
+    if(selected)agenda.active[id]=selected;
+  }
   for(const candidate of due)if(candidate.start===tick&&(candidate.plan.id!==selected?.plan.id||candidate.start!==selected.start))missed.push(candidate);
   return {selected,missed};
 }

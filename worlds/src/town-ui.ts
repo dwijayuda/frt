@@ -1,4 +1,4 @@
-import {advanceTown, createTown, defaults, MODEL, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
+import {advanceTown, changeTownSchedule, createTown, defaults, MODEL, DAYS, direction, intervene, policies, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
   townFeed, townRecord, townLimit, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
@@ -11,7 +11,8 @@ import {environmentalLight} from './town-environment-light.ts';
 import {calendarAt,calendarTick,dateKey,parseDateKey} from './town-calendar.ts';
 import HistoryWorker from './town-history-worker.ts?worker&inline';
 import type {HistoryReply} from './town-history-worker.ts';
-import {advanceChronicle,appendChronicle,loadChronicle,inspectChronicle,forkChronicle,queryChronicle} from './town-chronicle.ts';
+import {advanceChronicle,appendChronicle,captureIn,loadChronicle,inspectChronicle,forkChronicle,queryChronicle,recordChronicleChange} from './town-chronicle.ts';
+import {occurrences} from './town-schedule.ts';
 import type {ArchiveQuery,Chronicle} from './town-chronicle.ts';
 import './town.css';
 import './town-art.css';
@@ -37,6 +38,7 @@ let world = openTown();
 let chronicle:Chronicle|undefined;
 let alternateChronicle:Chronicle|undefined;
 let historicalPresent:Town|undefined;
+let originalBranch:'active'|'alternate'|undefined;
 let relationshipScope:'observer'|'resident'='observer';
 let archiveKind='', archivePlace='', journalKind='';
 let archiveBefore:string|undefined, archiveNext:string|undefined;
@@ -52,7 +54,7 @@ function archiveMarkup(query:ArchiveQuery,empty:string){
 const advanceActive=()=>chronicle?advanceChronicle(world,chronicle):advanceTown(world);
 function resetChronicle(){
   chronicle=world.model===CALENDAR_MODEL?loadChronicle(townRecord(world)).history:undefined;
-  alternateChronicle=undefined;historicalPresent=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
+  alternateChronicle=undefined;historicalPresent=undefined;originalBranch=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
 }
 let alternate: Town | undefined;
 let comparison: Town | undefined;
@@ -73,7 +75,7 @@ let locatePending = false;
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
 let historyWorker: Worker | undefined;
-let historyOperation:'run'|'load'|undefined;
+let historyOperation:'run'|'load'|'compare'|undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 const palette = ['#eab683', '#f1ce74', '#9fcbb9', '#a4bce0', '#d7aad1', '#e3a492', '#c8c88e', '#8fc5ca'];
 const venueIcons = ['▤', '▥', '✿', '◒', '⊙', '◈', '⌂'];
@@ -83,6 +85,8 @@ const options = (values: readonly string[], title: (id: string) => string = id =
   values.map(value => '<option value="' + value + '">' + escape(title(value)) + '</option>').join('');
 const by = <T extends HTMLElement = HTMLElement>(target: HTMLElement, selector: string) => target.querySelector<T>(selector)!;
 const format = (n: number) => number.format(n);
+const displayedActivity = (person:Agent,ownsPerspective=false) =>
+  !ownsPerspective&&person.activity==='Attending an appointment'?'Spending personal time':person.activity;
 
 export function townPage() {
   return `<main id="workspace" class="town" data-town-map-style="${mapStyle}" tabindex="-1">
@@ -109,6 +113,7 @@ export function townPage() {
       <button type="submit">Inspect date</button>
       <button type="button" data-town="return-present" hidden>Return to present</button>
       <button type="button" data-town="fork-history" hidden>Branch from this date</button>
+      <button type="button" data-town="swap-history" hidden></button>
       <small role="status" data-town-history-status></small>
     </form></details>
     <div class="town-layout" data-town-screen="town">
@@ -164,7 +169,7 @@ export function townPage() {
           </nav>
           <div data-town-feed-slot="residents"></div>
           <section class="town-journal" aria-label="Journal" hidden>
-            <h3 id="town-journal-title" tabindex="-1">Journal</h3><label data-town-journal-filter-control hidden>Known event type <select data-town-journal-filter><option value="">All known events</option><option value="appointment">Appointments</option><option value="appointment-revision">Appointment changes</option><option value="interest">My expressed interest</option><option value="refusal">Responses to invitations</option><option value="friendship">Friendships</option><option value="growth">Development</option><option value="activity">Activities</option><option value="arrival">Arrivals</option><option value="birthday">Birthdays</option></select></label><div data-town-journal></div>
+            <h3 id="town-journal-title" tabindex="-1">Journal</h3><label data-town-journal-filter-control hidden><span id="town-journal-filter-label">Known event type</span> <select aria-labelledby="town-journal-filter-label" data-town-journal-filter><option value="">All known events</option><option value="appointment">Appointments</option><option value="appointment-revision">Appointment changes</option><option value="interest">My expressed interest</option><option value="refusal">Responses to invitations</option><option value="friendship">Friendships</option><option value="growth">Development</option><option value="activity">Activities</option><option value="arrival">Arrivals</option><option value="birthday">Birthdays</option></select></label><div data-town-journal></div>
           </section>
           <p data-town-no-resident hidden>Choose a resident to see their current activity.</p>
         </div>
@@ -173,12 +178,12 @@ export function townPage() {
     <section class="town-screen" data-town-screen="relationships" aria-label="Relationships" hidden>
       <h2 tabindex="-1" data-town-screen-title>Relationships</h2>
       <div class="town-pair-picker"><label>Resident <select data-town-relation-resident></select></label>
-        <label>Connection <select data-town-counterpart></select></label><label data-town-relationship-scope-control hidden>Perspective <select data-town-relationship-scope><option value="observer">Public record</option><option value="resident">Selected resident’s known history</option></select></label></div>
+        <label>Connection <select data-town-counterpart></select></label><label data-town-relationship-scope-control hidden><span id="town-relationship-scope-label">History perspective</span> <select aria-labelledby="town-relationship-scope-label" data-town-relationship-scope><option value="observer">Public record</option><option value="resident">Selected resident’s known history</option></select></label></div>
       <div class="town-relationship-paper" data-town-relationship></div>
     </section>
     <section class="town-screen" data-town-screen="events" aria-label="Events" hidden>
       <h2 tabindex="-1" data-town-screen-title>Events</h2>
-      <label data-town-event-filter-control hidden>Event type <select data-town-event-filter><option value="">All public events</option><option value="birthday">Birthdays</option><option value="meeting">First meetings</option><option value="friendship">Friendships</option><option value="formation">Relationships begin</option><option value="separation">Relationships end</option><option value="arrival">Public arrivals</option><option value="activity">Public activities</option><option value="conflict">Conflicts</option><option value="repair">Repairs</option></select></label><label data-town-place-filter-control hidden>Public place <select data-town-place-filter><option value="">All places</option>${places.filter(p=>p.exposure==='public').map(p=>`<option value="${escape(p.id)}">${escape(districtLabels[p.district]+' · '+p.label)}</option>`).join('')}</select></label>
+      <label data-town-event-filter-control hidden><span id="town-event-filter-label">Event type</span> <select aria-labelledby="town-event-filter-label" data-town-event-filter><option value="">All public events</option><option value="birthday">Birthdays</option><option value="meeting">First meetings</option><option value="friendship">Friendships</option><option value="formation">Relationships begin</option><option value="separation">Relationships end</option><option value="arrival">Public arrivals</option><option value="activity">Public activities</option><option value="conflict">Conflicts</option><option value="repair">Repairs</option></select></label><label data-town-place-filter-control hidden><span id="town-place-filter-label">Public place</span> <select aria-labelledby="town-place-filter-label" data-town-place-filter><option value="">All places</option>${places.filter(p=>p.exposure==='public').map(p=>`<option value="${escape(p.id)}">${escape(districtLabels[p.district]+' · '+p.label)}</option>`).join('')}</select></label>
       <div class="town-journal" data-town-event-log></div>
     </section>
     <section class="town-lab town-screen" data-town-screen="research" aria-label="Research Desk" hidden>
@@ -199,6 +204,17 @@ export function townPage() {
       <p>All inhabitants and parameters are synthetic. Researcher view reveals hidden simulation state.</p>
       <p>Active model: <strong data-town-model></strong></p><button type="button" data-town="calendar-start">Start Calendar &amp; Life History preview</button><p>Experimental Stage 3 calendar and dated daylight; starts a new world. Date advancement is experimental; durable journal and historical navigation are still in development. Export first if needed.</p><button type="button" data-town="connected-start">Start Connected Districts preview</button><p>Experimental Stage 2: real travel and separate locations; Hill Campus artwork is provisional. Starts a new world.</p><button type="button" data-town="curated-start">Start Coherent Residents preview</button><p>32 authored adults; installed artwork is versioned and any missing illustration is explicitly labeled. Starts a new town; export first if needed. Legacy experiments remain unchanged.</p><button type="button" data-town="legacy-start">Start legacy v3 experiment</button><button type="button" data-town="emotional-start">Start new Emotional Lives (v4) town</button><p>Starts a new town with the current seed, discarding the active branches. Export first if needed. Affect is experimental and does not alter romantic decisions.</p><button type="button" data-town="social-life-start">Start new Social Lives (v5) town</button><label><input type="checkbox" data-town-life-choices> Enable optional quiet-time choices in new v5 town</label><p>v5 tracks private memories and modeled contact gaps; the optional choice changes discretionary activity, never consent.</p>
       <label><input type="checkbox" data-town-research> Show synthetic private state</label>
+      <details data-town-appointment-editor hidden><summary>Change a scheduled activity</summary>
+        <form data-town-schedule>
+          <p data-town-schedule-note></p>
+          <label>Scheduled activity <select name="activity" data-town-schedule-choice></select></label>
+          <label>New date <input type="date" name="date" data-town-schedule-date></label>
+          <label>New daypart <select name="phase"><option value="0">Morning</option><option value="1">Afternoon</option><option value="2">Evening</option><option value="3">Night</option></select></label>
+          <button name="change" value="reschedule">Reschedule</button>
+          <button name="change" value="cancel">Cancel future occurrences</button>
+          <p role="status" data-town-schedule-status></p>
+        </form>
+      </details>
       <details><summary>Contextual measures</summary><div data-town-metrics></div></details>
       <form data-town-influence>
         <h3>Influence the selected resident</h3>
@@ -213,6 +229,7 @@ export function townPage() {
         <button type="button" data-town="fork">Fork current town</button>
         <button type="button" data-town="swap" hidden>Switch branch</button>
         <button type="button" data-town="compare" hidden>Compare next 24 slots</button>
+        <button type="button" data-town="cancel-comparison" hidden>Cancel comparison</button>
         <button type="button" data-town="export">Export replay</button>
         <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label><button type="button" data-town="cancel-import" hidden>Cancel replay import</button>
       </div>
@@ -356,7 +373,7 @@ function placeResidents(root: HTMLElement, animate = false, previous?:Town) {
       btn.classList.toggle('town-connected', connected.includes(p.id));
       btn.classList.toggle('town-followed', following && p.id === selected);
       btn.setAttribute('aria-pressed', String(p.id === selected));
-      btn.title = p.name + ' · ' + p.activity + (cue==='neutral'?'':' · '+cueLabels[cue]);
+      btn.title = p.name + ' · ' + displayedActivity(p) + (cue==='neutral'?'':' · '+cueLabels[cue]);
     });
   }
   // Camera motion is presentation only. Center the horizontal viewport on
@@ -464,7 +481,7 @@ function inspector(root: HTMLElement) {
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
-    <div class="town-activity-body">${taskArt}<p><strong>${escape(p.activity)}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(displayedActivity(p,residentView||research))}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
     ${travelCard}
     ${profile?(mapInspector?`<p class="town-map-occupation">${escape(profile.occupation)} · ${escape(profile.pronouns)}</p>`:
       `<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`):''}
@@ -531,6 +548,34 @@ function metrics(root: HTMLElement) {
     '<table><thead><tr><th>Trait</th><th>Exposure</th><th>Pursuit</th><th>Formation</th></tr></thead><tbody>' +
     traits.map(t => '<tr><th scope="row">' + t + '</th><td>' + distribution(world.exposure[t]) + '</td><td>' +
       distribution(world.pursuit[t]) + '</td><td>' + distribution(world.formation[t]) + '</td></tr>').join('') + '</tbody></table>';
+}
+
+function updateScheduleEditor(root:HTMLElement){
+  const editor=by<HTMLDetailsElement>(root,'[data-town-appointment-editor]');
+  const agenda=world.agenda;
+  editor.hidden=!agenda||!research||section!=='research'||selected===undefined;
+  const choice=by<HTMLSelectElement>(root,'[data-town-schedule-choice]');
+  if(editor.hidden||!agenda||selected===undefined){choice.replaceChildren();editor.open=false;return;}
+  const previous=choice.value;
+  const limit=townLimit(world.model);
+  const activePlan=agenda.active[selected]?.plan.id;
+  const available=world.tick>=limit?[]:agenda.plans[selected].flatMap(plan=>{
+    if(activePlan===plan.id)return [];
+    const [next]=occurrences(plan,world.tick+1,Math.min(limit,Math.max(plan.start,world.tick+(plan.every??1))));
+    return next?[next]:[];
+  });
+  choice.innerHTML=available.map(item=>`<option value="${escape(item.plan.id)}">${escape(item.plan.activity)} · ${calendarClock(item.start)}</option>`).join('');
+  if(available.some(item=>item.plan.id===previous))choice.value=previous;
+  const date=by<HTMLInputElement>(root,'[data-town-schedule-date]');
+  date.min=dateKey(calendarAt(world.tick).date);
+  date.max=dateKey(calendarAt(limit).date);
+  if(!date.value||date.value<date.min)date.value=date.min;
+  by(root,'[data-town-schedule-note]').textContent=available.length?
+    'Changes apply to future occurrences. Rescheduling a recurring activity moves its next date and keeps its cadence.':
+    'No editable activities for this resident.';
+  for(const input of editor.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>('input, select, button')){
+    input.disabled=!!historicalPresent||!!historyWorker||!available.length;
+  }
 }
 
 const hints = {
@@ -607,7 +652,7 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by(root, '[data-town=guide]').textContent = action;
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = world.model===CALENDAR_MODEL?calendarClock(world.tick):'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
-  by(root, '[data-town-running]').textContent = historicalPresent?'Inspecting history':historyOperation==='load'?'Loading replay':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
+  by(root, '[data-town-running]').textContent = historicalPresent?'Inspecting history':historyOperation==='load'?'Loading replay':historyOperation==='compare'?'Comparing branches':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
   const calendarForm=by(root,'[data-town-calendar-run]');
   calendarForm.hidden=world.model!==CALENDAR_MODEL||!!historicalPresent;
   const historyDrawer=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
@@ -621,6 +666,9 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by<HTMLButtonElement>(root,'[data-town-history-controls] button[type=submit]').disabled=!!historyWorker;
   by(root,'[data-town=return-present]').hidden=!historicalPresent;
   by(root,'[data-town=fork-history]').hidden=!historicalPresent;
+  const swapHistory=by<HTMLButtonElement>(root,'[data-town=swap-history]');
+  swapHistory.hidden=!chronicle||!alternateChronicle||!!historicalPresent;
+  swapHistory.textContent=originalBranch==='alternate'?'Switch to original present':'Switch to alternate branch';
   for(const button of root.querySelectorAll<HTMLButtonElement>('[data-town=pause],[data-town=step],[data-town=restart],[data-town=guide],[data-town=fork],[data-town=swap],[data-town=compare]'))button.disabled=!!historicalPresent;
   const date=by<HTMLInputElement>(root,'[data-town-target-date]');
   if(world.model===CALENDAR_MODEL){
@@ -638,6 +686,8 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   }
   by(root,'[data-town=cancel-calendar]').hidden=historyOperation!=='run';
   by(root,'[data-town=cancel-import]').hidden=historyOperation!=='load';
+  by(root,'[data-town=cancel-comparison]').hidden=historyOperation!=='compare';
+  updateScheduleEditor(root);
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   const pending=isAuthoredModel(world.model)?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
@@ -755,6 +805,7 @@ function stopHistory(){
 export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   stopTown();
   const target = by(root, '.town');
+  let latestImport:File|undefined;
   const status = (message: string) => { by(target, '[data-town-status]').textContent = message; };
   const calendarStatus=(message:string)=>{by(target,'[data-town-calendar-status]').textContent=message;};
   const cancelHistory=()=>{
@@ -762,6 +813,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     const operation=historyOperation;
     stopHistory();
     if(operation==='load')status('Import cancelled. World unchanged.');
+    else if(operation==='compare')status('Comparison cancelled.');
     else calendarStatus('Advance cancelled. World unchanged.');
   };
   const run = () => {
@@ -780,7 +832,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (guide === 'step') guide = 'watch';
   };
   const select = (id?: number) => {
-    if (id !== selected){counterpart=undefined;resetArchivePage();}
+    if (id !== selected){counterpart=undefined;resetArchivePage();by(target,'[data-town-schedule-status]').textContent='';}
     selected = id;
     locatePending=false;
     following = false;
@@ -796,13 +848,33 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (!btn) return;
     const action = btn.dataset.town;
     const previous = world;
-    if(action==='cancel-calendar'||action==='cancel-import'){cancelHistory();refresh(target);return;}
-    if(action==='older-archive'&&archiveNext){archiveBack.push(archiveBefore);archiveBefore=archiveNext;playing=false;run();refresh(target);return;}
-    if(action==='newer-archive'&&archiveBack.length){archiveBefore=archiveBack.pop();playing=false;run();refresh(target);return;}
-    if(action==='return-present'&&historicalPresent){resetArchivePage();world=historicalPresent;historicalPresent=undefined;by(target,'[data-town-history-status]').textContent='Returned to the present.';refresh(target);return;}
-    if(action==='fork-history'&&historicalPresent&&chronicle){resetArchivePage();alternate=historicalPresent;comparison=world;alternateChronicle=chronicle;chronicle=forkChronicle(chronicle,world.tick);historicalPresent=undefined;by(target,'[data-town-history-status]').textContent='Created a new branch. The former present is retained as an alternate.';refresh(target);return;}
+    if(action==='cancel-calendar'||action==='cancel-import'||action==='cancel-comparison'){cancelHistory();refresh(target);return;}
+    if(action==='older-archive'&&archiveNext||action==='newer-archive'&&archiveBack.length){
+      if(action==='older-archive'){archiveBack.push(archiveBefore);archiveBefore=archiveNext;}
+      else archiveBefore=archiveBack.pop();
+      const container=btn.closest<HTMLElement>('[data-town-event-log],[data-town-journal],[data-town-relationship]');
+      playing=false;run();refresh(target);
+      container?.querySelector<HTMLButtonElement>(`[data-town="${action}"]:enabled, [data-town$="-archive"]:enabled`)?.focus({preventScroll:true});
+      return;
+    }
+    if((action==='return-present'||action==='fork-history')&&historicalPresent&&chronicle){
+      const feedback=by(target,'[data-town-history-status]');
+      if(action==='return-present'){
+        world=historicalPresent;
+        feedback.textContent='Returned to the present.';
+      }else{
+        if(originalBranch!=='alternate'){
+          alternate=historicalPresent;alternateChronicle=chronicle;originalBranch='alternate';
+        }
+        comparison=world;chronicle=forkChronicle(chronicle,world.tick);
+        feedback.textContent='Created an alternate branch. You can switch to the original present.';
+      }
+      historicalPresent=undefined;resetArchivePage();refresh(target);
+      by(target,action==='fork-history'?'[data-town=swap-history]':'[data-town-history-controls] button[type=submit]').focus({preventScroll:true});
+      return;
+    }
     if(historicalPresent&&action&&['pause','step','guide','restart','emotional-start','social-life-start','curated-start','connected-start','calendar-start','legacy-start','fork','swap','compare','export'].includes(action)){status('Return to the present or explicitly branch first.');return;}
-    if(historyWorker&&action&&['pause','step','guide','restart','emotional-start','social-life-start','curated-start','connected-start','calendar-start','legacy-start','fork','swap','compare'].includes(action))cancelHistory();
+    if(historyWorker&&action&&['pause','step','guide','restart','emotional-start','social-life-start','curated-start','connected-start','calendar-start','legacy-start','fork','swap','swap-history','compare'].includes(action))cancelHistory();
     if (btn.dataset.townAgent !== undefined) select(Number(btn.dataset.townAgent));
     else if (btn.dataset.townPick !== undefined) select(Number(btn.dataset.townPick));
     else if (action === 'overview' || action === 'journal') {
@@ -887,13 +959,38 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       return;
     }
     else if (action === 'fork') {
-      alternate = comparison = world;
-      alternateChronicle=chronicle?forkChronicle(chronicle,world.tick):undefined;
+      comparison=world;
+      if(originalBranch!=='alternate'){
+        alternate=world;alternateChronicle=chronicle?forkChronicle(chronicle,world.tick):undefined;
+        if(chronicle)originalBranch='alternate';
+      }
       by(target, '[data-town-pair]').textContent = '';
       playing = false; run(); status('Forked from the current state. Interventions affect the active branch.');
-    } else if (action === 'swap' && alternate) {
-      [world, alternate] = [alternate, world]; [chronicle,alternateChronicle]=[alternateChronicle,chronicle];resetArchivePage();status('Switched branches.');
+    } else if ((action === 'swap'||action==='swap-history') && alternate && !historicalPresent) {
+      [world, alternate] = [alternate, world]; [chronicle,alternateChronicle]=[alternateChronicle,chronicle];
+      if(originalBranch)originalBranch=originalBranch==='active'?'alternate':'active';
+      if(chronicle){playing=false;run();}
+      resetArchivePage();status('Switched branches.');
+      by(target,'[data-town-history-status]').textContent=originalBranch==='active'?'Viewing the original trajectory.':'Viewing the alternate trajectory.';
     } else if (action === 'compare' && alternate) {
+      if(chronicle){
+        const worker=new HistoryWorker();
+        historyWorker=worker;historyOperation='compare';playing=false;run();
+        status('Comparing the two trajectories…');
+        const finish=(message:string,summary?:string)=>{
+          if(historyWorker!==worker)return;
+          stopHistory();
+          if(!target.isConnected)return;
+          if(summary)by(target,'[data-town-pair]').textContent=summary;
+          status(message);refresh(target);
+        };
+        worker.onerror=()=>finish('Could not compare branches.');
+        worker.onmessage=({data}:MessageEvent<HistoryReply>)=>{
+          if(data.kind==='comparison')finish('Comparison complete.',data.summary);
+          else if(data.kind==='error')finish(data.message);
+        };
+        worker.postMessage({kind:'compare',branches:[world,alternate]});refresh(target);return;
+      }
       const baseline = Math.max(world.tick, alternate.tick);
       const summaries = [world, alternate].map(branch => {
         let simulation = branch;
@@ -933,13 +1030,15 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     else if ('townRelationshipScope' in control.dataset){relationshipScope=control.value==='resident'?'resident':'observer';counterpart=undefined;resetArchivePage();}
     else if ('townImport' in control.dataset && control.files?.[0]) {
       if(historicalPresent){status('Return to the present or explicitly branch first.');control.value='';return;}
+      const file=latestImport=control.files[0];
+      control.value='';
       cancelHistory();
       playing=false;run();
       const start=world;
       const commitImport=(imported:Town,loadedHistory?:Chronicle)=>{
         if(isAuthoredModel(imported.model)&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
         if(imported.config.population>40)throw Error('This map supports up to 40 residents');
-        world=imported;chronicle=loadedHistory;alternateChronicle=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
+        world=imported;chronicle=loadedHistory;alternateChronicle=undefined;originalBranch=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
         selected=undefined;following=false;residentView=false;guide='pick';alternate=comparison=undefined;
         stopExperiment();
         by(target,'[data-town-pair]').textContent='';
@@ -947,9 +1046,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         playing=false;run();residents(target);status('Replayed the imported town.');
       };
       try {
-        if(control.files[0].size>65_536)throw Error('Town record too large');
-        const source=await control.files[0].text();
-        if(!target.isConnected||world!==start||historyWorker||historicalPresent)return;
+        if(file.size>65_536)throw Error('Town record too large');
+        const source=await file.text();
+        if(latestImport!==file||!target.isConnected||world!==start||historyWorker||historicalPresent)return;
         if(JSON.parse(source)?.model===CALENDAR_MODEL){
           const worker=new HistoryWorker(),pending:Chronicle={events:[],checkpoints:[]};
           historyWorker=worker;historyOperation='load';
@@ -964,14 +1063,15 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
             if(historyWorker!==worker)return;
             if(!target.isConnected||world!==start){stopHistory();return;}
             if(data.kind==='progress')return;
+            if(data.kind==='transfer'){status('Restoring recorded history…');return;}
             if(data.kind==='chunk'){pending.events.push(...data.history.events);pending.checkpoints.push(...data.history.checkpoints);worker.postMessage({kind:'ack'});return;}
             if(data.kind==='error'){finish(data.message);return;}
+            if(data.kind!=='done')return;
             try{commitImport(data.world,pending);finish();}catch(error){finish(error instanceof Error?error.message:'Could not import town');}
           };
           worker.postMessage({kind:'load',source});
         }else commitImport(replayTown(source));
-      }catch(error){status(error instanceof Error?error.message:'Could not import town');}
-      control.value='';
+      }catch(error){if(latestImport===file)status(error instanceof Error?error.message:'Could not import town');}
     } else return;
     refresh(target);
   };
@@ -1017,8 +1117,10 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
           if(historyWorker!==worker)return;
           if(!target.isConnected||world!==start){stopHistory();return;}
           if(data.kind==='progress'){calendarStatus('Simulating '+calendarClock(data.tick)+'…');return;}
+          if(data.kind==='transfer'){calendarStatus('Preparing recorded history…');return;}
           if(data.kind==='chunk'){pending.events.push(...data.history.events);pending.checkpoints.push(...data.history.checkpoints);worker.postMessage({kind:'ack'});return;}
           if(data.kind==='error'){failed(data.message);return;}
+          if(data.kind!=='done')return;
           if(data.world.tick<=start.tick||data.world.tick>tick||(!event||!data.matched)&&data.world.tick!==tick||data.world.model!==start.model){failed('Invalid calendar result. World unchanged.');return;}
           try{if(!chronicle)throw Error('Missing active chronicle');appendChronicle(chronicle,pending,start.tick,data.world.tick);}catch(error){failed(error instanceof Error?error.message:'Archive update failed.');return;}
           stopHistory();resetArchivePage();world=data.world;
@@ -1028,6 +1130,19 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         worker.postMessage({kind:'run',world:start,target:{tick,...(event?{event:{kind:event,view:'observer'}}:{})}});
         refresh(target);
       }catch(error){stopHistory();calendarStatus(error instanceof Error?error.message:'Calendar advance failed.');refresh(target);}
+    } else if ('townSchedule' in form.dataset) {
+      if(!research||section!=='research'||!chronicle||historicalPresent||historyWorker||selected===undefined)return;
+      const feedback=by(target,'[data-town-schedule-status]');
+      try {
+        const action=(event.submitter as HTMLButtonElement|null)?.value;
+        if(action!=='reschedule'&&action!=='cancel')return;
+        const start=action==='cancel'?null:calendarTick(parseDateKey(String(data.get('date'))),Number(data.get('phase')));
+        world=changeTownSchedule(world,{at:world.tick,resident:selected,id:String(data.get('activity')),start},captureIn(chronicle));
+        recordChronicleChange(chronicle,world);
+        playing=false;run();resetArchivePage();
+        feedback.textContent=action==='cancel'?'Future occurrences cancelled.':'Rescheduled for '+calendarClock(start!)+'.';
+        refresh(target);
+      }catch(error){feedback.textContent=error instanceof Error?error.message:'Could not revise the schedule.';}
     } else if ('townInfluence' in form.dataset) {
       if(historicalPresent){status('Return to the present or explicitly branch first.');return;}
       cancelHistory();
@@ -1038,6 +1153,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       try {
         world = action === 'opportunity' ? intervene(world, {...base, kind: 'opportunity', venue: venue ? Number(venue) : null}) :
           intervene(world, {...base, kind: action === 'set' ? 'set' : 'encourage', trait: data.get('trait') as Trait});
+        if(chronicle)recordChronicleChange(chronicle,world);
         status('Intervention recorded at slot ' + world.tick + '.');
         refresh(target);
       } catch (error) { status(error instanceof Error ? error.message : 'Could not apply intervention'); }

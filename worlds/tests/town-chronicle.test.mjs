@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CALENDAR_MODEL,advanceTown,changeTownSchedule,createTown,defaults,townRecord} from '../src/town.ts';
-import {advanceChronicle,appendChronicle,authorized,chronicleConnections,forkChronicle,inspectChronicle,loadChronicle,newChronicle,queryChronicle,runChronicle} from '../src/town-chronicle.ts';
+import {advanceChronicle,appendChronicle,authorized,captureIn,chronicleConnections,forkChronicle,inspectChronicle,loadChronicle,newChronicle,queryChronicle,recordChronicleChange,runChronicle} from '../src/town-chronicle.ts';
 
 test('calendar appointments reserve actual slots and record birthdays and private attendance',()=>{
   const world=createTown(defaults,CALENDAR_MODEL);
@@ -102,4 +102,27 @@ test('archive cursor seek preserves pages, directional audience and public-place
  const own=queryChronicle(history,{view:'resident',resident:0,until:150,kind:'appointment'});
  assert.ok(own.length>0);
  assert.ok(own.every(row=>!row.placeId||!row.placeId.includes(':home:')));
+});
+
+test('same-slot schedule edits at a checkpoint replay without crossing repeated forks',()=>{
+  const initial=createTown(defaults,CALENDAR_MODEL);
+  const {world:boundary,history:delta}=runChronicle(initial,{tick:256});
+  const history=newChronicle(initial);
+  appendChronicle(history,delta,0,256);
+  const keptOriginal=forkChronicle(history,256);
+  const first=changeTownSchedule(boundary,{at:256,resident:0,id:'terrace-check',start:262},captureIn(history));
+  recordChronicleChange(history,first);
+  const second=changeTownSchedule(first,{at:256,resident:0,id:'terrace-check',start:null},captureIn(history));
+  recordChronicleChange(history,second);
+  const changes=history.events.filter(row=>row.event.tick===256&&row.event.kind==='appointment-revision');
+  assert.equal(changes.length,2);
+  assert.notEqual(changes[0].id,changes[1].id);
+  assert.deepEqual(history,loadChronicle(townRecord(second)).history);
+  assert.deepEqual(keptOriginal,loadChronicle(townRecord(boundary)).history);
+  const past=inspectChronicle(second,history,255);
+  const earlier=forkChronicle(history,255);
+  const replayed=advanceChronicle(past,earlier);
+  assert.deepEqual(replayed,boundary);
+  assert.equal(queryChronicle(earlier,{view:'resident',resident:0,until:256,kind:'appointment-revision'}).length,0);
+  assert.equal(queryChronicle(history,{view:'resident',resident:1,until:256,kind:'appointment-revision'}).length,0);
 });
