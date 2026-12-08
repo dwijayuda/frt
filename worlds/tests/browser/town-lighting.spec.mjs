@@ -26,6 +26,8 @@ test('calendar daylight follows simulated slots on both districts without changi
    const light=page.locator('.town-environment-light');
    await expect(light).toHaveAttribute('data-light-district',district);
    expect(Number(await light.evaluate(el=>getComputedStyle(el).opacity))).toBe(phase==='night'?1:phase==='evening'?.42:0);
+   expect(Number(await light.locator('.town-sky-night').evaluate(el=>getComputedStyle(el).opacity))).toBe(phase==='night'?1:0);
+   expect(Number(await light.locator('.town-sky-dusk').evaluate(el=>getComputedStyle(el).opacity))).toBe(phase==='evening'?1:0);
    const slices=await page.locator('.town-depth-slice').evaluateAll(els=>els.map(el=>getComputedStyle(el).filter));
    expect(slices.length).toBeGreaterThan(0);expect(slices.every(f=>f===filter)).toBe(true);
    expect(await page.locator('[data-town-clock]').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
@@ -143,7 +145,7 @@ test('advance stops at public birthday rather than private events or later date'
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
  await page.locator('[data-town-target-date]').fill('2028-03-03');
- await page.getByText('Optional public event stop',{exact:true}).click();
+ await page.getByText('Advance options',{exact:true}).click();
  await page.getByLabel('Stop early at').selectOption('birthday');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Stopped after a public birthday');
@@ -160,6 +162,8 @@ test('measure actual five-year browser advancement and cancellation responsivene
  await nav(page,'Town').click();
  const date=page.locator('[data-town-target-date]');
  await date.fill('2033-02-28');
+ await page.getByText('Advance options',{exact:true}).click();
+ await page.getByLabel('Target daypart').selectOption('3');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  const cancelStart=performance.now();
  await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
@@ -176,14 +180,18 @@ test('measure actual five-year browser advancement and cancellation responsivene
  const start=performance.now();
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached',{timeout:90000});
- await expect(page.locator('[data-town-clock]')).toContainText('2033-02-28');
+ await expect(page.locator('[data-town-clock]')).toContainText('2033-02-28 · Night');
  const advanceUiMs=performance.now()-start;
  const measurements=await page.evaluate(async()=>{
    await new Promise(resolve=>setTimeout(resolve,100));
    clearInterval(window.__calendarTiming.timer);
    return {largestTimerGapMs:window.__calendarTiming.largestGapMs,jsHeapBytes:performance.memory?.usedJSHeapSize??null};
  });
- console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,cancelUiMs,advanceUiMs,...measurements}));
+ console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,target:7312,cancelUiMs,advanceUiMs,...measurements}));
+ await expect(page.getByRole('button',{name:'Advance to date',exact:true})).toBeDisabled();
+ await nav(page,'Research Desk').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+ expect(JSON.parse(await readFile(await download.path(),'utf8')).tick).toBe(7312);
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
 });
