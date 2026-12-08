@@ -98,7 +98,7 @@ export function townPage() {
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
       <label>Advance to date <input type="date" name="date" required data-town-target-date></label>
       <button type="submit" data-town-calendar-advance>Advance to date</button>
-      <details class="town-event-stop"><summary>Optional public event stop</summary><label>Stop early at <select name="event"><option value="">Date only</option><option value="birthday">Public birthday</option><option value="meeting">Public first meeting</option><option value="formation">Public relationship begins</option><option value="separation">Public relationship ends</option></select></label></details>
+      <details class="town-event-stop"><summary>Advance options</summary><label>Target daypart <select name="phase" data-town-target-phase><option value="0">Morning</option><option value="1">Afternoon</option><option value="2">Evening</option><option value="3">Night</option></select></label><label>Stop early at <select name="event"><option value="">Date only</option><option value="birthday">Public birthday</option><option value="meeting">Public first meeting</option><option value="formation">Public relationship begins</option><option value="separation">Public relationship ends</option></select></label></details>
       <button type="button" data-town="cancel-calendar" hidden>Cancel advance</button>
       <small role="status" data-town-calendar-status></small>
     </form>
@@ -625,10 +625,15 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   const date=by<HTMLInputElement>(root,'[data-town-target-date]');
   if(world.model===CALENDAR_MODEL){
     const nextMorning=calendarAt(world.tick).dayIndex*4+5;
-    date.min=dateKey(calendarAt(Math.min(nextMorning,townLimit(world.model))).date);
+    date.min=dateKey(calendarAt(world.tick).date);
     date.max=dateKey(calendarAt(townLimit(world.model)).date);
-    if(!date.value||date.value<date.min||date.value>date.max)date.value=date.min;
-    date.disabled=!!historyWorker||nextMorning>townLimit(world.model);
+    const phase=by<HTMLSelectElement>(root,'[data-town-target-phase]');
+    if(!date.value||date.value<date.min||date.value>date.max){
+      date.value=dateKey(calendarAt(Math.min(nextMorning,townLimit(world.model))).date);
+      phase.value=String(nextMorning>townLimit(world.model)?3:0);
+    }
+    date.disabled=!!historyWorker||world.tick>=townLimit(world.model);
+    phase.disabled=date.disabled;
     by<HTMLButtonElement>(root,'[data-town-calendar-advance]').disabled=date.disabled;
   }
   by(root,'[data-town=cancel-calendar]').hidden=historyOperation!=='run';
@@ -992,7 +997,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     } else if ('townCalendarRun' in form.dataset) {
       if(world.model!==CALENDAR_MODEL||historyWorker||historicalPresent||!chronicle)return;
       try{
-        const tick=calendarTick(parseDateKey(String(data.get('date'))));
+        const phase=Number(data.get('phase'));
+        if(!Number.isInteger(phase)||phase<0||phase>3)throw Error('Choose a supported daypart.');
+        const tick=calendarTick(parseDateKey(String(data.get('date'))),phase);
         if(tick<=world.tick||tick>townLimit(world.model))throw Error('Choose a later supported date.');
         const event=String(data.get('event')??'');
         if(event&&!['birthday','meeting','formation','separation'].includes(event))throw Error('Choose a supported public event.');
