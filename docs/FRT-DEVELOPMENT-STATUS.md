@@ -1,8 +1,8 @@
-# Shared development status (E0 candidate, 2026-12-09)
+# Shared development status (E1 candidate, 2026-12-09)
 
 | Track | Current stage | Status | Authority |
 | --- | --- | --- | --- |
-| Explorable | E0 | Design/coordination candidate; final package CI and maintainer visual approval outstanding | Draft PR #29; no E1 |
+| Explorable | E1 | E0 accepted at c7e8b0524405435a6acbe14adbb326fa9cc760a3; C01 candidate under verification | E1 only; E2 and publication locked |
 | Social theory | SR0 | Proposed planning from accepted baseline; separate authorization required | No SR implementation authorized by E0 |
 | Worlds | archived 3.5d | Preserve existing published game and archive | No change under E0 |
 
@@ -11,4 +11,4 @@ Accepted theory/main/Worlds archive recovered at 9d822f22d7c5c7b7ae21c36e0d458a3
 ## Legacy regression risk
 PR #29 [failure disclosure](https://github.com/dwijayuda/frt/pull/29#issuecomment-7531304451): predecessor 9807039 regression runs 48159671246 and 48159680324 failed same Worlds Chromium compact calendar navigation assertion at town-product-navigation.spec.mjs:71 (Advance to date remained visible when expected collapsed). 78/79 passed, approved hosted bytes and pixel equality reported. E0 diff since green 38de0ad is documentation only, no Worlds/test/toolchain edits. Exact-head af06b1f subsequently passes; earlier 38de0ad PR 48157187030 also passes. This supports inherited intermittent/environment-dependent behavior as a hypothesis, not a demonstrated cause. Preserve test and failure record. Reproduction plan: recover exact failing workflow job logs and trace; run unchanged compact-calendar test at pinned baseline and failing SHA, same browser/dependency versions and viewport, repeat cold and warm, capture DOM focus/visibility and event timing around collapse, compare full suite vs isolated. Determine whether product state, test synchronization or environment drives it; report frequencies and trace; separate scoped corrective PR only if explicitly authorized. No test waiver, no fix claimed. Final exact-head failure blocks acceptance; unresolved historical cause also remains a disclosed investigation item.
 
-Current coordination revision is documentation-only; check new exact-head CI and artifact before acceptance. No E1, no SR implementation, no merge or publication. See PR #29 for latest exact SHA and results.
+E0 exact-head CI passed and maintainer explicitly approved the visual direction and candidate c7e8b0524405435a6acbe14adbb326fa9cc760a3. Historical rerun 48159680324 passed all 182 core and 79+79 browser tests, no assertion changes. Reduced harness reproduced an inherited timing hazard; no permanent fix authorized. See [PR #29](https://github.com/dwijayuda/frt/pull/29) for final E0 acceptance evidence. E1 candidate on feature/explorable-e1-c01; see [E1 report](FRT-EXPLORABLE-E1-REPORT.md). Shared document editing remains with the E track until explicit transfer; SR handoffs propose changes separately. No merge, publication, E2 or SR implementation authorized by E1.
