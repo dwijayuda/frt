@@ -239,14 +239,32 @@ test('measure exact five-year browser advancement, import and cancellation respo
  test.setTimeout(120000);
  await page.addInitScript(()=>{
    window.archiveTransferMs=[];
+   window.archiveTransferProfiles=[];
    const WorkerClass=window.Worker;
    window.Worker=class extends WorkerClass{
      constructor(...args){
        super(...args);
-       let transfer;
+       let transfer, profile;
+       const heap=()=>performance.memory?.usedJSHeapSize??null;
        this.addEventListener('message',({data})=>{
-         if(data?.kind==='transfer')transfer=performance.now();
-         if(data?.kind==='done'&&transfer!==undefined)window.archiveTransferMs.push(performance.now()-transfer);
+         if(data?.kind==='transfer'){
+           transfer=performance.now();
+           profile={chunks:0,events:0,checkpoints:0,maxEvents:0,maxCheckpoints:0,
+             startHeapBytes:heap(),peakObservedHeapBytes:heap()};
+         }
+         if(data?.kind==='chunk'&&profile){
+           const events=data.history.events.length, checkpoints=data.history.checkpoints.length;
+           profile.chunks++;profile.events+=events;profile.checkpoints+=checkpoints;
+           profile.maxEvents=Math.max(profile.maxEvents,events);
+           profile.maxCheckpoints=Math.max(profile.maxCheckpoints,checkpoints);
+           const sample=heap();
+           if(sample!==null)profile.peakObservedHeapBytes=Math.max(profile.peakObservedHeapBytes??0,sample);
+         }
+         if(data?.kind==='done'&&transfer!==undefined){
+           window.archiveTransferMs.push(performance.now()-transfer);
+           window.archiveTransferProfiles.push({...profile,endHeapBytes:heap()});
+           transfer=undefined;profile=undefined;
+         }
        });
      }
    };
@@ -295,6 +313,17 @@ test('measure exact five-year browser advancement, import and cancellation respo
  expect(advanceTransferMs).toBeGreaterThan(0);
  expect(importTransferMs).toBeGreaterThan(0);
  console.log('STAGE3_BROWSER_BENCHMARK '+JSON.stringify({browserName,target:7312,cancelUiMs,advanceUiMs,advanceTransferMs,importUiMs,importTransferMs,...measurements}));
+ const profiles=await page.evaluate(()=>window.archiveTransferProfiles);
+ expect(profiles).toHaveLength(2);
+ console.log('STAGE35B_ARCHIVE_TRANSFER '+JSON.stringify({browserName,profiles}));
+ // Advance transfers only its delta; import reconstructs the complete archive.
+ expect(profiles[1].events).toBe(554884);
+ expect(profiles[0].events).toBeGreaterThan(0);
+ expect(profiles[0].events).toBeLessThanOrEqual(profiles[1].events);
+ for(const profile of profiles){
+   expect(profile.maxEvents).toBeLessThanOrEqual(4096);
+   expect(profile.maxCheckpoints).toBeLessThanOrEqual(1);
+ }
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-final-slot.png'),animations:'disabled'});

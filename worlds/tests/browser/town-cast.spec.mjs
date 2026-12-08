@@ -108,7 +108,7 @@ test('curated imported relationship and journal retain canonical names and art; 
  await nav(page,'Research Desk').click();
  if(expectedVersion===CAST_ART_REVISED){
   const revised=page.locator('[data-town-agent="10"] .town-riverside-sprite');
-  await expect(revised).toHaveAttribute('style',/-activities-r2[^'"]*\.png/);
+  await expect(revised).toHaveAttribute('style',/-activities-r2[^'"]*\.(?:png|webp)/);
   await load({...record,config:{...config,castArtVersion:CAST_ART_BATCH_12},artVersion:CAST_ART_BATCH_12});
   await nav(page,'Town').click();
   await expect(revised).toHaveAttribute('style',/-activities-/);
