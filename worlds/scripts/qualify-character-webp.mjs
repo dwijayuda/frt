@@ -19,7 +19,7 @@ export function qualify(manifest, reports) {
   }
   const exactByBrowser = new Map();
   for (const report of reports) {
-    if (!['chromium','firefox'].includes(report.browser) ||
+    if (report.codec !== 'webp' || !['chromium','firefox'].includes(report.browser) ||
         exactByBrowser.has(report.browser) || typeof report.version !== 'string' || !report.version ||
         !Array.isArray(report.assets) || report.assets.length !== expected.size) fail('Invalid browser report');
     const seen = new Set(), exact = new Set();
