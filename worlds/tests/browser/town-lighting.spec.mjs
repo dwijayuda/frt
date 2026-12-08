@@ -5,6 +5,12 @@ import {daylightPhases} from '../../src/town-lighting.ts';
 import {runChronicle,queryChronicle,chronicleConnections} from '../../src/town-chronicle.ts';
 import AxeBuilder from '@axe-core/playwright';
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
+const openTimeTools=async(page)=>{
+ const panel=page.locator('[data-town-time-disclosure]');
+ await expect(panel).toBeVisible();
+ if(!await panel.evaluate(el=>el.open))await panel.locator(':scope > summary').click();
+ await expect(panel).toHaveJSProperty('open',true);
+};
 test('calendar daylight follows simulated slots on both districts without changing replay or historic models',async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:900});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -55,6 +61,7 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  const date=page.locator('[data-town-target-date]');
  await date.fill('2028-03-02');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
@@ -74,6 +81,7 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  for(let i=0;i<13;i++)expected=advanceTown(expected);
  expect(before).toEqual(JSON.parse(townRecord(expected)));
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await date.fill('2033-02-28');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await page.getByRole('button',{name:'Cancel advance',exact:true}).click();
@@ -92,6 +100,7 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await page.locator('[data-town-target-date]').fill('2028-04-01');
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached');
@@ -107,6 +116,7 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(newer).toBeFocused();
  await newer.press('Enter');
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first,{useInnerText:true});
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-03-01');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
@@ -230,6 +240,7 @@ test('advance stops at public birthday rather than private events or later date'
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  await page.locator('[data-town-target-date]').fill('2028-03-03');
  await page.getByText('Advance options',{exact:true}).click();
  await page.getByLabel('Stop early at').selectOption('birthday');
@@ -278,6 +289,7 @@ test('measure exact five-year browser advancement, import and cancellation respo
  await page.goto('./#town/research');
  await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
  await nav(page,'Town').click();
+ await openTimeTools(page);
  const date=page.locator('[data-town-target-date]');
  await date.fill('2033-02-28');
  await page.getByText('Advance options',{exact:true}).click();
@@ -333,6 +345,7 @@ test('measure exact five-year browser advancement, import and cancellation respo
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2033-');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-final-slot.png'),animations:'disabled'});
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-02-29');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
@@ -485,9 +498,11 @@ test('calendar controls and history drawer remain usable across phone and deskto
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await openTimeTools(page);
   await expect(page.getByRole('button',{name:'Advance to date',exact:true})).toBeVisible();
   if([320,768,1024].includes(width))await page.screenshot({path:testInfo.outputPath('reference-review-calendar-width-'+width+'.png'),animations:'disabled'});
  }
+ await openTimeTools(page);
  await page.getByText('Explore recorded history',{exact:true}).click();
  // Target the new calendar controls, not unrelated inherited UI.
  const result=await new AxeBuilder({page}).include('[data-town-calendar-run]').include('[data-town-history-drawer]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
