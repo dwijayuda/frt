@@ -94,3 +94,12 @@
   .town-game-nav svg {width:18px;height:18px;flex:none;}
   .town-screen {padding:10px;}
 }
+
+/* Keep archive filter controls within the paper panel at phone widths. */
+.town :is([data-town-event-filter-control],[data-town-place-filter-control],[data-town-journal-filter-control]){display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin:0 10px 10px 0;font-size:.8rem;max-width:100%;}
+.town :is([data-town-event-filter],[data-town-place-filter],[data-town-journal-filter],[data-town-relationship-scope]){max-width:100%;min-width:0;}
+@media(max-width:650px){
+ .town :is([data-town-event-filter-control],[data-town-place-filter-control],[data-town-journal-filter-control], [data-town-relationship-scope-control]){display:flex;flex-wrap:wrap;width:100%;justify-content:space-between;}
+ .town :is([data-town-event-filter],[data-town-place-filter],[data-town-journal-filter],[data-town-relationship-scope]){min-height:44px;}
+ .town [data-town-relationship-scope]{max-width:100%;}
+}
