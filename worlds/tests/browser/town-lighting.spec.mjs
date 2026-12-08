@@ -21,6 +21,9 @@ test('calendar daylight follows simulated slots on both districts without changi
    await page.getByLabel('Map style').selectOption(district);
    const filter=await page.locator('.town-local-plate').evaluate(el=>getComputedStyle(el).filter);
    expect(filter).not.toBe('none');filters.add(filter);
+   const light=page.locator('.town-environment-light');
+   await expect(light).toHaveAttribute('data-light-district',district);
+   expect(Number(await light.evaluate(el=>getComputedStyle(el).opacity))).toBe(phase==='night'?1:phase==='evening'?.42:0);
    const slices=await page.locator('.town-depth-slice').evaluateAll(els=>els.map(el=>getComputedStyle(el).filter));
    expect(slices.length).toBeGreaterThan(0);expect(slices.every(f=>f===filter)).toBe(true);
    expect(await page.locator('[data-town-clock]').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
@@ -39,6 +42,7 @@ test('calendar daylight follows simulated slots on both districts without changi
  await nav(page,'Town').click();
  await expect(page.locator('.town-map')).not.toHaveAttribute('data-town-light',/./);
  expect(await page.locator('.town-local-plate').evaluate(el=>getComputedStyle(el).filter)).toBe('none');
+ await expect(page.locator('.town-environment-light')).toHaveCount(0);
 });
 
 test('calendar worker advances every slot and cancellation leaves canonical replay unchanged',async({page},testInfo)=>{
@@ -84,6 +88,12 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached');
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2028-');
+ const first=await page.locator('[data-town-event-log] .town-record-list li').first().innerText();
+ await page.getByRole('button',{name:'Older records',exact:true}).click();
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).not.toHaveText(first);
+ await page.getByRole('button',{name:'Newer records',exact:true}).click();
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toHaveText(first);
+ await page.getByText('Explore recorded history',{exact:true}).click();
  await page.locator('[data-town-history-date]').fill('2028-03-01');
  await page.getByRole('button',{name:'Inspect date',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-03-01');
@@ -102,4 +112,26 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
  await page.getByRole('button',{name:'Switch branch',exact:true}).click();
  await expect(page.locator('[data-town-clock]')).toContainText('2028-03-01');
+});
+
+test('calendar night masks stay aligned on both mobile districts',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ for(let i=0;i<2;i++)await page.getByRole('button',{name:'Next moment',exact:true}).click();
+ await expect(page.locator('.town-map')).toHaveAttribute('data-town-light','night');
+ for(const district of ['riverside','campus']){
+  await page.getByLabel('Map style').selectOption(district);
+  const light=page.locator('.town-environment-light');
+  await expect(light).toHaveAttribute('data-light-district',district);
+  const [plate,layer]=await Promise.all([page.locator('.town-local-plate').boundingBox(),light.boundingBox()]);
+  expect(Math.abs(plate.x-layer.x)).toBeLessThan(2);
+  expect(Math.abs(plate.y-layer.y)).toBeLessThan(2);
+  expect(Math.abs(plate.width-layer.width)).toBeLessThan(2);
+  expect(Math.abs(plate.height-layer.height)).toBeLessThan(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-night-'+district+'.png'),animations:'disabled'});
+ }
 });
