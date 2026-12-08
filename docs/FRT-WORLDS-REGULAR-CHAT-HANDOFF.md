@@ -1,5 +1,11 @@
 # FRT Worlds — regular chat handoff
 
+## Current Stage 3.5c handoff (active)
+
+Maintainer approved Stage 3.5b at `8f93cc8d9b95c8a9e9fe9f64d8c26ecd85c4157d`, explicitly authorized merge of PR #26 and Stage 3.5c only on 2026-12-08 WIB. Merged as `c51342cd74055f642b52c588583df29cac9aceca` with zero file differences from the approved head. Work only on `feature/worlds-product-navigation`. Read [Stage 3.5c report](FRT-WORLDS-STAGE35C-REPORT.md) and staged plan. Earlier handoffs below are historical.
+
+Slice A implements paper-toned live/paused/busy/history status with existing branch labels, explicit read-only history notice, mobile playback targets and navigation focus spacing; added both-browser breakpoint/keyboard and historical state tests. No engine, model, cast, art or dependency changes. Recover actual latest head and exact CI, fix failures, inspect real new captures at 390/1440 and compare supplied/archived boards before further refinement. All strict Stage 3.5b size, pixels, history, deterministic replay and offline gates still apply. Continue map-first chrome, inspector, timeline, journal and directional relationships, complete responsive/accessibility and visual comparison. No merge, deployment, 3.5d or Stage 4 until explicit approval.
+
 ## Current Stage 3.5b handoff
 
 Slice F subsequently completed both CI runs successfully: 182 units, 75 per browser, all 14 historical versions and paired profiles passed; actual hosted/offline files equal reviewed Slice D byte-for-byte; all diagnostic ZIPs checked. The report records median cold transfers 2.17 MB uncompressed, 38,207 bytes lower than canonical in each browser, and limits of later-phase comparisons. Slice G only adjusts the 12 MB budget and documentation/test enforcement; verify current exact-head CI and artifacts, then request explicit approval if all gates pass. No merge or later stage.
