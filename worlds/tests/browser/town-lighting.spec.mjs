@@ -151,7 +151,7 @@ test('advance stops at public birthday rather than private events or later date'
  await expect(page.locator('[data-town-calendar-status]')).toContainText('Stopped after a public birthday');
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
  await nav(page,'Events').click();
- await page.getByLabel('Event type').selectOption('birthday');
+ await page.getByLabel('Event type',{exact:true}).selectOption('birthday');
  await expect(page.locator('[data-town-event-log]')).toContainText('turned');
 });
 
@@ -212,7 +212,7 @@ test('calendar resident journal and directional pair records use only the select
  await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-event-log]')).not.toContainText(appointment.event.text);
- await page.getByLabel('Event type').selectOption('arrival');
+ await page.getByLabel('Event type',{exact:true}).selectOption('arrival');
  await page.getByLabel('Public place').selectOption('campus:4');
  const placeExpected=queryChronicle(history,{view:'observer',until:32,kind:'arrival',placeId:'campus:4'}).map(row=>row.event.text);
  expect(placeExpected.length).toBeGreaterThan(0);
