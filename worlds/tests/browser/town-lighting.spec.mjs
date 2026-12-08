@@ -370,8 +370,14 @@ test('calendar resident journal and directional pair records use only the select
  await page.getByRole('button',{name:'Journal',exact:true}).click();
  await page.getByLabel('Known event type').selectOption('appointment');
  await expect(page.locator('[data-town-journal]')).toContainText(appointment.event.text);
+ await expect(page.locator('[data-town-journal-owner]')).toHaveText(run.world.people[0].name+'’s known events');
+ await expect(page.locator('[data-town-journal-cutoff]')).toContainText(await page.locator('[data-town-clock]').innerText());
+ const journalExpected=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-journal] li p')).toHaveText(journalExpected);
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-resident-journal.png'),animations:'disabled',fullPage:true});
  await nav(page,'Town').click();
+ await expect(page.locator('[data-town-journal]')).toBeEmpty();
+ await expect(page.locator('[data-town-journal-owner]')).toBeEmpty();
  await page.getByLabel('Find a resident').selectOption('1');
  await page.getByRole('button',{name:'View as resident',exact:true}).click();
  await page.getByRole('button',{name:'Journal',exact:true}).click();
@@ -381,13 +387,40 @@ test('calendar resident journal and directional pair records use only the select
  await page.locator('[data-town-relation-resident]').selectOption(String(owner));
  await page.locator('[data-town-counterpart]').selectOption(String(other));
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText('Public record');
+ await expect(page.locator('.town-pair-portraits')).toHaveAttribute('data-town-direction','public');
+ const publicExpected=queryChronicle(history,{view:'observer',person:owner,counterpart:other,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(publicExpected);
  await page.getByRole('combobox',{name:'History perspective',exact:true}).selectOption('resident');
  await page.locator('[data-town-counterpart]').selectOption(String(other));
  await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[owner].name+'’s known history');
+ await expect(page.locator('.town-pair-portraits')).toHaveAttribute('data-town-direction','resident');
+ const directionalExpected=queryChronicle(history,{view:'resident',resident:owner,person:owner,counterpart:other,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(directionalExpected);
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-directional-record.png'),animations:'disabled',fullPage:true});
+ for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(width===1440)await page.screenshot({path:testInfo.outputPath('reference-review-calendar-desktop-directional-record.png'),animations:'disabled'});
+ }
  await page.locator('[data-town-relation-resident]').selectOption(String(other));
  await page.locator('[data-town-counterpart]').selectOption(String(owner));
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await expect(page.locator('[data-town-pair-scope]')).toHaveText(run.world.people[other].name+'’s known history');
+ const reverseExpected=queryChronicle(history,{view:'resident',resident:other,person:other,counterpart:owner,until:32}).map(row=>row.event.text);
+ await expect(page.locator('[data-town-relationship] .town-record-list li p')).toHaveText(reverseExpected);
+ await page.locator('[data-town-relation-resident]').selectOption(String(owner));
+ await page.locator('[data-town-counterpart]').selectOption(String(other));
+ await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-relationship]')).toBeEmpty();
+ await nav(page,'Relationships').click();
+ await expect(page.locator('[data-town-relationship-scope]')).toHaveValue('observer');
+ await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
+ await nav(page,'Research Desk').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
+ expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(townRecord(run.world)));
 });
 
 test('cancel a calendar import without replacing the active replay',async({page})=>{
