@@ -17,11 +17,12 @@ export function townLayout(mapStyle: MapStyle) {
     ${townHeader()}
     <h1 class="town-page-title" tabindex="-1">Living Town</h1>
     <div class="town-toolbar">
-      <div class="town-clock"><span aria-hidden="true">◷</span><strong data-town-clock></strong><span class="town-clock-status" data-town-running>Live simulation</span></div>
-      <div class="town-controls"><button type="button" data-town="pause"></button>
+      <div class="town-clock"><span aria-hidden="true">◷</span><strong data-town-clock></strong><span class="town-clock-status" data-town-running role="status">Live simulation</span><span class="town-branch-label" data-town-branch-label hidden></span></div>
+      <div class="town-controls" role="group" aria-label="Simulation playback"><button type="button" data-town="pause"></button>
       <label>Speed <select data-town-speed><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
       <button type="button" data-town="step">Next moment</button>
       <button type="button" data-town="restart">Restart</button></div>
+      <p class="town-history-notice" data-town-history-notice hidden>Recorded history is read-only. Return to the present to continue, or explicitly branch from the recorded date.</p>
     </div>
     <form class="town-controls town-calendar-controls" data-town-calendar-run hidden>
       <label>Target date <input type="date" name="date" required data-town-target-date></label>
