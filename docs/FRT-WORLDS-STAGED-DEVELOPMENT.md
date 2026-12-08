@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-08 WIB, Stages 0–3 are approved and merged. The maintainer authorized Stage 3.5a and planning for 3.5b–d. Life Journeys PR #20 remains a design source.
+As of 2026-12-08 WIB, Stages 0–3 and 3.5a are approved and merged. The maintainer authorized Stage 3.5b only; 3.5c–d remain planning. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -85,7 +85,7 @@ Advance through the four review gates in order. Each gate gets a separate branch
 
 **Continuation prompt.** After explicit 3.5a approval, start a new optimization branch. Separate the hosted static directory, single-file offline edition and visual review archive in CI. Reproduce the 140-file lossless conversion using pinned settings and compare decoded RGBA and dimensions for each file. Preserve source hashes, version bindings, attribution, and old replay artwork. Profile cold loads, including district and historical artwork, before changing requests. Profile the five-year worker, checkpointing and queries before choosing a memory change. Compare worker-owned archives, shared prefixes and compact records only against measured bottlenecks.
 
-**Gate and risks.** Aim for a hosted distribution below 10 MB and cold gameplay transfer below 3 MB where supported by evidence. Publish measured before/after sizes, load and parse time, memory and cancellation. Verify complete private and public history, exact replay, accessibility and offline operation. Avoid decoder-driven pixel or alpha changes, font coverage regressions and cache/version mismatch. Request approval before 3.5c.
+**Gate and risks.** Require a complete hosted distribution below 12,000,000 bytes (12 decimal MB), smaller than both the accepted Stage 3.5a hosted baseline and the same-source canonical build, and cold gameplay transfer below 3,000,000 bytes. Maintainer authorized increasing the 10 MB research target on 2026-12-08 WIB: WebP met 10 MB but failed exact Chromium canvas parity; verified PNG was 11,740,837 bytes with all 140 images and 14 historical versions retained. The 10 MB experimental target remains recorded, not a release requirement. Do not change exact visual or replay requirements. Publish measured before/after sizes, load and parse time, memory and cancellation. Verify complete private and public history, exact replay, accessibility and offline operation. Avoid decoder-driven pixel or alpha changes, font coverage regressions and cache/version mismatch. Request approval before 3.5c.
 
 ### Stage 3.5c — Reference-Driven Product UI/UX
 
