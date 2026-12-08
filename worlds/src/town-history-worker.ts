@@ -1,4 +1,5 @@
 import {loadChronicle,runChronicle} from './town-chronicle.ts';
+import {drainChronicle} from './town-history-transfer.ts';
 import {advanceTownOwned,townLimit} from './town.ts';
 import type {Chronicle,RunTarget} from './town-chronicle.ts';
 import type {Town} from './town.ts';
@@ -12,9 +13,7 @@ export type HistoryReply=
  |{kind:'comparison';summary:string}
  |{kind:'error';message:string};
 
-let pending:{world:Town;history:Chronicle;matched?:boolean}|undefined;
-let eventOffset=0,checkpointOffset=0;
-const CHUNK_EVENTS=4096;
+let pending:{world:Town;drain:ReturnType<typeof drainChronicle>;matched?:boolean}|undefined;
 const send=(reply:HistoryReply)=>self.postMessage(reply);
 
 function compareBranches(branches:[Town,Town]):string {
@@ -36,12 +35,10 @@ function compareBranches(branches:[Town,Town]):string {
  * becomes an active branch: the UI commits only after the final message. */
 function sendNext(){
   if(!pending)throw Error('No pending archive');
-  const {world,history,matched}=pending;
-  if(eventOffset<history.events.length||checkpointOffset<history.checkpoints.length){
-    const events=history.events.slice(eventOffset,eventOffset+CHUNK_EVENTS);
-    const checkpoints=history.checkpoints.slice(checkpointOffset,checkpointOffset+1);
-    eventOffset+=events.length;checkpointOffset+=checkpoints.length;
-    send({kind:'chunk',history:{events,checkpoints}});
+  const {world,drain,matched}=pending;
+  const history=drain.next();
+  if(history){
+    send({kind:'chunk',history});
   }else{
     pending=undefined;
     send({kind:'done',world,matched:matched??false});
@@ -52,9 +49,10 @@ self.onmessage=({data}:MessageEvent<Request>)=>{
     if(data.kind==='ack'){sendNext();return;}
     if(pending)throw Error('Archive operation already pending');
     if(data.kind==='compare'){send({kind:'comparison',summary:compareBranches(data.branches)});return;}
-    eventOffset=checkpointOffset=0;
-    pending=data.kind==='load'?loadChronicle(data.source):
+    const result=data.kind==='load'?loadChronicle(data.source):
       runChronicle(data.world,data.target,tick=>send({kind:'progress',tick}));
+    pending={world:result.world,drain:drainChronicle(result.history),
+      matched:'matched' in result ? result.matched as boolean : false};
     send({kind:'transfer'});
     sendNext();
   }catch(error){
