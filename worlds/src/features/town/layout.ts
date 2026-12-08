@@ -19,7 +19,7 @@ export function townLayout(mapStyle: MapStyle) {
     <div class="town-toolbar">
       <div class="town-clock"><span aria-hidden="true">◷</span><strong data-town-clock></strong><span class="town-clock-status" data-town-running role="status">Live simulation</span><span class="town-branch-label" data-town-branch-label hidden></span></div>
       <div class="town-controls" role="group" aria-label="Simulation playback"><button type="button" data-town="pause"></button>
-      <label>Speed <select data-town-speed><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <label><span class="town-speed-label">Speed</span> <select data-town-speed><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
       <button type="button" data-town="step">Next moment</button>
       <button type="button" data-town="restart">Restart</button></div>
       <p class="town-history-notice" data-town-history-notice hidden>Recorded history is read-only. Return to the present to continue, or explicitly branch from the recorded date.</p>
@@ -47,7 +47,7 @@ export function townLayout(mapStyle: MapStyle) {
     <div class="town-layout" data-town-screen="town">
       <section class="town-map-panel" aria-labelledby="town-map-title">
         <div class="town-map-style"><h2 id="town-map-title" data-town-map-name>Venue diagram</h2>
-          <p class="town-connected-summary" data-town-connected-summary hidden></p>
+          <span data-town-map-summary-slot></span>
           <div class="town-map-options"><span data-town-population></span><span data-town-cast-label class="town-cast-label"></span>
             <label data-town-district-picker><span class="town-map-style-label">District</span>
               <select aria-label="Map style" data-town-map-style-picker>${(['riverside','campus'] as const).map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select>
@@ -63,13 +63,10 @@ export function townLayout(mapStyle: MapStyle) {
           <span class="town-district-entry" data-town-district-entry hidden></span>
           <img class="town-bridge-foreground" alt="" aria-hidden="true" hidden>
         </div></div>
-        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><button type="button" data-town="locate" hidden>Locate on map</button><small data-town-locate-status hidden role="status"></small><small data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small></div>
+        <div class="town-map-key"><span><i></i> Tap a resident to see what they’re doing.</span><label>Find a resident <select data-town-resident aria-label="Find a resident"></select></label><button type="button" data-town="locate" hidden>Locate on map</button></div>
+        <div class="town-map-notes"><p class="town-connected-summary" data-town-connected-summary hidden></p><small id="town-map-zoom-hint" data-town-map-zoom-hint hidden>Zoom in to tap residents on the map.</small><small data-town-locate-status hidden role="status"></small></div>
       </section>
       <aside class="town-sidebar" aria-label="Town observation">
-        <section class="town-guide" aria-labelledby="town-guide-title">
-          <h2 id="town-guide-title" data-town-lesson></h2>
-          <p data-town-hint></p><button type="button" data-town="guide"></button>
-        </section>
         <div class="town-panel-anchor" data-town-inspector-slot="town"></div>
         <section class="town-inspector" hidden><div class="town-inspect-heading"><img class="town-inspector-portrait" alt="" hidden><div class="town-inspector-identity"><h2 data-town-name>Resident</h2><p class="town-inspector-role" data-town-inspector-role hidden></p></div><button type="button" data-town="close" aria-label="Close resident inspector">×</button></div>
           <div data-town-inspect></div>
@@ -79,11 +76,15 @@ export function townLayout(mapStyle: MapStyle) {
             <button type="button" data-town="perspective" aria-pressed="false">View as resident</button>
           </div>
         </section>
+        <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" aria-describedby="town-art-timeline-scope" hidden><div class="town-timeline-heading"><h3 id="town-art-timeline-title">Event Timeline</h3><small class="town-timeline-scope" id="town-art-timeline-scope" data-town-timeline-scope>Town-wide public events</small><a href="#town/events" data-route>View public event log</a></div><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
         <section class="town-feed"><h2 data-town-feed-heading>Around town</h2><ol data-town-feed></ol></section>
         <div class="town-panel-anchor" data-town-feed-slot="town"></div>
+        <section class="town-guide" aria-labelledby="town-guide-title">
+          <h2 id="town-guide-title" data-town-lesson></h2>
+          <p data-town-hint></p><button type="button" data-town="guide"></button>
+        </section>
         <section class="town-discovery" data-town-discovery hidden></section>
       </aside>
-      <section class="town-art-timeline" aria-labelledby="town-art-timeline-title" aria-describedby="town-art-timeline-scope" hidden><div class="town-timeline-heading"><h3 id="town-art-timeline-title">Event Timeline</h3><small class="town-timeline-scope" id="town-art-timeline-scope" data-town-timeline-scope>Town-wide public events</small><a href="#town/events" data-route>View public event log</a></div><ol data-town-art-timeline tabindex="0" aria-label="Recent public moments"></ol></section>
     </div>
     <section class="town-screen" data-town-screen="residents" aria-label="Residents" hidden>
       <h2 id="town-residents-title" tabindex="-1" data-town-screen-title>Residents</h2>
@@ -117,13 +118,24 @@ export function townLayout(mapStyle: MapStyle) {
     <section class="town-lab town-screen" data-town-screen="research" aria-label="Research Desk" hidden>
       <h2 tabindex="-1" data-town-screen-title>Research Desk</h2>
       <div class="town-lab-body">
-      <nav class="town-research-library" aria-label="FRT worlds and models">
-        <a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>
-        <a href="#living" data-route>Living World</a><a href="#journey/signal" data-route>Model Journey</a>
-        <a href="#sandbox" data-route>Sandbox</a><a href="#parallel" data-route>Parallel Worlds</a>
-        <a href="#lab" data-route>Research Lab</a><a href="#theory" data-route>Theory</a>
-        ${labLink ? `<a href="${labLink}">Evidence laboratory</a>` : ''}
-      </nav>
+      <section class="town-what-if" aria-labelledby="town-what-if-title">
+        <h3 id="town-what-if-title">What-if replay</h3>
+        <div data-town-fork></div>
+        <div class="town-records">
+          <button type="button" data-town="fork">Fork current town</button>
+          <button type="button" data-town="swap" hidden>Switch branch</button>
+          <button type="button" data-town="compare" hidden>Compare next 24 slots</button>
+          <button type="button" data-town="cancel-comparison" hidden>Cancel comparison</button>
+        </div>
+        <div class="town-comparison-result" data-town-pair aria-live="polite"></div>
+        <p role="status" data-town-status></p>
+        <div class="town-records town-transfer">
+          <button type="button" data-town="export">Export replay</button>
+          <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label><button type="button" data-town="cancel-import" hidden>Cancel replay import</button>
+        </div>
+      </section>
+      <section class="town-research-settings" aria-labelledby="town-study-title">
+      <h3 id="town-study-title">Study the active town</h3>
       <label>Research resident <select data-town-research-resident></select></label>
       <div data-town-inspector-slot="research" hidden></div>
       <div><button type="button" data-town="diagram">Open venue diagram</button></div>
@@ -153,15 +165,6 @@ export function townLayout(mapStyle: MapStyle) {
         <button name="action" value="opportunity">Offer opportunity</button>
         <p>Encouragement changes an agent’s options. A direct trait intervention changes actual qualities while leaving existing observations untouched.</p>
       </form>
-      <div class="town-records">
-        <button type="button" data-town="fork">Fork current town</button>
-        <button type="button" data-town="swap" hidden>Switch branch</button>
-        <button type="button" data-town="compare" hidden>Compare next 24 slots</button>
-        <button type="button" data-town="cancel-comparison" hidden>Cancel comparison</button>
-        <button type="button" data-town="export">Export replay</button>
-        <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label><button type="button" data-town="cancel-import" hidden>Cancel replay import</button>
-      </div>
-      <div data-town-fork></div><div data-town-pair></div>
       <form data-town-experiment>
         <h3>Compare mechanisms across seeds</h3>
         <label>Rival policy <select name="policy">${options(policies, id => policyLabel[id as Policy])}</select></label>
@@ -170,7 +173,14 @@ export function townLayout(mapStyle: MapStyle) {
         <button>Run eight paired seeds</button>
       </form>
       <div data-town-results></div>
-      <p role="status" data-town-status></p>
+      </section>
+      <nav class="town-research-library" aria-label="FRT worlds and models">
+        <a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>
+        <a href="#living" data-route>Living World</a><a href="#journey/signal" data-route>Model Journey</a>
+        <a href="#sandbox" data-route>Sandbox</a><a href="#parallel" data-route>Parallel Worlds</a>
+        <a href="#lab" data-route>Research Lab</a><a href="#theory" data-route>Theory</a>
+        ${labLink ? `<a href="${labLink}">Evidence laboratory</a>` : ''}
+      </nav>
       </div>
     </section>
   </main>`;

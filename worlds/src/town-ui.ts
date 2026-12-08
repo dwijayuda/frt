@@ -5,6 +5,8 @@ import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, profile
 import {escape} from './shared/markup.ts';
 import {policyLabel, townLayout} from './features/town/layout.ts';
 import {displayedActivity, renderTownActors} from './features/town/actors.ts';
+import {branchCards, compareTownBranches, comparisonMarkup} from './features/town/branches.ts';
+import type {BranchComparison} from './features/town/branches.ts';
 import {districtLabels,districts,place,publicLocation,seatFor,travelView,ownGroupAttendance} from './town-geography.ts';
 import {townObserverScene} from './town-scene-registry.ts';
 import TownWorker from './town-worker.ts?worker&inline';
@@ -54,7 +56,8 @@ function resetChronicle(){
   alternateChronicle=undefined;historicalPresent=undefined;originalBranch=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
 }
 let alternate: Town | undefined;
-let comparison: Town | undefined;
+let forkTick: number | undefined;
+let branchResult: BranchComparison | undefined;
 let selected: number | undefined = 0;
 let research = false;
 let following = false;
@@ -102,7 +105,15 @@ function placeResidents(root: HTMLElement, animate = false, previous?: Town) {
 function inspector(root: HTMLElement) {
   const panel = by(root, '.town-inspector');
   panel.hidden = selected === undefined;
-  if (selected === undefined) return;
+  const details = by(root, '[data-town-inspect]');
+  if (selected === undefined) {
+    details.replaceChildren();
+    by(root, '[data-town-name]').textContent = '';
+    by(root, '[data-town-inspector-role]').textContent = '';
+    by(root, '[data-town-follow-context]').textContent = '';
+    by(root, '.town-inspector-portrait').removeAttribute('src');
+    return;
+  }
   const p = world.people[selected];
   const ties = Object.values(world.ties).filter(t => t.a === p.id || t.b === p.id);
   const friends = ties.filter(t => t.friendship >= 2).map(t => world.people[t.a === p.id ? t.b : t.a].name);
@@ -192,8 +203,13 @@ function inspector(root: HTMLElement) {
   const taskArt = taskAtlas && (task || (profile && mapStyle !== 'diagram'))
     ? `<span class="town-activity-art" data-task="${task ?? 'idle'}" aria-hidden="true"
       style="--activity-atlas:url('${taskAtlas}')"></span>` : '';
-  by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
-    <div class="town-activity-body">${taskArt}<p><strong>${escape(displayedActivity(p,residentView||research))}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
+  const activity = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
+    <div class="town-activity-body">${taskArt}<p><strong>${escape(displayedActivity(p,residentView||research))}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>`;
+  if (residentView && journal) {
+    details.innerHTML = activity;
+    return;
+  }
+  details.innerHTML = `${activity}
     ${travelCard}
     ${profile?(mapInspector?'':
       `<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`):''}
@@ -205,8 +221,10 @@ function inspector(root: HTMLElement) {
 function observedFeed(root: HTMLElement) {
   const view = residentView ? 'resident' : research ? 'researcher' : 'observer';
   const relevant = townFeed(world, view, residentView || following ? selected : undefined);
+  const feed = by(root, '.town-feed');
+  feed.hidden = (residentView && journal) || (section === 'town' && !!world.geography && mapStyle !== 'diagram');
   by(root, '[data-town-feed-heading]').textContent = residentView ? 'Known events' : 'Around town';
-  by(root, '[data-town-feed]').innerHTML = relevant.slice(-5).reverse().map(e =>
+  by(root, '[data-town-feed]').innerHTML = feed.hidden ? '' : relevant.slice(-5).reverse().map(e =>
     `<li><span>${world.model===CALENDAR_MODEL?calendarClock(e.tick):'Day '+(1+Math.floor((e.tick-1)/4))}</span>${e.private && research ? '<small>Private</small> ' : ''}${escape(e.text)}</li>`).join('') ||
     '<li>No events for this view yet.</li>';
   // The town-wide visual timeline is deliberately public even in researcher mode.
@@ -222,7 +240,7 @@ function observedFeed(root: HTMLElement) {
     '<li><p>No public events for this view yet.</p></li>';
   const discovery = [...relevant].reverse().find(e => ['updated', 'refusal', 'mutual', 'formation', 'separation', 'growth', 'conflict', 'repair'].includes(e.kind));
   const card = by(root, '[data-town-discovery]');
-  card.hidden = residentView || !discovery;
+  card.hidden = section !== 'town' || residentView || !discovery;
   const explanations: Record<string, string> = {
     updated: 'A quality can change before anyone observes it. Compare actual traits with recorded impressions.',
     growth: 'Development changes actual qualities. Someone’s impression can stay the same until they meet again.',
@@ -234,7 +252,7 @@ function observedFeed(root: HTMLElement) {
     repair: 'Making time to reconnect can help repair an existing relationship. It does not erase past conflict.',
   };
   const theory = discovery?.kind === 'formation' || discovery?.kind === 'separation' || discovery?.kind === 'refusal' ? 'CI06' : discovery?.kind === 'mutual' ? 'T03' : 'AW01';
-  card.innerHTML = discovery ? `<h2>What this shows</h2><p>${explanations[discovery.kind]}</p><a href="#theory/${theory}" data-route>Explore the formal models</a>` : '';
+  card.innerHTML = !card.hidden && discovery ? `<h2>What this shows</h2><p>${explanations[discovery.kind]}</p><a href="#theory/${theory}" data-route>Explore the formal models</a>` : '';
 }
 
 const distribution = (counts: number[]) => {
@@ -270,7 +288,12 @@ function updateScheduleEditor(root:HTMLElement){
   const agenda=world.agenda;
   editor.hidden=!agenda||!research||section!=='research'||selected===undefined;
   const choice=by<HTMLSelectElement>(root,'[data-town-schedule-choice]');
-  if(editor.hidden||!agenda||selected===undefined){choice.replaceChildren();editor.open=false;return;}
+  if(editor.hidden||!agenda||selected===undefined){
+    choice.replaceChildren();editor.open=false;
+    by(root,'[data-town-schedule-note]').textContent='';
+    by(root,'[data-town-schedule-status]').textContent='';
+    return;
+  }
   const previous=choice.value;
   const limit=townLimit(world.model);
   const activePlan=agenda.active[selected]?.plan.id;
@@ -318,8 +341,6 @@ function updateScreen(root: HTMLElement) {
   placePanel('.town-feed', `[data-town-feed-slot="${residentView ? 'residents' : 'town'}"]`);
   by(root, '.town-perspective-nav').hidden = !residentView;
   by(root, '.town-journal').hidden = !residentView || !journal;
-  by(root, '[data-town-inspect]').hidden = residentView && journal;
-  by(root, '.town-feed').hidden = residentView && journal;
   by(root, '[data-town-directory]').hidden = residentView;
   by(root, '[data-town-no-resident]').hidden = selected !== undefined;
   by(root, '[data-town=overview]').setAttribute('aria-pressed', String(!journal));
@@ -365,6 +386,7 @@ function updateScreen(root: HTMLElement) {
     // Never leave a prior resident's directional records in a hidden screen.
     const pairPaper=by(root,'[data-town-relationship]');
     if(pairPaper.childNodes.length)pairPaper.replaceChildren();
+    by(root,'[data-town-counterpart]').replaceChildren();
   }
 }
 
@@ -374,13 +396,13 @@ function syncTimeTools(root:HTMLElement){
   const summary=by(root,'[data-town-time-summary]');
   const history=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
   const available=world.model===CALENDAR_MODEL||!!chronicle;
-  const phone=window.matchMedia('(max-width:650px)').matches;
-  const mode=phone?'phone':'wide';
+  const compact=window.matchMedia('(max-width:850px)').matches;
+  const mode=compact?'compact':'wide';
   const locked=!!historicalPresent||historyOperation==='run';
   const changed=disclosure.dataset.townCompact!==mode;
   if(available&&(disclosure.hidden||changed)){
     // Preserve focus and user input during breakpoint changes.
-    disclosure.open=!phone||disclosure.contains(document.activeElement);
+    disclosure.open=!compact||disclosure.contains(document.activeElement);
   }
   disclosure.dataset.townCompact=mode;
   disclosure.hidden=!available;
@@ -463,7 +485,14 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by<HTMLInputElement>(root, '[data-town-research]').checked = research;
   by(root, '[data-town=swap]').hidden = !alternate;
   by(root, '[data-town=compare]').hidden = !alternate;
-  by(root, '[data-town-fork]').textContent = comparison ? 'Fork at slot ' + comparison.tick + ' · Alternate branch at slot ' + (alternate?.tick ?? 0) + '.' : '';
+  const forkPanel = by(root, '[data-town-fork]');
+  const forkMarkup = section === 'research' ? branchCards(world, alternate, originalBranch, historicalPresent, forkTick) : '';
+  if (forkPanel.innerHTML !== forkMarkup) forkPanel.innerHTML = forkMarkup;
+  const pairPanel = by(root, '[data-town-pair]');
+  const pairMarkup = section !== 'research' || historicalPresent || !alternate ? '' : branchResult
+    ? comparisonMarkup(branchResult, originalBranch === 'active')
+    : historyOperation === 'compare' ? '' : '<p>No comparison run for these trajectories yet.</p>';
+  if (pairPanel.innerHTML !== pairMarkup) pairPanel.innerHTML = pairMarkup;
   if(world.geography&&following&&selected!==undefined&&mapStyle!=='diagram'){
     const location=townObserverScene(world.geography,selected);
     if(location.kind==='scene')mapStyle=lastDistrict=location.scene.id;
@@ -615,7 +644,11 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (!btn) return;
     const action = btn.dataset.town;
     const previous = world;
-    if(action==='cancel-calendar'||action==='cancel-import'||action==='cancel-comparison'){cancelHistory();refresh(target);return;}
+    if(action==='cancel-calendar'||action==='cancel-import'||action==='cancel-comparison'){
+      cancelHistory();refresh(target);
+      if(action==='cancel-comparison')by(target,'[data-town=compare]').focus();
+      return;
+    }
     if(action==='older-archive'&&archiveNext||action==='newer-archive'&&archiveBack.length){
       if(action==='older-archive'){archiveBack.push(archiveBefore);archiveBefore=archiveNext;}
       else archiveBefore=archiveBack.pop();
@@ -635,8 +668,8 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         if(originalBranch!=='alternate'){
           alternate=historicalPresent;alternateChronicle=chronicle;originalBranch='alternate';
         }
-        comparison=world;chronicle=forkChronicle(chronicle,world.tick);
-        by(target,'[data-town-pair]').textContent='';
+        forkTick=world.tick;chronicle=forkChronicle(chronicle,world.tick);
+        branchResult=undefined;
         feedback.textContent='Created an alternate branch. You can switch to the original present.';
       }
       historicalPresent=undefined;resetArchivePage();refresh(target);
@@ -704,9 +737,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       guide = selected === undefined ? 'pick' : 'step';
       const {castArtVersion: _oldArtVersion,...legacyConfig}=world.config;
       const nextConfig=(action==='curated-start'||action==='connected-start'||action==='calendar-start')?{...defaults,seed:world.config.seed,...(latestInstalledCastArtVersion()===CAST_ART_VERSION?{}:{castArtVersion:latestInstalledCastArtVersion()})}:action==='restart'?world.config:action==='social-life-start'?{...legacyConfig,lifeChoices:by<HTMLInputElement>(target,'[data-town-life-choices]').checked}:legacyConfig;
-      world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:action==='connected-start'?CONNECTED_MODEL:action==='calendar-start'?CALENDAR_MODEL:action==='curated-start'?CURATED_MODEL:action==='legacy-start'?MODEL:world.model); alternate = comparison = undefined; playing = action==='restart';resetChronicle();
+      world = openTown(nextConfig, action==='emotional-start'?EMOTIONAL_MODEL:action==='social-life-start'?SOCIAL_LIFE_MODEL:action==='connected-start'?CONNECTED_MODEL:action==='calendar-start'?CALENDAR_MODEL:action==='curated-start'?CURATED_MODEL:action==='legacy-start'?MODEL:world.model);
+      alternate=undefined;forkTick=undefined;branchResult=undefined;playing=action==='restart';resetChronicle();
       stopExperiment();
-      by(target, '[data-town-pair]').textContent = '';
       by(target, '[data-town-results]').innerHTML = '';
       selected=selected!==undefined&&selected<world.people.length?selected:undefined; counterpart=undefined;
       residents(target);
@@ -729,50 +762,50 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       return;
     }
     else if (action === 'fork') {
-      comparison=world;
-      if(originalBranch!=='alternate'){
+      if(!chronicle||originalBranch!=='alternate'){
+        forkTick=world.tick;
         alternate=world;alternateChronicle=chronicle?forkChronicle(chronicle,world.tick):undefined;
-        if(chronicle)originalBranch='alternate';
+        originalBranch='alternate';
+        branchResult=undefined;
+        status('Forked from the current state. Interventions affect the active branch.');
+      }else{
+        status('The alternate trajectory is already active.');
       }
-      by(target, '[data-town-pair]').textContent = '';
-      playing = false; run(); status('Forked from the current state. Interventions affect the active branch.');
+      playing=false;run();
     } else if ((action === 'swap'||action==='swap-history') && alternate && !historicalPresent) {
       [world, alternate] = [alternate, world]; [chronicle,alternateChronicle]=[alternateChronicle,chronicle];
       if(originalBranch)originalBranch=originalBranch==='active'?'alternate':'active';
       if(chronicle){playing=false;run();}
-      if(chronicle)by(target,'[data-town-pair]').textContent='';
+      branchResult=undefined;
       resetArchivePage();status('Switched branches.');
       by(target,'[data-town-history-status]').textContent=originalBranch==='active'?'Viewing the original trajectory.':'Viewing the alternate trajectory.';
     } else if (action === 'compare' && alternate) {
+      branchResult=undefined;
       if(chronicle){
         const worker=new HistoryWorker();
         historyWorker=worker;historyOperation='compare';playing=false;run();
         status('Comparing the two trajectories…');
-        const finish=(message:string,summary?:string)=>{
+        const cancelButton=by(target,'[data-town=cancel-comparison]');
+        const finish=(message:string,result?:BranchComparison)=>{
           if(historyWorker!==worker)return;
           stopHistory();
           if(!target.isConnected)return;
-          if(summary)by(target,'[data-town-pair]').textContent=summary;
+          const restoreFocus=document.activeElement===cancelButton;
+          branchResult=result;
           status(message);refresh(target);
+          if(restoreFocus)btn.focus();
         };
         worker.onerror=()=>finish('Could not compare branches.');
         worker.onmessage=({data}:MessageEvent<HistoryReply>)=>{
-          if(data.kind==='comparison')finish('Comparison complete.',data.summary);
+          if(data.kind==='comparison')finish('Comparison complete.',data.result);
           else if(data.kind==='error')finish(data.message);
         };
-        worker.postMessage({kind:'compare',branches:[world,alternate]});refresh(target);return;
+        worker.postMessage({kind:'compare',branches:[world,alternate]});refresh(target);
+        if(document.activeElement===btn)cancelButton.focus();
+        return;
       }
-      const baseline = Math.max(world.tick, alternate.tick);
-      const summaries = [world, alternate].map(branch => {
-        let simulation = branch;
-        while (simulation.tick < baseline) simulation = advanceTown(simulation);
-        const starting = simulation.totals;
-        for (let i = 0; i < 24 && simulation.tick<townLimit(simulation.model); i++) simulation = advanceTown(simulation);
-        return ['formation', 'separation', 'growth'].map(kind => (simulation.totals[kind] ?? 0) - (starting[kind] ?? 0));
-      });
-      by(target, '[data-town-pair]').textContent = 'Slots ' + (baseline + 1) + '–' + Math.min(baseline+24,townLimit(world.model),townLimit(alternate.model)) + ' · active / alternate: ' +
-        summaries[0][0] + ' / ' + summaries[1][0] + ' formations, ' + summaries[0][1] + ' / ' + summaries[1][1] +
-        ' separations, ' + summaries[0][2] + ' / ' + summaries[1][2] + ' development gains. Both branches remain unchanged.';
+      branchResult=compareTownBranches([world, alternate]);
+      status('Comparison complete.');
     } else if (action === 'export') {
       const url = URL.createObjectURL(new Blob([townRecord(world)], {type:'application/json'}));
       const anchor = document.createElement('a');
@@ -810,12 +843,11 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         if(isAuthoredModel(imported.model)&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
         if(imported.config.population>40)throw Error('This map supports up to 40 residents');
         world=imported;chronicle=loadedHistory;alternateChronicle=undefined;originalBranch=undefined;relationshipScope='observer';archiveKind=archivePlace=journalKind='';resetArchivePage();
-        selected=undefined;following=false;residentView=false;guide='pick';alternate=comparison=undefined;
+        selected=undefined;following=false;residentView=false;guide='pick';alternate=undefined;forkTick=undefined;branchResult=undefined;
         stopExperiment();
         calendarStatus('');
         by(target,'[data-town-history-status]').textContent='';
         by(target,'[data-town-schedule-status]').textContent='';
-        by(target,'[data-town-pair]').textContent='';
         by(target,'[data-town-results]').innerHTML='';
         playing=false;run();residents(target);status('Replayed the imported town.');
       };
@@ -913,6 +945,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         const start=action==='cancel'?null:calendarTick(parseDateKey(String(data.get('date'))),Number(data.get('phase')));
         world=changeTownSchedule(world,{at:world.tick,resident:selected,id:String(data.get('activity')),start},captureIn(chronicle));
         recordChronicleChange(chronicle,world);
+        branchResult=undefined;
         playing=false;run();resetArchivePage();
         feedback.textContent=action==='cancel'?'Future occurrences cancelled.':'Rescheduled for '+calendarClock(start!)+'.';
         refresh(target);
@@ -928,6 +961,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         world = action === 'opportunity' ? intervene(world, {...base, kind: 'opportunity', venue: venue ? Number(venue) : null}) :
           intervene(world, {...base, kind: action === 'set' ? 'set' : 'encourage', trait: data.get('trait') as Trait});
         if(chronicle)recordChronicleChange(chronicle,world);
+        branchResult=undefined;
         status('Intervention recorded at slot ' + world.tick + '.');
         refresh(target);
       } catch (error) { status(error instanceof Error ? error.message : 'Could not apply intervention'); }

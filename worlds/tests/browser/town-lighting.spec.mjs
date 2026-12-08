@@ -149,7 +149,8 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
  await page.getByRole('button',{name:'Compare next 24 slots',exact:true}).click();
  await expect(page.locator('[data-town-status]')).toHaveText('Comparison complete.');
- await expect(page.locator('[data-town-pair]')).toContainText('active / alternate');
+ await expect(page.locator('[data-town-pair]').getByRole('columnheader')).toHaveText(['Recorded change','Original','Alternate']);
+ await expect(page.locator('[data-town-pair] tbody tr')).toHaveCount(3);
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
 });
 
@@ -387,10 +388,17 @@ test('calendar resident journal and directional pair records use only the select
  await expect(page.locator('[data-town-journal-cutoff]')).toContainText(await page.locator('[data-town-clock]').innerText());
  const journalExpected=queryChronicle(history,{view:'resident',resident:0,kind:'appointment',until:32}).map(row=>row.event.text);
  await expect(page.locator('[data-town-journal] li p')).toHaveText(journalExpected);
+ await expect(page.getByRole('heading',{name:'Current Activity',exact:true})).toBeVisible();
+ await expect(page.locator('[data-town-inspect]')).not.toContainText('Last seen impressions');
  await page.screenshot({path:testInfo.outputPath('reference-review-calendar-mobile-resident-journal.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-desktop-resident-journal.png'),animations:'disabled'});
+ await page.setViewportSize({width:390,height:900});
  await nav(page,'Town').click();
  await expect(page.locator('[data-town-journal]')).toBeEmpty();
  await expect(page.locator('[data-town-journal-owner]')).toBeEmpty();
+ await expect(page.locator('.town')).not.toContainText(appointment.event.text);
  await page.getByLabel('Find a resident').selectOption('1');
  await page.getByRole('button',{name:'View as resident',exact:true}).click();
  await page.getByRole('button',{name:'Journal',exact:true}).click();
@@ -432,6 +440,8 @@ test('calendar resident journal and directional pair records use only the select
  await expect(page.locator('[data-town-relationship]')).toContainText(pair.event.text);
  await nav(page,'Events').click();
  await expect(page.locator('[data-town-relationship]')).toBeEmpty();
+ await expect(page.locator('[data-town-counterpart]')).toBeEmpty();
+ await expect(page.locator('.town')).not.toContainText(pair.event.text);
  await nav(page,'Relationships').click();
  await expect(page.locator('[data-town-relationship-scope]')).toHaveValue('observer');
  await expect(page.locator('[data-town-relationship]')).not.toContainText(pair.event.text);
@@ -477,6 +487,9 @@ test('research schedule changes stay private and survive export and replay',asyn
  const record=await readFile(await download.path());
  expect(JSON.parse(record.toString()).scheduleChanges.map(change=>[change.id,change.start])).toEqual([['book-review',14],['terrace-check',null]]);
  await page.getByLabel('Show synthetic private state').uncheck();
+ await expect(editor.locator('[data-town-schedule-choice]')).toBeEmpty();
+ await expect(editor.locator('[data-town-schedule-note]')).toBeEmpty();
+ await expect(editor.getByRole('status',{includeHidden:true})).toBeEmpty();
  await page.getByLabel('Import town replay').setInputFiles({name:'updated-schedule.json',mimeType:'application/json',buffer:record});
  await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
  await nav(page,'Events').click();

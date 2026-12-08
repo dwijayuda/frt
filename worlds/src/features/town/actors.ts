@@ -30,6 +30,9 @@ export const displayedActivity = (person:Agent,ownsPerspective=false) =>
 
 function arrangeMapControls(root:HTMLElement, compact:boolean){
   const viewport=by(root,'.town-map-viewport'),key=by(root,'.town-map-key');
+  const summary=by(root,'[data-town-connected-summary]');
+  const summarySlot=by(root,compact?'.town-map-notes':'[data-town-map-summary-slot]');
+  if(summary.parentElement!==summarySlot)summarySlot.prepend(summary);
   if(compact?key.nextElementSibling===viewport:viewport.nextElementSibling===key)return;
   const focused=key.contains(document.activeElement)?document.activeElement as HTMLElement:null;
   if(compact)viewport.before(key);else viewport.after(key);
@@ -51,6 +54,9 @@ export function renderTownActors(root: HTMLElement, world: Town, camera: ActorCa
   }
   cast.inert = compactOverview;
   by(root, '[data-town-map-zoom-hint]').hidden = !compactOverview;
+  const zoom = by(root, '[data-town=zoom]');
+  if(compactOverview)zoom.setAttribute('aria-describedby','town-map-zoom-hint');
+  else zoom.removeAttribute('aria-describedby');
   const plate = by<HTMLImageElement>(map, '.town-local-plate');
   const district=world.geography&&painted&&mapStyle!=='diagram'?mapStyle:undefined;
   const entry=by(map,'[data-town-district-entry]');

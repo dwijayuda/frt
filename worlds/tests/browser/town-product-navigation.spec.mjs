@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import {readFile} from 'node:fs/promises';
-import {createTown,advanceTown,townRecord,defaults,CALENDAR_MODEL} from '../../src/town.ts';
+import {createTown,advanceTown,intervene,townRecord,defaults,CALENDAR_MODEL} from '../../src/town.ts';
 
 test('Town playback and primary navigation stay reachable across reference widths',async({page},testInfo)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -65,22 +66,43 @@ test('compact calendar chrome and public timeline preserve the matched seed 73 s
   const disclosure=page.locator('[data-town-time-disclosure]');
   await expect(disclosure).toBeVisible();
   const summary=disclosure.locator(':scope > summary');
-  if(width<=650){
+  if(width<=850){
    if(await disclosure.evaluate(el=>el.open))await summary.click();
    await expect(advance.getByRole('button',{name:'Advance to date',exact:true})).toBeHidden();
-   if(width===390){
-    await page.evaluate(()=>window.scrollTo(0,0));
-    const top=await page.locator('.town-map-viewport').evaluate(el=>el.getBoundingClientRect().top);
-    console.log('STAGE35C_MAP_TOP '+JSON.stringify({browser:testInfo.project.name,width,top}));
-    expect(top).toBeLessThanOrEqual(390);
-    await page.screenshot({path:testInfo.outputPath('reference-review-product-slot42-'+width+'.png'),animations:'disabled'});
-   }
+  }else if(!await disclosure.evaluate(el=>el.open))await summary.click();
+  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+  const geometry=await page.locator('.town-map-viewport').evaluate(viewport=>{
+   const plate=viewport.querySelector('.town-local-plate');
+   const rect=plate.getBoundingClientRect();
+   return {top:viewport.getBoundingClientRect().top,bottom:rect.bottom,viewportBottom:viewport.getBoundingClientRect().bottom,
+    plateWidth:rect.width,plateHeight:rect.height,naturalWidth:plate.naturalWidth,naturalHeight:plate.naturalHeight,
+    identity:document.querySelector('[data-town-name]').getBoundingClientRect().top,
+    activity:document.querySelector('.town-current-activity strong').getBoundingClientRect().top,
+    timeline:document.querySelector('[data-town-art-timeline] p').getBoundingClientRect().bottom};
+  });
+  console.log('STAGE35C_FIRST_FOLD '+JSON.stringify({browser:testInfo.project.use.browserName,width,...geometry}));
+  expect(geometry.plateWidth/geometry.plateHeight).toBeCloseTo(geometry.naturalWidth/geometry.naturalHeight,2);
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportBottom+1);
+  if(width===390){
+   expect(geometry.top).toBeLessThanOrEqual(330);
+   expect(geometry.activity).toBeLessThan(820);
+  }
+  if(width===1440)expect(geometry.timeline).toBeLessThan(900);
+  if(width<=650){
+   const picker=page.getByLabel('Find a resident');
+   const locate=page.getByRole('button',{name:'Locate on map',exact:true});
+   for(const control of [summary,picker,locate])expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+   await picker.focus();await page.keyboard.press('Tab');
+   await expect(locate).toBeFocused();
+   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+  }
+  await page.screenshot({path:testInfo.outputPath('reference-review-product-slot42-'+width+'.png'),animations:'disabled'});
+  if(width<=850){
    await summary.focus();await page.keyboard.press('Enter');
    await expect(disclosure).toHaveJSProperty('open',true);
-  }else if(!await disclosure.evaluate(el=>el.open))await summary.click();
+  }
   await expect(history.locator('summary')).toBeVisible();
   await expect(advance.getByRole('button',{name:'Advance to date',exact:true})).toBeVisible();
-  if(width===1440)await page.screenshot({path:testInfo.outputPath('reference-review-product-slot42-'+width+'.png'),animations:'disabled'});
  }
  await page.getByRole('button',{name:'Follow resident',exact:true}).click();
  await expect(scope).toHaveText('Public events for '+world.people[0].name);
@@ -93,6 +115,72 @@ test('compact calendar chrome and public timeline preserve the matched seed 73 s
  await nav.getByRole('link',{name:'Research Desk',exact:true}).click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export replay'}).click()]);
  expect(JSON.parse(await readFile(await download.path(),'utf8'))).toEqual(JSON.parse(record));
+});
+
+test('What-if replay names the trajectories and reports only executed changes',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ let original=createTown({...defaults,seed:73},CALENDAR_MODEL);
+ while(original.tick<42)original=advanceTown(original);
+ const altered=intervene(original,{at:42,agent:0,kind:'set',trait:'fitness'});
+ const screen=page.locator('[data-town-screen=research]');
+ const result=screen.locator('[data-town-pair]');
+ await page.goto('./#town/research');
+ await page.getByLabel('Import town replay').setInputFiles({name:'original.json',mimeType:'application/json',buffer:Buffer.from(townRecord(original))});
+ await expect(screen.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+ await expect(screen.getByText('Current simulation',{exact:true})).toBeVisible();
+ await expect(result).toBeEmpty();
+ await screen.getByRole('button',{name:'Fork current town',exact:true}).click();
+ const cards=screen.locator('.town-trajectory');
+ await expect(cards.nth(0)).toContainText('Original trajectory');
+ await expect(cards.nth(0)).toContainText('Saved trajectory');
+ await expect(cards.nth(1)).toContainText('Alternate trajectory');
+ await expect(cards.nth(1)).toContainText('Current simulation');
+ await expect(result).toHaveText('No comparison run for these trajectories yet.');
+ await screen.getByLabel('Research resident').selectOption('0');
+ await screen.getByRole('button',{name:'Raise actual trait by one unit',exact:true}).click();
+ const compare=screen.getByRole('button',{name:'Compare next 24 slots',exact:true});
+ await compare.focus();
+ await compare.evaluate(button=>{
+  button.click();
+  button.parentElement.querySelector('[data-town=cancel-comparison]').click();
+ });
+ await expect(compare).toBeFocused();
+ await expect(screen.locator('[data-town-status]')).toHaveText('Comparison cancelled.');
+ await expect(result.getByRole('table')).toHaveCount(0);
+ await compare.press('Enter');
+ await expect(result.getByRole('heading',{name:'Executed comparison',exact:true})).toBeVisible();
+ await expect(compare).toBeFocused();
+ await expect(result.getByRole('table')).toHaveAccessibleName('Simulated slots 43–66');
+ const totals=[original,altered].map(start=>{
+  let end=start;
+  while(end.tick<66)end=advanceTown(end);
+  return ['formation','separation','growth'].map(kind=>(end.totals[kind]??0)-(start.totals[kind]??0));
+ });
+ for(let i=0;i<3;i++)await expect(result.locator('tbody tr').nth(i).getByRole('cell')).toHaveText(totals.map(column=>String(column[i])));
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
+  await page.screenshot({path:testInfo.outputPath(`reference-review-what-if-${width}.png`),animations:'disabled'});
+ }
+ const check=await new AxeBuilder({page}).include('.town-what-if').analyze();
+ expect(check.violations).toEqual([]);
+ const exported=async()=>{
+  const [download]=await Promise.all([page.waitForEvent('download'),screen.getByRole('button',{name:'Export replay'}).click()]);
+  return JSON.parse(await readFile(await download.path(),'utf8'));
+ };
+ expect(await exported()).toEqual(JSON.parse(townRecord(altered)));
+ await screen.getByRole('button',{name:'Switch branch'}).click();
+ await expect(cards.nth(0)).toContainText('Current simulation');
+ await expect(result.getByRole('table')).toHaveCount(0);
+ expect(await exported()).toEqual(JSON.parse(townRecord(original)));
+ await page.locator('[data-town-history-drawer] summary').click();
+ await page.locator('[data-town-history-date]').fill('2028-02-29');
+ await page.getByRole('button',{name:'Inspect date',exact:true}).click();
+ await expect(screen.getByText('Recorded history',{exact:true})).toBeVisible();
+ await expect(compare).toBeDisabled();
+ await page.getByRole('button',{name:'Return to present',exact:true}).click();
+ expect(await exported()).toEqual(JSON.parse(townRecord(original)));
 });
 
 
