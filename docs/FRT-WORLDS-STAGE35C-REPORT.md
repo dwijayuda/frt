@@ -116,3 +116,7 @@ At `eaf8d6dcd04c76af2b1fee2f34b902e22a053b06`, [PR CI](https://github.com/dwijay
 - W3C disclosure and focus guidance and Microsoft's game UI guidance informed the native details/summary, persistent navigation, visible focus, named timeline scope and keyboard return after inspection and cancellation. [Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Xbox Accessibility Guidelines](https://learn.microsoft.com/gaming/accessibility/guidelines)
 
 The exact candidate's acceptance matrix, artifact digests, comparative measurements and maintainer decision are tracked in [draft PR #27](https://github.com/dwijayuda/frt/pull/27). The authorized scope ends at that review gate.
+
+### First Slice E verification and accessibility correction
+
+The push run at `7d6fc056752117a858af7e5569d8ac8dceb9141b` passed 182 unit tests and 79 Chromium tests. Firefox passed 78 gameplay tests, then reported a page crash in axe's partial-frame scan of What-if. Both engines captured all seven layouts and measured y=317 CSS px at 390×900. The corrected test keeps the full rule set and runs axe directly in the app's single document. The correction also keeps the first Research Desk live announcement available to accessibility APIs and includes the visible District label in the map selector's accessible name. [Slice E push run](https://github.com/dwijayuda/frt/actions/runs/48082480829)

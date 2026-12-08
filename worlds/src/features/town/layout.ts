@@ -50,7 +50,7 @@ export function townLayout(mapStyle: MapStyle) {
           <span data-town-map-summary-slot></span>
           <div class="town-map-options"><span data-town-population></span><span data-town-cast-label class="town-cast-label"></span>
             <label data-town-district-picker><span class="town-map-style-label">District</span>
-              <select aria-label="Map style" data-town-map-style-picker>${(['riverside','campus'] as const).map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select>
+              <select aria-label="District map style" data-town-map-style-picker>${(['riverside','campus'] as const).map(id => `<option value="${id}">${mapStyleLabels[id]}</option>`).join('')}</select>
             </label>
             <button type="button" data-town="return-district" hidden>Return to district</button>
             <button type="button" data-town="zoom" aria-pressed="false" hidden>Zoom map</button>

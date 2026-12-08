@@ -163,7 +163,8 @@ test('What-if replay names the trajectories and reports only executed changes',a
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
   await page.screenshot({path:testInfo.outputPath(`reference-review-what-if-${width}.png`),animations:'disabled'});
  }
- const check=await new AxeBuilder({page}).include('.town-what-if').analyze();
+ // This desk has no iframes. Run the same rules in its page to avoid Firefox's partial-frame crash.
+ const check=await new AxeBuilder({page}).include('.town-what-if').setLegacyMode().analyze();
  expect(check.violations).toEqual([]);
  const exported=async()=>{
   const [download]=await Promise.all([page.waitForEvent('download'),screen.getByRole('button',{name:'Export replay'}).click()]);

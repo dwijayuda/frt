@@ -72,7 +72,7 @@
 .town-research-library a {padding:9px 11px;border-radius:7px;border:1px solid #ded3b7;color:#34462a;background:#f4f2dd;}
 .town-what-if,.town-research-settings{padding:clamp(10px,2vw,18px);border:1px solid #d8cdb8;border-radius:9px;background:#fffdf6;min-width:0;}
 .town-what-if{display:grid;gap:10px;background:#f8f2e4;}
-.town-what-if>:empty{display:none;}
+.town-what-if>p[role=status]:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .town-what-if>h3,.town-research-settings>h3{font:1.55rem/1.15 "Instrument Serif",Georgia,serif;}
 .town-what-if p{font-size:.86rem;line-height:1.45;margin:0;}
 .town-what-if [data-town-fork]>p+p{margin-top:5px;}
