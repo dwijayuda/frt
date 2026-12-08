@@ -55,7 +55,7 @@ function pair(w:Possibility){
 }
 function worldCard(w:Possibility,view:Perspective){
  const selected=selections[view.agent]===w.id;
- return '<article class="world-card" '+(selected?'aria-current="true"':'')+'><h2>Possibility '+(view.possible.indexOf(w)+1)+'</h2>'+pair(w)+'<button type="button" data-world="'+w.id+'" aria-pressed="'+selected+'">Explore this possibility</button></article>';
+ return '<article class="world-card" '+(selected?'aria-current="true"':'')+'><h2>Possibility '+(view.possible.indexOf(w)+1)+'</h2>'+pair(w)+'<button type="button" data-world="'+w.id+'" aria-pressed="'+selected+'">Explore possibility '+(view.possible.indexOf(w)+1)+'</button></article>';
 }
 /** Receives projected records only, not the actual hypothetical world. */
 function perspective(view:Perspective){
