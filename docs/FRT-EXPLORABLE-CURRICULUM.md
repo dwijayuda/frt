@@ -24,15 +24,28 @@ Exact Lean source: FRT/Examples/Epistemic.lean declares Fin 3, actual h=0 and ea
 | --- | --- | --- |
 | cover | The Science of Relationships — Begin | Title network decorative; no autoplay or data load of town |
 | opening | Alex and Mira meet and enjoy a conversation. Can we tell what they feel? | Fictional authored scene; friendly behavior alone not asserted as reliable evidence |
-| prediction | Imagine both actually like each other. Must each know the other's interest? Yes / Not necessarily / I'm unsure. | No penalty. All choices proceed; prompt asks knowledge, not hidden attraction |
+| prediction | Imagine a hypothetical case in which both actually like each other. Must each know the other's interest? Yes / Not necessarily / I'm unsure. | No penalty. All choices proceed; player is told a hypothetical premise, not given the character's hidden record. Explicitly distinguish player/analyst knowledge from character knowledge. |
 | Alex | You are observing Alex's perspective in this toy model. Alex knows their own interest. Which worlds fit? | Enumerate from exact own-observation record; 0,1 |
 | Mira | Switch to Mira's perspective. | Enumerate 0,2 |
-| analyst | Reveal hypothetical actual world 0; compare alternatives. | Mutual true; Alex knows mutual false; Mira knows mutual false. Use neutral expressions, directional arrows and text. Explicit hypothetical analyst view, no hidden state in prior learner DOM |
+| analyst | Reveal hypothetical actual world 0; compare alternatives. | Mutual true; Alex knows mutual false; Mira knows mutual false. Use neutral expressions, directional arrows and text. Explicit hypothetical analyst view, no hidden state in prior character-perspective rendering |
 | optional evidence | Read precise assumption and theorem link. | T02/T03/F01 and Lean declarations; not a theorem about friendly messages |
 | transfer | A person likes someone; the other may or may not like them. Does knowledge of own attraction settle mutuality? | No. Feedback explains compatible alternatives. New names or different order; no extra unsupported assumptions |
 | recap | Mutual attraction, knowing it, and choosing a relationship are different. | Link to chapter 2 only after implemented; repeat/reset and optional old Living Town link |
 
 Exact finite acceptance oracle: enumerate all 3 worlds × 2 agents, compute cell by matching own bit, all target truth values in cell; compare table to Lean-executed fixture exported via existing tests or new narrowly scoped fixture. Include all six cell/knowledge cases, no invalid index, no empty cell at admissible actual world. Negative test deliberately changes world 1/2 bits or filters cell to actual world; tests must fail. Check navigation and reveal semantics. If E1 includes four-world public observation demo, label separate synthetic extension and test independently, do not attribute to T03. 
+### Exact six-case oracle, derived from Lean definition (not executed by a new E0 fixture)
+
+| Agent | Actual h | Own bit | Compatible worlds | Knows mutual |
+| --- | --- | --- | --- | --- |
+| Alex | 0 | true | {0,1} | false |
+| Alex | 1 | true | {0,1} | false |
+| Alex | 2 | false | {2} | false |
+| Mira | 0 | true | {0,2} | false |
+| Mira | 1 | false | {1} | false |
+| Mira | 2 | true | {0,2} | false |
+
+All cases have false knowledge of mutuality; in h1/h2 mutuality itself is false. Positive knowledge cases for general F01 require a separate valuation or observation model, explicitly labeled and tested if included. An agent with own attraction false knows that mutual attraction is false within this toy domain. This is not the same as knowing mutuality. E1 must compare computed cells and propositions to independently executed Lean evidence, not merely compare six false Boolean values. Character-perspective view only receives the projected record; player may know a hypothetical actual premise from narration. No claim of security isolation for public client-side teaching models.
+
 ## Later implementation notes
 C03 EN03 specific example counts 0,0,0,0 vs 0,1,5,9 across 4 rounds for two cliques under all supplied approvals with one bridge; validate exact reference and state how deletion or no approval modifies it. C05 T08 fixed seed vs initial false updated to action; identity agrees, negate diverges. C06 ensure one refusal doesn't count as consent; no stale scope restoration. C07 two tasks sharing mentor require two credits. C08 PE01 count B nonmoving pairs with blocked option; sharp added move count 0..B under fixed intent, not an empirical bound. C09 stale approvals inert and fresh ID required, no automatic contact permission. C10 CF03 equal score from responsiveness 2 versus private return 2, feasible help and decline include both at ties; hypothetical exclusion intervention only under premise. CF04/05 allow bounded label flips, optional advanced sandbox not first exposure. Each lesson records exact fixture/proof correspondence and counterexample limitations; avoid covering unnecessary research details just to increase chapter count.
 
