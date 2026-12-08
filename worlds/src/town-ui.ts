@@ -71,6 +71,7 @@ let locatePending = false;
 let interval: number | undefined;
 let experimentWorker: Worker | undefined;
 let historyWorker: Worker | undefined;
+let historyOperation:'run'|'load'|undefined;
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 const palette = ['#eab683', '#f1ce74', '#9fcbb9', '#a4bce0', '#d7aad1', '#e3a492', '#c8c88e', '#8fc5ca'];
 const venueIcons = ['▤', '▥', '✿', '◒', '⊙', '◈', '⌂'];
@@ -210,7 +211,7 @@ export function townPage() {
         <button type="button" data-town="swap" hidden>Switch branch</button>
         <button type="button" data-town="compare" hidden>Compare next 24 slots</button>
         <button type="button" data-town="export">Export replay</button>
-        <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label>
+        <label>Import town replay <input type="file" accept=".json,application/json" data-town-import></label><button type="button" data-town="cancel-import" hidden>Cancel replay import</button>
       </div>
       <div data-town-fork></div><div data-town-pair></div>
       <form data-town-experiment>
@@ -597,7 +598,7 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
   by(root, '[data-town=guide]').textContent = action;
   const slot = Math.max(0, world.tick - 1);
   by(root, '[data-town-clock]').textContent = world.model===CALENDAR_MODEL?calendarClock(world.tick):'Day ' + (1 + Math.floor(slot / 4)) + ' · ' + DAYS[slot % 4];
-  by(root, '[data-town-running]').textContent = historicalPresent?'Inspecting history':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
+  by(root, '[data-town-running]').textContent = historicalPresent?'Inspecting history':historyOperation==='load'?'Loading replay':historyWorker ? 'Advancing calendar' : playing ? 'Live simulation' : 'Paused';
   const calendarForm=by(root,'[data-town-calendar-run]');
   calendarForm.hidden=world.model!==CALENDAR_MODEL||!!historicalPresent;
   const historyDrawer=by<HTMLDetailsElement>(root,'[data-town-history-drawer]');
@@ -621,7 +622,8 @@ function refresh(root: HTMLElement, animate = false, previous?:Town) {
     date.disabled=!!historyWorker||nextMorning>townLimit(world.model);
     by<HTMLButtonElement>(root,'[data-town-calendar-advance]').disabled=date.disabled;
   }
-  by(root,'[data-town=cancel-calendar]').hidden=!historyWorker;
+  by(root,'[data-town=cancel-calendar]').hidden=historyOperation!=='run';
+  by(root,'[data-town=cancel-import]').hidden=historyOperation!=='load';
   by(root,'[data-town-model]').textContent=world.model;
   by(root, '[data-town-population]').textContent = world.people.length + ' residents';
   const pending=isAuthoredModel(world.model)?world.people.filter(p=>!actorArt(p.id,world.model,world.config.castArtVersion).atlas).length:0;
@@ -733,7 +735,7 @@ function stopExperiment() {
 
 function stopHistory(){
   historyWorker?.terminate();
-  historyWorker=undefined;
+  historyWorker=undefined;historyOperation=undefined;
 }
 
 export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
@@ -743,8 +745,10 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   const calendarStatus=(message:string)=>{by(target,'[data-town-calendar-status]').textContent=message;};
   const cancelHistory=()=>{
     if(!historyWorker)return;
+    const operation=historyOperation;
     stopHistory();
-    calendarStatus('Advance cancelled. World unchanged.');
+    if(operation==='load')status('Import cancelled. World unchanged.');
+    else calendarStatus('Advance cancelled. World unchanged.');
   };
   const run = () => {
     stopTown();
@@ -778,7 +782,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
     if (!btn) return;
     const action = btn.dataset.town;
     const previous = world;
-    if(action==='cancel-calendar'){cancelHistory();refresh(target);return;}
+    if(action==='cancel-calendar'||action==='cancel-import'){cancelHistory();refresh(target);return;}
     if(action==='older-archive'&&archiveNext){archiveBack.push(archiveBefore);archiveBefore=archiveNext;playing=false;run();refresh(target);return;}
     if(action==='newer-archive'&&archiveBack.length){archiveBefore=archiveBack.pop();playing=false;run();refresh(target);return;}
     if(action==='return-present'&&historicalPresent){resetArchivePage();world=historicalPresent;historicalPresent=undefined;by(target,'[data-town-history-status]').textContent='Returned to the present.';refresh(target);return;}
@@ -914,22 +918,42 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
       if(historicalPresent){status('Return to the present or explicitly branch first.');control.value='';return;}
       cancelHistory();
       playing=false;run();
-      try {
-        if (control.files[0].size > 65_536) throw Error('Town record too large');
-        const source=await control.files[0].text();
-        const loaded=JSON.parse(source)?.model===CALENDAR_MODEL?loadChronicle(source):undefined;
-        const imported=loaded?.world??replayTown(source);
+      const start=world;
+      const commitImport=(imported:Town,loadedHistory?:Chronicle)=>{
         if(isAuthoredModel(imported.model)&&!castArtVersionInstalled(imported.config.castArtVersion)) throw Error('This replay requires a curated artwork version not installed in this build');
-        if (!target.isConnected) return;
-        if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
-        world = imported;chronicle=loaded?.history;alternateChronicle=undefined;relationshipScope='observer';resetArchivePage();
-        selected = undefined; following = false; residentView = false; guide = 'pick'; alternate = comparison = undefined;
+        if(imported.config.population>40)throw Error('This map supports up to 40 residents');
+        world=imported;chronicle=loadedHistory;alternateChronicle=undefined;relationshipScope='observer';resetArchivePage();
+        selected=undefined;following=false;residentView=false;guide='pick';alternate=comparison=undefined;
         stopExperiment();
-        by(target, '[data-town-pair]').textContent = '';
-        by(target, '[data-town-results]').innerHTML = '';
-        playing = false; run(); residents(target); status('Replayed the imported town.');
-      } catch (error) { status(error instanceof Error ? error.message : 'Could not import town'); }
-      control.value = '';
+        by(target,'[data-town-pair]').textContent='';
+        by(target,'[data-town-results]').innerHTML='';
+        playing=false;run();residents(target);status('Replayed the imported town.');
+      };
+      try {
+        if(control.files[0].size>65_536)throw Error('Town record too large');
+        const source=await control.files[0].text();
+        if(!target.isConnected||world!==start||historyWorker||historicalPresent)return;
+        if(JSON.parse(source)?.model===CALENDAR_MODEL){
+          const worker=new HistoryWorker();
+          historyWorker=worker;historyOperation='load';
+          status('Reconstructing calendar and archive…');
+          const finish=(message?:string)=>{
+            if(historyWorker!==worker)return;
+            stopHistory();
+            if(target.isConnected){if(message)status(message);refresh(target);}
+          };
+          worker.onerror=()=>finish('Calendar import failed. World unchanged.');
+          worker.onmessage=({data}:MessageEvent<{kind:'done';world:Town;history:Chronicle}|{kind:'error';message:string}|{kind:'progress';tick:number}>)=>{
+            if(historyWorker!==worker)return;
+            if(!target.isConnected||world!==start){stopHistory();return;}
+            if(data.kind==='progress')return;
+            if(data.kind==='error'){finish(data.message);return;}
+            try{commitImport(data.world,data.history);finish();}catch(error){finish(error instanceof Error?error.message:'Could not import town');}
+          };
+          worker.postMessage({kind:'load',source});
+        }else commitImport(replayTown(source));
+      }catch(error){status(error instanceof Error?error.message:'Could not import town');}
+      control.value='';
     } else return;
     refresh(target);
   };
@@ -961,7 +985,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         if(event&&!['birthday','meeting','formation','separation'].includes(event))throw Error('Choose a supported public event.');
         playing=false;run();
         const start=world,worker=new HistoryWorker();
-        historyWorker=worker;
+        historyWorker=worker;historyOperation='run';
         calendarStatus('Advancing to '+calendarClock(tick)+'…');
         const failed=(message:string)=>{
           if(historyWorker!==worker)return;
