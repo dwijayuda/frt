@@ -121,7 +121,7 @@ test('What-if replay names the trajectories and reports only executed changes',a
  await page.setViewportSize({width:1440,height:900});
  let original=createTown({...defaults,seed:73},CALENDAR_MODEL);
  while(original.tick<42)original=advanceTown(original);
- const altered=intervene(original,{at:42,agent:0,kind:'set',trait:'fitness'});
+ const altered=intervene(original,{at:42,agent:0,kind:'set',trait:'status'});
  const screen=page.locator('[data-town-screen=research]');
  const result=screen.locator('[data-town-pair]');
  await page.goto('./#town/research');
@@ -137,6 +137,7 @@ test('What-if replay names the trajectories and reports only executed changes',a
  await expect(cards.nth(1)).toContainText('Current simulation');
  await expect(result).toHaveText('No comparison run for these trajectories yet.');
  await screen.getByLabel('Research resident').selectOption('0');
+ await screen.getByLabel('Development area').selectOption('status');
  await screen.getByRole('button',{name:'Raise actual trait by one unit',exact:true}).click();
  const compare=screen.getByRole('button',{name:'Compare next 24 slots',exact:true});
  await compare.focus();
@@ -146,25 +147,29 @@ test('What-if replay names the trajectories and reports only executed changes',a
  });
  await expect(compare).toBeFocused();
  await expect(screen.locator('[data-town-status]')).toHaveText('Comparison cancelled.');
- await expect(result.getByRole('table')).toHaveCount(0);
+ await expect(result.getByRole('group')).toHaveCount(0);
  await compare.press('Enter');
  await expect(result.getByRole('heading',{name:'Executed comparison',exact:true})).toBeVisible();
  await expect(compare).toBeFocused();
- await expect(result.getByRole('table')).toHaveAccessibleName('Simulated slots 43–66');
+ await expect(result.getByText('Simulated slots 43–66',{exact:true})).toBeVisible();
  const totals=[original,altered].map(start=>{
   let end=start;
   while(end.tick<66)end=advanceTown(end);
   return ['formation','separation','growth'].map(kind=>(end.totals[kind]??0)-(start.totals[kind]??0));
  });
- for(let i=0;i<3;i++)await expect(result.locator('tbody tr').nth(i).getByRole('cell')).toHaveText(totals.map(column=>String(column[i])));
+ expect(totals[0]).not.toEqual(totals[1]);
+ for(const [index,name] of ['Original','Alternate'].entries()){
+  const group=result.getByRole('group',{name:name+' results',exact:true});
+  await expect(group.locator('dt')).toHaveText(['Relationships begun','Separations','Development gains']);
+  await expect(group.locator('dd')).toHaveText(totals[index].map(String));
+ }
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
   await page.screenshot({path:testInfo.outputPath(`reference-review-what-if-${width}.png`),animations:'disabled'});
  }
- // This desk has no iframes. Run the same rules in its page to avoid Firefox's partial-frame crash.
- const check=await new AxeBuilder({page}).include('.town-what-if').setLegacyMode().analyze();
+ const check=await new AxeBuilder({page}).include('.town-what-if').analyze();
  expect(check.violations).toEqual([]);
  const exported=async()=>{
   const [download]=await Promise.all([page.waitForEvent('download'),screen.getByRole('button',{name:'Export replay'}).click()]);
@@ -173,7 +178,7 @@ test('What-if replay names the trajectories and reports only executed changes',a
  expect(await exported()).toEqual(JSON.parse(townRecord(altered)));
  await screen.getByRole('button',{name:'Switch branch'}).click();
  await expect(cards.nth(0)).toContainText('Current simulation');
- await expect(result.getByRole('table')).toHaveCount(0);
+ await expect(result.getByRole('group')).toHaveCount(0);
  expect(await exported()).toEqual(JSON.parse(townRecord(original)));
  await page.locator('[data-town-history-drawer] summary').click();
  await page.locator('[data-town-history-date]').fill('2028-02-29');

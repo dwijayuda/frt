@@ -84,14 +84,17 @@
 .town-replay-history{margin-bottom:8px!important;padding:7px 9px;background:#f7e9c6;border-left:3px solid #a17a3a;color:#573d20;}
 .town-comparison-result{padding:8px 10px;background:#fffdf6;border-radius:7px;}
 .town-comparison-result:empty{display:none;}
-.town-comparison-result caption{text-align:left;font-size:.78rem;margin-bottom:4px;}
+.town-comparison-result h5{margin:0;font-size:.82rem;}
+.town-comparison-result dl{display:grid;gap:4px;margin:5px 0 0;font-size:.77rem;line-height:1.35;}
+.town-comparison-result dl div{display:flex;justify-content:space-between;gap:4px 8px;align-items:baseline;}
+.town-comparison-result dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600;}
 .town-transfer{border-top:1px solid #d8cdb8;padding-top:9px;}
 .town-transfer label{font-size:.82rem;display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;}
 .town-research-settings{display:grid;gap:9px;}
 .town-research-settings p{font-size:.85rem;}
 @media(max-width:650px){
  .town-research-library a{display:inline-flex;align-items:center;min-height:44px;}
- .town-transfer input[type=file]::file-selector-button{min-height:44px;}
+ .town-transfer input[type=file]{min-height:44px;}
 }
 .town[data-active-town-screen=research] .town-lab {margin-top:0;}
 .town-lab.town-screen .town-lab-body {padding:0;}

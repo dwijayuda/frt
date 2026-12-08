@@ -149,8 +149,12 @@ test('calendar history is dated, read-only until explicit branch, and keeps the 
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
  await page.getByRole('button',{name:'Compare next 24 slots',exact:true}).click();
  await expect(page.locator('[data-town-status]')).toHaveText('Comparison complete.');
- await expect(page.locator('[data-town-pair]').getByRole('columnheader')).toHaveText(['Recorded change','Original','Alternate']);
- await expect(page.locator('[data-town-pair] tbody tr')).toHaveCount(3);
+ const result=page.locator('[data-town-pair]');
+ for(const name of ['Original results','Alternate results']){
+  const group=result.getByRole('group',{name,exact:true});
+  await expect(group.locator('dt')).toHaveText(['Relationships begun','Separations','Development gains']);
+  await expect(group.locator('dd')).toHaveCount(3);
+ }
  await expect(page.locator('[data-town-clock]')).toContainText('2028-02-29');
 });
 

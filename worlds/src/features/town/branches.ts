@@ -46,7 +46,8 @@ export function comparisonMarkup(result: BranchComparison, originalActive: boole
   if (result.kind === 'ended') return '<p>The trajectories have reached the end of the playable calendar.</p>';
   const [active, other] = result.counts;
   const [original, alternate] = originalActive ? [active, other] : [other, active];
-  return `<h4>Executed comparison</h4><table><caption>Simulated slots ${result.from}–${result.until}</caption>
-    <thead><tr><th scope="col">Recorded change</th><th scope="col">Original</th><th scope="col">Alternate</th></tr></thead>
-    <tbody>${measures.map(({label}, index) => `<tr><th scope="row">${label}</th><td>${original[index]}</td><td>${alternate[index]}</td></tr>`).join('')}</tbody></table>`;
+  const card = (branch: string, counts: readonly number[]) => `<div class="town-trajectory" role="group" aria-label="${branch} results">
+    <h5>${branch}</h5><dl>${measures.map(({label}, index) => `<div><dt>${label}</dt><dd>${counts[index]}</dd></div>`).join('')}</dl></div>`;
+  return `<h4>Executed comparison</h4><p>Simulated slots ${result.from}–${result.until}</p>
+    <div class="town-trajectory-pair">${card('Original', original)}${card('Alternate', alternate)}</div>`;
 }
