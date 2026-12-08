@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join,extname} from 'node:path';
+import {HOSTED_LIMIT_BYTES,WEBP_EXPERIMENT_LIMIT_BYTES,ACCEPTED_HOSTED_BASELINE_BYTES} from './stage35b-budgets.mjs';
 import {CAST_ART_REVISED,CAST_ART_VERSIONS,castArtFiles} from '../src/town-cast.ts';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -64,6 +65,12 @@ const canonical=summarize(await tree(canonicalDir),false);
 const candidate=summarize(await tree(candidateDir),true);
 assert.equal(canonical.characterFiles,candidate.characterFiles);
 assert.ok(candidate.totalBytes<canonical.totalBytes,'Expected a smaller distribution');
+const targetBytes=codec==='webp'?WEBP_EXPERIMENT_LIMIT_BYTES:HOSTED_LIMIT_BYTES;
+const targetMet=candidate.totalBytes<targetBytes;
 console.log(JSON.stringify({codec,canonical,candidate,savedBytes:canonical.totalBytes-candidate.totalBytes,
-  targetBytes:10_000_000,targetMet:candidate.totalBytes<10_000_000,
+  targetBytes,targetMet,originalResearchTargetBytes:WEBP_EXPERIMENT_LIMIT_BYTES,
+  originalResearchTargetMet:candidate.totalBytes<WEBP_EXPERIMENT_LIMIT_BYTES,
+  acceptedBaselineBytes:ACCEPTED_HOSTED_BASELINE_BYTES,
   note:'Complete hosted trees; historical assets retained. Offline file excluded from both.'},null,2));
+assert.ok(targetMet,'Complete hosted distribution exceeds its budget');
+assert.ok(candidate.totalBytes<ACCEPTED_HOSTED_BASELINE_BYTES,'Regression against accepted hosted build');
