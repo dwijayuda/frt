@@ -1,5 +1,9 @@
 # FRT Worlds — regular chat handoff
 
+## Current Stage 3.5b handoff
+
+Stage 3.5a approved at `2c73512c188b1985344e615ca23c78dddcf7f2d4` and merged as `3620d5bd70b6ce9c576e333b61734f38be42ad42`. Work only on `feature/worlds-runtime-optimization`. Read [Stage 3.5b report](FRT-WORLDS-STAGE35B-REPORT.md) and staged plan. Slice A splits hosted/offline CI artifacts and adds a read-only lossless WebP audit; no simulation or artwork changes. Recover exact current head, CI and artifacts, verify split and audit, then integrate derivatives with exact replay/visual parity. Profile before changing worker/archive ownership. Update report and handoff after each slice. Do not merge or start 3.5c/3.5d/Stage 4 without explicit approval. The prior checkpoints below are historical.
+
 ## Current Stage 3.5a handoff
 
 The maintainer approved Stage 3 at `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7`, with the approved tree unchanged. Approval covers the calendar foundation and its documented limits. Work only on `feature/worlds-modular-architecture`, the Stage 3.5a review branch. Read [the updated staged plan](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release) and [the Stage 3.5a report](FRT-WORLDS-STAGE35A-REPORT.md) before editing. Resolve exact-head failures, compare the accepted baseline and final candidate, and capture live desktop/mobile plus offline playback. The earlier checkpoints below are historical. A branch for Stage 3.5b, UI work, deployment and Stage 4 each require their own authorization.
