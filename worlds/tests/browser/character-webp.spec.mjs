@@ -3,6 +3,7 @@ import {readFile, readdir, stat, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {HOSTED_LIMIT_BYTES,COLD_LIMIT_BYTES,WEBP_EXPERIMENT_LIMIT_BYTES,ACCEPTED_HOSTED_BASELINE_BYTES} from '../../scripts/stage35b-budgets.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const codec = process.env.FRT_CHARACTER_WEBP === '1' ? 'webp' :
@@ -86,9 +87,10 @@ test('optimized build serves all 140 exact historical character derivatives', as
   }
   const hostedBytes = await treeBytes('dist');
   console.log('STAGE35B_HOSTED_BYTES ' + hostedBytes);
-  // The 10 MB goal remains a measured research target. The conservative PNG
-  // candidate must not regress the accepted hosted baseline (11,959,758 bytes).
-  expect(hostedBytes).toBeLessThan(codec==='webp'?10_000_000:11_959_758);
+  // The approved 12 MB release budget does not waive exact rendering or
+  // the existing accepted-baseline non-regression requirement.
+  expect(hostedBytes).toBeLessThan(codec==='webp'?WEBP_EXPERIMENT_LIMIT_BYTES:HOSTED_LIMIT_BYTES);
+  expect(hostedBytes).toBeLessThan(ACCEPTED_HOSTED_BASELINE_BYTES);
   expect(differing.map(r=>r.source), 'browser rendering parity must be investigated, not waived').toEqual([]);
 });
 
@@ -128,6 +130,6 @@ test('record cold Town asset requests for the optimized hosted build', async ({p
   expect(metrics.requests).toBeGreaterThan(0);
   expect(metrics.characterRequests.length).toBeGreaterThan(0);
   expect(metrics.characterRequests.every(entry=>entry.path.endsWith('.'+codec))).toBe(true);
-  expect(metrics.transferBytes).toBeLessThan(3_000_000);
+  expect(metrics.transferBytes).toBeLessThan(COLD_LIMIT_BYTES);
   console.log('STAGE35B_COLD_TOWN '+JSON.stringify({browserName,...metrics}));
 });
