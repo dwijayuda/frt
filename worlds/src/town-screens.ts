@@ -52,12 +52,17 @@ export function publicRelationship(world: Town, id: number, other: number, chron
   const events = chronicle?[]:townFeed(world, 'observer', id)
     .filter(e => e.people.includes(id) && e.people.includes(other));
   const date=chronicle?calendarClock:townDate;
-  return `<div class="town-pair-portraits">
-    <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}</figcaption></figure>
-    ${icon('network', 24)}
-    <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}</figcaption></figure>
+  const directional=!!chronicle&&view==='resident';
+  const scope=directional?escape(a.name)+'’s known history':'Public record';
+  return `<div class="town-record-context" data-town-pair-context>
+    <strong data-town-pair-scope>${scope}</strong><span>Through ${date(world.tick)}</span>
+    <p>${directional?'Only moments known to the selected resident. The other resident’s private perspective is not included.':'Only public moments and recorded public relationship episodes.'}</p>
+    </div><div class="town-pair-portraits" data-town-direction="${directional?'resident':'public'}">
+    <figure><img src="${portraitUrl(a.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(a.name)}<small>${directional?'Selected perspective':'Resident'}</small></figcaption></figure>
+    <div class="town-pair-direction"><span aria-hidden="true">${directional?'→':'↔'}</span><small>${directional?'Known moments':'Public record'}</small></div>
+    <figure><img src="${portraitUrl(b.id,world.model,world.config.castArtVersion)}" alt="" width="92" height="92"><figcaption>${escape(b.name)}<small>${directional?'Counterpart':'Resident'}</small></figcaption></figure>
     </div>
-    <h3>${chronicle?(view==='resident'?escape(a.name)+'’s known moments with '+escape(b.name):'Recorded public moments'):'Recent public moments'}</h3>${recordMarkup??townEntries(events, 'The recent public feed has no entries for this pair.')}
+    <h3 class="town-record-title">${chronicle?(view==='resident'?escape(a.name)+'’s known moments with '+escape(b.name):'Recorded public moments'):'Recent public moments'}</h3>${recordMarkup??townEntries(events, 'The recent public feed has no entries for this pair.')}
     ${history ? `<h3>Relationship episodes</h3><ol class="town-episode-list">${history.episodes.map(episode =>
       `<li><strong>Episode ${episode.id}</strong> · ${episode.formedAt === undefined ? 'Start date unavailable' : date(episode.formedAt)} · ${episode.endedAt === undefined ? 'Ongoing' : 'Ended ' + date(episode.endedAt)}</li>`).join('')}</ol>` : ''}`;
 }
