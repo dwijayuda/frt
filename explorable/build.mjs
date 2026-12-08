@@ -13,7 +13,7 @@ for(const name of ['LICENSE','LICENSE-CC-BY-4.0','LICENSING.md']) copyFileSync(r
 writeFileSync(resolve(dist,'CREDITS.txt'),'Formal Relationship Theory (FRT) contributors — https://github.com/dwijayuda/frt\nOriginal FRT software and SVG art: Apache-2.0; original prose: CC-BY-4.0.\nPatrick Hand font: SIL OFL 1.1 (see PatrickHand-OFL.txt).\nVisual and interaction inspiration: Nicky Case, The Evolution of Trust (https://ncase.me/trust/); no assets or code copied.\n');
 writeFileSync(resolve(dist,'source-revision.txt'),execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}));
 const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(resolve(dir,e.name)):[resolve(dir,e.name)]);
-const releaseFiles=files(dist).map(file=>({path:relative(dist,file).split('\\\\').join('/'),size:statSync(file).size,sha256:createHash('sha256').update(readFileSync(file)).digest('hex')})).sort((a,b)=>a.path.localeCompare(b.path));
+const releaseFiles=files(dist).map(file=>({path:relative(dist,file).split(String.fromCharCode(92)).join('/'),size:statSync(file).size,sha256:createHash('sha256').update(readFileSync(file)).digest('hex')})).sort((a,b)=>a.path.localeCompare(b.path));
 writeFileSync(resolve(dist,'release-manifest.json'),JSON.stringify({scope:'explorable/play/',sourceRevision:readFileSync(resolve(dist,'source-revision.txt'),'utf8').trim(),files:releaseFiles},null,2)+'\n');
 const bytes=files(dist).reduce((sum,file)=>sum+statSync(file).size,0);
 console.log('E1_HOSTED_BYTES '+bytes);
