@@ -137,8 +137,9 @@ Advance through the four review gates in order. Each gate gets a separate branch
 | 1 | ACCEPTED | Maintainer approved 1b99c17440285fb619f0a8799adb76c130b38cec on 2026-12-08 WIB; PR #22 merged as 2ebb190dde4ff0eb347751b49e21784df944c9d5. See [stage report](../worlds/art/COHERENT-RESIDENTS-STAGE1.md). |
 | 2 | ACCEPTED | Maintainer approved `f46f77ffa9a625f186e139a68c3cc081160e839e` on 2026-12-08 WIB. [PR #23](https://github.com/dwijayuda/frt/pull/23) merged at `3fa6d6309635721b66411f843ce9774784684c2d` after [exact-head CI](https://github.com/dwijayuda/frt/actions/runs/47988015237). |
 | 3 | ACCEPTED | The maintainer approved `e3777d53bd0c14e7b9cd05e5a5ba648f53dc7a4f`. [PR #24](https://github.com/dwijayuda/frt/pull/24) merged as `9abf5b71a0dc6fea1703a16481fe2403405ce6d7`. Approval covers the simulation foundation and recorded limits. |
-| 3.5a | AUTHORIZED | Branch `feature/worlds-modular-architecture`. See the [Stage 3.5a report](FRT-WORLDS-STAGE35A-REPORT.md). |
-| 3.5b–d | PLANNING | Each implementation depends on approval of the preceding review gate. |
+| 3.5a | ACCEPTED | Maintainer approved `2c73512c188b1985344e615ca23c78dddcf7f2d4` on 2026-12-08 WIB; [PR #25](https://github.com/dwijayuda/frt/pull/25) merged as `3620d5bd70b6ce9c576e333b61734f38be42ad42`. [CI](https://github.com/dwijayuda/frt/actions/runs/48042234554). |
+| 3.5b | AUTHORIZED | Branch `feature/worlds-runtime-optimization`; [Stage 3.5b report](FRT-WORLDS-STAGE35B-REPORT.md). |
+| 3.5c–d | PLANNING | Each implementation depends on approval of the preceding review gate. |
 | 4–8 | LOCKED | Await preceding accepted gate and explicit authorization. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
