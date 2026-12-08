@@ -601,8 +601,13 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
   residents(target);
   refresh(target);
   run();
-  const resize = new ResizeObserver(() => { if (target.isConnected) {syncTimeTools(target);placeResidents(target);} else resize.disconnect(); });
-  resize.observe(by(target, '.town-map'));
+  const mapElement=by(target,'.town-map');
+  const resize = new ResizeObserver(entries => {
+    if (!target.isConnected){resize.disconnect();return;}
+    syncTimeTools(target);
+    if(entries.some(entry=>entry.target===mapElement))placeResidents(target);
+  });
+  resize.observe(mapElement);
   resize.observe(target);
   target.onclick = event => {
     if((event.target as Element).closest('summary[aria-disabled="true"]')){event.preventDefault();return;}
