@@ -72,3 +72,34 @@ test('calendar worker advances every slot and cancellation leaves canonical repl
  await expect(page.locator('[data-town-calendar-status]')).toHaveText('Advance cancelled. World unchanged.');
  expect(await exportReplay()).toEqual(before);
 });
+
+test('calendar history is dated, read-only until explicit branch, and keeps the former present',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./#town/research');
+ await page.getByRole('button',{name:'Start Calendar & Life History preview',exact:true}).click();
+ await nav(page,'Town').click();
+ await page.locator('[data-town-target-date]').fill('2028-04-01');
+ await page.getByRole('button',{name:'Advance to date',exact:true}).click();
+ await expect(page.locator('[data-town-calendar-status]')).toContainText('Reached');
+ await nav(page,'Events').click();
+ await expect(page.locator('[data-town-event-log] .town-record-list li').first()).toContainText('2028-');
+ await page.locator('[data-town-history-date]').fill('2028-03-01');
+ await page.getByRole('button',{name:'Inspect date',exact:true}).click();
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-03-01');
+ await expect(page.locator('[data-town-running]')).toHaveText('Inspecting history');
+ await expect(page.getByRole('button',{name:'Next moment',exact:true})).toBeDisabled();
+ await expect(page.locator('[data-town-event-log]')).not.toContainText('2028-04-');
+ await page.screenshot({path:testInfo.outputPath('reference-review-calendar-historical-events.png'),animations:'disabled'});
+ await page.getByRole('button',{name:'Return to present',exact:true}).click();
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
+ await page.locator('[data-town-history-date]').fill('2028-03-01');
+ await page.getByRole('button',{name:'Inspect date',exact:true}).click();
+ await page.getByRole('button',{name:'Branch from this date',exact:true}).click();
+ await expect(page.locator('[data-town-running]')).toHaveText('Paused');
+ await nav(page,'Research Desk').click();
+ await page.getByRole('button',{name:'Switch branch',exact:true}).click();
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-04-01');
+ await page.getByRole('button',{name:'Switch branch',exact:true}).click();
+ await expect(page.locator('[data-town-clock]')).toContainText('2028-03-01');
+});
