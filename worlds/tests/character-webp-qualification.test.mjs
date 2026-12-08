@@ -7,7 +7,7 @@ function fixture(){
     derivative:'test-'+i+'.webp',source_sha256:'a'.repeat(64),derivative_sha256:'b'.repeat(64),
     source_bytes:100,derivative_bytes:60,width:128,height:128}));
   const manifest={pillow:'12.3.0',libwebp:'1.6.0',assets};
-  const reports=['chromium','firefox'].map(browser=>({browser,version:'test',
+  const reports=['chromium','firefox'].map(browser=>({codec:'webp',browser,version:'test',
     assets:assets.map(({source,source_sha256,derivative_sha256,width,height})=>({
       source,source_sha256,derivative_sha256,width,height,equalDimensions:true,
       normal:{differingChannels:0,maxDifference:0,alphaDifferences:0,opaqueDifferences:0,meanAbsoluteDifference:0}
@@ -25,6 +25,7 @@ test('qualification uses intersection and keeps exact original fallback costs',(
   assert.equal(result.selectedBytes,8480);
 });
 for(const [name,mutate] of [
+  ['wrong codec',x=>x.reports[0].codec='png'],
   ['missing browser',x=>x.reports.pop()],
   ['duplicate browser',x=>x.reports[1].browser='chromium'],
   ['missing asset',x=>x.reports[0].assets.pop()],
