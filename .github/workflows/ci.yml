@@ -174,12 +174,21 @@ jobs:
         run: |
           npm ci
           node scripts/verify-riverside-art.mjs
-          npm run build
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-webp.py
+          FRT_CHARACTER_WEBP=1 npm run build
           npm test
-          node scripts/package-town.mjs
+          FRT_CHARACTER_WEBP=1 node scripts/package-town.mjs
           npx playwright install --with-deps chromium firefox
           npm run test:e2e -- --output test-results/chromium
           FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox
+      - name: Archive character derivative manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-webp-manifest
+          path: worlds/.generated/character-webp/manifest.json
+          if-no-files-found: error
       - name: Record synthetic Town baseline audit
         working-directory: worlds
         run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json
