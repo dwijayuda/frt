@@ -1,0 +1,57 @@
+name: FRT Explorable E1 verification
+on:
+  push:
+    branches: [feature/explorable-e1-c01]
+    paths: ['explorable/**', 'docs/FRT-EXPLORABLE-*.md', '.github/workflows/explorable-e1.yml']
+  pull_request:
+    paths: ['explorable/**', 'docs/FRT-EXPLORABLE-*.md', '.github/workflows/explorable-e1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: true
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Independently execute accepted model and compare all six cases
+        run: |
+          mkdir -p explorable-review-e1
+          lake env lean --run explorable/tests/C01Fixture.lean > explorable-review-e1/c01-lean.csv
+          cat explorable-review-e1/c01-lean.csv
+          sha256sum explorable-review-e1/c01-lean.csv
+          FRT_C01_FIXTURE=explorable-review-e1/c01-lean.csv node --experimental-strip-types --test explorable/tests/model.test.mjs
+      - name: Verify artwork and build pilot using existing pinned tooling
+        run: |
+          python3 explorable/art/validate.py
+          npm ci --prefix worlds
+          node explorable/build.mjs
+          du -ab explorable/dist | sort -n > explorable-review-e1/hosted-size.txt
+      - name: Exercise actual pilot at project subpath
+        run: |
+          cd worlds
+          npx playwright install --with-deps chromium firefox
+          cd ..
+          node explorable/tests/browser.mjs
+      - name: Archive exact-head pilot and verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-explorable-e1-review
+          path: |
+            explorable/dist/
+            explorable-review-e1/
+            explorable/claims.json
+            docs/FRT-EXPLORABLE-E1*.md
+          if-no-files-found: error
