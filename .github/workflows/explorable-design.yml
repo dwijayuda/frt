@@ -1,0 +1,65 @@
+name: FRT Explorable design verification
+on:
+  push:
+    branches: [design/frt-explorable-chapters]
+    paths: ['explorable/art/**', 'docs/FRT-EXPLORABLE-*.md', '.github/workflows/explorable-design.yml']
+  pull_request:
+    paths: ['explorable/art/**', 'docs/FRT-EXPLORABLE-*.md', '.github/workflows/explorable-design.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  art:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: python3 explorable/art/validate.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Render actual static art review in both engines
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          mkdir -p ../explorable-review
+          node --input-type=module <<'JS'
+          import {chromium, firefox} from 'playwright';
+          import {pathToFileURL} from 'node:url';
+          import {resolve} from 'node:path';
+          import assert from 'node:assert/strict';
+          for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
+            const browser=await engine.launch();
+            try{
+              for(const width of [320,390,768,1440]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                const errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                page.on('requestfailed',r=>errors.push(r.url()));
+                page.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('external '+r.url())});
+                await page.goto(pathToFileURL(resolve('../explorable/art/preview.html')).href);
+                await page.locator('img').evaluateAll(images=>{for(const image of images) image.loading='eager'});
+                await page.evaluate(async()=>{await Promise.all([...document.images].map(i=>i.decode())); await document.fonts.load('20px "Patrick Hand"'); await document.fonts.ready;});
+                assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Patrick Hand')&&f.status==='loaded')),true);
+                assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+                assert.equal(await page.locator('img').count(),50);
+                assert.deepEqual(errors,[]);
+                await page.screenshot({path:resolve('../explorable-review/'+name+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+                for(const [i,stage] of (await page.locator('.stage').all()).entries()) await stage.screenshot({path:resolve('../explorable-review/'+name+'-'+width+'-scene-'+i+'.png'),animations:'disabled'});
+                await page.close();
+              }
+            }finally{await browser.close()}
+          }
+          JS
+      - name: Archive design and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-explorable-design-review
+          path: |
+            explorable/art/
+            explorable-review/
+            docs/FRT-EXPLORABLE-*.md
+          if-no-files-found: error
