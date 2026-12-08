@@ -169,6 +169,10 @@ function inspector(root: HTMLElement) {
   const groupCard=groupRows.length?'<section class="town-group-card" aria-label="My group attendance"><h3>My groups</h3><p>Recorded participation in this simulation.</p><ul>'+groupRows.map(row=>'<li><strong>'+escape(row.site)+'</strong> · '+escape(row.kind)+'<br>'+row.attended+' attended'+(row.scheduled===undefined?'':' of '+row.scheduled+' scheduled sessions')+(row.lastAttended===undefined?'':' · Last: '+date(row.lastAttended))+'</li>').join('')+'</ul></section>':'';
   const profile=profileFor(world.model,p.id);
   const mapInspector=!!world.geography&&section==='town'&&mapStyle!=='diagram';
+  const roleLabel=by(root,'[data-town-inspector-role]');
+  roleLabel.hidden=!profile||!mapInspector;
+  const roleText=profile&&mapInspector?profile.occupation+' · '+profile.pronouns:'';
+  if(roleLabel.textContent!==roleText)roleLabel.textContent=roleText;
   const art = actorArt(p.id, world.model, world.config.castArtVersion);
   const task = world.geography ? seatFor(world.geography,p.id)?.task : mapStyle === 'riverside' ? riversideTask(p) : undefined;
   const trip=world.geography?travelView(world.geography,p.id,residentView||research):undefined;
@@ -191,7 +195,7 @@ function inspector(root: HTMLElement) {
   by(root, '[data-town-inspect]').innerHTML = `<div class="town-current-activity"><h3 ${mapStyle === 'diagram' ? 'hidden' : ''}>Current Activity</h3>
     <div class="town-activity-body">${taskArt}<p><strong>${escape(displayedActivity(p,residentView||research))}</strong> · ${escape(world.geography?publicLocation(world.geography,p.id,residentView||research):venues[p.venue])}${world.geography&&['Studying','Working'].includes(p.activity)?'<small class="town-seat-status">'+(seatFor(world.geography,p.id)?' · Seat reserved':p.id===6?' · Personal mobility seating':' · Standing task')+'</small>':''}</p></div></div>
     ${travelCard}
-    ${profile?(mapInspector?`<p class="town-map-occupation">${escape(profile.occupation)} · ${escape(profile.pronouns)}</p>`:
+    ${profile?(mapInspector?'':
       `<section class="town-authored-profile"><h3>Resident profile</h3><p>${escape(profile.occupation)} · ${escape(profile.pronouns)}</p><p>${escape(profile.education)}</p><p>Authored aspiration: ${escape(profile.goal)}</p>${art.atlas?'':'<p>Illustration pending · identity token</p>'}</section>`):''}
     <p>${p.partner === null ? 'Living independently' : 'Together with ' + escape(world.people[p.partner].name)}</p>
     <p>${research || residentView ? known + ' acquaintances · ' : ''}Friends: ${friends.map(escape).join(', ') || 'None yet'}</p>
@@ -209,6 +213,9 @@ function observedFeed(root: HTMLElement) {
   // The resident view clears it rather than leaving private or stale content in the DOM.
   const timeline = by(root, '.town-art-timeline');
   timeline.hidden = mapStyle === 'diagram' || residentView;
+  const timelineScope=by(root,'[data-town-timeline-scope]');
+  const scopeText=following&&selected!==undefined?'Public events for '+world.people[selected].name:'Town-wide public events';
+  if(timelineScope.textContent!==scopeText)timelineScope.textContent=scopeText;
   by(root, '[data-town-art-timeline]').innerHTML = timeline.hidden ? '' :
     townFeed(world, 'observer', following ? selected : undefined).slice(-5).map(e =>
       `<li><span>${world.model===CALENDAR_MODEL?calendarClock(e.tick):'Day '+(1+Math.floor((e.tick-1)/4))+' · '+DAYS[(e.tick-1)%4]}</span><p>${escape(e.text)}</p></li>`).join('') ||
