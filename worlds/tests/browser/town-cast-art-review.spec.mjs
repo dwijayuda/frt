@@ -171,6 +171,6 @@ test('a curated town step renders travel and arrives at its activity',async({pag
   });
   await expect(actor).not.toHaveClass(/town-riverside-walking/);
   await expect(actor).toHaveAttribute('data-riverside-pose',scene.pose);
-  await expect(actor.locator('.town-riverside-sprite')).toHaveCSS('background-image',/-activities[^"]+\.png/);
+  await expect(actor.locator('.town-riverside-sprite')).toHaveCSS('background-image',/-activities[^"]+\.(?:png|webp)/);
   await page.screenshot({path:testInfo.outputPath('reference-review-curated-travel-arrival.png')});
 });
