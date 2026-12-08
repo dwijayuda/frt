@@ -385,5 +385,14 @@
     "decline"
   ],
   "license": "Apache-2.0",
-  "notes": "All assets are original vectors; no fonts, third-party sounds, or external resources included. Static illustration is not simulated state."
+  "notes": "All SVG assets are original vectors. Separately licensed, unmodified Patrick Hand font is included for local typography review. No third-party sounds or external runtime resources. Static illustrations are not simulated state.",
+  "font": {
+    "path": "fonts/PatrickHand-Regular.ttf",
+    "license": "OFL-1.1",
+    "notice": "fonts/OFL.txt",
+    "upstream": "https://github.com/google/fonts/tree/3190cedd0acaf1784d074df5ae31b5b7ebe04cd8/ofl/patrickhand",
+    "gitBlob": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e",
+    "noticeGitBlob": "4d5f9447f48357b6a4ac294604954b274059d119",
+    "bytes": 214772
+  }
 }

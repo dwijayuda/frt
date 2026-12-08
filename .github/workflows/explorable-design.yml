@@ -41,11 +41,13 @@ jobs:
                 page.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('external '+r.url())});
                 await page.goto(pathToFileURL(resolve('../explorable/art/preview.html')).href);
                 await page.locator('img').evaluateAll(images=>{for(const image of images) image.loading='eager'});
-                await page.evaluate(async()=>{await Promise.all([...document.images].map(i=>i.decode()))});
+                await page.evaluate(async()=>{await Promise.all([...document.images].map(i=>i.decode())); await document.fonts.load('20px "Patrick Hand"'); await document.fonts.ready;});
+                assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Patrick Hand')&&f.status==='loaded')),true);
                 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
                 assert.equal(await page.locator('img').count(),50);
                 assert.deepEqual(errors,[]);
                 await page.screenshot({path:resolve('../explorable-review/'+name+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+                for(const [i,stage] of (await page.locator('.stage').all()).entries()) await stage.screenshot({path:resolve('../explorable-review/'+name+'-'+width+'-scene-'+i+'.png'),animations:'disabled'});
                 await page.close();
               }
             }finally{await browser.close()}

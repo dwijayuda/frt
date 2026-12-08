@@ -1,5 +1,5 @@
 """E0 structural asset check (no browser or formal model claims)."""
-import json, pathlib, re, xml.etree.ElementTree as ET
+import hashlib, json, pathlib, re, xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 
@@ -39,5 +39,13 @@ class Preview(HTMLParser):
         if tag=="link": raise AssertionError("Unexpected external stylesheet or font")
 p=Preview(); html=(root/"preview.html").read_text(encoding="utf-8");p.feed(html)
 assert set(p.images)==set(paths)
-for ref in re.findall(r"url\(['\"]?([^'\")]+)",html): assert ref in paths
+font=m["font"]
+def git_blob(path):
+    b=path.read_bytes()
+    return hashlib.sha1(f"blob {len(b)}\0".encode()+b).hexdigest()
+assert (root/font["path"]).stat().st_size==font["bytes"]
+assert git_blob(root/font["path"])==font["gitBlob"]
+assert git_blob(root/font["notice"])==font["noticeGitBlob"]
+assert font["license"]=="OFL-1.1"
+for ref in re.findall(r"url\(['\"]?([^'\")]+)",html): assert ref in paths or ref==font['path']
 print(json.dumps({"svg":len(paths),"kinds":dict(expected),"html_images":len(p.images),"svg_bytes":sum((root/x).stat().st_size for x in paths)},indent=2))
