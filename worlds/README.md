@@ -4,7 +4,7 @@ Fieldwork opens into Living Town, a running simulation of 32 fictional adults. C
 
 ## Play offline
 
-Sign into GitHub and open a successful [FRT verification run](https://github.com/dwijayuda/frt/actions/workflows/ci.yml). Download the **frt-worlds-static** artifact, extract it, and open **fieldwork.html** in your browser. The standalone game includes its art, fonts, and simulation.
+Sign into GitHub and open a successful [FRT verification run](https://github.com/dwijayuda/frt/actions/workflows/ci.yml). Download the **frt-worlds-offline** artifact, extract it, and open **fieldwork.html** in your browser. The separate **frt-worlds-static** artifact is the hosted web tree; earlier runs packaged both editions together. The standalone game includes its art, fonts, and simulation.
 
 To create the same standalone file from a checkout, run these commands from `worlds/`, then open `dist/fieldwork.html`.
 
