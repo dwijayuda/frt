@@ -1,5 +1,9 @@
 # Progress
 
+## SR3 candidate (not accepted)
+
+SR2 accepted at f64dce1597ec2ce8f6341d43fc7ef8ce6be025ad; SR3 only. [Norms and provenance report](FRT-SR3-REPORT.md).
+
 ## SR2 research candidate (not accepted)
 
 SR1 approved at e8cbb27956afa569d3fad48fa239c09b31583385. SR2 only authorized; [resource allocation report](FRT-SR2-REPORT.md). No gameplay changes.

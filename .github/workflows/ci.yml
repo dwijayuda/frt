@@ -96,6 +96,10 @@ jobs:
           python3.12 tests/sr2_trajectory.py "$RUNNER_TEMP/sr2-traces.csv"
           lake env lean --run tests/AvailabilityHistory.lean > "$RUNNER_TEMP/sr2-records.csv" || { cat "$RUNNER_TEMP/sr2-records.csv"; exit 1; }
           python3.12 tests/sr2_records.py "$RUNNER_TEMP/sr2-records.csv"
+      - name: Compare SR3 lineage and audience fixtures
+        run: |
+          lake env lean --run tests/SocialNorms.lean > "$RUNNER_TEMP/sr3.csv" || { cat "$RUNNER_TEMP/sr3.csv"; exit 1; }
+          python3.12 tests/sr3_oracle.py "$RUNNER_TEMP/sr3.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
