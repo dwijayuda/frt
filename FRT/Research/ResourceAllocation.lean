@@ -126,11 +126,12 @@ theorem credit_balanced [DecidableEq Key] (b : Book Key) (supply : Key → Nat)
     (k : Key) (n : Nat) (balance : b.Balanced supply) :
     (credit b k n).Balanced supply := by
   intro j
-  have h := balance j
   by_cases same : j = k
-  · simp [credit, same]
+  · subst j
+    have h := balance k
+    simp [credit]
     omega
-  · simpa [credit, same] using h
+  · simpa [credit, same] using balance j
 
 theorem withdraw_balanced [DecidableEq Key] (b : Book Key) (supply : Key → Nat)
     (k : Key) (n : Nat) (balance : b.Balanced supply) (enough : n ≤ b.remaining k) :
@@ -170,14 +171,20 @@ theorem flow_balanced [DecidableEq Key] [DecidableEq Agent] (cat : Catalog Key A
   cases actor with
   | none => exact balance
   | some i =>
-    by_cases h : i = cat.controller k ∧ permit i k incoming n = true
-    · cases incoming with
-      | true => simpa [flow, h] using credit_balanced b supply k n balance
+    by_cases owner : i = cat.controller k
+    · subst i
+      cases incoming with
+      | true =>
+        by_cases permitted : permit (cat.controller k) k true n = true
+        · simpa [flow, permitted] using credit_balanced b supply k n balance
+        · simpa [flow, permitted] using balance
       | false =>
-        by_cases enough : n ≤ b.remaining k
-        · simpa [flow, h, enough] using withdraw_balanced b supply k n balance enough
-        · simpa [flow, h, enough] using balance
-    · simpa [flow, h] using balance
+        by_cases permitted : permit (cat.controller k) k false n = true
+        · by_cases enough : n ≤ b.remaining k
+          · simpa [flow, permitted, enough] using withdraw_balanced b supply k n balance enough
+          · simpa [flow, permitted, enough] using balance
+        · simpa [flow, permitted] using balance
+    · simpa [flow, owner] using balance
 
 theorem wrong_controller_flow [DecidableEq Key] [DecidableEq Agent] (cat : Catalog Key Agent)
     (permit : Agent → Key → Bool → Nat → Bool) (b : Book Key)
@@ -269,9 +276,9 @@ theorem key_denial_blocks (r : Rules Agent Role Group Scope Act Key)
     have yes := List.all_eq_true.mp all k member
     exact False.elim (Bool.noConfusion (denied.symm.trans yes))
 
+omit [DecidableEq Agent] [DecidableEq Scope] in
 /-- Same contextual conditions and a larger stock imply no loss of
 structural availability, not a causal intervention or choice prediction. -/
-omit [DecidableEq Agent] [DecidableEq Scope] in
 theorem actual_more_stock (r : Rules Agent Role Group Scope Act Key)
     (s t : State Agent Role Group Scope Act Key) (a : Act)
     (same : s.session.world.network = t.session.world.network)
@@ -420,9 +427,9 @@ theorem credit_individual_not_joint :
   · rintro ⟨p, feasible, goals⟩
     exact feasible ⟨goals false, goals true⟩
 
+set_option genCtorIdx false in
 /-- One serialized event stream. Supply is explicit, not inferred from
 resource ownership; administrative updates cannot directly change stock. -/
-set_option genCtorIdx false in
 inductive Event (Agent : Type u) (Role : Type v) (Group : Type w)
     (Scope : Type s) (Act : Type a) (Key : Type k) where
   | proposal (request : Request Agent Scope Act)
