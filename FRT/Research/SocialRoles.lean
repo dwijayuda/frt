@@ -57,7 +57,7 @@ theorem layer_partition_history {Agent : Type u} {Role : Type v} {Group : Type w
 
 set_option genCtorIdx false in
 inductive Edit (Agent : Type u) (Role : Type v) (Group : Type w) where
-  | tie (role : Role) (from to : Agent) (present : Bool)
+  | tie (role : Role) (source target : Agent) (present : Bool)
   | membership (group : Group) (members : List Agent)
 
 def applyEdit [DecidableEq Agent] [DecidableEq Role] [DecidableEq Group]
