@@ -133,3 +133,8 @@ PC01–PC06 use individually offered, reliably acquired and retained skills, add
 - SR1-A2: the trusted event-kind contract supplies correct, current participant/scope/authority/observer footprints; authenticated identity and voluntary grants are external inputs, not inferred. Institutional jurisdiction and controller permission independent from personal consent.
 - SR1-A3: serialized revalidation and separately authorized administrative edits; valid consent control bypasses unrelated guards. No claim of physical safety, legal authority, arbitrary simultaneous composition or cryptographic authentication.
 - SR1-A4: deterministic receipt-only joint effect, declared audience at execution; no general confidentiality or human behavior result. See [SR1 report](FRT-SR1-REPORT.md).
+
+## SR2 candidate assumptions
+- Per-key nonnegative integer stock; key may encode window. Unit lists preserve multiplicities. Explicit authorized flows; no implicit refill, transfer, ownership evolution or optimization.
+- Distinct offered/access/stock/perceived menus and authorized joint acts. Trusted SR1 footprint and identities; stock controller list derived exactly from demanded keys, separate key permission and institutional policy. Serialized attempts and control; no consent from resources.
+- Same ordered menu and identical deterministic selection rule required for output equality; no general stability, rationality, causality or empirical prediction. See [SR2 report](FRT-SR2-REPORT.md).

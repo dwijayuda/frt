@@ -201,3 +201,6 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 
 ## SR1 candidate (not accepted)
 [SocialRoles](../FRT/Research/SocialRoles.lean) — see [SR1 report](FRT-SR1-REPORT.md) for proposed declaration IDs SR1-01–06, exact hypotheses, scoped finite comparisons and outstanding verification. No new established theorem status until exact-head build and audit; inherited EN03, Unified and Consent unchanged.
+
+## SR2 candidate (not accepted)
+[ResourceAllocation](../FRT/Research/ResourceAllocation.lean), candidate SR2-01–06 in [report](FRT-SR2-REPORT.md): accounting, joint fit, menu/authority gates, serial withdrawal and choice counterexamples. Pending exact-head build/audit; accepted prior results unchanged.
