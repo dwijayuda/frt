@@ -108,7 +108,7 @@ def main : IO Unit := do
         for scenario in List.range 24 do
           let es := scenarios scenario
           let c := config flags
-          for prefix in List.range (es.length+1) do
-            let s := c.atPrefix (state stock grants) es prefix
+          for idx in List.range (es.length+1) do
+            let s := c.atPrefix (state stock grants) es idx
             let b := s.core.book
-            IO.println s!"{stock},{grants},{flags},{scenario},{prefix},{s.tick},{c.rules.actual s.core 0},{c.rules.actual s.core 1},{b.remaining 0},{b.used 0},{b.inflow 0},{s.core.session.auth.granted 1 0},{encode (s.records 0 0)},{encode (s.records 0 1)},{encode (s.records 1 0)},{encode (s.records 1 1)},{selected s 0},{selected s 1},{s.core.session.world.receipts.length}"
+            IO.println s!"{stock},{grants},{flags},{scenario},{idx},{s.tick},{c.rules.actual s.core 0},{c.rules.actual s.core 1},{b.remaining 0},{b.used 0},{b.inflow 0},{s.core.session.auth.granted 1 0},{encode (s.records 0 0)},{encode (s.records 0 1)},{encode (s.records 1 0)},{encode (s.records 1 1)},{selected s 0},{selected s 1},{s.core.session.world.receipts.length}"

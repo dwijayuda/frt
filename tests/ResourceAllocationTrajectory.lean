@@ -105,6 +105,13 @@ example : (run 0 14 0 0 0 0).session.world.receipts.length = 0 := by decide
 example : choose ((rules 15).actual (state 0 0 0 3)) [0,1,2,3] = some 3 := by decide
 example : choose ((rules 15).perceived 0) [0,1,2,3] = some 0 := by decide
 
+-- Distinct requests, both authorized initially, compete for one unit of k0.
+-- The shared-capacity result depends on the serial order, not on a change in consent.
+example : (rules 15).allowed (state 1 1 0 3) (req 0) = true := by decide
+example : (rules 15).allowed (state 1 1 0 3) (req 4) = true := by decide
+example : ((run 15 1 1 1 0 3).session.world.receipts.map (fun x => x.action)) = [0] := by decide
+example : ((run 15 2 1 1 0 3).session.world.receipts.map (fun x => x.action)) = [4] := by decide
+
 end SR2Trajectory
 open SR2Trajectory
 

@@ -165,6 +165,13 @@ inductive Event (Agent : Type u) (Role : Type v) (Group : Type w)
   | material (event : ResourceAllocation.Event Agent Role Group Scope Act Key)
   | report (actor : Option Agent) (message : Report Agent Act)
 
+/-- Erase information-only events while preserving material event order. -/
+def materialEvents : List (Event Agent Role Group Scope Act Key) →
+    List (ResourceAllocation.Event Agent Role Group Scope Act Key)
+  | [] => []
+  | .material e :: es => e :: materialEvents es
+  | .report _ _ :: es => materialEvents es
+
 namespace Config
 variable {Agent : Type u} {Role : Type v} {Group : Type w}
     {Scope : Type s} {Act : Type a} {Key : Type k}
@@ -217,6 +224,21 @@ theorem run_balanced (c : Config Agent Role Group Scope Act Key)
   induction es generalizing s with
   | nil => exact h
   | cons e es ih => exact ih _ (c.advance_balanced s e supply h)
+
+/-- Information-only events cannot change the material history under
+this fixed submitted material-event sequence. This does not claim that
+agents' later choices are independent of their records. -/
+theorem run_material_projection (c : Config Agent Role Group Scope Act Key)
+    (s : ViewState Agent Role Group Scope Act Key)
+    (es : List (Event Agent Role Group Scope Act Key)) :
+    (c.run s es).core =
+      c.rules.runEvents c.adminPermit c.supplyPermit s.core (materialEvents es) := by
+  induction es generalizing s with
+  | nil => rfl
+  | cons e es ih =>
+    cases e with
+    | material event => exact ih (c.material s event)
+    | report actor m => exact ih (c.deliver s actor m)
 
 /-- Snapshot at a prefix of a submitted serial event history. If t exceeds
 its length, this reads the final state (no fictitious extra events). -/
