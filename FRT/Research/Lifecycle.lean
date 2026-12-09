@@ -301,4 +301,179 @@ theorem original_embedding (p : Pair) (auth : Authorization Bool Unit)
   obtain ⟨actor,claimed,e⟩ := r
   cases e <;> simp [localStep,valid,footprint,guardedStep]
 
+/-- All grants beyond the next available incarnation are false. Current
+key grants may be collected before proposal; past grants are retained as
+historical data but cannot authorize a current or future episode. -/
+def FutureClear (s : ScopedState) : Prop :=
+  ∀ i slot id, (s.core.episodes slot).nextId < id →
+    s.auth.granted i (slot,id) = false
+
+def freshAuth (active : Nat → Bool) : Authorization Nat EpisodeKey :=
+  ⟨active,fun _ _ => false⟩
+
+theorem fresh_auth_clear (core : State) (active : Nat → Bool) :
+    FutureClear ⟨core,freshAuth active⟩ := by
+  intro i slot id h
+  rfl
+
+theorem scoped_all_monotone (c : Catalog) (s : ScopedState) (slot j : Nat)
+    (r : Request) :
+    (s.core.episodes j).closedThrough ≤
+      ((scopedStep c s slot r).core.episodes j).closedThrough := by
+  by_cases same : j = slot
+  · subst j
+    exact scoped_step_monotone c s slot r
+  · rw [scoped_step_other c s slot j r same]
+
+theorem scoped_future_clear (c : Catalog) (s : ScopedState) (slot : Nat)
+    (r : Request) (clear : FutureClear s) : FutureClear (scopedStep c s slot r) := by
+  intro i j id future
+  have mono := scoped_all_monotone c s slot j r
+  have h : (s.core.episodes j).nextId < id := by
+    unfold Ledger.nextId at future ⊢
+    omega
+  exact clear i j id h
+
+theorem control_all_monotone (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) (j : Nat) :
+    (s.core.episodes j).closedThrough ≤
+      ((scopeControl c s actor key grant).core.episodes j).closedThrough := by
+  cases actor with
+  | none => exact Nat.le_refl _
+  | some i =>
+    by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members
+    · cases grant with
+      | true => simp [scopeControl,valid]
+      | false =>
+        by_cases pending : (s.core.episodes key.1).phase = some false
+        · have mono := scoped_all_monotone c s key.1 j
+              ⟨some i,[],.close key.2⟩
+          have same := valid.1
+          simpa only [scopeControl,valid,if_true,Bool.false_eq_true,if_false,pending,
+            scopedStep,same] using mono
+        · simp [scopeControl,valid,pending]
+    · simp [scopeControl,valid]
+
+theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) (clear : FutureClear s) :
+    FutureClear (scopeControl c s actor key grant) := by
+  intro i j id future
+  have mono := control_all_monotone c s actor key grant j
+  have h : (s.core.episodes j).nextId < id := by
+    unfold Ledger.nextId at future ⊢
+    omega
+  have denied := clear i j id h
+  cases actor with
+  | none => exact denied
+  | some who =>
+    by_cases valid : key = currentKey s.core key.1 ∧ who ∈ (c.pair key.1).members
+    · have different : (j,id) ≠ key := by
+        intro eq
+        subst key
+        have old := congrArg Prod.snd valid.1
+        change id = (s.core.episodes j).nextId at old
+        omega
+      cases grant <;> simp [scopeControl,valid,Authorization.grant,Authorization.revoke,different,denied]
+    · simpa [scopeControl,valid] using denied
+
+/-- These are serialized input streams. A withdrawal supplied before an
+act is processed first; no claim about transport or wall-clock arrival.
+A scheduler resolving an equal-time conflict must place withdrawal first.
+Role edits are independent trusted administrative events. -/
+inductive Input where
+  | episode (slot : Nat) (request : Request)
+  | control (actor : Option Nat) (key : EpisodeKey) (grant : Bool)
+  | role (actor : Option Nat) (edit : SocialRoles.Edit Nat Nat Nat)
+  | abstain
+
+def advance (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) : Input → ScopedState
+  | .episode slot r => scopedStep c s slot r
+  | .control actor key grant => scopeControl c s actor key grant
+  | .role actor e => {s with core := editRole s.core actor permit e}
+  | .abstain => s
+
+def history (c : Catalog) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) : List Input → ScopedState
+  | [] => s
+  | x :: xs => history c permit (advance c permit s x) xs
+
+theorem advance_monotone (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (e : Input) (j : Nat) :
+    (s.core.episodes j).closedThrough ≤ ((advance c permit s e).core.episodes j).closedThrough := by
+  cases e with
+  | episode slot r => exact scoped_all_monotone c s slot j r
+  | control actor key grant => exact control_all_monotone c s actor key grant j
+  | role actor edit => simp [advance,role_episode_frame]
+  | abstain => exact Nat.le_refl _
+
+theorem history_monotone (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (xs : List Input) (j : Nat) :
+    (s.core.episodes j).closedThrough ≤ ((history c permit s xs).core.episodes j).closedThrough := by
+  induction xs generalizing s with
+  | nil => exact Nat.le_refl _
+  | cons e es ih => exact Nat.le_trans (advance_monotone c permit s e j) (ih (advance c permit s e))
+
+theorem advance_clear (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (e : Input) (clear : FutureClear s) :
+    FutureClear (advance c permit s e) := by
+  cases e with
+  | episode slot r => exact scoped_future_clear c s slot r clear
+  | control actor key grant => exact control_future_clear c s actor key grant clear
+  | role actor edit =>
+    intro i j id h
+    apply clear i j id
+    simpa [advance,role_episode_frame] using h
+  | abstain => exact clear
+
+theorem history_clear (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (xs : List Input) (clear : FutureClear s) :
+    FutureClear (history c permit s xs) := by
+  induction xs generalizing s with
+  | nil => exact clear
+  | cons e es ih => exact ih (advance c permit s e) (advance_clear c permit s e clear)
+
+theorem history_old_episode_inert (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (xs : List Input) (slot : Nat) (r : Request)
+    (old : eventId r.event ≤ (s.core.episodes slot).closedThrough) :
+    (scopedStep c (history c permit s xs) slot r).core.episodes slot =
+      (history c permit s xs).core.episodes slot :=
+  scoped_old_inert c _ slot r (Nat.le_trans old (history_monotone c permit s xs slot))
+
+theorem history_old_control_inert (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (xs : List Input) (slot id : Nat)
+    (actor : Option Nat) (grant : Bool)
+    (old : id ≤ (s.core.episodes slot).closedThrough) :
+    scopeControl c (history c permit s xs) actor (slot,id) grant =
+      history c permit s xs := by
+  apply scope_wrong_key
+  intro eq
+  have h := congrArg Prod.snd eq
+  change id = ((history c permit s xs).core.episodes slot).nextId at h
+  have mono := history_monotone c permit s xs slot
+  unfold Ledger.nextId at h
+  omega
+
+/-- An independent role edit commutes with a scoped episode event when
+the role jurisdiction uses only the declared actor/edit, as here, and
+the episode policy reads only the episode catalog/ledgers. -/
+theorem role_step_commutes (c : Catalog) (s : ScopedState)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (actor : Option Nat) (edit : SocialRoles.Edit Nat Nat Nat)
+    (slot : Nat) (r : Request) :
+    scopedStep c {s with core := editRole s.core actor permit edit} slot r =
+      {scopedStep c s slot r with core := editRole (scopedStep c s slot r).core actor permit edit} := by
+  cases actor with
+  | none => rfl
+  | some i =>
+    cases h : permit i edit <;>
+      simp only [editRole,h,if_true,if_false,Bool.false_eq_true] <;> rfl
+
 end FRT.Continuation.Lifecycle
