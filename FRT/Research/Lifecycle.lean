@@ -203,23 +203,21 @@ theorem local_monotone (p : Pair) (auth : Authorization Bool Unit) (policy : Boo
     (s : Ledger) (r : Request) :
     s.closedThrough ≤ (localStep p auth policy s r).closedThrough := by
   obtain ⟨actor,claimed,e⟩ := r
-  by_cases valid : actorOK p ⟨actor,claimed,e⟩ = true
-  · cases e with
-    | close id =>
-      simpa [localStep,valid] using step_closed_monotone s (.close id)
-    | propose id =>
-      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
-      · simpa [localStep,valid,pass] using guarded_monotone auth s (.propose id)
-      · simp [localStep,valid,pass]
-    | approve id side =>
-      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
-      · simpa [localStep,valid,pass] using guarded_monotone auth s (.approve id side)
-      · simp [localStep,valid,pass]
-    | form id =>
-      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
-      · simpa [localStep,valid,pass] using guarded_monotone auth s (.form id)
-      · simp [localStep,valid,pass]
-  · simp [localStep,valid]
+  cases e <;> unfold localStep <;> split
+  · split
+    · apply guarded_monotone
+    · exact Nat.le_refl _
+  · exact Nat.le_refl _
+  · split
+    · apply guarded_monotone
+    · exact Nat.le_refl _
+  · exact Nat.le_refl _
+  · split
+    · apply guarded_monotone
+    · exact Nat.le_refl _
+  · exact Nat.le_refl _
+  · exact step_closed_monotone s (.close _)
+  · exact Nat.le_refl _
 
 /-- Full scope key: grants for a different slot or a different attempt
 cannot be read as current contact authorization. -/
@@ -285,13 +283,13 @@ theorem scoped_step_monotone (c : Catalog) (s : ScopedState) (slot : Nat) (r : R
     (s.core.episodes slot).closedThrough ≤
       ((scopedStep c s slot r).core.episodes slot).closedThrough := by
   obtain ⟨actor,claimed,e⟩ := r
-  cases e <;> simp only [scopedStep,stepAt,if_pos rfl] <;> apply local_monotone
+  cases e <;> simp [scopedStep,stepAt] <;> exact local_monotone _ _ _ _ _
 
 theorem scoped_old_inert (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request)
     (old : eventId r.event ≤ (s.core.episodes slot).closedThrough) :
     (scopedStep c s slot r).core.episodes slot = s.core.episodes slot := by
   obtain ⟨actor,claimed,e⟩ := r
-  cases e <;> simp only [scopedStep,stepAt,if_pos rfl] <;> apply stale_inert <;> exact old
+  cases e <;> simp [scopedStep,stepAt] <;> exact stale_inert _ _ _ _ _ old
 
 /-- Fixed-catalog embedding of the original WorldEpisodes transition for
 an authenticated event with a correct footprint and unrestricted policy.
