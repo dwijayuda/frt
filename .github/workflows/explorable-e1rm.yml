@@ -1,0 +1,44 @@
+name: FRT E1R-M feasibility
+on:
+  push:
+    branches: [design/explorable-e1r-m-minimalist]
+  pull_request:
+    branches: [design/explorable-e1r-observer-research]
+    paths: ['explorable/feasibility/minimalist/**', 'docs/FRT-EXPLORABLE-E1R-M.md', '.github/workflows/explorable-e1rm.yml']
+permissions:
+  contents: read
+jobs:
+  feasibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact trace and real Town renderer invariance
+        run: |
+          mkdir -p e1rm-review
+          git rev-parse HEAD > e1rm-review/source-revision.txt
+          node --experimental-strip-types --test explorable/feasibility/minimalist/model.test.mjs | tee e1rm-review/model-results.txt
+          wc -c explorable/feasibility/minimalist/{index.html,model.mjs,view.mjs,app.mjs} | tee e1rm-review/prototype-size.txt
+        shell: bash
+      - name: Existing pinned browser tooling
+        run: |
+          npm ci --prefix worlds
+          cd worlds
+          npx playwright install --with-deps chromium firefox
+      - name: Inspect prototype interaction, reflow and targeted accessibility
+        run: node explorable/feasibility/minimalist/browser.mjs
+      - name: Archive feasibility evidence (no publication)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-e1rm-feasibility-review
+          path: |
+            e1rm-review/
+            explorable/feasibility/minimalist/
+            docs/FRT-EXPLORABLE-E1R-M.md
+          if-no-files-found: error
