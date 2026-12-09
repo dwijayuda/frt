@@ -114,11 +114,34 @@ jobs:
           python3.12 tests/sr4_law.py "$RUNNER_TEMP/sr4-law.csv"
           lake env lean --run tests/CoevolutionIdentification.lean > "$RUNNER_TEMP/sr4-identify.csv" || { cat "$RUNNER_TEMP/sr4-identify.csv"; exit 1; }
           python3.12 tests/sr4_identify.py "$RUNNER_TEMP/sr4-identify.csv"
+      - name: Compare SR5 authenticated lifecycle fixtures
+        run: |
+          lake env lean --run tests/Lifecycle.lean > "$RUNNER_TEMP/sr5.csv" || { cat "$RUNNER_TEMP/sr5.csv"; exit 1; }
+          python3.12 tests/sr5_oracle.py "$RUNNER_TEMP/sr5.csv"
+      - name: Compare SR5 material lifecycle and support fixtures
+        run: |
+          lake env lean --run tests/LifecycleMaterial.lean > "$RUNNER_TEMP/sr5-material.csv" || { cat "$RUNNER_TEMP/sr5-material.csv"; exit 1; }
+          python3.12 tests/sr5_material.py "$RUNNER_TEMP/sr5-material.csv"
+      - name: Compare SR5 audit-only denial reasons
+        run: |
+          lake env lean --run tests/SR5Audit.lean > "$RUNNER_TEMP/sr5-audit.csv" || { cat "$RUNNER_TEMP/sr5-audit.csv"; exit 1; }
+          python3.12 tests/sr5_audit.py "$RUNNER_TEMP/sr5-audit.csv"
+      - name: Compare SR5 overlapping histories and equal-time withdrawal batches
+        run: |
+          lake env lean --run tests/SR5History.lean > "$RUNNER_TEMP/sr5-history.csv" || { cat "$RUNNER_TEMP/sr5-history.csv"; exit 1; }
+          python3.12 tests/sr5_history.py "$RUNNER_TEMP/sr5-history.csv"
+          python3.12 tests/sr5_mutations.py
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
           node worlds/scripts/episode-fixture.mjs > "$RUNNER_TEMP/episodes-worlds.csv"
           diff -u "$RUNNER_TEMP/episodes-lean.csv" "$RUNNER_TEMP/episodes-worlds.csv"
+      - name: Compare SR5 scoped wrapper across the original WorldEpisodes domain
+        run: |
+          lake env lean --run tests/SR5WorldEpisodes.lean > "$RUNNER_TEMP/sr5-episodes.csv" || { cat "$RUNNER_TEMP/sr5-episodes.csv"; exit 1; }
+          diff -u "$RUNNER_TEMP/episodes-worlds.csv" "$RUNNER_TEMP/sr5-episodes.csv"
+          wc -l "$RUNNER_TEMP/sr5-episodes.csv"
+          sha256sum "$RUNNER_TEMP/sr5-episodes.csv"
       - name: Compare Lean and Worlds project options
         run: |
           lake env lean --run tests/ProjectCapabilities.lean > "$RUNNER_TEMP/projects-lean.csv"

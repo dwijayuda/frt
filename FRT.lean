@@ -89,3 +89,5 @@ import FRT.Research.ResourceAllocation
 import FRT.Research.AvailabilityHistory
 import FRT.Research.SocialNorms
 import FRT.Research.Coevolution
+import FRT.Research.Lifecycle
+import FRT.Research.LifecycleMaterial
