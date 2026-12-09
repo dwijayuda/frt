@@ -85,6 +85,10 @@ export async function ready(page, variant, url, world) {
 }
 
 export async function point(page, id, settle = true) {
+  if (settle) {
+    await page.waitForFunction(controlId => window.townRenderEvidence()?.controls?.some(
+      control => control.id === controlId && !control.disabled), id);
+  }
   const control = (await probe(page)).controls.find(control => control.id === id);
   if (!control || control.disabled) throw Error('Unavailable canvas control ' + id);
   const { x, y, w, h } = control.bounds;

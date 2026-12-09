@@ -12,7 +12,7 @@ jobs:
   renderer-artifacts:
     if: github.event_name == 'push' || github.head_ref == 'experiment/worlds-stage36a-renderers'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: worlds
@@ -43,6 +43,16 @@ jobs:
           FRT_FIREFOX_HEADED: '1'
         run: |
           xvfb-run -a npm run verify
+      - name: Measure matched Firefox loads and sustained playback
+        if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'docs:')
+        working-directory: worlds/experiments/stage36a
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          FRT_FIREFOX_HEADED: '1'
+          FRT_BROWSER_NAME: firefox
+        run: |
+          FRT_MEASURED=1 FRT_WARMUPS=0 FRT_BENCHMARK_FILE=firefox-60s.ndjson xvfb-run -a npm run benchmark
+          FRT_SAMPLE_MS=12000 FRT_BENCHMARK_FILE=firefox-repeated.ndjson xvfb-run -a npm run benchmark
       - name: Record exact source and bundle hashes
         if: always()
         working-directory: worlds/experiments/stage36a
