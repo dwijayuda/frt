@@ -345,18 +345,18 @@ theorem control_all_monotone (c : Catalog) (s : ScopedState) (actor : Option Nat
     by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members
     · cases grant with
       | true =>
-        simp only [scopeControl, if_pos valid, ite_true]
+        simp only [scopeControl, ite_eq_left valid, ite_true]
         exact Nat.le_refl _
       | false =>
         by_cases pending : (s.core.episodes key.1).phase = some false
         · have mono := scoped_all_monotone c s key.1 j
               ⟨some i,[],.close key.2⟩
           have same := valid.1
-          simp only [scopeControl, if_pos valid, Bool.false_eq_true, ite_false, if_pos pending]
+          simp only [scopeControl, ite_eq_left valid, Bool.false_eq_true, ite_false, ite_eq_left pending]
           simpa only [scopedStep, ← same] using mono
-        · simp only [scopeControl, if_pos valid, Bool.false_eq_true, ite_false, if_neg pending]
+        · simp only [scopeControl, ite_eq_left valid, Bool.false_eq_true, ite_false, ite_eq_right pending]
           exact Nat.le_refl _
-    · simp only [scopeControl, if_neg valid]
+    · simp only [scopeControl, ite_eq_right valid]
       exact Nat.le_refl _
 
 theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat)
@@ -378,9 +378,9 @@ theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat
         have old := congrArg Prod.snd valid.1
         change id = (s.core.episodes j).nextId at old
         omega
-      cases grant <;> simp [scopeControl, if_pos valid, Authorization.grant, Authorization.revoke,
-        different, Ne.symm different, denied]
-    · simpa only [scopeControl, if_neg valid] using denied
+      cases grant <;> simp [scopeControl, ite_eq_left valid, Authorization.grant, Authorization.revoke,
+        different, denied]
+    · simpa only [scopeControl, ite_eq_right valid] using denied
 
 /-- These are serialized input streams. A withdrawal supplied before an
 act is processed first; no claim about transport or wall-clock arrival.
