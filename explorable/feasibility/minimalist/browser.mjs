@@ -20,7 +20,7 @@ try{
  for(const [engine,driver] of [['chromium',chromium],['firefox',firefox]]){
   const b=await driver.launch();
   try{for(const width of [320,390,768,1440]){
-   const p=await b.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+   const context=await b.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const p=await context.newPage();
    const errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto(base);await p.locator('.person').first().waitFor();
    assert.equal(await p.locator('.person').count(),8);
@@ -43,7 +43,7 @@ try{
    await p.locator('#decline').check();await p.locator('#next').click();await p.locator('#next').click();
    assert.deepEqual(await p.locator('#metrics strong').allTextContents(),['13','3','2']);assert.equal(await p.locator('.cue').count(),2);assert.ok(!(await p.locator('[data-person="4"]').getAttribute('aria-label')).includes('Talking'));
    await audit('no-opt-in');await p.locator('#reset').click();assert.equal(await p.locator('#clock').textContent(),'Ready');
-   assert.deepEqual(errors,[]);await p.close();
+   assert.deepEqual(errors,[]);await context.close();
   }}finally{await b.close()}
  }
  console.log('E1RM_BROWSER_CASES '+results.length);
