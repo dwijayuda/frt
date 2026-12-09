@@ -122,6 +122,10 @@ jobs:
         run: |
           lake env lean --run tests/LifecycleMaterial.lean > "$RUNNER_TEMP/sr5-material.csv" || { cat "$RUNNER_TEMP/sr5-material.csv"; exit 1; }
           python3.12 tests/sr5_material.py "$RUNNER_TEMP/sr5-material.csv"
+      - name: Compare SR5 audit-only denial reasons
+        run: |
+          lake env lean --run tests/SR5Audit.lean > "$RUNNER_TEMP/sr5-audit.csv" || { cat "$RUNNER_TEMP/sr5-audit.csv"; exit 1; }
+          python3.12 tests/sr5_audit.py "$RUNNER_TEMP/sr5-audit.csv"
       - name: Compare SR5 overlapping histories and equal-time withdrawal batches
         run: |
           lake env lean --run tests/SR5History.lean > "$RUNNER_TEMP/sr5-history.csv" || { cat "$RUNNER_TEMP/sr5-history.csv"; exit 1; }
