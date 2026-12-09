@@ -349,7 +349,7 @@ theorem control_all_monotone (c : Catalog) (s : ScopedState) (actor : Option Nat
         · have mono := scoped_all_monotone c s key.1 j
               ⟨some i,[],.close key.2⟩
           have same := valid.1
-          simpa only [scopeControl,valid,if_true,Bool.false_eq_true,if_false,pending,
+          simpa only [scopeControl,valid,ite_true,Bool.false_eq_true,ite_false,pending,
             scopedStep,same] using mono
         · simp [scopeControl,valid,pending]
     · simp [scopeControl,valid]
@@ -474,6 +474,6 @@ theorem role_step_commutes (c : Catalog) (s : ScopedState)
   | none => rfl
   | some i =>
     cases h : permit i edit <;>
-      simp only [editRole,h,if_true,if_false,Bool.false_eq_true] <;> rfl
+      simp only [editRole,h,ite_true,ite_false,Bool.false_eq_true] <;> rfl
 
 end FRT.Continuation.Lifecycle
