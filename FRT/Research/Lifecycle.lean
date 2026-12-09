@@ -324,6 +324,7 @@ theorem scoped_all_monotone (c : Catalog) (s : ScopedState) (slot j : Nat)
   · subst j
     exact scoped_step_monotone c s slot r
   · rw [scoped_step_other c s slot j r same]
+    exact Nat.le_refl _
 
 theorem scoped_future_clear (c : Catalog) (s : ScopedState) (slot : Nat)
     (r : Request) (clear : FutureClear s) : FutureClear (scopedStep c s slot r) := by
@@ -343,16 +344,20 @@ theorem control_all_monotone (c : Catalog) (s : ScopedState) (actor : Option Nat
   | some i =>
     by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members
     · cases grant with
-      | true => simp [scopeControl,valid]
+      | true =>
+        simp only [scopeControl, if_pos valid, ite_true]
+        exact Nat.le_refl _
       | false =>
         by_cases pending : (s.core.episodes key.1).phase = some false
         · have mono := scoped_all_monotone c s key.1 j
               ⟨some i,[],.close key.2⟩
           have same := valid.1
-          simpa only [scopeControl,valid,ite_true,Bool.false_eq_true,ite_false,pending,
-            scopedStep,same] using mono
-        · simp [scopeControl,valid,pending]
-    · simp [scopeControl,valid]
+          simp only [scopeControl, if_pos valid, Bool.false_eq_true, ite_false, if_pos pending]
+          simpa only [scopedStep, ← same] using mono
+        · simp only [scopeControl, if_pos valid, Bool.false_eq_true, ite_false, if_neg pending]
+          exact Nat.le_refl _
+    · simp only [scopeControl, if_neg valid]
+      exact Nat.le_refl _
 
 theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat)
     (key : EpisodeKey) (grant : Bool) (clear : FutureClear s) :
@@ -373,8 +378,9 @@ theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat
         have old := congrArg Prod.snd valid.1
         change id = (s.core.episodes j).nextId at old
         omega
-      cases grant <;> simp [scopeControl,valid,Authorization.grant,Authorization.revoke,different,denied]
-    · simpa [scopeControl,valid] using denied
+      cases grant <;> simp [scopeControl, if_pos valid, Authorization.grant, Authorization.revoke,
+        different, Ne.symm different, denied]
+    · simpa only [scopeControl, if_neg valid] using denied
 
 /-- These are serialized input streams. A withdrawal supplied before an
 act is processed first; no claim about transport or wall-clock arrival.
@@ -406,7 +412,10 @@ theorem advance_monotone (c : Catalog)
   cases e with
   | episode slot r => exact scoped_all_monotone c s slot j r
   | control actor key grant => exact control_all_monotone c s actor key grant j
-  | role actor edit => simp [advance,role_episode_frame]
+  | role actor edit =>
+    change (s.core.episodes j).closedThrough ≤ ((editRole s.core actor permit edit).episodes j).closedThrough
+    rw [role_episode_frame]
+    exact Nat.le_refl _
   | abstain => exact Nat.le_refl _
 
 theorem history_monotone (c : Catalog)
