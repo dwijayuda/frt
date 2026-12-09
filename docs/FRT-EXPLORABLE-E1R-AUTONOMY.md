@@ -1,0 +1,58 @@
+# E1R — Low-touch development and delegated review proposal
+CC BY 4.0, FRT contributors. Design-only addendum, 2026-12-09. The maintainer requests less personal involvement where possible. This proposal does NOT accept E1, E1R, authorize E2a or amend an existing gate by itself. The operative explicit-approval protocol remains in force until a later explicit, scoped authorization. No retrospective waiver.
+
+## 1. Default delegation within an already authorized stage
+The implementation agent is responsible for recovering exact refs, reading authoritative docs, researching, selecting small internal design details within approved assumptions, implementing, testing, diagnosing failures, independently checking fixture parity, reviewing actual browser artifacts, optimizing within budgets, recording provenance, maintaining the stage handoff and preparing draft PR evidence. No need to ask the maintainer about ordinary naming, file organization, small non-semantic UI improvements, test refactors that preserve/strengthen assertions, or bug fixes within scope. Do not repeat questions already answered. Prefer a complete review package to frequent status-only interruptions. Autonomous does not mean continuously running after a chat stops; use actual authorized Work sessions or scheduled actions for supported ongoing checks, never promise unattended implementation or invent a tool capability.
+
+Decisions that change a model's semantics, hypotheses, scope, public claim, consent/authority boundaries, shared interface, existing fixture interpretation, approved visual identity or budgets are material. Resolve within an explicitly authorized decision space or stop for approval. No test weakening, fabricated reviewer, silent numerical tolerance widening, changing a criterion after observing failure, hidden model substitutions or unsupported assertions of empirical validity.
+
+## 2. Three approval policies — choose explicitly
+| Policy | Scope | Human involvement | Safeguard |
+|---|---|---|---|
+| A (current default) | one named stage at a time | one consolidated exact-SHA approval per stage | all existing gates, no automatic advancement |
+| B (recommended future option) | one bounded development batch, E2a–E2c only after separate E1 and E1R acceptance | authorize batch once; delegate technical and bounded stage acceptance decisions to named reviewer(s); maintainer receives consolidated outcome or exception | explicit authorization must amend stage advancement rule, identify reviewers, allowed branches/versions, exact evidence gates, expiry/stop and escalation; each substage still freezes exact candidate and receives recorded gate decision before next, no automatic pass based solely on CI |
+| C (engineering-only contingency, separately approved) | prepare later prototypes while educational/manual/rights gates remain pending | one approved experimental branch/scope; batch technical work only | prototypes are explicitly unaccepted, no assertion of stage completion, no publication, no reuse as accepted dependencies; current roadmap forbids advancement while gates open unless explicitly amended. Do not use this to bypass consent, proof or public claim safety |
+
+Recommend A now, B only once the original E1 human gates and E1R design acceptance are met. B is a change to who may approve the bounded future stage gates, not to evidence criteria. It does not authorize E3a or later, SR changes, merging, publication, account actions, external spending or rights clearance. C is not recommended as default because unresolved educational defects may propagate. No option activates from a suggestion or an ordinary "continue E1R". Silence, time elapsed, green CI, generated learner answers, or no reviewer response are not acceptance. All exact-SHA decisions and role boundaries recorded in a draft PR; no self-approval of work as an independent reviewer.
+
+## 3. Evidence gates and responsibilities
+| Requirement | Who can perform it | Evidence | If unavailable |
+|---|---|---|---|
+| Formal scope and fixture parity | implementing agent plus separate reference calculation or authorized independent technical reviewer | exact Lean source output, oracle implementation, all fields, adversarial negatives, digest and scope | stop relevant gate; no fabricated proofs |
+| Synthetic model behavior | implementing agent, independent oracle and separately reviewed spec | deterministic trace, all cases, negatives, sensitivity, replay hashes, R/F/S/E/V | fix within stage or narrow claim by approved decision |
+| CI / artifacts / performance | automated tests plus agent artifact/log inspection | exact-head run/job links, failure history, hashes, device/browser measurements, no inherited pass | fix within scope; inherited unrelated failure separate escalation; rerun not a repair |
+| Visual / usability | actual rendered review; authorized human visual reviewer for approval | source-stamped desktop/mobile captures, annotated issues, actual reviewer decision | pending; AI visual checks are supplementary |
+| Manual AT and zoom | actual operator with appropriate browser and AT (may be delegated to an authorized tester) | OS/browser/AT versions, real keyboard/screen reader/200%/400% outcomes and issue log | pending, axe/reflow approximation insufficient |
+| Educational evaluation | authorized human moderator and five consenting first-time adult learners per required slice | frozen candidate, first-attempt independent core and unseen transfer each >=4/5, anonymous aggregate, failures/assistance/withdrawals | pending; no AI substitutes, no invented participants |
+| Audio | actual authorized rights decision, technical checks and listening reviewer | source/render rights, license inventory, loop/playback/fallback/size, optional audio review | keep silent and mark pending; any explicit deferral follows existing roadmap, not a rights grant |
+| Stage advancement / release | maintainer or named explicitly authorized delegate for exact bounded gate | dated exact-SHA approval, evidence package, limitations and allowed next scope | stop; merges and deployment remain separately reserved |
+
+An independent technical check is not necessarily external peer review; report the method and who actually performed it. A named human reviewer may be the same qualified person across visual/AT tasks, but a moderator's own responses do not count as learner evaluations. Use role labels in repository and record real authorization privately as appropriate; do not claim unavailable reviewers exist. Do not expose participant identities, relationship history or accessibility diagnoses.
+
+## 4. Low-touch human review logistics
+Reuse the existing frozen E1 local review kit and verified GitHub artifact (PR #31). A human reviewer/moderator can run the kit, carry out the actual AT/zoom checks and gather five consented learner results without the maintainer personally testing each screen or conducting every session. Obtain explicit authorization to appoint a specific reviewer and share the test build by an approved method. Local testing is preferred; private or public preview deployment remains separate permission. No invitations, recruiting, payments, external outreach or deployment under E1R design authorization. The agent can prepare a neutral consent script, moderator instructions, scoring sheet and visual evidence packet; only actual human observations may fill outcomes.
+
+For later stages, schedule one coordinated evaluation session per candidate or a batch of independent modules when their gate order permits. Do not reuse trained learners as first-time participants for the same investigation or let one taught answer contaminate another unseen transfer item. A shared participant may count only if they meet the actual stage-specific first-time criterion and independence requirements; if doubtful recruit a fresh participant. Do not reduce five-person or 4/5 thresholds, merge unrelated stage scores, or report the same data as new observations. If a staged gate requires a human review before advancement, batching logistics does not authorize skipping that gate. Maintain anonymized aggregate only and record actual retest scope after changes.
+
+## 5. Stage evidence capsule (proposed, no new tooling now)
+For each candidate create one concise PR section (future optional machine-readable manifest after implementation authorization; no duplicate registry under E1R):
+- scope/base/head/branch/PR, authorized stage(s), expiry and permitted next action;
+- immutable source/claim/model/fixture/asset versions, changed paths and protected refs;
+- required gate IDs with status PASS / FAIL / PENDING / NOT-APPLICABLE (reason and authority), evidence URLs/digests, exact revision, reviewer role and method;
+- counts and failures, original and rerun results, relevant independent checks and limitations, human evidence separately; no unverified "green" badge;
+- acceptance blockers, risk severity, recommended single decision, effect of no decision, next authorized step and explicit exclusions.
+
+One consolidated decision request, preferably two or fewer choices with a default recommendation. Include only meaningful exceptions. Maintain the existing approval and cross-track dependency states; no new acceptance state inferred from a CI job. If code/docs change after evaluation, new head requires exact CI and review of impacted evidence; do not blindly revalidate unrelated human evidence or silently carry it over, document impact and obtain required review. Record precise scope of evidence that remains valid. A PR-only status note avoids creating a needless new SHA after verification.
+
+## 6. Exception-driven stop rules
+Stop and request human decision if:
+- a proposed stage exceeds authorized batch, claims or budget; evidence is contradictory or cannot be independently reproduced;
+- observation/authorization/autonomy, private-data handling, empirical/moral claims, or licensing has material risk;
+- a change requires modifying frozen E1, Worlds, archived artifacts, shared contracts owned by other tracks or unaccepted SR source;
+- repeated failure cannot be repaired within scope (e.g. known Worlds calendar issue); preserve failure and exact logs rather than endlessly rerun until green;
+- mandatory human evidence, reviewer decision, consent, rights clearance or explicit release authority is absent;
+- irreversible action, new external dependency/payment or public deployment is required.
+Routine regression and design issues are repaired without approval within stage. Use a bounded remediation loop: reproduce, diagnose, narrow candidate fix, exact tests, record evidence; if two targeted attempts fail without new diagnosis, escalate with alternatives rather than churn. This is a proposed operating convention, not permission to waive a gate. Never ask the user to manually run a test already accessible through a tool.
+
+## 7. Recommended immediate handoff
+E1R design can reach final technical review without further user routine input. E1 still has real manual AT/zoom, five consenting first-time learners (>=4/5 each on core and transfer), visual and explicit acceptance pending. No actual human reviewer appointed in this milestone. Present one joint decision packet: E1R exact design approval when verified; arrange E1 human review via a reviewer designated by maintainer; after E1 evidence and exact acceptance, optionally authorize B for E2a–E2c with named gate reviewers and unchanged criteria. No E2a start under current authorization. Do not roll E1R into a never-ending design series; freeze when substantive blockers are resolved and exact-head review passes. The intended project direction is stable and low-touch, not automatic release.
