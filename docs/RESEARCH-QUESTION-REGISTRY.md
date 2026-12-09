@@ -2,13 +2,13 @@
 
 Version 0.2-draft · 9 December 2026 · editorial research index (not a new formal release)
 
-Accepted reference: [acfabe12870058e8914c284a50d1da6953d6300e](https://github.com/dwijayuda/frt/commit/acfabe12870058e8914c284a50d1da6953d6300e). Active SR5 candidate: [77248345cbd1742fc215997c6cddb3897cd2a4f8](https://github.com/dwijayuda/frt/commit/77248345cbd1742fc215997c6cddb3897cd2a4f8); not accepted. [Reassessment branch](https://github.com/dwijayuda/frt/tree/research/frt-scientific-reassessment-20261209).
+Accepted reference: [acfabe12870058e8914c284a50d1da6953d6300e](https://github.com/dwijayuda/frt/commit/acfabe12870058e8914c284a50d1da6953d6300e). Active SR5 candidate: [77248345cbd1742fc215997c6cddb3897cd2a4f8](https://github.com/dwijayuda/frt/commit/77248345cbd1742fc215997c6cddb3897cd2a4f8); not accepted. [Reassessment branch](https://github.com/dwijayuda/frt/tree/b99b77c4af75a55e0bf6162ca62804aea1d89274).
 
 ## Reading rules
 
 This documentation-only candidate retains all 107 original question IDs. See [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md) for declaration-level checks, corrections and added question families. The audit is authoritative where it conflicts with this imported initial index; acceptance requires substantive review of assumptions, not name matching alone.
 
-Formal = conditional theorem; Counterexample = verified possibility/nonimplication; Protocol = guarantee of a designed system; Analytical = argument or finite checks, not a Lean theorem for the stated target; Candidate = unaccepted SR5; Open = target not established. Evidence IDs are external comparators or construct evidence, not direct empirical validation of FRT. The declarations below are source-local identifiers paired with module paths, not claimed fully qualified Lean names. Related declarations in open/analytical entries are not proofs of those targets. Some names were recovered from the theorem registry rather than independently checked in source.
+Formal = conditional theorem; Counterexample = verified possibility/nonimplication; Protocol = guarantee of a designed system; Analytical = argument or finite checks, not a Lean theorem for the stated target; Candidate = unaccepted SR5; Open = target not established. Evidence IDs are external comparators or construct evidence, not direct empirical validation of FRT. The declarations below are source-local identifiers paired with module paths, not claimed fully qualified Lean names. Related declarations in open/analytical entries are not proofs of those targets. The source-local identifiers in the imported index have now been cross-matched against pinned source. Source-located links below distinguish modules and candidate commits. The audit checks source existence, not full proof semantics or every implicit assumption.
 
 **Scope:** 107 question families, 21 evidence categories. Representative mapping, not an exhaustive inventory of all declarations or every possible human relationship question. No fresh Lean build, external peer review, independent full-text literature audit or human data collection. VR source links refer to the separate mutable research branch. IDs are new editorial identifiers; they do not supersede FRT theorem IDs.
 
@@ -25,6 +25,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 
 ## Questions
 
+For 16 additional question families (including trust, loneliness, power, nonromantic relationships, digital contexts and a missing formal invariance result), see [extension X01–X16](RESEARCH-QUESTION-REGISTRY-EXTENSION.md). The total candidate index is 123 question families, including 15 newly open questions and one formal result; the status table above describes the original 107 rows only.
+
 ### Knowledge
 
 #### K01 — Can mutual attraction exist without either person knowing?
@@ -39,6 +41,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Operationalize attraction and observer records; distinguish uncertainty from false belief.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Examples/Epistemic:mutual_attraction_without_knowledge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Epistemic.lean#L29) · [`Examples/Epistemic:attraction_not_identifiable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Epistemic.lean#L68)
 - **Sources:** [Epistemic.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Epistemic.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K02 — Does mutual knowledge entail common knowledge?
@@ -46,13 +49,14 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 **Status:** Counterexample · **Research IDs:** T03; F02
 
 - **Result:** Common entails mutual, not conversely.
-- **Lean module(s):** Epistemic/Knowledge; Examples/Modal
-- **Declaration(s):** common_implies_mutual; mutual_knowledge_can_fail_at_second_level
+- **Lean module(s):** Epistemic/Knowledge; Examples/Modal; Examples/Epistemic
+- **Declaration(s):** common_implies_mutual; mutual_knowledge_can_fail_at_second_level; mutual_without_common
 - **Assumptions:** Ideal equivalence semantics, admissible actual world.
 - **Counterexample / witness:** Two-agent reachability reaches a world where the fact fails.
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Bounded cognition and imperfect higher-order beliefs.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Epistemic/Knowledge:common_implies_mutual`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L58) · [`Examples/Modal:mutual_knowledge_can_fail_at_second_level`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Modal.lean#L19) · [`Examples/Epistemic:mutual_without_common`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Epistemic.lean#L53)
 - **Sources:** [Knowledge.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean) · [Modal.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Modal.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K03 — When can hidden properties be recovered perfectly from records?
@@ -62,11 +66,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Exact identification iff the target is constant on every observation fiber.
 - **Lean module(s):** Theorems/Identifiability
 - **Declaration(s):** identifiable_iff_fiberConstant; totalDecoder_of_fiberConstant; no_image_decoder
-- **Assumptions:** Fixed model domain; target and record functions; correctness throughout domain.
+- **Assumptions:** Fixed model domain; target and record functions; correctness throughout domain. Image decoder uses classical choice; total decoder also requires a fallback target value.
 - **Counterexample / witness:** Equal records, opposite target values forbid a decoder.
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Empirically delimit admissible worlds and observable features.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Theorems/Identifiability:identifiable_iff_fiberConstant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Theorems/Identifiability.lean#L14) · [`Theorems/Identifiability:totalDecoder_of_fiberConstant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Theorems/Identifiability.lean#L25) · [`Theorems/Identifiability:no_image_decoder`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Theorems/Identifiability.lean#L36)
 - **Sources:** [Identifiability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Theorems/Identifiability.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K04 — When is knowledge truthful and closed under implication?
@@ -81,6 +86,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Model fallible beliefs and nonideal cognition separately.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Epistemic/Knowledge:sameRecord_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L19) · [`Epistemic/Knowledge:knows_factive`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L27) · [`Epistemic/Knowledge:knows_distribution`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L34) · [`Epistemic/Knowledge:knows_positive`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L38) · [`Epistemic/Knowledge:knows_negative`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean#L42)
 - **Sources:** [Knowledge.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Knowledge.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K05 — Can knowledge be lost over time?
@@ -95,6 +101,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Model actual memory and evolving targets.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Epistemic/Change:knowledge_persists`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Change.lean#L11) · [`Examples/Evidence:forgetting_loses_knowledge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean#L39) · [`Examples/Evidence:changing_fact_loses_knowledge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean#L46) · [`Examples/Evidence:expanding_admissibility_loses_knowledge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean#L56)
 - **Sources:** [Change.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Change.lean) · [Evidence.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K06 — Does a disclosure guarantee knowledge?
@@ -109,6 +116,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Calibrated credibility, selective reporting, memory.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Epistemic/Change:appendSignal_preserves_knowledge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Change.lean#L22) · [`Epistemic/Change:knowledge_from_truthful_delivery`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Change.lean#L27) · [`Examples/Evidence:selective_disclosure`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean#L20) · [`Examples/Evidence:assertion_without_truth`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean#L31)
 - **Sources:** [Change.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Epistemic/Change.lean) · [Evidence.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Evidence.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K07 — Can a finite model check epistemic claims exactly?
@@ -123,6 +131,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Scalable checking and common-knowledge fragment integration.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Finite/Formula:evaluate_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Finite/Formula.lean#L51) · [`Finite/Knowledge:checkKnowledge_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Finite/Knowledge.lean#L21)
 - **Sources:** [Knowledge.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Finite/Knowledge.lean) · [Formula.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Finite/Formula.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K08 — Can empty or inconsistent evidence justify a decision?
@@ -137,6 +146,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Test real record inconsistency and missing data.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/CheckedInterface:empty_cell_inconsistent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CheckedInterface.lean#L67) · [`Research/CheckedInterface:inconsistent_history_no_proposal`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CheckedInterface.lean#L82) · [`Research/CompatibleClaims:supported_iff_nonempty_unanimous`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CompatibleClaims.lean#L27) · [`Research/CompatibleClaims:opposed_candidates_force_ambiguity`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CompatibleClaims.lean#L45)
 - **Sources:** [CheckedInterface.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CheckedInterface.lean) · [CompatibleClaims.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CompatibleClaims.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K09 — Does identical public behavior establish identical attraction?
@@ -151,6 +161,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2 (see evidence index).
 - **Next obligation:** Measure candidate mechanisms using consented distinguishing designs.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Communication:adaptive_trace_eq`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L80) · [`Research/Communication:opposed_attraction_same_adaptive_evidence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L101) · [`Research/Communication:evolving_rivals_same_evidence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L129)
 - **Sources:** [Communication.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K10 — Do repeated copies of a message add independent evidence?
@@ -165,6 +176,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E1 (see evidence index).
 - **Next obligation:** Validate source lineage, correlated measurement and rumor models.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Communication:mirrored_observations_same_partition`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L151) · [`Research/CommunicationProvenance:posterior_add_copy`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CommunicationProvenance.lean#L61) · [`Research/CommunicationProvenance:conflicting_copies_are_flagged`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CommunicationProvenance.lean#L69) · [`Research/CommunicationProvenance:same_bits_different_update`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CommunicationProvenance.lean#L76)
 - **Sources:** [Communication.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean) · [CommunicationProvenance.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/CommunicationProvenance.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K11 — Can a conversation link reveal hidden or future messages?
@@ -179,6 +191,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Correspondence and privacy audit for actual clients.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ConversationGraph:mem_observedLinks_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConversationGraph.lean#L24) · [`Research/ConversationGraph:hidden_parent_excludes`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConversationGraph.lean#L37) · [`Research/ConversationGraph:no_observed_cycle`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConversationGraph.lean#L56) · [`Research/ConversationGraph:replay_edge_before_cursor`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConversationGraph.lean#L66)
 - **Sources:** [ConversationGraph.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConversationGraph.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K12 — Does an unobserved person change an impression without contact?
@@ -193,6 +206,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Endogenous encounter information; general renderer correspondence.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/AutonomousTown:noContactPreservesMemory`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L12) · [`Research/AutonomousTown:localDecisionInvariant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L21) · [`Research/AutonomousTown:replayPreservesUnseen`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L41) · [`Research/AutonomousTown:retainFor_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L64) · [`Research/AutonomousTown:capBeforeFilterHidesVisible`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L76)
 - **Sources:** [AutonomousTown.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K13 — Does matching all forced traces imply matching adaptive public-policy laws?
@@ -207,6 +221,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Bridge actual voluntary decentralized policies and joint histories.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Examples/Adaptive:conditional_distinction_can_disappear_after_mixing`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Adaptive.lean#L95) · [`Stochastic/Controlled:adaptive_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean#L178) · [`Stochastic/Controlled:fixed_equivalence_of_cover`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean#L185) · [`Stochastic/Controlled:schedule_factor`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean#L249) · [`Stochastic/Controlled:adaptive_event_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean#L279)
 - **Sources:** [Controlled.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean) · [Adaptive.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Adaptive.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K14 — Can observational equivalence hold for every finite horizon?
@@ -216,11 +231,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Paired backward-function closure and equal output certify all-word equality in the declared system.
 - **Lean module(s):** Stochastic/AllHorizon
 - **Declaration(s):** forced_eq_of_closed
-- **Assumptions:** Closure, matching output, positive shared scale.
+- **Assumptions:** Paired relation includes the constant-one functions, is closed under every joint backward action/record update, and agrees under initial weighted outputs; shared positive scale is required to read the forced weights as probabilities.
 - **Counterexample / witness:** A finite distinguishing word refutes closure certificate equivalence.
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Verify general certificate correspondence; distinguish actual policies.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Stochastic/AllHorizon:forced_eq_of_closed`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/AllHorizon.lean#L9)
 - **Sources:** [AllHorizon.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/AllHorizon.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### K15 — Can all-horizon witnesses and optimal tests be computed exactly?
@@ -251,6 +267,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E4 (see evidence index).
 - **Next obligation:** Estimate relationships among constructs rather than assume independence.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Examples/Dynamics:interaction_reverses_preference`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean#L18) · [`Examples/Dynamics:attraction_choice_commitment_free`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean#L31)
 - **Sources:** [Dynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P02 — Does choosing differently reveal genuine preference reversal?
@@ -265,6 +282,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2 (see evidence index).
 - **Next obligation:** Validate menus, strictness and stable measurement.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Integration:fixed_ranking_matches_trace`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean#L58) · [`Research/Preference:choice_reversal_reveals_strict_reversal`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L19) · [`Research/Preference:tied_choices_do_not_reveal_change`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L36) · [`Research/Preference:menu_changes_do_not_reveal_change`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L42)
 - **Sources:** [Preference.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean) · [Integration.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P03 — Must preferences be complete or scalar?
@@ -279,6 +297,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5 (see evidence index).
 - **Next obligation:** Elicit heterogeneous priorities and incomplete orders.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Integration:distinct_incomparable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean#L17) · [`Research/Multidimensional:opposing_bundles_incomparable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L61) · [`Research/Multidimensional:lex_secondary_cannot_compensate`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L95)
 - **Sources:** [Integration.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean) · [Multidimensional.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P04 — Can a commitment be endorsed now but rejected later?
@@ -293,6 +312,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E5 (see evidence index).
 - **Next obligation:** Model transformative choice and noncoercive commitments.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Preference:endorsement_can_reverse`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L62) · [`Research/Preference:robust_endorsement_refines`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L75) · [`Research/Preference:incompatible_evaluators_no_robust_endorsement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L82)
 - **Sources:** [Preference.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P05 — Does interaction discover compatibility or create it?
@@ -307,6 +327,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E5 (see evidence index).
 - **Next obligation:** Specify realistic rival mechanisms and independently anchored measurements.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Examples/Adaptive:transformation_shift_adaptively_equivalent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Adaptive.lean#L53) · [`Examples/Adaptive:direct_anchor_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Adaptive.lean#L119) · [`Examples/Dynamics:mechanisms_agree_under_reference`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean#L63) · [`Examples/Dynamics:mechanisms_not_interventionally_equivalent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean#L72)
 - **Sources:** [Dynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean) · [Adaptive.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Adaptive.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P06 — Can order of encounters change outcomes?
@@ -321,6 +342,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5 (see evidence index).
 - **Next obligation:** Compare realistic order effects and selection.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Dynamics/Path:order_independent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Dynamics/Path.lean#L10) · [`Examples/Dynamics:same_actions_different_outcomes`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean#L12)
 - **Sources:** [Path.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Dynamics/Path.lean) · [Dynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/Dynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P07 — Can belief change explain apparent value change?
@@ -335,6 +357,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E5 (see evidence index).
 - **Next obligation:** Independent belief/valuation measurements and common task.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/EvaluatorDynamics:mechanisms_choice_equivalent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean#L58) · [`Research/EvaluatorDynamics:anchor_distinguishes`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean#L82) · [`Research/Evaluators:every_choice_has_fixed_evaluator`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Evaluators.lean#L83) · [`Research/Evaluators:every_choice_has_fixed_belief`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Evaluators.lean#L87)
 - **Sources:** [Evaluators.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Evaluators.lean) · [EvaluatorDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P08 — Can imperfect recall mimic preference transformation?
@@ -349,6 +372,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5 (see evidence index).
 - **Next obligation:** Test competing memory models and guarantee comprehension.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Recall:recall_choice_path_eq`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Recall.lean#L29) · [`Research/Recall:guaranteed_delivery_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Recall.lean#L39)
 - **Sources:** [Recall.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Recall.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P09 — Can multidimensional attributes distinguish belief and preference?
@@ -363,6 +387,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E5 (see evidence index).
 - **Next obligation:** Nonseparable attributes, measurement invariance, real elicitation.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Multidimensional:best_iff_of_coefficients`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L28) · [`Research/Multidimensional:strict_reversal_with_anchor_split`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L109) · [`Research/Multidimensional:mem_candidates_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L146) · [`Research/Multidimensional:candidates_no_gaps`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L151) · [`Research/Multidimensional:candidates_refine`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L165)
 - **Sources:** [Multidimensional.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P10 — When do repeated anchored comparisons require genuine change?
@@ -377,6 +402,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5; E6 (see evidence index).
 - **Next obligation:** Estimate justified drift budgets and participant-specific anchors.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Multidimensional:signed_change_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L174) · [`Research/Multidimensional:candidate_change_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L191) · [`Research/Multidimensional:bounded_drift_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L218)
 - **Sources:** [Multidimensional.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P11 — Can probabilistic Bayesian learning be order invariant while evaluator formation is not?
@@ -391,6 +417,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5 (see evidence index).
 - **Next obligation:** Compare richer Bayesian learners and nonstationary reports.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ProbabilisticPreference:evidence_permutation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L61) · [`Research/ProbabilisticPreference:formation_swap_gain`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L105) · [`Research/ProbabilisticPreference:formation_swap_suffix_gain`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L139) · [`Research/ProbabilisticPreference:report_trace_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L217) · [`Research/ProbabilisticPreference:order_same_belief`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L233) · [`Research/ProbabilisticPreference:order_different_evaluator`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean#L236)
 - **Sources:** [ProbabilisticPreference.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProbabilisticPreference.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P12 — Can retention be identified from two lag measurements?
@@ -405,6 +432,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Validate channel stability and practical precision.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/LagIdentification:reported_swap_gap`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LagIdentification.lean#L8) · [`Research/LagIdentification:retention_identified_from_two_lags`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LagIdentification.lean#L33) · [`Research/LagIdentification:copy_ratio_of_retention`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LagIdentification.lean#L47)
 - **Sources:** [LagIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LagIdentification.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P13 — Can heterogeneous rates be detected from lag moments?
@@ -419,6 +447,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Sampling uncertainty, correlated/nonstationary channels.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Heterogeneous:moment_gap`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean#L12) · [`Research/Heterogeneous:distinct_rates_strict`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean#L19) · [`Research/MixtureMoments:determinant_eq_dispersion`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MixtureMoments.lean#L58) · [`Research/MixtureMoments:log_convex`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MixtureMoments.lean#L88) · [`Research/MixtureMoments:strict_iff_heterogeneous`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MixtureMoments.lean#L140)
 - **Sources:** [Heterogeneous.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean) · [MixtureMoments.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MixtureMoments.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P14 — Can partners' evaluations evolve reciprocally without converging?
@@ -433,6 +462,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E7 (see evidence index).
 - **Next obligation:** Heterogeneous time-varying networks and empirical calibration.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Reciprocal:reciprocal_total`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean#L30) · [`Research/Reciprocal:refusal_A`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean#L46) · [`Research/Reciprocal:refusal_B`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean#L50) · [`Research/Reciprocal:full_copy_two_cycle`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean#L88) · [`Research/Reciprocal:strict_disagreement_contraction`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean#L95)
 - **Sources:** [Reciprocal.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Reciprocal.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P15 — Does selecting mutually agreeable encounters bias observed responses?
@@ -447,6 +477,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E8 (see evidence index).
 - **Next obligation:** Identification under endogenous participation and missing outcomes.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/LocalStochastic:localMove_norm`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean#L50) · [`Research/LocalStochastic:selection_accepts_only_agreement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean#L83) · [`Research/LocalStochastic:selection_transcript_masses`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean#L88)
 - **Sources:** [LocalStochastic.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P16 — Can fair or shifting measurement hide actual transformation?
@@ -461,6 +492,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Independent calibration and robust model comparison.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Dynamics/NoisyTrace:traceWeight_eq_of_fair`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Dynamics/NoisyTrace.lean#L61) · [`Dynamics/NoisyTrace:complemented_trace_swap_eq`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Dynamics/NoisyTrace.lean#L133) · [`Examples/NoisyDiscovery:noisy_schedule_agreement_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/NoisyDiscovery.lean#L53) · [`Examples/NoisyDiscovery:reporting_shift_matches_transformation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/NoisyDiscovery.lean#L105)
 - **Sources:** [NoisyTrace.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Dynamics/NoisyTrace.lean) · [NoisyDiscovery.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Examples/NoisyDiscovery.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P17 — Does a known non-fair reporting channel identify latent trace mixtures?
@@ -475,6 +507,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Extend to dependent errors and uncertain calibration.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Stochastic/TraceMixture:reportMixture_injective`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/TraceMixture.lean#L60) · [`Stochastic/TraceMixture:fair_one_bit_ambiguity`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/TraceMixture.lean#L92)
 - **Sources:** [TraceMixture.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/TraceMixture.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P18 — How much real preference change is compatible with measurement error?
@@ -484,11 +517,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Sharp finite prevalence sets under specified aggregate error/missingness; contrast can require change.
 - **Lean module(s):** Measurement/Partial; Measurement/Missing
 - **Declaration(s):** identified_nested; identified_prevalence_iff; latent_change_needed; prevalence_interval; positive_contrast_iff
-- **Assumptions:** Positive scales; supplied error/missingness budgets.
+- **Assumptions:** Counts within population (reported positives ≤ respondents ≤ cohort), supplied error/missingness budgets; equal positive scales for probability contrasts; separate drift restrictions for latent_change_needed. The two prevalence_interval declarations are in different modules.
 - **Counterexample / witness:** Contradictory records yield empty set; large error admits stability.
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Calibrate error and missingness; sampling intervals.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Measurement/Missing:prevalence_interval`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Missing.lean#L24) · [`Measurement/Missing:positive_contrast_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Missing.lean#L59) · [`Measurement/Partial:identified_nested`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Partial.lean#L16) · [`Measurement/Partial:identified_prevalence_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Partial.lean#L72) · [`Measurement/Partial:prevalence_interval`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Partial.lean#L92) · [`Measurement/Partial:latent_change_needed`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Partial.lean#L179)
 - **Sources:** [Partial.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Partial.lean) · [Missing.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Missing.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P19 — How many people changed if only aggregate counts are known?
@@ -498,11 +532,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Sharp endpoints abs(p−q) to min(p+q,2n−p−q), parity restriction.
 - **Lean module(s):** Measurement/Paired
 - **Declaration(s):** changes_iff_overlap; change_bounds; lower_attainable; upper_attainable; minimum_change_attainable
-- **Assumptions:** Same cohort, binary states, known marginal counts.
+- **Assumptions:** Same finite cohort, binary states, known marginal counts p,q ≤ n; sharp interval endpoints require valid marginals; attainable mismatch counts additionally satisfy parity.
 - **Counterexample / witness:** 100 people, 50 to 60: 10 to 90 changes (even).
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Linked measurement errors, individual records and causal attribution.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Measurement/Paired:changes_iff_overlap`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean#L15) · [`Measurement/Paired:change_bounds`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean#L32) · [`Measurement/Paired:lower_attainable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean#L43) · [`Measurement/Paired:upper_attainable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean#L54) · [`Measurement/Paired:minimum_change_attainable`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean#L81)
 - **Sources:** [Paired.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Paired.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P20 — How does weak calibration affect identification?
@@ -517,6 +552,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6 (see evidence index).
 - **Next obligation:** Uncertainty from finite calibration samples and transfer.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Measurement/Calibration:exact_report_distance`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Calibration.lean#L51) · [`Measurement/Calibration:calibrated_ambiguity`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Calibration.lean#L63) · [`Measurement/Calibration:ambiguity_with_drift`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Calibration.lean#L75) · [`Research/Heterogeneous:drift_retention_bounds`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean#L41) · [`Research/Heterogeneous:drifting_channel_counterexample`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean#L55)
 - **Sources:** [Calibration.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Measurement/Calibration.lean) · [Heterogeneous.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Heterogeneous.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### P21 — Can exact finite-grid statistical procedures recover parameters with stated coverage?
@@ -547,6 +583,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** General decentralized policy and stochastic viability.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Counterfactual:robust_compatibility_implies_each`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean#L15) · [`Research/Counterfactual:possible_in_each_not_robust`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean#L23) · [`Research/Policy:uniform_implies_worldwise`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L64) · [`Research/Policy:cell_conflict_blocks_uniform`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L73)
 - **Sources:** [Counterfactual.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean) · [Policy.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D02 — Can one know what would have happened with a different partner or timing?
@@ -561,6 +598,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E8 (see evidence index).
 - **Next obligation:** Specify counterfactual targets and ethically permissible data.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Counterfactual:counterfactual_not_identified`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean#L39) · [`Research/Counterfactual:failed_actual_can_have_acceptable_alternative`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean#L49) · [`Research/Counterfactual:failed_actual_can_have_no_acceptable_alternative`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean#L54)
 - **Sources:** [Counterfactual.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Counterfactual.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D03 — Can better information restore a feasible voluntary policy?
@@ -575,6 +613,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Cost of information, privacy, refusal and endogenous observations.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Policy:uniform_iff_cellwise`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L33) · [`Research/Policy:uniform_survives_observation_refinement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L87) · [`Research/Policy:coarse_has_no_uniform`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L209) · [`Research/Policy:fine_has_uniform`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean#L217)
 - **Sources:** [Policy.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Policy.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D04 — Can independent people coordinate without shared private information?
@@ -589,6 +628,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** General decentralized planning with voluntary communication.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Decentralized:local_implies_worldwise`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L16) · [`Research/Decentralized:local_conflict_A`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L24) · [`Research/Decentralized:local_conflict_B`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L36) · [`Research/Decentralized:private_only_impossible`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L57) · [`Research/Decentralized:both_informed_possible`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L75)
 - **Sources:** [Decentralized.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D05 — Can a model synthesize an exact feasible policy?
@@ -603,6 +643,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Practical scalability and richer objectives.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Synthesis:selectFirst_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean#L10) · [`Research/Synthesis:selectFirst_complete`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean#L24) · [`Research/Synthesis:synthesizeCell_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean#L80) · [`Research/Synthesis:synthesizeCell_complete`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean#L90) · [`Research/Synthesis:canSynthesize_iff_uniform`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean#L111)
 - **Sources:** [Synthesis.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Synthesis.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D06 — Can finite-horizon actions be synthesized under observation uncertainty?
@@ -612,11 +653,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Exact-horizon synthesis equivalent to robust policy within declared class.
 - **Lean module(s):** Research/Horizon
 - **Declaration(s):** cellPolicy_sound; canCellHorizon_complete; horizonPolicy_sound; canHorizon_iff_robustPolicy
-- **Assumptions:** Finite complete model, fixed horizon and permitted actions.
+- **Assumptions:** Finite complete model, fixed horizon and permitted actions. Completeness requires full action enumeration; cell-completeness additionally requires a nonempty input cell; guarantees apply only to the declared transition and control class.
 - **Counterexample / witness:** Ask then choose based on information; blind policy fails.
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Infinite horizons, partial observability and local policies.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Horizon:cellPolicy_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Horizon.lean#L113) · [`Research/Horizon:canCellHorizon_complete`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Horizon.lean#L139) · [`Research/Horizon:horizonPolicy_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Horizon.lean#L193) · [`Research/Horizon:canHorizon_iff_robustPolicy`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Horizon.lean#L209)
 - **Sources:** [Horizon.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Horizon.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D07 — Can a plan stop early and recheck consent?
@@ -626,11 +668,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Bounded stopping synthesis; execution aborts on newly revoked guard.
 - **Lean module(s):** Research/Stopping
 - **Declaration(s):** withinCellPolicy_sound; canCellWithin_complete; canWithin_iff_robustStopping; execute_rechecks_guard; revoke_at_execution_aborts
-- **Assumptions:** Finite model, declared stopping budget, current guard.
+- **Assumptions:** Finite model, declared stopping budget, current guard. Completeness requires full action enumeration; cell-completeness additionally requires a nonempty input cell; guarantees apply only to the declared transition and control class.
 - **Counterexample / witness:** Previously viable plan revoked at execution.
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Asynchronous recheck and safety/liveness.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Stopping:withinCellPolicy_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L52) · [`Research/Stopping:canCellWithin_complete`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L82) · [`Research/Stopping:canWithin_iff_robustStopping`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L185) · [`Research/Stopping:execute_rechecks_guard`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L241) · [`Research/Stopping:revoke_at_execution_aborts`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L249)
 - **Sources:** [Stopping.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D08 — Can a plan remain robust to exogenous authorization changes?
@@ -640,11 +683,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Robust control synthesis for enumerated exogenous histories.
 - **Lean module(s):** Research/ControlGame
 - **Declaration(s):** applyControls_world_unchanged; controlCellPolicy_sound; canControlCell_complete; canControlWithin_iff_robustControl; blocked_world_prevents_cell_success
-- **Assumptions:** Finite control alternatives and model domain.
+- **Assumptions:** Finite control alternatives and model domain. Completeness requires full action enumeration; cell-completeness additionally requires a nonempty input cell; guarantees apply only to the declared transition and control class.
 - **Counterexample / witness:** Withdrawal makes success unavailable.
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Endogenous and decentralized control.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ControlGame:applyControls_world_unchanged`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean#L16) · [`Research/ControlGame:controlCellPolicy_sound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean#L135) · [`Research/ControlGame:canControlCell_complete`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean#L170) · [`Research/ControlGame:canControlWithin_iff_robustControl`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean#L236) · [`Research/ControlGame:blocked_world_prevents_cell_success`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean#L277)
 - **Sources:** [ControlGame.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ControlGame.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D09 — Does a stable relationship state imply a desired outcome?
@@ -659,6 +703,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E7 (see evidence index).
 - **Next obligation:** Stochastic/time-varying stability and wellbeing measures.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Stability:eventually_fixed_within`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L20) · [`Research/Stability:toggle_has_no_fixed_point`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L41) · [`Research/Viability:stable_blocked_state_not_goal`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Viability.lean#L121)
 - **Sources:** [Viability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Viability.lean) · [Stability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### D10 — Can networks converge to agreement yet be wrong?
@@ -673,6 +718,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E7 (see evidence index).
 - **Next obligation:** General network influence, diversity and epistemic quality.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Stability:networkAt_eq_follow`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L58) · [`Research/Stability:common_source_consensus`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L68) · [`Research/Stability:consensus_can_be_wrong`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L76) · [`Research/Stability:isolated_network_disagrees`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean#L84)
 - **Sources:** [Stability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stability.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 ### Autonomy
@@ -689,6 +735,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Authentication, coercion detection and real enforcement are separate.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Consent:revoke_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean#L56) · [`Research/Consent:exit_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean#L64) · [`Research/Consent:rejoin_requires_fresh_grant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean#L72) · [`Research/Consent:other_scope_does_not_restore`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean#L85) · [`Research/Integration:denial_persists_over_history`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean#L148)
 - **Sources:** [Consent.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean) · [Integration.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Integration.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A02 — Can preference or commitment override missing permission?
@@ -703,6 +750,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Scope ownership and event boundary integration.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Communication:meeting_and_commitment_do_not_extend_scope`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L174) · [`Research/Unified:allowed_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean#L57) · [`Research/Unified:attempt_blocked`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean#L78) · [`Research/Unified:refusal_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean#L96) · [`Research/Viability:commitment_does_not_follow_preference`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Viability.lean#L111) · [`Research/Viability:changed_preference_does_not_restore_grant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Viability.lean#L114)
 - **Sources:** [Unified.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean) · [Viability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Viability.lean) · [Communication.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A03 — Can refusal change an individual without executing a joint act?
@@ -717,6 +765,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Model local reactions without covert reintroduction of joint act.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/EndogenousDynamics:refusal_joint_invariant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L72) · [`Research/EndogenousDynamics:refusal_can_transform_local`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L75)
 - **Sources:** [EndogenousDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A04 — Can an old relationship episode be resurrected by stale events?
@@ -731,6 +780,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E9 (see evidence index).
 - **Next obligation:** SR5 multi-slot composition and authenticated catalog.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/RelationshipEpisodes:unilateral_close`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L73) · [`Research/RelationshipEpisodes:history_closed_monotone`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L110) · [`Research/RelationshipEpisodes:old_id_stays_stale`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L119) · [`Research/RelationshipEpisodes:renewed_requires_fresh`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L134) · [`Research/RelationshipEpisodes:stale_guarded_events`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L195)
 - **Sources:** [RelationshipEpisodes.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A05 — Does ending a relationship require resources to physically leave?
@@ -745,6 +795,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E10 (see evidence index).
 - **Next obligation:** Physical safety, housing access and coercive constraints; no legal claim.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PersistenceExit:sharp_additions`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean#L45) · [`Research/PersistenceExit:live_episode_closes_without_resources`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean#L91)
 - **Sources:** [PersistenceExit.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A06 — Can a controller erase the impact of a person's choices while preserving observed history?
@@ -759,6 +810,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Independent opportunity tests; identify control without coercion.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/AgencyIntervention:performed_allowed`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean#L36) · [`Research/AgencyIntervention:replay_eq_iff_no_overrides`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean#L79) · [`Research/AgencyIntervention:redirect_preserves_actual_replay`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean#L159) · [`Research/AgencyIntervention:redirect_performed_independent_of_proposal`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean#L172) · [`Research/AgencyIntervention:redirect_erases_policy_variation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean#L183)
 - **Sources:** [AgencyIntervention.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AgencyIntervention.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A07 — Can support, role or authority be inferred from social involvement?
@@ -773,6 +825,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9; E11 (see evidence index).
 - **Next obligation:** Verify real boundaries and institutional jurisdiction.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/SocialRoles:allowed_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L172) · [`Research/SocialRoles:omitted_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L183) · [`Research/SocialRoles:excess_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L191) · [`Research/SocialRoles:grant_irrelevant_outside_list`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L220) · [`Research/SocialRoles:controller_denial_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L285) · [`Research/SocialRoles:institution_denial_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L301)
 - **Sources:** [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### A08 — Can a role edit undo personal revocation?
@@ -787,6 +840,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Dynamic institution authority and concurrency.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/SocialRoles:authenticated_revoke`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L372) · [`Research/SocialRoles:wrong_owner_control`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L377) · [`Research/SocialRoles:revoke_then_roleUpdate`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L390) · [`Research/SocialRoles:revoke_blocks_current`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L402)
 - **Sources:** [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 ### Social systems
@@ -803,6 +857,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E11 (see evidence index).
 - **Next obligation:** Hyperedges, changing group structure, empirical exposure.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/NetworkOpportunity:no_cross_opportunity_history`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/NetworkOpportunity.lean#L58) · [`Research/SocialRoles:layer_partition_history`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L47) · [`Research/SocialRoles:tie_edit_preserves_members`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L70) · [`Research/SocialRoles:membership_edit_preserves_ties`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L74)
 - **Sources:** [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [NetworkOpportunity.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/NetworkOpportunity.lean) · [32](https://github.com/dwijayuda/frt/pull/32)
 
 #### S02 — Can two individually available activities compete for one resource?
@@ -817,6 +872,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E12 (see evidence index).
 - **Next obligation:** General multi-resource dynamic allocation and fairness.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ProjectCapabilities:two_tasks_require_two_credits`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean#L80) · [`Research/ResourceAllocation:joint_fits_each`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L83) · [`Research/ResourceAllocation:one_credit_not_two`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L403) · [`Research/ResourceAllocation:credit_individual_not_joint`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L419)
 - **Sources:** [ResourceAllocation.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean) · [ProjectCapabilities.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean) · [33](https://github.com/dwijayuda/frt/pull/33)
 
 #### S03 — Can queue order determine who gets an opportunity?
@@ -831,6 +887,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E12 (see evidence index).
 - **Next obligation:** Endogenous queueing, allocation policy comparisons.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ResourceAllocation:same_edges_different_order`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L411) · [`Research/ResourceAllocation:runEvents_balanced`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L483) · [`Research/VoluntaryScheduling:order_can_change_throughput`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/VoluntaryScheduling.lean#L124)
 - **Sources:** [ResourceAllocation.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean) · [VoluntaryScheduling.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/VoluntaryScheduling.lean) · [33](https://github.com/dwijayuda/frt/pull/33)
 
 #### S04 — Can a system allocate resources while preserving permissions and stock?
@@ -845,6 +902,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E12 (see evidence index).
 - **Next obligation:** Distributed execution and actual material delivery.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ResourceAllocation:allowed_kernel`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L253) · [`Research/ResourceAllocation:blocked_stutters`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L302) · [`Research/ResourceAllocation:attempt_balanced`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L306) · [`Research/ResourceAllocation:attempt_auth_unchanged`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L315) · [`Research/ResourceAllocation:runEvents_balanced`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L483) · [`Research/ResourceAllocation:used_bound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean#L510)
 - **Sources:** [ResourceAllocation.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ResourceAllocation.lean) · [33](https://github.com/dwijayuda/frt/pull/33)
 
 #### S05 — Do perceived opportunities equal actual opportunities?
@@ -859,6 +917,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E12 (see evidence index).
 - **Next obligation:** Endogenous responses to new reports; behavior may change.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/AvailabilityHistory:initial_unknown`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L54) · [`Research/AvailabilityHistory:deliver_core`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L93) · [`Research/AvailabilityHistory:forged_rejected`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L122) · [`Research/AvailabilityHistory:future_rejected`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L129) · [`Research/AvailabilityHistory:older_rejected`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L137) · [`Research/AvailabilityHistory:run_material_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean#L231)
 - **Sources:** [AvailabilityHistory.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AvailabilityHistory.lean) · [33](https://github.com/dwijayuda/frt/pull/33)
 
 #### S06 — Does social conformity reveal private endorsement?
@@ -873,6 +932,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E13 (see evidence index).
 - **Next obligation:** Measurement of norms, sanctions and private endorsement.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/SocialNorms:same_compliance_opposite_endorsement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L167) · [`Research/SocialNorms:endorse_hidden`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L194) · [`Research/SocialNorms:opposite_private_same_view`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L401)
 - **Sources:** [SocialNorms.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean) · [35](https://github.com/dwijayuda/frt/pull/35)
 
 #### S07 — Can approval or reputation substitute for personal permission?
@@ -887,6 +947,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9; E13 (see evidence index).
 - **Next obligation:** Real pressure and coercion require separate empirical treatment.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/SocialNorms:approval_cannot_grant`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L278) · [`Research/SocialNorms:report_allowed_unchanged`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L284) · [`Research/SocialNorms:private_allowed_unchanged`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L290) · [`Research/SocialNorms:revoke_independent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L316)
 - **Sources:** [SocialNorms.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean) · [35](https://github.com/dwijayuda/frt/pull/35)
 
 #### S08 — Do distinct sources necessarily provide independent evidence?
@@ -901,6 +962,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6; E13 (see evidence index).
 - **Next obligation:** Calibrate dependence and reporting mechanisms.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/SocialNorms:reconciled_duplicate`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L108) · [`Research/SocialNorms:unrelated_topic_ignored`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L113) · [`Research/SocialNorms:distinct_not_independent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L133) · [`Research/SocialNorms:equal_marginals_different_joint`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L140)
 - **Sources:** [SocialNorms.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean) · [35](https://github.com/dwijayuda/frt/pull/35)
 
 #### S09 — Can popularity be interpreted as intrinsic desirability?
@@ -915,6 +977,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E8 (see evidence index).
 - **Next obligation:** Separate visibility, choice, eligibility and selection in data.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PopularityDynamics:reversed_response_rank`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PopularityDynamics.lean#L56) · [`Research/PopularityDynamics:equal_observed_mass`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PopularityDynamics.lean#L61) · [`Research/PopularityDynamics:adaptive_trace_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PopularityDynamics.lean#L75) · [`Research/PopularityDynamics:common_exposure_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PopularityDynamics.lean#L85)
 - **Sources:** [PopularityDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PopularityDynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### S10 — Can aggregate relationship shares identify preference differences?
@@ -929,6 +992,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E8 (see evidence index).
 - **Next obligation:** Sharp bounds with measured exposure and subgroup composition.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/MarketIdentification:share_comparison`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean#L27) · [`Research/MarketIdentification:witness_same_observation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean#L42) · [`Research/MarketIdentification:witness_contrasts`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean#L46) · [`Research/MarketIdentification:no_sign_decoder`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean#L54)
 - **Sources:** [MarketIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### S11 — Can matching patterns distinguish opportunity from willingness?
@@ -943,6 +1007,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E8 (see evidence index).
 - **Next obligation:** Observed opportunities, censoring and behavioral choice.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ReciprocalSelection:right_count_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean#L19) · [`Research/ReciprocalSelection:censored_right_count_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean#L39) · [`Research/ReciprocalSelection:opportunity_preference_edge_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean#L74) · [`Research/RelationalMeasurement:partial_assignment_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L109)
 - **Sources:** [ReciprocalSelection.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean) · [RelationalMeasurement.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### S12 — Can directional preferences be recovered from dyadic net scores?
@@ -957,6 +1022,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E6 (see evidence index).
 - **Next obligation:** Sparse noisy measurement and empirical model fit.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/RelationalMeasurement:interval_right_count_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L9) · [`Research/RelationalMeasurement:overlap_count_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L48) · [`Research/RelationalMeasurement:net_and_total_injective`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L63) · [`Research/RelationalMeasurement:additive_iff_rectangles`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L75) · [`Research/RelationalMeasurement:actor_gauge`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L93) · [`Research/RelationalMeasurement:rectangle_error_bound`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean#L101)
 - **Sources:** [RelationalMeasurement.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationalMeasurement.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### S13 — Can influence be separated from choosing similar people?
@@ -971,6 +1037,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E11; E14 (see evidence index).
 - **Next obligation:** Voluntary regime design, interference, realistic model family.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Coevolution:ordinary_trace_equal`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L78) · [`Research/Coevolution:withholding_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L96) · [`Research/Coevolution:context_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L102) · [`Research/EndogenousDynamics:ordinary_all_horizons`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L17) · [`Research/EndogenousDynamics:withholding_contact_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L23)
 - **Sources:** [EndogenousDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean) · [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [36](https://github.com/dwijayuda/frt/pull/36)
 
 #### S14 — Does a person's assignment define their actual social exposure?
@@ -985,6 +1052,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E14 (see evidence index).
 - **Next obligation:** Network positivity, missing network data and ethical intervention.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Coevolution:own_assignment_not_exposure`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L111) · [`Research/Coevolution:mem_identified_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L173) · [`Research/Coevolution:zero_mass_undefined`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L191)
 - **Sources:** [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [36](https://github.com/dwijayuda/frt/pull/36)
 
 #### S15 — Do pairwise or marginal observations suffice for joint policy inference?
@@ -999,6 +1067,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E14 (see evidence index).
 - **Next obligation:** General decentralized stochastic lifting.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Coevolution:initial_mass_mismatch`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L204) · [`Research/Coevolution:equal_local_opposite_joint`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L215) · [`Research/Coevolution:hidden_bit_no_local_policy`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L221) · [`Research/Coevolution:pointwise_not_uniform`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L226)
 - **Sources:** [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [36](https://github.com/dwijayuda/frt/pull/36)
 
 #### S16 — When can an observation-dependent joint stochastic model be projected safely?
@@ -1013,6 +1082,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Arbitrary kernels and bidirectional decentralized refinement.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/Coevolution:trace_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L244) · [`Research/Coevolution:seed_law_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L265) · [`Research/Coevolution:seed_denominator`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L285) · [`Research/Coevolution:controlled_target_not_identified`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L297)
 - **Sources:** [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [36](https://github.com/dwijayuda/frt/pull/36)
 
 #### S17 — Can causal effect bounds survive endogenous exposure?
@@ -1027,6 +1097,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E14 (see evidence index).
 - **Next obligation:** Interference, selection, uncertainty and external validity.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/EndogenousDynamics:effect_count_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L29) · [`Research/EndogenousDynamics:robust_envelope`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean#L51)
 - **Sources:** [EndogenousDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EndogenousDynamics.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 ### Growth
@@ -1043,6 +1114,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E12; E15 (see evidence index).
 - **Next obligation:** Multiple beneficiaries and resource/time interactions.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ProjectCapabilities:bundle_on`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean#L27) · [`Research/ProjectCapabilities:all_goals_joint_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean#L49) · [`Research/ProjectCapabilities:two_tasks_require_two_credits`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean#L80)
 - **Sources:** [ProjectCapabilities.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### G02 — Can practicing a relationship skill transfer to another context?
@@ -1057,6 +1129,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E15 (see evidence index).
 - **Next obligation:** Test real learning and transfer, not simulated performance.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PracticeTransfer:train_lookup`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean#L47) · [`Research/PracticeTransfer:response_permitted`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean#L62) · [`Research/PracticeTransfer:denied_response`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean#L68) · [`Research/PracticeTransfer:rehearsal_agreement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean#L85) · [`Research/PracticeTransfer:transfer_under_stable_interpretation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean#L109)
 - **Sources:** [PracticeTransfer.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PracticeTransfer.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### G03 — Can capabilities persist beyond relationship exit?
@@ -1071,6 +1144,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E15 (see evidence index).
 - **Next obligation:** Real skill transfer, resource portability and multiple projects.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PortableCapability:canPrepare_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L68) · [`Research/PortableCapability:canPrepare_alternative_methods`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L120) · [`Research/PortableCapability:runnable_after_exit_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L175) · [`Research/PortableCapability:runnable_after_revoke_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L197) · [`Research/PortableCapability:runnable_of_more_skills`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L225) · [`Research/PortableCapability:canPrepare_permitted_routes`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L266)
 - **Sources:** [PortableCapability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### G04 — Does providing help guarantee the recipient's independent achievement?
@@ -1085,6 +1159,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E15 (see evidence index).
 - **Next obligation:** Finish exact-head Lean, material parity and multi-slot gates.
 - **Verification:** SR5 draft; failed exact-head CI; not accepted
+- **Source-located declarations:** [`Research/LifecycleMaterial:support_not_achievement`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/LifecycleMaterial.lean#L154) · [`Research/LifecycleMaterial:duty_not_achievement`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/LifecycleMaterial.lean#L162)
 - **Sources:** [LifecycleMaterial.lean](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/LifecycleMaterial.lean) · [FRT-SR5-REPORT.md](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/docs/FRT-SR5-REPORT.md)
 
 #### G05 — Can relationship exit coexist with independent duties and other roles?
@@ -1094,11 +1169,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Proposed independent role/duty and episode state; closure should not erase unrelated duties.
 - **Lean module(s):** Research/Lifecycle
 - **Declaration(s):** left_closes; right_closes; episode_frame; role_episode_frame; role_step_commutes (candidate)
-- **Assumptions:** Authenticated current episode, scoped permissions, catalog.
+- **Assumptions:** Authenticated current live episode, trusted fixed catalog and jurisdiction; role and episode writes are separate; commutation is only the declared edit/step result, not arbitrary overlapping material operations.
 - **Counterexample / witness:** Closed episode with independently authorized childcare duty.
 - **Evidence:** E10; E15 (see evidence index).
 - **Next obligation:** Unknown slot, overlapping roles, disjoint writes, exclusivity and embedding.
 - **Verification:** SR5 draft; failed exact-head CI; not accepted
+- **Source-located declarations:** [`Research/Lifecycle:left_closes`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L49) · [`Research/Lifecycle:right_closes`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L55) · [`Research/Lifecycle:episode_frame`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L168) · [`Research/Lifecycle:role_episode_frame`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L190) · [`Research/Lifecycle:role_step_commutes`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L472)
 - **Sources:** [Lifecycle.lean](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean) · [FRT-SR5-REPORT.md](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/docs/FRT-SR5-REPORT.md)
 
 #### G06 — Can stale scope controls ever reauthorize a new episode?
@@ -1113,6 +1189,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Finish exact-head audit, history oracle, withdrawal order and catalog check.
 - **Verification:** SR5 draft; failed exact-head CI; not accepted
+- **Source-located declarations:** [`Research/Lifecycle:fresh_auth_clear`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L314) · [`Research/Lifecycle:history_clear`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L438) · [`Research/Lifecycle:history_old_episode_inert`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L446) · [`Research/Lifecycle:history_old_control_inert`](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean#L454)
 - **Sources:** [Lifecycle.lean](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean) · [FRT-SR5-REPORT.md](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/docs/FRT-SR5-REPORT.md)
 
 ### Love and ethics
@@ -1129,6 +1206,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E16 (see evidence index).
 - **Next obligation:** Measure private reward and beliefs; independent ethically valid contrast.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ConcernIdentification:within_scoreBounds`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean#L36) · [`Research/ConcernIdentification:same_ordinary_responses`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean#L93) · [`Research/ConcernIdentification:zero_private_return_separates`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean#L101)
 - **Sources:** [ConcernIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### L02 — Can concern be bounded without knowing every motive?
@@ -1143,6 +1221,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E16 (see evidence index).
 - **Next obligation:** Validate bounds; no sincerity score or moral diagnosis.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ConcernIdentification:responseBounds_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean#L72)
 - **Sources:** [ConcernIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### L03 — Can error in reported choices undermine motive inference?
@@ -1157,6 +1236,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E6; E16 (see evidence index).
 - **Next obligation:** Empirically quantify errors and alternative motive models.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/ConcernRecordError:repair_at_violations`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean#L30) · [`Research/ConcernRecordError:Repair.violations_le`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean#L40) · [`Research/ConcernRecordError:scoreCells_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean#L90) · [`Research/ConcernRecordError:responsesWithErrors_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean#L131) · [`Research/ConcernRecordError:feasibleWithErrors_zero_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean#L163)
 - **Sources:** [ConcernRecordError.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernRecordError.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### L04 — Can multiple consistent moral perspectives conflict collectively?
@@ -1171,6 +1251,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E17 (see evidence index).
 - **Next obligation:** Plural normative sources, empirical reasons, deliberation not prescription.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PluralAgency:preservesAll_iff_no_cycle`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L53) · [`Research/PluralAgency:retained_exists`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L102) · [`Research/PluralAgency:retained_iff_no_incoming`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L111)
 - **Sources:** [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 #### L05 — Can complete factual knowledge resolve all accounts of love?
@@ -1185,6 +1266,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E17 (see evidence index).
 - **Next obligation:** SR6 refine candidate accounts without declaring universal definition.
 - **Verification:** Accepted baseline; registry/source evidence; no fresh compile
+- **Source-located declarations:** [`Research/PluralAgency:robust_knowledge_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L134)
 - **Sources:** [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [THEOREMS.md](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/docs/THEOREMS.md)
 
 ### Voluntary regimes
@@ -1201,7 +1283,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E14; E18 (see evidence index).
 - **Next obligation:** Formal bridge from forced labels to actual permitted offer/uptake.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [Controlled.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean) · [LocalStochastic.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean) · [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-III-EXACT-CHECKS.js)
+- **Source-located declarations:** [`Research/LocalStochastic:localMove_norm`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean#L50) · [`Stochastic/Controlled:adaptive_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean#L178)
+- **Sources:** [Controlled.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Stochastic/Controlled.lean) · [LocalStochastic.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LocalStochastic.lean) · [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-III-EXACT-CHECKS.js)
 
 #### V02 — Can randomized invitations identify effects of actual interaction?
 
@@ -1215,7 +1298,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E18 (see evidence index).
 - **Next obligation:** Separate invitation, actual contact, direct effects and consented outcome data.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-III-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-III-EXACT-CHECKS.js)
 
 #### V03 — Can a shared authorization prefix tighten principal-stratum bounds?
 
@@ -1224,12 +1307,12 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Result:** Overlap constrained by shared eligibility mass; sharp saturated-model conditional effect bounds at smallest positive overlap.
 - **Lean module(s):** —
 - **Declaration(s):** No VR3 Lean declaration
-- **Assumptions:** Common eligibility E, uptake masses p0,p1, outcome success masses, unrestricted coupling; defined positive overlap.
+- **Assumptions:** Common eligibility E, uptake masses p0,p1, outcome success masses, unrestricted coupling; defined positive overlap. If the lower overlap bound is zero, the conditional estimand can be undefined; positive-overlap limits must not be presented as an attained minimum.
 - **Counterexample / witness:** s ≥ max(0,p0+p1−m); undefined effect possible at s=0.
 - **Evidence:** E18 (see evidence index).
 - **Next obligation:** Prove prefix eligibility from actual scopes; determine sharpness under full protocol.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-III-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-III-EXACT-CHECKS.js)
 
 #### V04 — Can a full response-tree model yield sharp identified sets?
 
@@ -1243,7 +1326,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E18; E19 (see evidence index).
 - **Next obligation:** Certified generation from actual protocol and exact rational checker.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-III-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-III.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-III.md) · [FRT-VRI-III-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-III-EXACT-CHECKS.js)
 
 #### V05 — Can a third regime identify overlap between two voluntary allocation regimes?
 
@@ -1257,7 +1340,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E18; E19 (see evidence index).
 - **Next obligation:** Formalize actual scope/local-policy adapter and test altered allocation rules.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-IV-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-IV-EXACT-CHECKS.js)
 
 #### V06 — Are all pairwise compatible receipts jointly realizable?
 
@@ -1271,7 +1354,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E19 (see evidence index).
 - **Next obligation:** Derive general certified separation from actual event graphs.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-IV-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-IV-EXACT-CHECKS.js)
 
 #### V07 — How sensitive are sharp conclusions to changing local strategies across regimes?
 
@@ -1285,7 +1368,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E19 (see evidence index).
 - **Next obligation:** Calibrate/justify defect restrictions; extend closure and grant history constraints.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-IV-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-IV-EXACT-CHECKS.js)
 
 #### V08 — Can global response trees be decomposed into local bags?
 
@@ -1299,7 +1382,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E19 (see evidence index).
 - **Next obligation:** Certified decomposition and complexity for actual FRT protocols.
 - **Verification:** Analysis and/or synthetic checks; not a Lean verification claim
-- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-VRI-IV-EXACT-CHECKS.js)
+- **Sources:** [FRT-SCIENTIFIC-REASSESSMENT-IV.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md) · [FRT-VRI-IV-EXACT-CHECKS.js](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-VRI-IV-EXACT-CHECKS.js)
 
 ### Open research
 
@@ -1315,7 +1398,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E3; E5 (see evidence index).
 - **Next obligation:** Rival model comparisons, preregistration and ethically obtained longitudinal data.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Communication.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean) · [EvaluatorDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Communication:opposed_attraction_same_adaptive_evidence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean#L101) · [`Research/EvaluatorDynamics:mechanisms_choice_equivalent`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean#L58)
+- **Sources:** [Communication.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Communication.lean) · [EvaluatorDynamics.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/EvaluatorDynamics.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O02 — Does continued effort improve the chance of voluntary relationship formation?
 
@@ -1329,7 +1413,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E15 (see evidence index).
 - **Next obligation:** Ethically bounded effort models; never equate refusal with optimization obstacle.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Stopping.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean) · [PortableCapability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/PortableCapability:canPrepare_permitted_routes`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L266) · [`Research/Stopping:revoke_at_execution_aborts`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean#L249)
+- **Sources:** [Stopping.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Stopping.lean) · [PortableCapability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O03 — Can two people intentionally become more compatible over time?
 
@@ -1343,7 +1428,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E5; E15 (see evidence index).
 - **Next obligation:** Competing development mechanisms and longitudinal evidence.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [ProjectCapabilities.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean) · [Multidimensional.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Multidimensional:bounded_drift_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean#L218) · [`Research/ProjectCapabilities:all_goals_joint_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean#L49)
+- **Sources:** [ProjectCapabilities.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ProjectCapabilities.lean) · [Multidimensional.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Multidimensional.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O04 — What predicts long-term satisfaction, commitment and separation?
 
@@ -1357,7 +1443,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E7 (see evidence index).
 - **Next obligation:** Compare existing VSA/investment and predictive baselines.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Preference.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean) · [RelationshipEpisodes.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Preference:endorsement_can_reverse`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean#L62) · [`Research/RelationshipEpisodes:unilateral_close`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L73)
+- **Sources:** [Preference.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Preference.lean) · [RelationshipEpisodes.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O05 — How do family, religious institutions and cultural norms causally affect relationships?
 
@@ -1371,7 +1458,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E11; E13; E20 (see evidence index).
 - **Next obligation:** Cross-cultural measurement invariance and credible causal designs.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [SocialNorms.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/SocialNorms:same_compliance_opposite_endorsement`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean#L167) · [`Research/SocialRoles:allowed_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L172)
+- **Sources:** [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [SocialNorms.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialNorms.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O06 — Can hypergamy, assortative mating or alternative-partner choice be explained causally?
 
@@ -1385,7 +1473,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E8; E20 (see evidence index).
 - **Next obligation:** Benchmark selection/exposure models, context-specific measures.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [MarketIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean) · [ReciprocalSelection.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/MarketIdentification:no_sign_decoder`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean#L54) · [`Research/ReciprocalSelection:opportunity_preference_edge_equivalence`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean#L74)
+- **Sources:** [MarketIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/MarketIdentification.lean) · [ReciprocalSelection.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ReciprocalSelection.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O07 — What is genuine love, and can it be measured universally?
 
@@ -1399,7 +1488,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E16; E17 (see evidence index).
 - **Next obligation:** Clarify normative vs descriptive constructs and alternative accounts.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [ConcernIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/ConcernIdentification:responseBounds_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean#L72) · [`Research/PluralAgency:robust_knowledge_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L134)
+- **Sources:** [ConcernIdentification.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/ConcernIdentification.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O08 — Can forgiveness or repair be distinguished from reconciliation and obligation?
 
@@ -1413,7 +1503,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E3; E17 (see evidence index).
 - **Next obligation:** Formalize competing repair practices and independently authorized options.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [RelationshipEpisodes.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/PluralAgency:retained_exists`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L102) · [`Research/RelationshipEpisodes:guarded_close_without_contact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean#L183)
+- **Sources:** [RelationshipEpisodes.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/RelationshipEpisodes.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O09 — What constitutes flourishing and moral development through relationships?
 
@@ -1427,7 +1518,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E15; E17 (see evidence index).
 - **Next obligation:** Plural account comparison and meaningful human outcome measures.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [PortableCapability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/PluralAgency:robust_knowledge_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean#L134) · [`Research/PortableCapability:runnable_of_more_skills`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean#L225)
+- **Sources:** [PortableCapability.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PortableCapability.lean) · [PluralAgency.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PluralAgency.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O10 — How do people recover and maintain networks after separation?
 
@@ -1441,7 +1533,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E10; E15 (see evidence index).
 - **Next obligation:** Complete SR5 then longitudinal diverse population studies.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [PersistenceExit.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean) · [Lifecycle.lean](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/PersistenceExit:live_episode_closes_without_resources`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean#L91)
+- **Sources:** [PersistenceExit.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/PersistenceExit.lean) · [Lifecycle.lean](https://github.com/dwijayuda/frt/blob/77248345cbd1742fc215997c6cddb3897cd2a4f8/FRT/Research/Lifecycle.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O11 — Can all existing formal mechanisms compose without losing guarantees?
 
@@ -1455,7 +1548,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0; E19 (see evidence index).
 - **Next obligation:** Actual embeddings and forward/backward lifting; prove invariant preservation.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [Unified.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Coevolution:trace_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L244) · [`Research/Coevolution:seed_law_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L265) · [`Research/Unified:allowed_iff`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean#L57)
+- **Sources:** [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [Unified.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Unified.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O12 — Does the playable Town faithfully implement all FRT mathematics?
 
@@ -1469,7 +1563,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0 (see evidence index).
 - **Next obligation:** Formal reference event schema, cross-language correspondence, renderer invariance.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [AutonomousTown.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean) · [LivingWorld.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LivingWorld.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/AutonomousTown:retainFor_exact`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean#L64) · [`Research/LivingWorld:spend_conserves`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LivingWorld.lean#L9) · [`Research/LivingWorld:refusal_blocks_formation`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LivingWorld.lean#L39)
+- **Sources:** [AutonomousTown.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/AutonomousTown.lean) · [LivingWorld.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/LivingWorld.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O13 — Can a FRT mechanism be falsified and outperform existing explanations?
 
@@ -1483,7 +1578,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E2; E7; E14 (see evidence index).
 - **Next obligation:** Synthetic recovery and preregistered external evaluation.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O14 — Can empirical validation generalize across cultures and relationship types?
 
@@ -1497,7 +1592,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E20 (see evidence index).
 - **Next obligation:** Ethics/data governance and independent replication.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O15 — Can actual consent, coercion, or identity be inferred reliably from records?
 
@@ -1511,7 +1606,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E9 (see evidence index).
 - **Next obligation:** Audit trusted boundaries; do not build a real-person consent classifier.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Consent.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean) · [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Consent:revoke_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean#L56) · [`Research/SocialRoles:unauthenticated_blocks`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean#L213)
+- **Sources:** [Consent.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Consent.lean) · [SocialRoles.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/SocialRoles.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O16 — Can global stochastic decentralized planning handle arbitrary networks and resources?
 
@@ -1525,7 +1621,8 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E0; E14; E19 (see evidence index).
 - **Next obligation:** General policy lifting, dynamic positivity and counterexamples.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [Decentralized.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean) · [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Source-located declarations:** [`Research/Coevolution:hidden_bit_no_local_policy`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L221) · [`Research/Coevolution:seed_law_projection`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean#L265) · [`Research/Decentralized:local_conflict_A`](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean#L24)
+- **Sources:** [Decentralized.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Decentralized.lean) · [Coevolution.lean](https://github.com/dwijayuda/frt/blob/acfabe12870058e8914c284a50d1da6953d6300e/FRT/Research/Coevolution.lean) · [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 #### O17 — Which FRT results are genuinely original mathematical contributions?
 
@@ -1539,7 +1636,7 @@ Formal = conditional theorem; Counterexample = verified possibility/nonimplicati
 - **Evidence:** E18; E19 (see evidence index).
 - **Next obligation:** Full-text novelty audit, proof-producing adapters, independent reviewers.
 - **Verification:** Not established; related declarations do not prove target
-- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
+- **Sources:** [FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md)
 
 ## Evidence index
 
@@ -1725,28 +1822,28 @@ Sources: [https://doi.org/10.1017/S0140525X0999152X](https://doi.org/10.1017/S01
 
 ### SR5-C — Scientific consolidation and novelty audit
 
-**State:** Planned, not active. **Gate:** Inventory actual ports, assumptions, vacuity and reproducible countermodels. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned, not active. **Gate:** Inventory actual ports, assumptions, vacuity and reproducible countermodels. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### SR6 — Love, competing reasons and moral agency
 
-**State:** Planned. **Gate:** Rival concern mechanisms, plural accounts, autonomous refusal. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned. **Gate:** Rival concern mechanisms, plural accounts, autonomous refusal. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### SR7a — Compositional mathematical semantics
 
-**State:** Planned. **Gate:** Initialization, joint laws, shared writes, local policies, forward/back lifting. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned. **Gate:** Initialization, joint laws, shared writes, local policies, forward/back lifting. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### SR7b — Executable correspondence
 
-**State:** Planned. **Gate:** Versioned event semantics, replay, privacy, reference parity and renderer invariance. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned. **Gate:** Versioned event semantics, replay, privacy, reference parity and renderer invariance. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### SR7c — Scientific evaluation
 
-**State:** Planned. **Gate:** Prior-art and model comparisons, falsifiability, synthetic recovery, ethical preregistration. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned. **Gate:** Prior-art and model comparisons, falsifiability, synthetic recovery, ethical preregistration. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### ER — Empirical research
 
-**State:** Planned; separate authorization. **Gate:** Ethics approval, measurement, sampling, independent data, replication. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
+**State:** Planned; separate authorization. **Gate:** Ethics approval, measurement, sampling, independent data, replication. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-ROADMAP-SUPPLEMENT.md).
 
 ### VR1–VR8 — Voluntary-regime identification
 
-**State:** Research-only analytical candidates. **Gate:** Prove actual protocol adapter, global compatibility, sharpness and theorem-specific novelty. [Source](https://github.com/dwijayuda/frt/blob/research/frt-scientific-reassessment-20261209/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md).
+**State:** Research-only analytical candidates. **Gate:** Prove actual protocol adapter, global compatibility, sharpness and theorem-specific novelty. [Source](https://github.com/dwijayuda/frt/blob/b99b77c4af75a55e0bf6162ca62804aea1d89274/research/FRT-SCIENTIFIC-REASSESSMENT-IV.md).
