@@ -153,3 +153,7 @@ Counts: 14 bits encode E,C grant/will, H-induced closure, two individual grants 
 ## 8. Next research gate
 
 Stop current research-only pass. Next worthwhile research: a theorem-specific comparison of certified causal constraint extraction vs causal contextuality/structural causal response types and existing mechanized causal inference; or dynamic policy nonanticipation and measurement sensitivity with exact finite counterexamples. Avoid indefinitely generating variants of saturated coupling formulas. For future authorized consolidation require exact accepted SR5 state, actual guard/ledger correspondence, information-cell and privacy boundary, witness lifting, attainable vs outer sets, empirical falsifiability and clear prior-art baseline. Do not adopt new mandatory gates or start SR5-C/SR6 from this branch.
+
+
+## Research pass VI
+See [certified extraction, joint response witnesses and causal-library reuse](FRT-SCIENTIFIC-REASSESSMENT-VI.md) and [exact research-only checks](FRT-VRI-VI-EXACT-CHECKS.js). Causalean (2026) and verified causal/refinement/LP prior art materially narrow novelty. VR13–16 specify a finite shared-cell compiler, joint distribution lifting, integer causal-bound certificates and exact independent support/replay checks. Recommend verified synthesis with an open domain-specific extraction program, not generic new causal mathematics. No active or accepted implementation modified.
