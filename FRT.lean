@@ -87,3 +87,4 @@ import FRT.Research.AutonomousTown
 import FRT.Research.SocialRoles
 import FRT.Research.ResourceAllocation
 import FRT.Research.AvailabilityHistory
+import FRT.Research.SocialNorms

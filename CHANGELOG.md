@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SR3 research candidate: audience-scoped lineage reconciliation, private endorsement and scoped eligibility adapter. [Report](docs/FRT-SR3-REPORT.md). No gameplay changes.
+
 - SR2 research candidate: resource/window stock ledger, distinct availability menus and SR1 guarded allocation, with independent fixture oracle. [Report](docs/FRT-SR2-REPORT.md). No gameplay change.
 
 - SR1 research candidate: scoped role/group network and authority adapter to the existing guarded kernel, with independent finite fixture oracle (not accepted; no gameplay changes). [SR1 report](docs/FRT-SR1-REPORT.md).

@@ -111,3 +111,5 @@ The [companion manuscript](paper/love-agency-purpose.md) compares accounts of lo
 SR0 planning approved at c4d781fd5778898363d043edf1e940290cb59afe. SR1 only authorized; [SR1 scope and verification](docs/FRT-SR1-REPORT.md). New results remain conditional and pending exact-head acceptance; no human validation or gameplay dependency.
 
 SR1 accepted at e8cbb27956afa569d3fad48fa239c09b31583385. [SR2 allocation research candidate](docs/FRT-SR2-REPORT.md) only authorized; new results pending acceptance, no human validation or gameplay dependency.
+
+SR2 accepted at f64dce1597ec2ce8f6341d43fc7ef8ce6be025ad; [SR3 candidate](docs/FRT-SR3-REPORT.md) only authorized.
