@@ -87,7 +87,7 @@ def rules (c : Config) (s : State) : ResourceAllocation.Rules Nat Nat Nat Scope 
   demand := c.demand
   offered := fun _ a => c.offered a
   access := fun _ a => c.access a
-  perceived := fun _ _ _ => false
+  perceived := fun _ _ => false
   keyPermit := fun _ a k => c.keyPermit a k
 
 def materialView (s : State) : ResourceAllocation.State Nat Nat Nat Scope Act Nat :=
@@ -98,21 +98,30 @@ abbrev Request := SocialRoles.Request Nat Scope Act
 def allowed (c : Config) (s : State) (q : Request) : Bool :=
   (rules c s).allowed (materialView s) q
 
+def projectEffect (s : State) (a : Act) (i : Nat) : Nat :=
+  match a with
+  | .project j => if i = j then s.life.core.projects i + 1 else s.life.core.projects i
+  | _ => s.life.core.projects i
+
+def deliveryEffect (c : Config) (s : State) (a : Act) (i : Nat) : Bool :=
+  match a with
+  | .support slot => if i = (c.catalog.pair slot).right then true else s.delivered i
+  | _ => s.delivered i
+
 /-- SR2 is the sole material debit/receipt authority. Extra state effects
 are conditional on the same current admission; refusal stutters.
 Only a project event increments the submitting beneficiary's outcome. -/
 def attempt (c : Config) (s : State) (q : Request) : State :=
   if allowed c s q then
     let next := (rules c s).attempt (materialView s) q
-    let core := {s.life.core with book := next.book,
-      projects := fun i => match q.action with
-        | .project j => if i = j then s.life.core.projects i + 1 else s.life.core.projects i
-        | _ => s.life.core.projects i}
-    {s with life := {s.life with core := core},
-      receipts := next.session.world.receipts,
-      delivered := fun i => match q.action with
-        | .support slot => if i = (c.catalog.pair slot).right then true else s.delivered i
-        | _ => s.delivered i}
+    let core : Lifecycle.State := {
+      s.life.core with
+      book := next.book
+      projects := projectEffect s q.action }
+    { s with
+      life := {s.life with core := core}
+      receipts := next.session.world.receipts
+      delivered := deliveryEffect c s q.action }
   else s
 
 def submit (c : Config) (s : State) (q : Option Request) : State :=
@@ -131,7 +140,7 @@ theorem attempt_balanced (c : Config) (s : State) (q : Request)
     (attempt c s q).life.core.book.Balanced supply := by
   by_cases yes : allowed c s q = true
   · simpa [attempt,yes] using (rules c s).attempt_balanced (materialView s) q supply h
-  · simp [attempt,yes,h]
+  · simpa [attempt,yes] using h
 
 theorem episode_frame (c : Config) (s : State) (q : Request) :
     (attempt c s q).life.core.episodes = s.life.core.episodes := by
@@ -144,22 +153,28 @@ theorem independent_frame (c : Config) (s : State) (q : Request) :
 theorem support_not_achievement (c : Config) (s : State) (slot : Nat)
     (q : Request) (h : q.action = .support slot) :
     (attempt c s q).life.core.projects = s.life.core.projects := by
-  by_cases yes : allowed c s q = true <;> simp [attempt,yes,h]
+  by_cases yes : allowed c s q = true
+  · simp [attempt,yes,h,projectEffect]
+  · simp [attempt,yes]
 
 theorem duty_not_achievement (c : Config) (s : State) (slot : Nat)
     (q : Request) (h : q.action = .duty slot) :
     (attempt c s q).life.core.projects = s.life.core.projects := by
-  by_cases yes : allowed c s q = true <;> simp [attempt,yes,h]
+  by_cases yes : allowed c s q = true
+  · simp [attempt,yes,h,projectEffect]
+  · simp [attempt,yes]
 
 theorem project_other (c : Config) (s : State) (i j : Nat)
     (q : Request) (h : q.action = .project i) (other : j ≠ i) :
     (attempt c s q).life.core.projects j = s.life.core.projects j := by
-  by_cases yes : allowed c s q = true <;> simp [attempt,yes,h,other]
+  by_cases yes : allowed c s q = true
+  · simp [attempt,yes,h,projectEffect,other]
+  · simp [attempt,yes]
 
 theorem structural_required (c : Config) (s : State) (q : Request)
     (h : allowed c s q = true) : structural c s q.action = true := by
   have yes := (rules c s).allowed_kernel (materialView s) q h
-  have gate := ((rules c s).contract.kernel.allowed_iff (materialView s) q).mp yes
+  have gate := ((rules c s).contract.kernel.allowed_iff (materialView s).session q).mp yes
   have g : (rules c s).contract.gate (materialView s).session.world q = true := gate.2.1
   have tail := (Bool.and_eq_true_iff.mp g).2
   have rest := (Bool.and_eq_true_iff.mp tail).2
