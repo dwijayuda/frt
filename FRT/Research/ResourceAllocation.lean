@@ -420,4 +420,94 @@ theorem credit_individual_not_joint :
   · rintro ⟨p, feasible, goals⟩
     exact feasible ⟨goals false, goals true⟩
 
+/-- One serialized event stream. Supply is explicit, not inferred from
+resource ownership; administrative updates cannot directly change stock. -/
+set_option genCtorIdx false in
+inductive Event (Agent : Type u) (Role : Type v) (Group : Type w)
+    (Scope : Type s) (Act : Type a) (Key : Type k) where
+  | proposal (request : Request Agent Scope Act)
+  | abstain
+  | consent (actor : Option Agent) (event : ConsentEvent Agent Scope)
+  | supply (actor : Option Agent) (key : Key) (incoming : Bool) (amount : Nat)
+  | admin (actor : Option Agent) (edit : Edit Agent Role Group)
+
+namespace Rules
+variable {Agent : Type u} {Role : Type v} {Group : Type w} {Scope : Type s}
+    {Act : Type a} {Key : Type k}
+variable [DecidableEq Agent] [DecidableEq Role] [DecidableEq Group]
+    [DecidableEq Scope] [DecidableEq Key]
+
+def advance (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) :
+    Event Agent Role Group Scope Act Key → State Agent Role Group Scope Act Key
+  | .proposal q => r.attempt s q
+  | .abstain => s
+  | .consent actor event => control s actor event
+  | .supply actor key incoming amount =>
+      { s with book := flow r.catalog (supplyPermit s.session.world.network)
+        s.book actor key incoming amount }
+  | .admin actor edit => { s with session := roleUpdate adminPermit s.session actor edit }
+
+theorem advance_balanced (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) (e : Event Agent Role Group Scope Act Key)
+    (supply : Key → Nat) (balance : s.book.Balanced supply) :
+    (r.advance adminPermit supplyPermit s e).book.Balanced supply := by
+  cases e with
+  | proposal q => exact r.attempt_balanced s q supply balance
+  | abstain => exact balance
+  | consent actor event => exact balance
+  | supply actor key incoming amount =>
+    exact flow_balanced r.catalog (supplyPermit s.session.world.network)
+      s.book actor key incoming amount supply balance
+  | admin actor edit => exact balance
+
+def runEvents (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) :
+    List (Event Agent Role Group Scope Act Key) → State Agent Role Group Scope Act Key
+  | [] => s
+  | e :: es => r.runEvents adminPermit supplyPermit (r.advance adminPermit supplyPermit s e) es
+
+theorem runEvents_balanced (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) (es : List (Event Agent Role Group Scope Act Key))
+    (supply : Key → Nat) (balance : s.book.Balanced supply) :
+    (r.runEvents adminPermit supplyPermit s es).book.Balanced supply := by
+  induction es generalizing s with
+  | nil => exact balance
+  | cons e es ih =>
+    exact ih _ (r.advance_balanced adminPermit supplyPermit s e supply balance)
+
+theorem supply_preserves_session (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) (actor : Option Agent) (key : Key)
+    (incoming : Bool) (amount : Nat) :
+    (r.advance adminPermit supplyPermit s (.supply actor key incoming amount)).session =
+      s.session := rfl
+
+theorem admin_preserves_book (r : Rules Agent Role Group Scope Act Key)
+    (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (supplyPermit : Network Agent Role Group → Agent → Key → Bool → Nat → Bool)
+    (s : State Agent Role Group Scope Act Key) (actor : Option Agent) (edit : Edit Agent Role Group) :
+    (r.advance adminPermit supplyPermit s (.admin actor edit)).book = s.book := rfl
+
+end Rules
+
+theorem used_bound (b : Book Key) (supply : Key → Nat) (h : b.Balanced supply) (k : Key) :
+    b.used k ≤ supply k + b.inflow k := by
+  have eq := h k
+  omega
+
+theorem debit_other_key [DecidableEq Key] (b : Book Key) (xs : List Key) (k : Key)
+    (absent : k ∉ xs) :
+    (debit b xs).remaining k = b.remaining k ∧ (debit b xs).used k = b.used k := by
+  simp [debit, need_absent k xs absent]
+
 end FRT.Continuation.ResourceAllocation
