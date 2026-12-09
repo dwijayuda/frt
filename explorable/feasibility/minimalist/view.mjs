@@ -11,5 +11,5 @@ export function render(view,layout='places',selected=-1){
  const tile=a=>'<button class="person" data-person="'+a.id+'" aria-pressed="'+(selected===a.id)+'" type="button">'+face(a.id)+'<span>'+esc(a.name)+'</span><small>'+esc(labels[a.venue]??a.venue)+'</small></button>';
  if(layout==='people')return '<section class="roster" aria-label="Residents">'+view.agents.map(tile).join('')+'</section>';
  const groups=Map.groupBy(view.agents,a=>a.venue);
- return '<section class="places" aria-label="Activity places">'+(view.model==='R0.1-feasibility'?Object.keys(labels).filter(k=>groups.has(k)||k!=='ready'&&view.slot>=0):[...groups.keys()].sort()).map(k=>'<section class="place"><h3>'+labels[k]+'</h3><div class="residents">'+(groups.get(k)??[]).map(tile).join('')+(!(groups.get(k)?.length)?'<span class="quiet">No residents here</span>':'')+'</div></section>').join('')+'</section>';
+ return '<section class="places" aria-label="Activity places">'+(view.model==='R0.1-feasibility'?Object.keys(labels).filter(k=>groups.has(k)||k!=='ready'&&view.slot>=0):[...groups.keys()].sort()).map(k=>'<section class="place"><h3>'+esc(labels[k]??k)+'</h3><div class="residents">'+(groups.get(k)??[]).map(tile).join('')+(!(groups.get(k)?.length)?'<span class="quiet">No residents here</span>':'')+'</div></section>').join('')+'</section>';
 }
