@@ -1,5 +1,9 @@
 # Progress
 
+## SR1 research candidate (not accepted)
+
+SR0 approved at c4d781fd5778898363d043edf1e940290cb59afe; SR1 only authorized. See [SR1 report](FRT-SR1-REPORT.md) for candidate scope, prior art, verification and open gates. No gameplay or deployment changes.
+
 ## Worlds product architecture
 
 Stage 3 was approved and merged. Stage 3.5a keeps the accepted simulation and visual baseline while separating entry routes, research lifecycle, model metadata and Town presentation. The hosted build defers optional research routes. The standalone build still runs from one file. See the [architecture audit](FRT-WORLDS-STAGE35A-REPORT.md) and the [maintainer gates](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release).

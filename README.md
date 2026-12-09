@@ -106,3 +106,6 @@ The [integration review](docs/INTEGRATION-REVIEW.md#consolidating-the-v04-and-fi
 The [companion manuscript](paper/love-agency-purpose.md) compares accounts of love, moral development, flourishing and purpose, including Jeffrey Lang's reading of the Qur'an. The [research note](research/LOVE-AGENCY.md) reports a Lean-verified identified set for a narrow costly-help task, a countermodel for motive inference and an empirical study design. The [Fieldwork design study](research/FIELDWORK-CARE.md) develops autonomous project and care scenarios with independent permissions and outcomes.
 
 [Plural agency](research/PLURAL-AGENCY.md) studies competing moral priorities, changes in eligible action after refusal, and what factual knowledge can establish under different accounts of love. The [second philosophical companion](paper/love-agency-in-practice.md) develops the inquiries into love, moral responsibility, virtue formation, flourishing and purpose.
+
+## Social-relational research (candidate)
+SR0 planning approved at c4d781fd5778898363d043edf1e940290cb59afe. SR1 only authorized; [SR1 scope and verification](docs/FRT-SR1-REPORT.md). New results remain conditional and pending exact-head acceptance; no human validation or gameplay dependency.
