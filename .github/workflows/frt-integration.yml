@@ -1,0 +1,96 @@
+name: FRT separated verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      character_codec:
+        description: Character asset verification mode
+        type: choice
+        options: [png, webp-experiment]
+        default: png
+permissions:
+  contents: read
+jobs:
+  routing:
+    runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.route.outputs.scope }}
+      requires_product: ${{ steps.route.outputs.requires_product }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Audit command inventory, tracked test discovery and routing
+        run: python3.12 .github/ci/verify_migration.py inventory
+      - name: Route by audited dependency manifest
+        id: route
+        run: python3.12 .github/ci/verify_migration.py route
+  theory:
+    uses: ./.github/workflows/frt-theory.yml
+  scientific:
+    uses: ./.github/workflows/frt-scientific-verification.yml
+  worlds_product:
+    uses: ./.github/workflows/frt-worlds.yml
+    with:
+      character_codec: ${{ inputs.character_codec || 'png' }}
+  scientific_evidence:
+    name: SR scientific evidence
+    if: always()
+    needs: [routing, theory, scientific]
+    runs-on: ubuntu-24.04
+    env:
+      ROUTING: ${{ needs.routing.result }}
+      THEORY: ${{ needs.theory.result }}
+      SCIENCE: ${{ needs.scientific.result }}
+    steps:
+      - name: Require complete scientific evidence
+        run: |
+          printf 'routing=%s theory=%s science=%s\n' "$ROUTING" "$THEORY" "$SCIENCE"
+          test "$ROUTING" = success
+          test "$THEORY" = success
+          test "$SCIENCE" = success
+  semantic_applicability:
+    name: SR semantic adapter applicability
+    if: always()
+    needs: [routing, scientific_evidence, worlds_product]
+    runs-on: ubuntu-24.04
+    env:
+      ROUTING: ${{ needs.routing.result }}
+      SCOPE: ${{ needs.routing.outputs.scope }}
+      REQUIRED: ${{ needs.routing.outputs.requires_product }}
+      SCIENCE: ${{ needs.scientific_evidence.result }}
+      PRODUCT: ${{ needs.worlds_product.result }}
+    steps:
+      - name: Require applicable semantic adapters
+        run: |
+          test "$ROUTING" = success
+          test "$SCIENCE" = success
+          case "$SCOPE:$REQUIRED" in
+            science-only:false)
+              if [ "$PRODUCT" != success ]; then
+                echo "Product not green: explicit maintainer log/dependency review required; no automatic SR acceptance."
+                exit 1
+              fi
+              ;;
+            full:true) test "$PRODUCT" = success ;;
+            *) echo "Missing or invalid routing evidence"; exit 1 ;;
+          esac
+  integration:
+    name: Full integration evidence
+    if: always()
+    needs: [routing, scientific_evidence, semantic_applicability, worlds_product]
+    runs-on: ubuntu-24.04
+    env:
+      ROUTING: ${{ needs.routing.result }}
+      SCIENCE: ${{ needs.scientific_evidence.result }}
+      ADAPTER: ${{ needs.semantic_applicability.result }}
+      PRODUCT: ${{ needs.worlds_product.result }}
+    steps:
+      - name: Require every integration result
+        run: |
+          test "$ROUTING" = success
+          test "$SCIENCE" = success
+          test "$ADAPTER" = success
+          test "$PRODUCT" = success

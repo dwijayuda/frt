@@ -1,0 +1,250 @@
+name: FRT scientific verification
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  scientific:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Cross-check the finite fixtures and run simulation tests
+        run: |
+          FRT_LEAN_FIXTURES="$(lake env lean --run tests/Fixtures.lean)"
+          export FRT_LEAN_FIXTURES
+          FRT_V02_FIXTURES="$(lake env lean --run tests/V02.lean)"
+          export FRT_V02_FIXTURES
+          FRT_HORIZON_FIXTURES="$(lake env lean --run tests/Horizon.lean)"
+          export FRT_HORIZON_FIXTURES
+          FRT_STOPPING_FIXTURES="$(lake env lean --run tests/Stopping.lean)"
+          export FRT_STOPPING_FIXTURES
+          FRT_CONTROL_FIXTURES="$(lake env lean --run tests/ControlGame.lean)"
+          export FRT_CONTROL_FIXTURES
+          FRT_CONSOLIDATION_FIXTURES="$(lake env lean --run tests/Consolidation.lean)"
+          export FRT_CONSOLIDATION_FIXTURES
+          FRT_PAIRED_FIXTURES="$(lake env lean --run tests/PairedDynamics.lean)"
+          export FRT_PAIRED_FIXTURES
+          FRT_PROBABILISTIC_FIXTURES="$(lake env lean --run tests/ProbabilisticPreference.lean)"
+          export FRT_PROBABILISTIC_FIXTURES
+          FRT_HETEROGENEOUS_FIXTURES="$(lake env lean --run tests/Heterogeneous.lean)"
+          export FRT_HETEROGENEOUS_FIXTURES
+          FRT_ATTRIBUTES_FIXTURES="$(lake env lean --run tests/Attributes.lean)"
+          export FRT_ATTRIBUTES_FIXTURES
+          FRT_COMMUNICATION_FIXTURES="$(lake env lean --run tests/Communication.lean)"
+          export FRT_COMMUNICATION_FIXTURES
+          FRT_COMMUNICATION_RELEASE_FIXTURES="$(lake env lean --run tests/CommunicationRelease.lean)"
+          export FRT_COMMUNICATION_RELEASE_FIXTURES
+          FRT_PERSISTENCE_FIXTURES="$(lake env lean --run tests/Persistence.lean)"
+          export FRT_PERSISTENCE_FIXTURES
+          FRT_CONCERN_FIXTURES="$(lake env lean --run tests/Concern.lean)"
+          export FRT_CONCERN_FIXTURES
+          FRT_CONCERN_RECORD_ERROR_FIXTURES="$(lake env lean --run tests/ConcernRecordError.lean)"
+          export FRT_CONCERN_RECORD_ERROR_FIXTURES
+          python3.12 -m unittest discover -s tests -p 'test_*.py'
+          node --check playground/models.mjs
+          node --check playground/app.mjs
+          node --check playground/communication.mjs
+          node --check playground/communication-ui.mjs
+          node --check playground/release-models.mjs
+          node --check playground/release-ui.mjs
+          node --check playground/shell.mjs
+          node --check playground/anchor-lab.mjs
+          node --test playground/model.test.mjs playground/anchor-model.test.mjs
+      - name: Compare SR1 scoped role and authority fixtures
+        run: |
+          lake env lean --run tests/SocialRoles.lean > "$RUNNER_TEMP/sr1-lean.csv"
+          python3.12 tests/sr1_oracle.py "$RUNNER_TEMP/sr1-lean.csv"
+          lake env lean --run tests/SocialRolesAdversarial.lean > "$RUNNER_TEMP/sr1-adversarial.csv"
+          python3.12 tests/sr1_adversarial.py "$RUNNER_TEMP/sr1-adversarial.csv"
+          lake env lean --run tests/SocialRolesSeparation.lean > "$RUNNER_TEMP/sr1-separation.csv"
+          python3.12 tests/sr1_separation.py "$RUNNER_TEMP/sr1-separation.csv"
+      - name: Compare SR2 stock and menu fixtures
+        run: |
+          lake env lean --run tests/ResourceAllocation.lean > "$RUNNER_TEMP/sr2.csv"
+          python3.12 tests/sr2_oracle.py "$RUNNER_TEMP/sr2.csv"
+          lake env lean --run tests/ResourceAllocationTrajectory.lean > "$RUNNER_TEMP/sr2-traces.csv"
+          python3.12 tests/sr2_trajectory.py "$RUNNER_TEMP/sr2-traces.csv"
+          lake env lean --run tests/AvailabilityHistory.lean > "$RUNNER_TEMP/sr2-records.csv" || { cat "$RUNNER_TEMP/sr2-records.csv"; exit 1; }
+          python3.12 tests/sr2_records.py "$RUNNER_TEMP/sr2-records.csv"
+      - name: Compare SR3 lineage and audience fixtures
+        run: |
+          lake env lean --run tests/SocialNorms.lean > "$RUNNER_TEMP/sr3.csv" || { cat "$RUNNER_TEMP/sr3.csv"; exit 1; }
+          python3.12 tests/sr3_oracle.py "$RUNNER_TEMP/sr3.csv"
+          lake env lean --run tests/SocialNormsHistory.lean > "$RUNNER_TEMP/sr3-traces.csv" || { cat "$RUNNER_TEMP/sr3-traces.csv"; exit 1; }
+          python3.12 tests/sr3_history.py "$RUNNER_TEMP/sr3-traces.csv"
+          lake env lean --run tests/SocialNormsTable.lean > "$RUNNER_TEMP/sr3-table.csv" || { cat "$RUNNER_TEMP/sr3-table.csv"; exit 1; }
+          python3.12 tests/sr3_table.py "$RUNNER_TEMP/sr3-table.csv"
+      - name: Compare SR4 coevolution regime fixtures
+        run: |
+          lake env lean --run tests/Coevolution.lean > "$RUNNER_TEMP/sr4.csv" || { cat "$RUNNER_TEMP/sr4.csv"; exit 1; }
+          python3.12 tests/sr4_oracle.py "$RUNNER_TEMP/sr4.csv"
+          lake env lean --run tests/CoevolutionGuarded.lean > "$RUNNER_TEMP/sr4-guard.csv" || { cat "$RUNNER_TEMP/sr4-guard.csv"; exit 1; }
+          python3.12 tests/sr4_guard.py "$RUNNER_TEMP/sr4-guard.csv"
+          lake env lean --run tests/CoevolutionLaw.lean > "$RUNNER_TEMP/sr4-law.csv" || { cat "$RUNNER_TEMP/sr4-law.csv"; exit 1; }
+          python3.12 tests/sr4_law.py "$RUNNER_TEMP/sr4-law.csv"
+          lake env lean --run tests/CoevolutionIdentification.lean > "$RUNNER_TEMP/sr4-identify.csv" || { cat "$RUNNER_TEMP/sr4-identify.csv"; exit 1; }
+          python3.12 tests/sr4_identify.py "$RUNNER_TEMP/sr4-identify.csv"
+      - name: Compare SR5 authenticated lifecycle fixtures
+        run: |
+          lake env lean --run tests/Lifecycle.lean > "$RUNNER_TEMP/sr5.csv" || { cat "$RUNNER_TEMP/sr5.csv"; exit 1; }
+          python3.12 tests/sr5_oracle.py "$RUNNER_TEMP/sr5.csv"
+      - name: Compare SR5 material lifecycle and support fixtures
+        run: |
+          lake env lean --run tests/LifecycleMaterial.lean > "$RUNNER_TEMP/sr5-material.csv" || { cat "$RUNNER_TEMP/sr5-material.csv"; exit 1; }
+          python3.12 tests/sr5_material.py "$RUNNER_TEMP/sr5-material.csv"
+      - name: Compare SR5 audit-only denial reasons
+        run: |
+          lake env lean --run tests/SR5Audit.lean > "$RUNNER_TEMP/sr5-audit.csv" || { cat "$RUNNER_TEMP/sr5-audit.csv"; exit 1; }
+          python3.12 tests/sr5_audit.py "$RUNNER_TEMP/sr5-audit.csv"
+      - name: Compare SR5 overlapping histories and equal-time withdrawal batches
+        run: |
+          lake env lean --run tests/SR5History.lean > "$RUNNER_TEMP/sr5-history.csv" || { cat "$RUNNER_TEMP/sr5-history.csv"; exit 1; }
+          python3.12 tests/sr5_history.py "$RUNNER_TEMP/sr5-history.csv"
+          python3.12 tests/sr5_mutations.py
+      - name: Compare Lean and Worlds episode transitions
+        run: |
+          lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
+          node worlds/scripts/episode-fixture.mjs > "$RUNNER_TEMP/episodes-worlds.csv"
+          diff -u "$RUNNER_TEMP/episodes-lean.csv" "$RUNNER_TEMP/episodes-worlds.csv"
+      - name: Compare SR5 scoped wrapper across the original WorldEpisodes domain
+        run: |
+          lake env lean --run tests/SR5WorldEpisodes.lean > "$RUNNER_TEMP/sr5-episodes.csv" || { cat "$RUNNER_TEMP/sr5-episodes.csv"; exit 1; }
+          diff -u "$RUNNER_TEMP/episodes-worlds.csv" "$RUNNER_TEMP/sr5-episodes.csv"
+          wc -l "$RUNNER_TEMP/sr5-episodes.csv"
+          sha256sum "$RUNNER_TEMP/sr5-episodes.csv"
+      - name: Compare Lean and Worlds project options
+        run: |
+          lake env lean --run tests/ProjectCapabilities.lean > "$RUNNER_TEMP/projects-lean.csv"
+          node worlds/scripts/project-options.mjs > "$RUNNER_TEMP/projects-worlds.csv"
+          diff -u "$RUNNER_TEMP/projects-lean.csv" "$RUNNER_TEMP/projects-worlds.csv"
+      - name: Compare Lean and Worlds practice transfer
+        run: |
+          lake env lean --run tests/PracticeTransfer.lean > "$RUNNER_TEMP/transfer-lean.csv"
+          node worlds/scripts/practice-transfer.mjs > "$RUNNER_TEMP/transfer-worlds.csv"
+          diff -u "$RUNNER_TEMP/transfer-lean.csv" "$RUNNER_TEMP/transfer-worlds.csv"
+      - name: Compare Lean and Worlds portable capabilities
+        run: |
+          lake env lean --run tests/PortableCapability.lean > "$RUNNER_TEMP/portable-lean.csv"
+          node worlds/scripts/portable-capability.mjs > "$RUNNER_TEMP/portable-worlds.csv"
+          diff -u "$RUNNER_TEMP/portable-lean.csv" "$RUNNER_TEMP/portable-worlds.csv"
+      - name: Compare Lean and Worlds agency interventions
+        run: |
+          lake env lean --run tests/AgencyIntervention.lean > "$RUNNER_TEMP/agency-lean.csv"
+          node worlds/scripts/agency-intervention.mjs > "$RUNNER_TEMP/agency-worlds.csv"
+          diff -u "$RUNNER_TEMP/agency-lean.csv" "$RUNNER_TEMP/agency-worlds.csv"
+      - name: Reproduce the manuscript's synthetic grids
+        run: python3.12 -m simulations.m5 --check paper/results/m5-synthetic.json
+      - name: Reproduce the v0.2 controlled-law and bounds grids
+        run: python3.12 -m simulations.v02 --check paper/results/v02-synthetic.json
+      - name: Reproduce the attribute and mixture sensitivity archive
+        run: python3.12 -m simulations.attributes --check paper/results/attributes-synthetic.json
+      - name: Reproduce the communication release comparisons
+        run: python3.12 -m simulations.communication_release --check paper/results/communication-release.json
+      - name: Reproduce the concern identification archive
+        run: python3.12 -m simulations.concern --check paper/results/concern-synthetic.json
+      - name: Verify and record migration fixture hashes
+        run: python3.12 .github/ci/verify_migration.py fixtures "$RUNNER_TEMP"
+      - name: Archive frt-science-fixture-digests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-science-fixture-digests
+          path: ${{ runner.temp }}/frt-science-fixtures.json
+          if-no-files-found: error
+
+  browser:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: playground
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the static laboratory in Chromium
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory .. &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:4174/playground/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:browser
+
+  headless:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regenerate exact AH04 targets
+        run: |
+          python3 -m simulations.worlds_fixture > "$RUNNER_TEMP/ah04.json"
+          diff -u worlds/fixtures/ah04.json "$RUNNER_TEMP/ah04.json"
+          sha256sum "$RUNNER_TEMP/ah04.json"
+      - name: Execute complete headless Worlds unit discovery
+        working-directory: worlds
+        shell: bash
+        run: |
+          npm ci
+          npm test | tee "$RUNNER_TEMP/frt-headless-tests.txt"
+          grep -Fx '# tests 182' "$RUNNER_TEMP/frt-headless-tests.txt"
+          grep -Fx '# pass 182' "$RUNNER_TEMP/frt-headless-tests.txt"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/frt-headless-tests.txt"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/frt-headless-tests.txt"
+          node --experimental-strip-types scripts/profile-history-transfer.mjs > "$RUNNER_TEMP/frt-history-transfer.json"
+          cat "$RUNNER_TEMP/frt-history-transfer.json"
+      - name: Record synthetic Town baseline audit
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json
+      - name: Compare synthetic social-life conditions
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/compare-social-lives.mjs > social-lives-results.json
+      - name: Record deterministic diagnostic hashes
+        run: |
+          sha256sum "$RUNNER_TEMP/ah04.json" worlds/town-baseline-audit.json worlds/social-lives-results.json
+          python3.12 .github/ci/verify_migration.py diagnostics
+      - name: Archive frt-science-headless-tests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-science-headless-tests
+          path: ${{ runner.temp }}/frt-headless-tests.txt
+          if-no-files-found: error
+      - name: Archive frt-science-history-transfer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-science-history-transfer
+          path: ${{ runner.temp }}/frt-history-transfer.json
+          if-no-files-found: error
+      - name: Archive frt-science-town-baseline
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-science-town-baseline
+          path: worlds/town-baseline-audit.json
+          if-no-files-found: error
+      - name: Archive frt-science-social-lives
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-science-social-lives
+          path: worlds/social-lives-results.json
+          if-no-files-found: error

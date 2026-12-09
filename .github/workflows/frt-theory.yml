@@ -1,0 +1,50 @@
+name: FRT theory
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  theory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check Lean examples and proof dependencies
+        run: |
+          lake env lean --run tests/Core.lean
+          lake env lean --run tests/Dynamics.lean
+          lake env lean --run tests/PluralAgency.lean
+          lake env lean tests/Audit.lean
+      - name: Verify relational dynamics continuation
+        run: lake env lean --run tests/RelationalDynamics.lean
+      - name: Verify unified relational dynamics
+        run: lake env lean --run tests/Unified.lean
+      - name: Verify observation-contingent plans
+        run: lake env lean --run tests/Policy.lean
+      - name: Verify constructive finite policy synthesis
+        run: lake env lean --run tests/Synthesis.lean
+      - name: Verify finite-horizon observation policies
+        run: lake env lean --run tests/Horizon.lean
+      - name: Verify bounded stopping and withdrawal
+        run: lake env lean --run tests/Stopping.lean
+      - name: Verify robust exogenous control histories
+        run: lake env lean --run tests/ControlGame.lean
+      - name: Verify consolidation results
+        run: lake env lean --run tests/Consolidation.lean
+      - name: Verify paired change and decentralized dynamics
+        run: lake env lean --run tests/PairedDynamics.lean
+      - name: Verify probabilistic preference model
+        run: lake env lean --run tests/ProbabilisticPreference.lean
+      - name: Verify heterogeneous and reciprocal dynamics
+        run: lake env lean --run tests/Heterogeneous.lean
