@@ -238,6 +238,83 @@ theorem grant_irrelevant_outside_list (c : Contract Agent Role Group Scope Act)
     have eqs := same i hi
     exact ⟨eqs.1 ▸ after.1, eqs.2 ▸ after.2⟩
 
+/-- Diagnostic reasons are for an explicitly authorized analyst, not the
+participant observation projection. A declined/unauthorized proposal still
+has no joint effect. The diagnostic never overrides the kernel decision. -/
+set_option genCtorIdx false in
+inductive Denial where
+  | malformed
+  | initiator
+  | unavailable
+  | controller
+  | institution
+  | personal
+  | unwilling
+  | inconsistent
+  deriving DecidableEq
+
+def denialReason (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act) : Denial :=
+  let f := c.derive s.world.network r.action
+  if !c.validate s.world r || r.claimed.isEmpty then .malformed
+  else if !(match r.actor with
+      | none => false
+      | some i => decide (i ∈ f.initiators)) then .initiator
+  else if !c.feasible s.world.network r.action then .unavailable
+  else if !(f.controllers.all (c.controllerPermit s.world.network r.action)) then .controller
+  else if !(f.institutions.all (c.institutionPermit s.world.network r.action)) then .institution
+  else if !authorized s.auth r.claimed r.scope then .personal
+  else if !(r.claimed.all fun i => c.willing s.world.network i r.action) then .unwilling
+  else .inconsistent
+
+def diagnostic (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act) :
+    Option Denial :=
+  if c.kernel.allowed s r then none else some (c.denialReason s r)
+
+theorem diagnostic_none_iff (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act) :
+    c.diagnostic s r = none ↔ c.kernel.allowed s r = true := by
+  cases h : c.kernel.allowed s r <;> simp [diagnostic, h]
+
+theorem attempt_network_unchanged (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act) :
+    (c.kernel.attempt s r).world.network = s.world.network := by
+  unfold RelationalKernel.attempt
+  split <;> rfl
+
+theorem controller_denial_blocks (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act)
+    (i : Agent) (member : i ∈ (c.derive s.world.network r.action).controllers)
+    (denied : c.controllerPermit s.world.network r.action i = false) :
+    c.kernel.allowed s r = false := by
+  cases h : c.kernel.allowed s r with
+  | false => rfl
+  | true =>
+    have g : c.gate s.world r = true := ((c.kernel.allowed_iff s r).mp h).2.1
+    have rest := (Bool.and_eq_true_iff.mp g).2
+    have checks := (Bool.and_eq_true_iff.mp rest).2
+    have permits := (Bool.and_eq_true_iff.mp checks).2
+    have all := (Bool.and_eq_true_iff.mp permits).1
+    have yes := List.all_eq_true.mp all i member
+    exact False.elim (Bool.noConfusion (denied.symm.trans yes))
+
+theorem institution_denial_blocks (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act)
+    (i : Agent) (member : i ∈ (c.derive s.world.network r.action).institutions)
+    (denied : c.institutionPermit s.world.network r.action i = false) :
+    c.kernel.allowed s r = false := by
+  cases h : c.kernel.allowed s r with
+  | false => rfl
+  | true =>
+    have g : c.gate s.world r = true := ((c.kernel.allowed_iff s r).mp h).2.1
+    have rest := (Bool.and_eq_true_iff.mp g).2
+    have checks := (Bool.and_eq_true_iff.mp rest).2
+    have permits := (Bool.and_eq_true_iff.mp checks).2
+    have all := (Bool.and_eq_true_iff.mp permits).2
+    have yes := List.all_eq_true.mp all i member
+    exact False.elim (Bool.noConfusion (denied.symm.trans yes))
+
 end Contract
 
 /-- Role administration is separately scoped. A permitted edit changes only
@@ -267,6 +344,22 @@ theorem roleUpdate_denied [DecidableEq Agent] [DecidableEq Role] [DecidableEq Gr
     (s : Session (World Agent Role Group Act) Agent Scope) (i : Agent)
     (e : Edit Agent Role Group) (denied : permit s.world.network i e = false) :
     roleUpdate permit s (some i) e = s := by simp [roleUpdate, denied]
+
+theorem roleUpdate_receipts_unchanged [DecidableEq Agent] [DecidableEq Role] [DecidableEq Group]
+    (permit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
+    (s : Session (World Agent Role Group Act) Agent Scope) (actor : Option Agent)
+    (e : Edit Agent Role Group) :
+    (roleUpdate permit s actor e).world.receipts = s.world.receipts := by
+  cases actor with
+  | none => rfl
+  | some i =>
+    by_cases h : permit s.world.network i e = true <;> simp [roleUpdate, h]
+
+theorem tie_edit_other_cell [DecidableEq Agent] [DecidableEq Role] [DecidableEq Group]
+    (n : Network Agent Role Group) (r k : Role) (a b i j : Agent) (value : Bool)
+    (different : k ≠ r ∨ i ≠ a ∨ j ≠ b) :
+    (applyEdit n (.tie r a b value)).ties k i j = n.ties k i j := by
+  rcases different with h | h | h <;> simp [applyEdit, h]
 
 /-- Consent control bypasses unrelated role and institution gates. Identity
 verification itself is external; none is rejected, wrong owner is a stutter. -/
@@ -303,5 +396,20 @@ theorem revoke_then_roleUpdate [DecidableEq Agent] [DecidableEq Role]
     (roleUpdate permit (control s (some i) (.revoke i k)) actor e).auth.granted i k = false := by
   rw [roleUpdate_auth_unchanged]
   exact authenticated_revoke s i k
+
+/-- Withdrawal delivered before a proposal blocks that proposal if the
+owner is still required for its current scope. No role/access gate can
+restore the withdrawn grant. This is serialized execution, not a liveness claim. -/
+theorem revoke_blocks_current [DecidableEq Agent] [DecidableEq Scope]
+    (c : Contract Agent Role Group Scope Act)
+    (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act)
+    (i : Agent) (needed : i ∈ (c.derive s.world.network r.action).required) :
+    c.kernel.allowed (control s (some i) (.revoke i (c.scopeFor s.world.network r.action))) r = false := by
+  have unchanged := control_world_unchanged s (some i) (.revoke i (c.scopeFor s.world.network r.action))
+  apply c.actual_denial_blocks
+  · rw [unchanged]
+    exact needed
+  · rw [unchanged]
+    exact authenticated_revoke s i (c.scopeFor s.world.network r.action)
 
 end FRT.Continuation.SocialRoles

@@ -84,6 +84,8 @@ jobs:
         run: |
           lake env lean --run tests/SocialRoles.lean > "$RUNNER_TEMP/sr1-lean.csv"
           python3.12 tests/sr1_oracle.py "$RUNNER_TEMP/sr1-lean.csv"
+          lake env lean --run tests/SocialRolesAdversarial.lean > "$RUNNER_TEMP/sr1-adversarial.csv"
+          python3.12 tests/sr1_adversarial.py "$RUNNER_TEMP/sr1-adversarial.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
