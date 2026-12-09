@@ -28,9 +28,9 @@ def history (scenario aud : Nat) (b : Bool) : List Delivery :=
   | 9 => [message (row 0 1 0 1 (!b)) aud 3,d]
   | 10 => [message (row 0 2 0 1 (!b)) aud 3,d]
   | 11 => [message (row 0 3 0 1 (!b)) aud 3,d]
-  | 12 => [message (row 0 0 0 1 (!b)) 1,d]
-  | 13 => [message (row 0 0 0 1 (!b)) 2,d]
-  | 14 => [message (row 0 0 0 1 (!b)) 0,d]
+  | 12 => [message (row 0 0 0 1 (!b)) 1 3,d]
+  | 13 => [message (row 0 0 0 1 (!b)) 2 3,d]
+  | 14 => [message (row 0 0 0 1 (!b)) 0 3,d]
   | _ => [message (row 0 0 0 1 b) aud 3,
     message (row 0 0 0 1 (!b)) aud 2,d]
 
