@@ -2,7 +2,7 @@ import { actorDepth, foregroundSlices, paintedPersonSize } from '../../src/paint
 import { environmentalLight } from '../../src/town-environment-light.ts';
 import { pointAlongFrames } from '../../src/riverside-paths.ts';
 import type { Point } from '../../src/riverside-paths.ts';
-import type { View } from './projection.ts';
+import type { View } from '../town-presenter/projection.ts';
 import { emblem, font, frame, rect, surface, text } from './paper.ts';
 import type { Emblem, Rect } from './paper.ts';
 import type { Picture } from './render.ts';

@@ -1,5 +1,5 @@
 import flowers from './board-flowers.webp?url';
-import type { RecordRow, View } from './projection.ts';
+import type { RecordRow, View } from '../town-presenter/projection.ts';
 import type { Button, DrawAsset } from './layout.ts';
 import { colors, emblem, frame, paragraph, rect, text } from './paper.ts';
 import type { Emblem, Ink, Rect } from './paper.ts';
