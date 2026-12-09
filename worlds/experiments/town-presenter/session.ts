@@ -137,6 +137,11 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
     if (loading && ['play', 'step', 'inspect', 'export'].includes(command.type)) return;
     switch (command.type) {
       case 'screen':
+        if (command.resident !== undefined) {
+          if (!world.people[command.resident]) return;
+          if (command.resident !== selected) following = false;
+          selected = command.resident;
+        }
         screen = command.screen;
         break;
       case 'select':
@@ -209,9 +214,9 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   document.addEventListener('visibilitychange', schedule);
   return {
     dispatch,
-    view: (animate: boolean) => project(world, animate ? previous : undefined, history, {
+    view: (animate, journal) => project(world, animate ? previous : undefined, history, {
       selected, district, following, playing, speed, screen, message, loading, present: present?.tick,
-    }),
+    }, journal),
     dispose() {
       document.removeEventListener('visibilitychange', schedule);
       stopTimer();

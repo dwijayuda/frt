@@ -225,7 +225,7 @@ function semanticControls(controls: Control[]) {
   heading.textContent = ({
     town: view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
     residents: 'Town residents', replay: 'Replay & history',
-    journal: view.resident.name + '’s journal', events: 'Public event records',
+    journal: view.resident.name + '’s journal', perspective: view.resident.name + '’s perspective', events: 'Public event records',
   })[view.screen];
   summary.textContent = [
     view.date, view.present !== undefined ? 'Read-only history' : view.playing ? 'Live simulation' : 'Paused',

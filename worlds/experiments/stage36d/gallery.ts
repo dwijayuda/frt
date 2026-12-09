@@ -2,14 +2,15 @@ import brand from '../stage36a/board-brand.webp?url';
 import flowers from '../stage36a/board-flowers.webp?url';
 import { SLOTS_PER_DAY } from '../../src/town-calendar.ts';
 import { rect } from '../town-presenter/contract.ts';
-import type { Command, Rect } from '../town-presenter/contract.ts';
+import type { Command, JournalFilter, Rect } from '../town-presenter/contract.ts';
 import type { View, RecordRow } from '../town-presenter/projection.ts';
 import { backdrop, button, controlPlate, dialogPanel, divider, emblem, lettering, listWindow, panel, picture } from './kit.ts';
 import type { Control, Illustrations, Interaction } from './kit.ts';
+import { drawNotebook } from './resident-pages.ts';
 
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' |
-  'following' | 'followContext' | 'light'>> & {
+  'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
@@ -21,32 +22,40 @@ export type GuideView = Readonly<Pick<View,
 
 export function guideView(snapshot: View): GuideView {
   const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, ribbon, recent,
-    following, followContext, light, resident } = snapshot;
+    following, followContext, light, resident, selected, screen, perspective, journal, roster } = snapshot;
   const { name, age, role, activity, location } = resident;
   const pose = snapshot.actors.find(actor => actor.id === snapshot.selected)?.pose;
   const url = resident.art.activities;
   const cell = pose ? ['study', 'work', 'greet', 'listen'].indexOf(pose) : -1;
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
-    rows, ribbon, recent, resident: { name, age, role, activity, location, portrait: resident.art.portrait,
+    rows, ribbon, recent, selected, screen, perspective, journal, roster,
+    resident: { name, age, role, activity, location, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
 
+export type ResidentPage = 'residents' | 'perspective' | 'journal';
+export type Page = 'town' | 'events' | ResidentPage;
+export const isNotebook = (page: Page): page is ResidentPage => page !== 'town' && page !== 'events';
 export type Action =
   | { type: 'command'; command: Command }
-  | { type: 'route'; page: 'town' | 'events' }
+  | { type: 'route'; page: Page; resident?: number; focus?: string }
   | { type: 'scroll'; by: number }
   | { type: 'ribbon'; by: number }
   | { type: 'pan'; dy: number }
   | { type: 'entry'; id: string }
+  | { type: 'journal-entry'; id: string }
+  | { type: 'journal-filter'; filter: JournalFilter }
+  | { type: 'journal-page'; direction: 1 | -1 }
   | { type: 'zoom' | 'replay' | 'close' | 'browse' };
 
 export type GuideState = Interaction & {
-  page: 'town' | 'events'; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
+  page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
+  journalFilter: JournalFilter; journalEntry: string; journalPage: number;
 };
 type Ink = CanvasRenderingContext2D;
-type Add = (control: Control<Action>) => void;
+export type Add = (control: Control<Action>, paint?: boolean) => void;
 const at = (b: Rect, x: number, y: number, w: number, h: number) => rect(b.x + x, b.y + y, w, h);
 const townName = (view: GuideView) => view.district === 'campus' ? 'Hill Campus' : 'Riverside District';
 const command = (value: Command): Action => ({ type: 'command', command: value });
@@ -62,7 +71,7 @@ export function guideBounds(width: number) {
   const mapW = compact ? w : Math.round(w * .725) - 8;
   const mapH = compact ? Math.round((mapW - 8) * 2 / 3) : Math.max(336, Math.min(490, Math.round(mapW * .46)));
   const scene = rect(x, top, mapW, mapH + (compact ? 106 : 58));
-  const resident = compact ? rect(x, scene.y + scene.h + 9, w, 167) :
+  const resident = compact ? rect(x, scene.y + scene.h + 9, w, 214) :
     rect(x + mapW + 11, top, w - mapW - 11, scene.h);
   const ribbon = rect(x, resident.y + resident.h + 9, w, compact ? 94 : 66);
   const ledger = rect(x, ribbon.y + ribbon.h + 12, w, compact ? 514 : 370);
@@ -73,17 +82,21 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
   const x = scene.x;
   picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
   const titleX = x + (compact ? 59 : 92);
-  lettering(ink, 'FRT Worlds / Living Town', rect(titleX, compact ? 13 : 10, compact ? scene.w - 111 : 360, compact ? 36 : 45),
-    compact ? (scene.w < 328 ? 20 : 24) : 38, 'serif');
-  lettering(ink, 'A watercolor social simulation', rect(titleX, compact ? 39 : 51, 250, 25), compact ? 11 : 14, 'bold', '#594630');
-  const left = compact ? x + total - 44 : x + total - 348;
+  lettering(ink, compact ? 'FRT Worlds' : 'FRT Worlds / Living Town',
+    rect(titleX, compact ? 11 : 10, compact ? total - 158 : 360, 45), compact ? 26 : 38, 'serif');
+  lettering(ink, compact ? 'Living Town' : 'A watercolor social simulation',
+    rect(titleX, compact ? 40 : 51, compact ? total - 158 : 250, 25), compact ? 12 : 14, 'bold', '#594630');
+  const left = compact ? x + total - 93 : x + total - 434;
   if (!compact) {
-    add({ id: 'town', bounds: rect(left, 18, 92, 44), label: 'Town',
+    add({ id: 'town', bounds: rect(left, 18, 90, 44), label: 'Town',
       icon: 'town', selected: local.page === 'town', action: { type: 'route', page: 'town' } });
-    add({ id: 'events', bounds: rect(left + 100, 18, 100, 44), label: 'Events',
+    add({ id: 'events', bounds: rect(left + 98, 18, 90, 44), label: 'Events',
       icon: 'events', selected: local.page === 'events', action: { type: 'route', page: 'events' } });
   }
-  add({ id: 'replay', bounds: rect(compact ? left : left + 212, compact ? 12 : 18, compact ? 44 : 136, 44),
+  add({ id: 'residents', bounds: rect(compact ? left : left + 196, compact ? 12 : 18, compact ? 44 : 116, 44),
+    label: 'Residents', caption: compact ? '' : 'Residents', icon: 'residents', selected: isNotebook(local.page),
+    action: { type: 'route', page: 'residents' } });
+  add({ id: 'replay', bounds: rect(compact ? left + 49 : left + 320, compact ? 12 : 18, compact ? 44 : 114, 44),
     label: 'Replay & history', caption: compact ? '' : 'Replay', icon: 'replay', action: { type: 'replay' } });
 }
 
@@ -145,10 +158,14 @@ function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, imag
   const face = at(b, 10, 8, portrait, portrait);
   panel(ink, face, 'apricot');
   picture(ink, image(resident.portrait), face);
-  const follow = compact ? at(b, b.w - 52, 9, 44, 44) : at(b, 10, b.h - 55, Math.min(165, b.w - 75), 44);
+  const actionW = (b.w - 27) / 2;
+  const follow = compact ? at(b, b.w - 52, 9, 44, 44) : at(b, 10, b.h - 55, actionW, 44);
   add({ id: 'follow', bounds: follow, label: view.following ? 'Stop following ' + resident.name : 'Follow ' + resident.name,
-    caption: compact ? '' : view.following ? 'Following' : 'Follow resident', icon: 'pin', selected: view.following,
+    caption: compact ? '' : view.following ? 'Following' : 'Follow', icon: 'pin', selected: view.following,
     action: command({ type: 'follow' }) });
+  add({ id: 'open-resident', bounds: compact ? at(b, 8, b.h - 49, b.w - 16, 44) : at(b, 17 + actionW, b.h - 55, actionW, 44),
+    label: 'Open ' + resident.name + '’s perspective', caption: 'Perspective', icon: compact || actionW > 118 ? 'residents' : undefined,
+    action: { type: 'route', page: 'perspective' } });
   lettering(ink, resident.name, at(b, portrait + 21, compact ? 12 : 14, b.w - portrait - (compact ? 76 : 29), 48),
     portrait < 100 ? 31 : 42, 'serif');
   lettering(ink, [resident.age, resident.role].filter(Boolean).join(' · '),
@@ -182,7 +199,7 @@ function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, imag
     emblem(ink, 'leaf', b.x + 13, y + 10, 13);
     lettering(ink, row.text, rect(b.x + 34, y + 6, b.w - 47, rowH - 7), 13);
   });
-  picture(ink, image(flowers), at(b, b.w - 122, b.h - 58, 120, 55), false);
+  picture(ink, image(flowers), at(b, b.w - 122, b.h - 98, 120, 39), false);
 }
 
 function eventRibbon(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, width: number, add: Add) {
@@ -284,24 +301,35 @@ export function modalText(view: GuideView) {
     'Reading the historical record. Playback and replay files are paused here.');
 }
 
-export function drawGuide(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, state: GuideState, image: Illustrations) {
+export function drawGuide(ink: Ink, w: number, height: number, viewport: number, scroll: number,
+  view: GuideView, state: GuideState, image: Illustrations, bodyHeight: number) {
   const bounds = guideBounds(w);
   const { compact, resident, scene, ledger, ribbon } = bounds;
   const controls: Control<Action>[] = [];
-  const add: Add = control => {
+  const add: Add = (control, paint = true) => {
     controls.push(control);
-    if (control.action.type !== 'entry') button(ink, control, state);
+    if (paint && control.action.type !== 'entry') button(ink, control, state);
   };
-  backdrop(ink, w, Math.max(bounds.height, viewport));
+  backdrop(ink, w, height);
   header(ink, scene, ledger.w, state, compact, image, add);
-  const map = sceneCard(ink, scene, compact, view, state, add);
-  residentCard(ink, resident, compact, view, image, add);
-  const ribbonRows = eventRibbon(ink, ribbon, compact, view, state, w, add);
-  const list = ledgerCard(ink, ledger, compact, view, state, image, add);
+  let map: Rect | undefined;
+  let list: Rect | undefined;
+  let journalEntry: NonNullable<GuideView['journal']>['rows'][number] | undefined;
+  let ribbonRows: readonly Readonly<RecordRow>[] = [];
+  if (isNotebook(state.page)) {
+    const notebook = drawNotebook(ink, w, state.page, view, state, image, add, bodyHeight);
+    list = notebook?.list;
+    journalEntry = notebook?.journalEntry;
+  } else {
+    map = sceneCard(ink, scene, compact, view, state, add);
+    residentCard(ink, resident, compact, view, image, add);
+    ribbonRows = eventRibbon(ink, ribbon, compact, view, state, w, add);
+    list = ledgerCard(ink, ledger, compact, view, state, image, add);
+  }
   const modalControls: Control<Action>[] = [];
   const modal = state.modal ? replayDialog(ink, w, viewport, scroll, view, image, control => {
     modalControls.push(control);
     button(ink, control, state);
   }) : undefined;
-  return { ...bounds, map, list, controls, modal, modalControls, ribbonRows };
+  return { ...bounds, map, list, journalEntry, controls, modal, modalControls, ribbonRows };
 }
