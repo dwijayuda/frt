@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { townRecord } from '../../src/town.ts';
 import { queryChronicle } from '../../src/town-chronicle.ts';
+import { calendarClock } from '../../src/town-lighting.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { riversideStaging } from '../../src/riverside-staging.ts';
 import { castAppearance, castArtFilename, profileFor } from '../../src/town-cast.ts';
@@ -80,7 +81,7 @@ async function waitPage(page, expected) {
   await page.waitForFunction(expected => {
     const view = window.fieldGuideEvidence();
     const heading = expected === 'residents' ? 'Town residents' : expected === 'perspective' ? view.resident + '’s Perspective' :
-      expected === 'journal' ? view.resident + '’s Journal' : 'FRT Worlds / Living Town';
+      expected === 'journal' ? view.resident + '’s Journal' : expected === 'relationships' ? 'Relationships' : 'FRT Worlds / Living Town';
     return view.page === expected && document.querySelector('.view-heading')?.textContent === heading;
   }, expected);
 }
@@ -173,6 +174,130 @@ async function checkResidentPages(page, capture) {
   await page.keyboard.press('Escape');
 }
 
+function relationshipEvidence(scope, owner, counterpart, cutoff, skip = 0) {
+  const authorized = initial.history.events.filter(({ audience, event }) => event.tick <= cutoff && event.people.includes(owner) &&
+    (audience === 'public' || scope === 'resident' && Array.isArray(audience) && audience.includes(owner)));
+  const network = [...new Set(authorized.flatMap(({ event }) => event.people).filter(id => id !== owner))]
+    .sort((a, b) => initial.world.people[a].name.localeCompare(initial.world.people[b].name) || a - b);
+  counterpart ??= network[0];
+  const rows = authorized.filter(({ event }) => event.people.includes(counterpart)).reverse()
+    .slice(skip, skip + 5).map(({ id, event: { tick, kind, text } }) => ({ id, tick, kind, text }));
+  return { scope, cutoff, owner, counterpart, network, rows };
+}
+
+async function checkRelationship(page, scope, owner, counterpart, cutoff = 42, skip = 0) {
+  const expected = relationshipEvidence(scope, owner, counterpart, cutoff, skip);
+  const name = initial.world.people[owner].name;
+  const pair = expected.counterpart === undefined ? name : name + ' and ' + initial.world.people[expected.counterpart].name;
+  const pageNumber = 1 + skip / 5;
+  const summary = [scope === 'public' ? 'Public record' : 'Known to ' + name, pair,
+    'Through ' + calendarClock(cutoff), 'Page ' + pageNumber].join(' · ');
+  await page.waitForFunction(text => document.querySelector('.summary')?.textContent === text, summary);
+  const { relationship: { list, page: number, ...current }, spoken } = await page.evaluate(() => ({
+    relationship: window.fieldGuideEvidence().relationship,
+    spoken: [...document.querySelectorAll('.records li')].map(row => row.textContent),
+  }));
+  assert.equal(number, pageNumber);
+  assert.deepEqual(current, expected);
+  assert.equal(spoken.length, current.rows.length);
+  for (const [i, row] of current.rows.entries()) assert.ok(spoken[i].includes(row.text));
+  return { ...current, list };
+}
+
+async function checkRelationships(page, capture, browserName) {
+  await page.goBack();
+  await waitPage(page, 'perspective');
+  await click(page, 'open-relationships');
+  await waitPage(page, 'relationships');
+  const publicRina = await checkRelationship(page, 'public', 0);
+  await page.waitForLoadState('networkidle');
+  await capture('relationships-network');
+  await click(page, 'relationships-owner');
+  await checkRelationship(page, 'resident', 0, 6);
+  await click(page, 'relationship-older');
+  await checkRelationship(page, 'resident', 0, 6, 42, 5);
+  await click(page, 'relationship-newer');
+  await checkRelationship(page, 'resident', 0, 6);
+  await click(page, 'relationships-public');
+  const rani = 10;
+  assert.ok(publicRina.network.includes(rani));
+  for (let i = 0; i < Math.floor(publicRina.network.indexOf(rani) / 6); i++) await click(page, 'network-next');
+  await click(page, 'connection-' + rani);
+  await click(page, 'replay');
+  await click(page, 'history');
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.cutoff === 38);
+  const priorPair = await checkRelationship(page, 'public', 0, rani, 38);
+  assert.deepEqual(priorPair.rows, []);
+  assert.ok(!priorPair.network.includes(rani));
+  await click(page, 'replay');
+  await click(page, 'history');
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.cutoff === 42);
+  await page.goBack();
+  await waitPage(page, 'perspective');
+  await page.waitForFunction(() => document.activeElement.dataset.control === 'open-relationships');
+  await page.goForward();
+  await waitPage(page, 'relationships');
+  await page.evaluate(() => { location.hash = '#relationships/4'; });
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.owner === 4);
+  await checkRelationship(page, 'public', 4);
+  await click(page, 'relationships-owner');
+  const own = await checkRelationship(page, 'resident', 4);
+  const other = 16;
+  assert.ok(own.network.includes(other));
+  await click(page, 'network-view');
+  for (let i = 0; i < Math.floor(own.network.indexOf(other) / 6); i++) await click(page, 'network-next');
+  await domButton(page, 'connection-' + other).focus();
+  await page.keyboard.press('Enter');
+  const jun = await checkRelationship(page, 'resident', 4, other);
+  assert.ok(jun.list);
+  const exclusive = initial.history.events.find(row => row.id === '41.101');
+  const opposite = initial.history.events.find(row => row.id === '41.102');
+  assert.deepEqual(exclusive.audience, [4]);
+  assert.deepEqual(opposite.audience, [other]);
+  assert.ok(jun.rows.some(row => row.id === exclusive.id));
+  assert.ok(!jun.rows.some(row => row.id === opposite.id));
+  await click(page, 'network-view');
+  await page.waitForLoadState('networkidle');
+  await capture('relationships-direction');
+  const violations = browserName === 'chromium' ? (await new AxeBuilder({ page }).analyze()).violations.map(v => v.id) : [];
+  assert.deepEqual(violations, []);
+  const cleared = await domButton(page, 'relationships-reverse').evaluate((button, privateText) => {
+    button.click();
+    return { oldText: document.querySelector('.reading').textContent.includes(privateText),
+      pixels: Array.from(document.querySelector('canvas').getContext('2d').getImageData(200, 175, 1, 1).data) };
+  }, exclusive.event.text);
+  assert.deepEqual(cleared, { oldText: false, pixels: [0, 0, 0, 255] });
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.owner === 16 &&
+    document.querySelector('.summary').textContent.startsWith('Known to Teo'));
+  const teo = await checkRelationship(page, 'resident', other, 4);
+  assert.ok(teo.rows.some(row => row.id === opposite.id));
+  assert.ok(!(await page.locator('.reading').textContent()).includes(exclusive.event.text));
+  await page.waitForLoadState('networkidle');
+  await capture('relationships-reverse');
+  await click(page, 'relationships-public');
+  await checkRelationship(page, 'public', other, 4);
+  for (const row of [exclusive, opposite]) assert.ok(!(await page.locator('.reading').textContent()).includes(row.event.text));
+  await click(page, 'relationships-owner');
+  await click(page, 'replay');
+  await click(page, 'history');
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.cutoff === 38);
+  await checkRelationship(page, 'resident', other, 4, 38);
+  assert.ok(!(await page.locator('.reading').textContent()).includes(opposite.event.text));
+  await page.waitForLoadState('networkidle');
+  await capture('relationships-cutoff');
+  await click(page, 'replay');
+  await click(page, 'history');
+  await page.waitForFunction(() => window.fieldGuideEvidence().relationship?.cutoff === 42);
+  await checkRelationship(page, 'resident', other, 4);
+  await click(page, 'replay');
+  assert.equal(await download(page, () => click(page, 'save')), townRecord(initial.world));
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await waitPage(page, 'relationships');
+  await checkRelationship(page, 'public', other);
+  return browserName === 'chromium' ? violations : 'not run';
+}
+
 try {
   for (const browserName of browsers) {
     const browser = await launch(browserName);
@@ -196,10 +321,11 @@ try {
       assert.deepEqual((await probe(page)).records, project(initial, 42));
       assert.ok(await page.evaluate(() => document.fonts.check('400 26px "Instrument Serif"') &&
         document.fonts.check('italic 400 22px "Instrument Serif"')));
-      await page.waitForFunction(() => window.fieldGuideEvidence().actors?.length > 0);
+      const staging = riversideStaging(initial.world);
+      await page.waitForFunction(ids => window.fieldGuideEvidence().actors?.some(actor => actor.pose !== 'idle' && ids.includes(actor.id)),
+        [...staging.keys()]);
       const start = await probe(page);
       publicActors(initial.world, start);
-      const staging = riversideStaging(initial.world);
       const showSeat = start.actors.find(actor => actor.pose !== 'idle' && staging.has(actor.id));
       assert.ok(showSeat, 'Actual current scene has a staged activity');
       assert.deepEqual(showSeat.point, staging.get(showSeat.id).point);
@@ -332,6 +458,7 @@ try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.waitForFunction(() => parseFloat(document.querySelector('canvas').style.width) === 1440);
       await checkResidentPages(page, capture);
+      const relationshipAxe = await checkRelationships(page, capture, browserName);
       await context.close();
 
       const offline = await browser.newContext({
@@ -394,6 +521,18 @@ try {
       assert.deepEqual((await probe(phone)).journal.rows, residentHistory(0, 42, 'all'));
       assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 320);
       await phone.screenshot({ path: resolve(evidence, browserName + '-journal-phone.png'), fullPage: true });
+      for (const id of ['relationships', 'network-view']) {
+        const target = (await probe(phone)).controls.find(control => control.id === id);
+        assert.ok(target && target.bounds.w >= 44 && target.bounds.h >= 44);
+        const { x, y, w, h } = target.bounds;
+        await phone.locator('canvas').tap({ position: { x: x + w / 2, y: y + h / 2 } });
+        await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      }
+      await waitPage(phone, 'relationships');
+      const phoneRelation = await checkRelationship(phone, 'public', 0);
+      assert.ok(phoneRelation.list);
+      assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 320);
+      await phone.screenshot({ path: resolve(evidence, browserName + '-relationships-phone.png'), fullPage: true });
       assert.deepEqual(network, []);
       assert.deepEqual(errors, []);
       await offline.close();
@@ -401,6 +540,8 @@ try {
         status: 'passed', exactReplayTicks: [39, 42, 43], cutoff: 38, contextRecovery: 'synthetic event', offline: 'phone DPR 2',
         bridgeActor, publicFollow: 'Nadia, Riverside → private and in transit → Hill Campus',
         residents: 32, journal: 'Exact owner, filter, cursor and cutoff; old owner pixels and text cleared',
+        relationships: { scopes: ['public', 'Jun → Teo', 'Teo → Jun'], cutoff: 38, exactGraphAndRows: true,
+          scopeScrub: 'synchronous semantic text and canvas pixel check', offlineTouchWidth: 320, axe: relationshipAxe },
         hostedBytes, coldBytes, offlineBytes: (await stat(resolve('dist/living-town.html'))).size });
     } finally {
       await browser.close();

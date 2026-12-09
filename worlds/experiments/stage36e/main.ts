@@ -11,11 +11,12 @@ import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, isNotebook, modalText, ribbonPage } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, modalText, ribbonPage } from './gallery.ts';
 import type { Action, GuideState, Page } from './gallery.ts';
-import { handwritingHeight, listWindow } from './kit.ts';
+import { letteringHeight, listWindow } from './kit.ts';
 import type { Control } from './kit.ts';
 import { notebookBounds } from './resident-pages.ts';
+import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
@@ -40,6 +41,7 @@ const images = new Map<string, HTMLImageElement>();
 const buttons = new Map<string, HTMLButtonElement>();
 const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '', modal: false, zoomed: false,
   journalFilter: 'all', journalPage: 1, journalEntry: '',
+  relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false,
   focus: '', hover: '', pressed: '' };
 const session = createSession(update);
 let snapshot = session.view(false);
@@ -57,8 +59,10 @@ let nextFocus = '';
 let press: { id: number; control: string; x: number; y: number } | undefined;
 let drag: { id: number; x: number; y: number; pan: Point; moved: boolean } | undefined;
 let paintedFrames = 0;
-let bodyHeight = 0, scrollToEvents = false, lastJournalWheel = -Infinity;
+let bodyHeight = 0, scrollToEvents = false, scrollToRelationship = false, lastJournalWheel = -Infinity;
+let relationshipRows: number[] = [];
 const journalCursors: (string | undefined)[] = [undefined];
+const relationshipCursors: (string | undefined)[] = [undefined];
 
 function queueFrame() {
   if (!pending && !document.hidden) pending = requestAnimationFrame(draw);
@@ -86,12 +90,21 @@ function image(url?: string) {
 function update(animate: boolean) {
   const next = session.view(animate && !reducedMotion.matches, {
     cutoff: snapshot.tick, kind: local.journalFilter, before: journalCursors.at(-1),
+  }, {
+    scope: local.relationshipScope, counterpart: local.relationshipOther, cutoff: snapshot.tick,
+    before: relationshipCursors.at(-1),
   });
-  const ownScope = snapshot.screen === 'journal' || snapshot.screen === 'perspective';
-  if (ownScope && (next.screen !== snapshot.screen || next.selected !== snapshot.selected || next.tick < snapshot.tick)) {
+  const prior = snapshot.relationships;
+  const relationshipChanged = prior && (prior.scope !== next.relationships?.scope ||
+    prior.counterpart?.id !== next.relationships?.counterpart?.id);
+  if (hasOwnScope(snapshot.screen) && (relationshipChanged || next.screen !== snapshot.screen ||
+      next.selected !== snapshot.selected || next.tick < snapshot.tick)) {
     clearScope();
   }
-  if (next.tick !== snapshot.tick || next.selected !== snapshot.selected) resetJournalPage();
+  if (next.tick !== snapshot.tick || next.selected !== snapshot.selected) {
+    resetJournalPage();
+    resetRelationshipPage();
+  }
   if (next.tick !== snapshot.tick) {
     local.offset = 0;
     local.ribbonOffset = 0;
@@ -112,6 +125,7 @@ function update(animate: boolean) {
   if (animate) sceneEpoch = performance.now();
   snapshot = next;
   view = guideView(next);
+  boundNetwork(0);
   semanticDirty = true;
   requestPaint();
 }
@@ -163,22 +177,73 @@ function turnJournalPage(direction: 1 | -1) {
   update(false);
 }
 
+function resetRelationshipPage() {
+  relationshipCursors.length = 1;
+  local.relationshipPage = 1;
+}
+
+function turnRelationshipPage(direction: 1 | -1) {
+  const relation = view.relationships;
+  if (!relation) return;
+  if (direction === 1) {
+    if (!relation.next) return;
+    relationshipCursors.push(relation.next);
+  } else {
+    if (relationshipCursors.length === 1) return;
+    relationshipCursors.pop();
+  }
+  local.relationshipPage = relationshipCursors.length;
+  update(false);
+}
+
+function boundNetwork(by: number) {
+  const total = view.relationships?.nodes.length ?? 0;
+  const page = listWindow(total, graphPageSize(logicalWidth), local.networkOffset + by);
+  local.networkOffset = page.start;
+  return page;
+}
+
+function readRelationshipScope(owner: number | undefined) {
+  const relation = view.relationships;
+  if (!relation) return;
+  const scope = owner === undefined ? 'public' : 'resident';
+  if (scope === relation.scope && (owner === undefined || owner === relation.anchor.id)) return;
+  if (owner !== undefined && owner !== relation.anchor.id && owner !== relation.counterpart?.id) return;
+  const reverse = owner !== undefined && owner !== relation.anchor.id;
+  local.relationshipScope = scope;
+  local.networkOffset = 0;
+  resetRelationshipPage();
+  nextFocus = scope === 'public' ? 'relationships-public' : 'relationships-owner';
+  if (reverse) {
+    local.relationshipOther = relation.anchor.id;
+    history.replaceState(null, '', '#relationships/' + owner);
+    session.dispatch({ type: 'screen', screen: 'relationships', resident: owner });
+  } else {
+    update(false);
+  }
+}
+
 function navigate(page: Page, resident?: number, focus?: string, record = true) {
   const priorPage = local.page;
   const owner = resident ?? snapshot.selected;
-  const scoped = page === 'journal' || page === 'perspective';
+  const scoped = page === 'journal' || page === 'perspective' || page === 'relationships';
   const same = page === priorPage && (!scoped || owner === snapshot.selected);
   if (!same) {
     local.page = page;
     local.journalFilter = 'all';
     resetJournalPage();
+    local.relationshipScope = 'public';
+    local.relationshipOther = undefined;
+    local.networkOffset = 0;
+    resetRelationshipPage();
     if (record) {
       const fragment = '#' + page + (scoped ? '/' + owner : '');
       if (location.hash !== fragment) history.pushState(null, '', fragment);
     }
     const townFocus = priorPage === 'residents' ? 'residents' : 'open-resident';
-    nextFocus = focus ?? (isNotebook(page) ? '@heading' : isNotebook(priorPage) ? townFocus : '');
-    session.dispatch({ type: 'screen', screen: isNotebook(page) ? page : 'town', resident });
+    nextFocus = focus ?? (scoped || page === 'residents' ? '@heading' :
+      priorPage === 'relationships' ? 'relationships' : isNotebook(priorPage) ? townFocus : '');
+    session.dispatch({ type: 'screen', screen: isNotebook(page) || page === 'relationships' ? page : 'town', resident });
   }
   scrollToEvents = page === 'events';
   if (!scrollToEvents) window.scrollTo(0, 0);
@@ -187,13 +252,14 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
 
 function syncLocation() {
   const value = location.hash.slice(1);
-  const match = /^(journal|perspective)\/([0-9]{1,2})$/.exec(value);
+  const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
   const page: Page = match && resident !== undefined && resident < snapshot.population ? match[1] as Page :
     value === 'residents' || value === 'events' ? value : 'town';
   if (local.modal) closeDialog();
   const focus = page === 'residents' && isNotebook(local.page) ? 'resident-' + snapshot.selected :
-    page === 'perspective' && local.page === 'journal' ? 'open-journal' : undefined;
+    page === 'perspective' && local.page === 'journal' ? 'open-journal' :
+    page === 'perspective' && local.page === 'relationships' ? 'open-relationships' : undefined;
   navigate(page, match && page === match[1] ? resident : undefined, focus, false);
 }
 
@@ -272,6 +338,34 @@ function activate(control: Control<Action>) {
       if (keyboard && view.journal?.rows[0]) nextFocus = 'journal-entry-' + view.journal.rows[0].id;
       break;
     }
+    case 'relationship-scope':
+      readRelationshipScope(action.owner);
+      break;
+    case 'relationship-pair':
+      local.relationshipOther = action.person;
+      resetRelationshipPage();
+      if (frame?.compact) scrollToRelationship = true;
+      nextFocus = frame?.compact ? '@records' : control.id;
+      update(false);
+      break;
+    case 'relationship-page': {
+      const keyboard = document.activeElement === buttons.get(control.id);
+      turnRelationshipPage(action.direction);
+      if (keyboard) nextFocus = '@records';
+      if (frame?.compact) scrollToRelationship = true;
+      break;
+    }
+    case 'relationship-network-page': {
+      const result = boundNetwork(action.by);
+      if (document.activeElement === buttons.get(control.id) &&
+          (action.by > 0 ? !result.canAdvance : !result.canRetreat)) {
+        nextFocus = 'connection-' + view.relationships?.nodes[result.start]?.id;
+      }
+      break;
+    }
+    case 'relationship-list':
+      local.networkList = !local.networkList;
+      break;
     case 'ribbon': {
       const page = shiftRibbon(action.by);
       const atEnd = action.by > 0 ? !page.canAdvance : !page.canRetreat;
@@ -349,11 +443,17 @@ function syncSemantics() {
   reconcile(dialogControls, frame.modalControls);
   viewHeading.textContent = local.page === 'residents' ? 'Town residents' :
     local.page === 'perspective' ? view.resident.name + '’s Perspective' :
-      local.page === 'journal' ? view.resident.name + '’s Journal' : 'FRT Worlds / Living Town';
+      local.page === 'journal' ? view.resident.name + '’s Journal' : local.page === 'relationships' ?
+        'Relationships' : 'FRT Worlds / Living Town';
+  const relation = view.relationships;
   if (local.page === 'journal') {
     summary.textContent = 'Known to ' + view.resident.name + ' · Through ' + view.date + ' · Page ' + local.journalPage;
   } else if (local.page === 'residents') {
     summary.textContent = view.roster.length + ' residents';
+  } else if (relation) {
+    summary.textContent = [relation.scope === 'public' ? 'Public record' : 'Known to ' + relation.anchor.name,
+      relation.counterpart ? relation.anchor.name + ' and ' + relation.counterpart.name : relation.anchor.name,
+      'Through ' + view.date, 'Page ' + local.relationshipPage].join(' · ');
   } else {
     summary.textContent = [local.page === 'perspective' ? 'Viewing as ' + view.resident.name :
       view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
@@ -374,16 +474,20 @@ function syncSemantics() {
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
   const selected = frame.controls.find(control => control.id.startsWith('record-') && control.selected);
   const row = frame.journalEntry ?? view.rows.find(record => 'record-' + record.id === selected?.id);
-  const item = row ? document.createElement('li') : undefined;
-  if (item && row) item.textContent = row.date + ' · ' + row.text;
-  records.setAttribute('aria-label', local.page === 'journal' ? 'Selected journal entry' : 'Public event record');
-  records.replaceChildren(...(item ? [item] : []));
+  const activeRows = relation?.rows ?? (row ? [row] : []);
+  records.setAttribute('aria-label', relation ? 'Relationship history' : local.page === 'journal' ? 'Selected journal entry' : 'Public event record');
+  records.replaceChildren(...activeRows.map(entry => {
+    const item = document.createElement('li');
+    item.textContent = entry.date + ' · ' + entry.text;
+    return item;
+  }));
   ribbon.replaceChildren(...frame.ribbonRows.map(record => {
     const item = document.createElement('li');
     item.textContent = 'Day ' + record.day + ' · ' + record.text;
     return item;
   }));
-  const focus = nextFocus === '@heading' ? viewHeading : nextFocus ? buttons.get(nextFocus) : undefined;
+  const focus = nextFocus === '@heading' ? viewHeading : nextFocus === '@records' ? records :
+    nextFocus ? buttons.get(nextFocus) : undefined;
   nextFocus = '';
   if (focus && !(focus instanceof HTMLButtonElement && focus.disabled)) focus.focus({ preventScroll: true });
   else if (previous instanceof HTMLButtonElement && !previous.isConnected && previous.dataset.control?.startsWith('actor-')) {
@@ -400,12 +504,16 @@ function draw(now: number) {
   if (chromeDirty || !frame) {
     const ink = brush.getContext('2d')!;
     ink.setTransform(dpr, 0, 0, dpr, 0, 0);
-    frame = drawGuide(ink, logicalWidth, logicalHeight, viewportHeight, window.scrollY, view, local, image, bodyHeight);
+    frame = drawGuide(ink, logicalWidth, logicalHeight, viewportHeight, window.scrollY, view, local, image, bodyHeight, relationshipRows);
     chromeDirty = false;
   }
   if (scrollToEvents) {
     window.scrollTo(0, frame.ledger.y);
     scrollToEvents = false;
+  }
+  if (scrollToRelationship) {
+    if (local.page === 'relationships' && frame.list) window.scrollTo(0, frame.list.y - 10);
+    scrollToRelationship = false;
   }
   if (semanticDirty) {
     semanticDirty = false;
@@ -433,10 +541,18 @@ function resize() {
   bodyHeight = 0;
   if (local.page === 'journal' && w <= 850) {
     for (const entry of view.journal?.rows ?? []) {
-      bodyHeight = Math.max(bodyHeight, handwritingHeight(metrics, entry.text, w - 80, 21));
+      bodyHeight = Math.max(bodyHeight, letteringHeight(metrics, entry.text, w - 80, 21, 'hand'));
     }
   }
-  const content = isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) : guideBounds(w);
+  relationshipRows = [];
+  if (local.page === 'relationships') {
+    const bounds = relationshipBounds(w);
+    const font = bounds.compact ? 14 : 16;
+    relationshipRows = (view.relationships?.rows ?? []).map(row => Math.max(48,
+      letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
+  }
+  const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;
@@ -449,6 +565,7 @@ function resize() {
   brush = surface(Math.round(w * scale), Math.round(h * scale));
   local.offset = boundedOffset(local.offset);
   shiftRibbon(0);
+  boundNetwork(0);
   driver?.resize(w, h, scale);
   semanticDirty = chromeDirty = true;
 }
@@ -516,6 +633,7 @@ canvas.addEventListener('pointercancel', cancelPress);
 canvas.addEventListener('lostpointercapture', cancelPress);
 canvas.addEventListener('wheel', event => {
   if (event.ctrlKey || local.modal || !frame?.list || !inside(frame.list, ...coordinates(event))) return;
+  if (local.page === 'relationships') return;
   if (local.page === 'journal') {
     if (frame.compact || !event.deltaY) return;
     const direction = event.deltaY > 0 ? 1 : -1;
@@ -577,7 +695,7 @@ document.addEventListener('keydown', event => {
 file.addEventListener('change', () => {
   const replay = file.files?.[0];
   if (replay) {
-    if (isNotebook(local.page)) {
+    if (isNotebook(local.page) || local.page === 'relationships') {
       navigate('town');
       restoreFocus = 'replay';
     }
@@ -625,6 +743,11 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
     rows: view.journal.rows.map(({ id, tick, text, kind, location }) => ({ id, tick, text, kind,
       ...(location ? { place: location.label } : {}) })),
     selected: frame?.journalEntry?.id } : undefined,
+  relationship: view.relationships ? {
+    scope: view.relationships.scope, cutoff: view.tick, owner: view.relationships.anchor.id,
+    counterpart: view.relationships.counterpart?.id, page: local.relationshipPage, list: local.networkList,
+    network: view.relationships.nodes.map(node => node.id), rows: view.relationships.rows.map(({ id, tick, kind, text }) => ({ id, tick, kind, text })),
+  } : undefined,
   controls: controls().map(({ id, bounds, disabled, selected }) => ({ id, bounds, disabled, selected })),
   layout: frame?.compact ? 'phone' : 'desktop',
   offset: local.offset, records: view.rows.map(({ id, tick, text }) => ({ id, tick, text })),
