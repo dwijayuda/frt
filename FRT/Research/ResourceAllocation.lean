@@ -62,8 +62,8 @@ theorem fits_iff [DecidableEq Key] (b : Book Key) (xs : List Key) :
     exact decide_eq_true (h k)
 
 def debit [DecidableEq Key] (b : Book Key) (xs : List Key) : Book Key :=
-  { b with remaining := fun k => b.remaining k - need k xs,
-    used := fun k => b.used k + need k xs }
+  ⟨fun k => b.remaining k - need k xs, fun k => b.used k + need k xs,
+    b.inflow, b.outflow⟩
 
 theorem debit_balanced [DecidableEq Key] (b : Book Key) (xs : List Key)
     (supply : Key → Nat) (balance : b.Balanced supply) (ready : fits b xs = true) :
@@ -115,19 +115,22 @@ theorem sequential_fits_iff [DecidableEq Key] (b : Book Key) (xs ys : List Key) 
     omega
 
 def credit [DecidableEq Key] (b : Book Key) (k : Key) (n : Nat) : Book Key :=
-  { b with remaining := fun j => b.remaining j + (if j = k then n else 0),
-    inflow := fun j => b.inflow j + (if j = k then n else 0) }
+  ⟨fun j => b.remaining j + (if j = k then n else 0), b.used,
+    fun j => b.inflow j + (if j = k then n else 0), b.outflow⟩
 
 def withdraw [DecidableEq Key] (b : Book Key) (k : Key) (n : Nat) : Book Key :=
-  { b with remaining := fun j => b.remaining j - (if j = k then n else 0),
-    outflow := fun j => b.outflow j + (if j = k then n else 0) }
+  ⟨fun j => b.remaining j - (if j = k then n else 0), b.used,
+    b.inflow, fun j => b.outflow j + (if j = k then n else 0)⟩
 
 theorem credit_balanced [DecidableEq Key] (b : Book Key) (supply : Key → Nat)
     (k : Key) (n : Nat) (balance : b.Balanced supply) :
     (credit b k n).Balanced supply := by
   intro j
   have h := balance j
-  by_cases same : j = k <;> simp [credit, same] <;> omega
+  by_cases same : j = k
+  · simp [credit, same]
+    omega
+  · simpa [credit, same] using h
 
 theorem withdraw_balanced [DecidableEq Key] (b : Book Key) (supply : Key → Nat)
     (k : Key) (n : Nat) (balance : b.Balanced supply) (enough : n ≤ b.remaining k) :
@@ -167,16 +170,14 @@ theorem flow_balanced [DecidableEq Key] [DecidableEq Agent] (cat : Catalog Key A
   cases actor with
   | none => exact balance
   | some i =>
-    unfold flow
-    split
+    by_cases h : i = cat.controller k ∧ permit i k incoming n = true
     · cases incoming with
-      | true => exact credit_balanced b supply k n balance
+      | true => simpa [flow, h] using credit_balanced b supply k n balance
       | false =>
-        split
-        · rename_i h
-          exact withdraw_balanced b supply k n balance h
-        · exact balance
-    · exact balance
+        by_cases enough : n ≤ b.remaining k
+        · simpa [flow, h, enough] using withdraw_balanced b supply k n balance enough
+        · simpa [flow, h, enough] using balance
+    · simpa [flow, h] using balance
 
 theorem wrong_controller_flow [DecidableEq Key] [DecidableEq Agent] (cat : Catalog Key Agent)
     (permit : Agent → Key → Bool → Nat → Bool) (b : Book Key)
@@ -270,6 +271,7 @@ theorem key_denial_blocks (r : Rules Agent Role Group Scope Act Key)
 
 /-- Same contextual conditions and a larger stock imply no loss of
 structural availability, not a causal intervention or choice prediction. -/
+omit [DecidableEq Agent] [DecidableEq Scope] in
 theorem actual_more_stock (r : Rules Agent Role Group Scope Act Key)
     (s t : State Agent Role Group Scope Act Key) (a : Act)
     (same : s.session.world.network = t.session.world.network)
@@ -357,7 +359,7 @@ theorem revoke_blocks [DecidableEq Agent] [DecidableEq Scope] [DecidableEq Key]
   | false => rfl
   | true =>
     have yes := r.allowed_kernel _ q h
-    have no := r.contract.revoke_blocks_current s.session q i needed
+    have no := SocialRoles.revoke_blocks_current r.contract s.session q i needed
     exact False.elim (Bool.noConfusion (no.symm.trans yes))
 
 /-- One explicit deterministic choice rule, applied to a fixed ordered
@@ -413,8 +415,8 @@ theorem credit_individual_not_joint :
   constructor
   · intro i
     cases i with
-    | false => exact ⟨fun j => !j, by decide, rfl⟩
-    | true => exact ⟨fun j => j, by decide, rfl⟩
+    | false => exact ⟨fun j => !j, by simp [creditProfile], rfl⟩
+    | true => exact ⟨fun j => j, by simp [creditProfile], rfl⟩
   · rintro ⟨p, feasible, goals⟩
     exact feasible ⟨goals false, goals true⟩
 
