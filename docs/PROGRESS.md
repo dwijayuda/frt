@@ -1,5 +1,9 @@
 # Progress
 
+## SR4 candidate (not accepted)
+
+SR3 accepted at bd47f42fc55bc1c87ecf4d139585cb4aae109cea. SR4 only; [coevolution report](FRT-SR4-REPORT.md).
+
 ## SR3 candidate (not accepted)
 
 SR2 accepted at f64dce1597ec2ce8f6341d43fc7ef8ce6be025ad; SR3 only. [Norms and provenance report](FRT-SR3-REPORT.md).

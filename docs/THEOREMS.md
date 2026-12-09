@@ -209,3 +209,6 @@ SR2-07 candidate: [AvailabilityHistory](../FRT/Research/AvailabilityHistory.lean
 
 ## SR3 candidate (not accepted)
 [SocialNorms](../FRT/Research/SocialNorms.lean), SR3-01–05 proposed families in [report](FRT-SR3-REPORT.md); build/audit and parity pending.
+
+## SR4 candidate (not accepted)
+[Coevolution](../FRT/Research/Coevolution.lean): SR4-01–04 proposed families in [report](FRT-SR4-REPORT.md), pending build/audit and independent parity.

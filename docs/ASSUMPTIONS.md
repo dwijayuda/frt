@@ -142,3 +142,6 @@ PC01–PC06 use individually offered, reliably acquired and retained skills, add
 
 ## SR3 candidate assumptions
 - Topic-specific overlapping reference groups, private endorsements and separately received claims; no culture scalar or truth assumption. Trusted origin/revision/audience and relay authentication, per-observer latest revision reconciliation; distinct lineages not independent. Explicit external eligibility jurisdiction, no personal authorization from approval or disclosure. Deterministic serial events; no general confidentiality, causal or empirical law.
+
+## SR4 candidate assumptions
+- Restricted three-agent contact star, declared similarity/prior-contact rule, explicitly coupled ordinary context/readiness, separate measurement and permission. No universal selection/influence effect. Uniform finite joint seed lists with compatible joint transition and shared-record policy; no hidden-information lift or independent-marginal assumption. Positive support required for conditioning; guarded submitted actions never forced.
