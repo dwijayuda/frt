@@ -386,19 +386,15 @@ theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat
 act is processed first; no claim about transport or wall-clock arrival.
 A scheduler resolving an equal-time conflict must place withdrawal first.
 Role edits are independent trusted administrative events. -/
-inductive Input where
-  | episode (slot : Nat) (request : Request)
-  | control (actor : Option Nat) (key : EpisodeKey) (grant : Bool)
-  | role (actor : Option Nat) (edit : SocialRoles.Edit Nat Nat Nat)
-  | abstain
+abbrev Input := Sum (Nat × Request) (Sum (Option Nat × EpisodeKey × Bool) (Sum (Option Nat × SocialRoles.Edit Nat Nat Nat) Unit))
 
 def advance (c : Catalog)
     (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
     (s : ScopedState) : Input → ScopedState
-  | .episode slot r => scopedStep c s slot r
-  | .control actor key grant => scopeControl c s actor key grant
-  | .role actor e => {s with core := editRole s.core actor permit e}
-  | .abstain => s
+  | .inl (slot,r) => scopedStep c s slot r
+  | .inr (.inl (actor,key,grant)) => scopeControl c s actor key grant
+  | .inr (.inr (.inl (actor,e))) => {s with core := editRole s.core actor permit e}
+  | .inr (.inr (.inr _)) => s
 
 def history (c : Catalog) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
     (s : ScopedState) : List Input → ScopedState
@@ -409,14 +405,14 @@ theorem advance_monotone (c : Catalog)
     (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
     (s : ScopedState) (e : Input) (j : Nat) :
     (s.core.episodes j).closedThrough ≤ ((advance c permit s e).core.episodes j).closedThrough := by
-  cases e with
-  | episode slot r => exact scoped_all_monotone c s slot j r
-  | control actor key grant => exact control_all_monotone c s actor key grant j
-  | role actor edit =>
+  rcases e with ⟨slot,r⟩ | ⟨actor,key,grant⟩ | ⟨actor,edit⟩ | u
+  · exact scoped_all_monotone c s slot j r
+  · exact control_all_monotone c s actor key grant j
+  ·
     change (s.core.episodes j).closedThrough ≤ ((editRole s.core actor permit edit).episodes j).closedThrough
     rw [role_episode_frame]
     exact Nat.le_refl _
-  | abstain => exact Nat.le_refl _
+  · exact Nat.le_refl _
 
 theorem history_monotone (c : Catalog)
     (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
@@ -430,14 +426,14 @@ theorem advance_clear (c : Catalog)
     (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
     (s : ScopedState) (e : Input) (clear : FutureClear s) :
     FutureClear (advance c permit s e) := by
-  cases e with
-  | episode slot r => exact scoped_future_clear c s slot r clear
-  | control actor key grant => exact control_future_clear c s actor key grant clear
-  | role actor edit =>
+  rcases e with ⟨slot,r⟩ | ⟨actor,key,grant⟩ | ⟨actor,edit⟩ | u
+  · exact scoped_future_clear c s slot r clear
+  · exact control_future_clear c s actor key grant clear
+  ·
     intro i j id h
     apply clear i j id
     simpa [advance,role_episode_frame] using h
-  | abstain => exact clear
+  · exact clear
 
 theorem history_clear (c : Catalog)
     (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
