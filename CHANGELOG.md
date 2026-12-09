@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documentation-only research question registry draft: question-to-source crosswalk, 16 additional families and explicit limits of premise/empirical verification. [Audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md). No implementation or accepted-stage change.
+
 - SR4 candidate: restricted coevolution rivals, exposure counterexample, compatible joint seed projection and guarded regime adapter. No gameplay change.
 
 - SR3 research candidate: audience-scoped lineage reconciliation, private endorsement and scoped eligibility adapter. [Report](docs/FRT-SR3-REPORT.md). No gameplay changes.
