@@ -198,7 +198,7 @@ structure Config (Role : Type v) (Group : Type w) (Scope : Type s)
   /-- A scoped external access/sanction policy, not private consent.
   Its jurisdiction and validity are explicit premises. It has no power
   to grant authorization or suppress a consent-control event. -/
-  eligible : ResourceAllocation.State Nat Role Group Scope Act Key → Act → Bool
+  sanctionPermit : ResourceAllocation.State Nat Role Group Scope Act Key → Act → Nat → Bool
 
 namespace Config
 variable {Role : Type v} {Group : Type w} {Scope : Type s} {Act : Type a} {Key : Type k}
@@ -233,6 +233,18 @@ theorem forged_rejected (c : Config Role Group Scope Act Key)
     (s : NormState Role Group Scope Act Key) (actor : Option Nat) (d : Delivery)
     (h : actor ≠ some d.relay) : c.deliver s actor d = s := by
   simp [deliver, h]
+
+/-- Only institutions in the current trusted footprint have a sanction
+gate in this adapter. With an empty list there is no external sanction veto. -/
+def eligible (c : Config Role Group Scope Act Key)
+    (s : ResourceAllocation.State Nat Role Group Scope Act Key) (a : Act) : Bool :=
+  (c.rules.contract.derive s.session.world.network a).institutions.all
+    (c.sanctionPermit s a)
+
+theorem no_institution_eligible (c : Config Role Group Scope Act Key)
+    (s : ResourceAllocation.State Nat Role Group Scope Act Key) (a : Act)
+    (h : (c.rules.contract.derive s.session.world.network a).institutions = []) :
+    c.eligible s a = true := by simp [eligible, h]
 
 variable [DecidableEq Scope] [DecidableEq Key]
 
@@ -272,7 +284,6 @@ def material (c : Config Role Group Scope Act Key) (s : NormState Role Group Sco
     ⟨c.rules.advance c.adminPermit c.supplyPermit s.core (.admin actor edit),
       s.endorsement, s.log⟩
 
-omit [DecidableEq Key] [DecidableEq Role] [DecidableEq Group] in
 theorem revoke_independent (c : Config Role Group Scope Act Key)
     (s : NormState Role Group Scope Act Key) (i : Nat) (k : Scope) :
     (c.material s (.consent (some i) (.revoke i k))).core.session.auth.granted i k = false :=
@@ -295,6 +306,78 @@ theorem material_balanced (c : Config Role Group Scope Act Key)
       (.supply actor key incoming amount) supply h
   | admin actor edit => exact h
 
+theorem material_log (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key)
+    (e : ResourceAllocation.Event Nat Role Group Scope Act Key) :
+    (c.material s e).log = s.log := by
+  cases e with
+  | proposal q => by_cases h : c.eligible s.core q.action = true <;> simp [material, h]
+  | abstain => rfl
+  | consent actor e => rfl
+  | supply actor key incoming amount => rfl
+  | admin actor edit => rfl
+
 end Config
+
+set_option genCtorIdx false in
+inductive Event (Role : Type v) (Group : Type w) (Scope : Type s)
+    (Act : Type a) (Key : Type k) where
+  | material (event : ResourceAllocation.Event Nat Role Group Scope Act Key)
+  | report (actor : Option Nat) (delivery : Delivery)
+  | privateUpdate (actor : Option Nat) (owner : Nat) (topic : Topic) (value : Option Bool)
+
+namespace Config
+variable {Role : Type v} {Group : Type w} {Scope : Type s} {Act : Type a} {Key : Type k}
+variable [DecidableEq Role] [DecidableEq Group] [DecidableEq Scope] [DecidableEq Key]
+
+def advance (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) : Event Role Group Scope Act Key → NormState Role Group Scope Act Key
+  | .material e => c.material s e
+  | .report actor d => c.deliver s actor d
+  | .privateUpdate actor owner topic value => endorse s actor owner topic value
+
+def run (c : Config Role Group Scope Act Key) (s : NormState Role Group Scope Act Key) :
+    List (Event Role Group Scope Act Key) → NormState Role Group Scope Act Key
+  | [] => s
+  | e :: es => c.run (c.advance s e) es
+
+def atPrefix (c : Config Role Group Scope Act Key) (s : NormState Role Group Scope Act Key)
+    (es : List (Event Role Group Scope Act Key)) (t : Nat) :
+    NormState Role Group Scope Act Key := c.run s (es.take t)
+
+theorem advance_balanced (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (e : Event Role Group Scope Act Key)
+    (supply : Key → Nat) (h : s.core.book.Balanced supply) :
+    (c.advance s e).core.book.Balanced supply := by
+  cases e with
+  | material e => exact c.material_balanced s e supply h
+  | report actor d =>
+    change (c.deliver s actor d).core.book.Balanced supply
+    rw [deliver_core]
+    exact h
+  | privateUpdate actor owner topic value => exact h
+
+theorem run_balanced (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (es : List (Event Role Group Scope Act Key))
+    (supply : Key → Nat) (h : s.core.book.Balanced supply) :
+    (c.run s es).core.book.Balanced supply := by
+  induction es generalizing s with
+  | nil => exact h
+  | cons e es ih => exact ih _ (c.advance_balanced s e supply h)
+
+end Config
+
+/-- A hidden private update can produce opposite actual endorsements while
+both projected records are unchanged. This is not a self-knowledge claim. -/
+theorem opposite_private_same_view (s : NormState Role Group Scope Act Key)
+    (owner : Nat) (topic : Topic) :
+    (endorse s (some owner) owner topic (some true)).endorsement owner topic ≠
+      (endorse s (some owner) owner topic (some false)).endorsement owner topic ∧
+    ∀ i, observe (endorse s (some owner) owner topic (some true)) i =
+      observe (endorse s (some owner) owner topic (some false)) i := by
+  constructor
+  · simp [endorse]
+  · intro i
+    rfl
 
 end FRT.Continuation.SocialNorms
