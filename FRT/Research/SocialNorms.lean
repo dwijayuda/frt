@@ -42,11 +42,11 @@ theorem hidden_limited (i limit : Nat) (d : Delivery) (log : List Delivery)
     (h : i ∉ d.audience) : limitedView i limit (d :: log) = limitedView i limit log := by
   simp [limitedView, FRT.AutonomousTown.audienceView, visible, h]
 
-def matches (topic : Topic) (origin : Nat) (p : Payload) : Bool :=
+def matchesLineage (topic : Topic) (origin : Nat) (p : Payload) : Bool :=
   decide (p.topic = topic ∧ p.origin = some origin)
 
 def level (topic : Topic) (origin : Nat) (p : Payload) : Nat :=
-  if matches topic origin p then p.revision else 0
+  if matchesLineage topic origin p then p.revision else 0
 
 def latest (topic : Topic) (origin : Nat) : List Payload → Nat
   | [] => 0
@@ -67,10 +67,10 @@ theorem latest_duplicate (topic : Topic) (origin : Nat) (p : Payload)
     (ps : List Payload) (h : p ∈ ps) :
     latest topic origin (p :: ps) = latest topic origin ps := by
   change max (level topic origin p) (latest topic origin ps) = _
-  exact max_eq_right (level_le_latest topic origin p ps h)
+  exact Nat.max_eq_right (level_le_latest topic origin p ps h)
 
 def atRevision (topic : Topic) (origin revision : Nat) (p : Payload) : Bool :=
-  matches topic origin p && decide (p.revision = revision)
+  matchesLineage topic origin p && decide (p.revision = revision)
 
 /-- Project to the existing CI copy interface. The channel tag is deliberately
 constant: this projection forgets transport details, it does not assert text
@@ -114,7 +114,7 @@ theorem reconciled_duplicate (topic : Topic) (origin : Nat) (p : Payload)
 theorem unknown_origin_ignored (topic : Topic) (origin : Nat) (p : Payload)
     (ps : List Payload) (h : p.origin = none) :
     flags topic origin (p :: ps) = flags topic origin ps := by
-  have m : matches topic origin p = false := by simp [matches, h]
+  have m : matchesLineage topic origin p = false := by simp [matchesLineage, h]
   simp [flags, latest, level, m, copies, atRevision]
 
 /-- Distinct origin IDs do not imply independent random variables.
