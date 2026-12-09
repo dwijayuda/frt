@@ -1,6 +1,6 @@
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Ink = CanvasRenderingContext2D;
-export const colors = { ink: '#302e23', muted: '#574d3c', paper: '#fbf3df', edge: '#b7a480', sage: '#dfe6bf' };
+export const colors = { ink: '#2d241b', muted: '#584b3e', paper: '#faf5e9', edge: '#c9b99d', sage: '#dce2ad' };
 export const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
 export const inside = (b: Rect, x: number, y: number) => x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h;
 
@@ -11,71 +11,49 @@ export function surface(width: number, height: number) {
   return canvas;
 }
 
-// Original procedural paper and stained edges. A fixed decorative pattern
-// keeps composition independent of both render time and simulation draws.
-const samples = new Map<string, HTMLCanvasElement>();
-function paper(active: boolean, framed: boolean) {
-  const key = String(active) + framed;
-  const existing = samples.get(key);
-  if (existing) return existing;
-  const canvas = surface(112, 112);
-  const draw = canvas.getContext('2d')!;
-  if (framed) {
-    draw.beginPath();
-    draw.roundRect(1, 1, 110, 110, 13);
-    draw.clip();
+// One continuous sheet. Its independent decorative seed never touches the world.
+let sheet: HTMLCanvasElement | undefined;
+function paper() {
+  if (sheet) return sheet;
+  const width = 960, height = 700;
+  sheet = surface(width, height);
+  const ink = sheet.getContext('2d')!;
+  const pixels = ink.createImageData(width, height);
+  let seed = 124319;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const grain = ((seed >>> 24) - 128) / 44;
+    const wash = 2.5 * Math.sin(x / 275 + y / 312) + 2 * Math.cos(y / 150 - x / 410);
+    const i = (y * width + x) * 4;
+    pixels.data[i] = 249 + grain + wash;
+    pixels.data[i + 1] = 243 + grain + wash * 1.6;
+    pixels.data[i + 2] = 230 + grain + wash * 1.9;
+    pixels.data[i + 3] = 255;
   }
-  draw.fillStyle = active ? '#e5eacb' : colors.paper;
-  draw.fillRect(0, 0, 112, 112);
-  for (let i = 0; i < 620; i++) {
-    const x = (i * 73 + (i * i % 997)) % 112;
-    const y = (i * 61 + (i * i % 719)) % 112;
-    draw.fillStyle = i % 3 ? 'rgba(147,108,62,.14)' : 'rgba(255,255,255,.42)';
-    draw.fillRect(x, y, i % 4 === 0 ? 2 : 1, 1);
-  }
-  for (let i = 0; i < 13; i++) {
-    const x = (i * 37) % 110;
-    const y = (i * 59) % 110;
-    const gradient = draw.createRadialGradient(x, y, 1, x, y, 18 + i * 2);
-    gradient.addColorStop(0, active ? '#73934433' : '#bf954526');
-    gradient.addColorStop(1, '#bf954500');
-    draw.fillStyle = gradient;
-    draw.fillRect(0, 0, 112, 112);
-  }
-  if (framed) {
-    draw.strokeStyle = active ? '#7b8a53' : colors.edge;
-    draw.lineWidth = 2;
-    draw.stroke();
-  }
-  samples.set(key, canvas);
-  return canvas;
+  ink.putImageData(pixels, 0, 0);
+  return sheet;
 }
 
 export function backdrop(ctx: Ink, w: number, h: number) {
-  ctx.fillStyle = ctx.createPattern(paper(false, false), 'repeat')!;
-  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(paper(), 0, 0, w, h);
 }
 
-export function frame(ctx: Ink, b: Rect, active = false) {
-  const border = Math.min(14, b.w / 2, b.h / 2);
-  const s = [0, 14, 98, 112];
-  const x = [b.x, b.x + border, b.x + b.w - border, b.x + b.w];
-  const y = [b.y, b.y + border, b.y + b.h - border, b.y + b.h];
-  const image = paper(active, true);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-    const w = x[i + 1] - x[i], h = y[j + 1] - y[j];
-    if (w <= 0 || h <= 0) continue;
-    if (i === 1 && j === 1) {
-      ctx.fillStyle = ctx.createPattern(paper(active, false), 'repeat')!;
-      ctx.fillRect(x[i], y[j], w, h);
-    } else {
-      ctx.drawImage(image, s[i], s[j], s[i + 1] - s[i], s[j + 1] - s[j], x[i], y[j], w, h);
-    }
-  }
+export function frame(ctx: Ink, b: Rect, active = false, tint?: string, radius = 11) {
+  if (b.w <= 1 || b.h <= 1) return;
+  const wash = ctx.createLinearGradient(b.x, b.y, b.x + b.w * .65, b.y + b.h);
+  wash.addColorStop(0, tint ?? (active ? '#e7eac6' : '#fffdf6e8'));
+  wash.addColorStop(1, active && !tint ? '#cdd693' : '#f7edde90');
+  ctx.beginPath();
+  ctx.roundRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1, radius);
+  ctx.fillStyle = wash;
+  ctx.fill();
+  ctx.strokeStyle = active ? '#9da76b' : colors.edge;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 }
 
 export function font(ctx: Ink, size: number, serif = false, bold = false) {
-  ctx.font = serif ? `${size}px "Instrument Serif", Georgia, serif` :
+  ctx.font = serif ? `700 ${size}px Georgia, "Times New Roman", serif` :
     `${bold ? 700 : 400} ${size}px "DM Sans", sans-serif`;
   ctx.textBaseline = 'top';
   ctx.fillStyle = colors.ink;
@@ -127,7 +105,8 @@ export function paragraph(ctx: Ink, value: string, b: Rect, size = 14, serif = f
   });
 }
 
-export type Emblem = 'town' | 'residents' | 'events' | 'journal' | 'replay' | 'leaf' | 'play' | 'pause' | 'step';
+export type Emblem = 'town' | 'residents' | 'events' | 'journal' | 'replay' | 'leaf' | 'play' | 'pause' | 'step' |
+  'sun' | 'moon' | 'pin' | 'search' | 'clock' | 'menu' | 'talk' | 'activity' | 'people' | 'heart';
 export function emblem(ctx: Ink, name: Emblem, x: number, y: number, size: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -156,6 +135,39 @@ export function emblem(ctx: Ink, name: Emblem, x: number, y: number, size: numbe
     area('#e4c178', [[3,11],[17,11],[17,21],[3,21]]);
     area('#bf8369', [[1,12],[10,4],[19,12]]);
     area('#ad8f65', [[8,21],[8,15],[12,15],[12,21]]);
+  } else if (name === 'sun' || name === 'moon') {
+    dot(name === 'sun' ? '#f5cd64' : '#bdabd5',12,12,4.5);
+    if (name === 'sun') {
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4, a = Math.cos(angle), b = Math.sin(angle);
+        ctx.beginPath(); ctx.moveTo(12 + 7*a, 12 + 7*b); ctx.lineTo(12 + 10*a, 12 + 10*b); ctx.stroke();
+      }
+    } else dot('#f8eddb',15,9,3);
+  } else if (name === 'pin') {
+    area('#f0c66f', [[12,22],[5,13],[5,8],[8,4],[15,4],[19,8],[19,13]]);
+    dot('#fff6df',12,10,2.5);
+  } else if (name === 'clock' || name === 'search' || name === 'menu') {
+    if (name === 'clock') {
+      dot('#fffaf0',12,12,8);
+      ctx.beginPath(); ctx.moveTo(12,7); ctx.lineTo(12,12); ctx.lineTo(16,14); ctx.stroke();
+    } else if (name === 'search') {
+      dot('#ece8cf',10,10,6);
+      ctx.beginPath(); ctx.moveTo(15,15); ctx.lineTo(21,21); ctx.stroke();
+    } else {
+      for (const y of [7,12,17]) { ctx.beginPath(); ctx.moveTo(4,y); ctx.lineTo(20,y); ctx.stroke(); }
+    }
+  } else if (name === 'talk') {
+    area('#f1e0e8',[[3,6],[21,6],[21,16],[11,16],[6,20],[6,16],[3,16]]);
+    for (const x of [7,12,17]) dot('#9b6f82',x,11,.6);
+  } else if (name === 'activity') {
+    area('#d7e6db',[[5,5],[19,5],[19,16],[5,16]]);
+    area('#e6d1a9',[[5,16],[19,16],[22,20],[2,20]]);
+  } else if (name === 'heart') {
+    area('#f1c5bc',[[12,20],[3,11],[3,7],[7,4],[12,8],[17,4],[21,7],[21,11]]);
+  } else if (name === 'people') {
+    dot('#f0bf93',7,8,3); dot('#e7ac87',17,8,3);
+    area('#dae0b1',[[1,20],[2,15],[7,12],[12,15],[12,20]]);
+    area('#d3bfda',[[12,20],[12,15],[17,12],[22,15],[23,20]]);
   } else if (name === 'residents') {
     dot('#dca87e', 15, 8, 4);
     dot('#efd698', 8, 10, 4);

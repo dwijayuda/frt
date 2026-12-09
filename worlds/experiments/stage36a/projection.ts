@@ -1,23 +1,22 @@
 import riverside from '../../art/maps/production/riverside-circulation.webp?url';
-import legacy from '../../art/maps/production/riverside.webp?url';
 import campus from '../../art/maps/production/hill-campus-circulation.webp?url';
 import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
 import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
+import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
 import { publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { queryChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
 import { displayedActivity } from '../../src/features/town/actors.ts';
-import { riversideStaging, riversideTask, riversideWaiting } from '../../src/riverside-staging.ts';
+import { riversideStaging, riversideWaiting } from '../../src/riverside-staging.ts';
 import { campusStaging } from '../../src/campus-staging.ts';
 import { paintedRoute } from '../../src/painted-walkways.ts';
-import { isRiversideVenue, length, riversideFacings, riversideKeyframes, riversideRoute } from '../../src/riverside-paths.ts';
+import { isRiversideVenue, length, riversideFacings, riversideKeyframes } from '../../src/riverside-paths.ts';
 import type { Facing, Point } from '../../src/riverside-paths.ts';
-import { CALENDAR_MODEL, townFeed, venues } from '../../src/town.ts';
+import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
-import { townDate } from '../../src/town-screens.ts';
 import type { Screen } from './session.ts';
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
@@ -50,36 +49,31 @@ function visibleStages(world: Town, district: District) {
   return result;
 }
 
-const describe = (row: Event, calendar: boolean, id: string) => ({
+const describe = (row: Event, id: string) => ({
   id, tick: row.tick, kind: row.kind, text: row.text,
-  date: calendar ? calendarClock(row.tick) : townDate(row.tick),
+  day: calendarAt(row.tick).dayIndex + 1, date: calendarClock(row.tick),
 });
 export type RecordRow = ReturnType<typeof describe>;
 
-function eventRows(world: Town, history: Chronicle | undefined, owner: number | undefined, limit: number, followed?: number) {
+function eventRows(world: Town, history: Chronicle, owner: number | undefined, limit: number, followed?: number) {
   const view = owner === undefined ? 'observer' : 'resident';
-  if (history) {
-    return queryChronicle(history, { view, resident: owner, person: followed, limit, until: world.tick })
-      .map(row => describe(row.event, true, row.id));
-  }
-  return townFeed(world, view, owner ?? followed).slice(-limit).reverse()
-    .map((row, index) => describe(row, false, `${row.tick}.${index}`));
+  return queryChronicle(history, { view, resident: owner, person: followed, limit, until: world.tick })
+    .map(row => describe(row.event, row.id));
 }
 
-export function project(world: Town, previous: Town | undefined, history: Chronicle | undefined, state: ViewState) {
+export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState) {
   const { district, selected, screen, following } = state;
   const person = world.people[selected];
   const profile = profileFor(world.model, selected);
   const geography = world.geography;
   const location = geography ? townObserverScene(geography, selected) : undefined;
-  const calendar = world.model === CALENDAR_MODEL;
+  const clock = calendarAt(world.tick);
   const art = (id: number) => actorArt(id, world.model, world.config.castArtVersion);
   const stages = screen === 'town' ? visibleStages(world, district) : new Map<number, Staging>();
   const prior = previous && screen === 'town' ? visibleStages(previous, district) : undefined;
   const actors = Array.from(stages, ([id, stage]) => {
     const start = prior?.get(id);
-    const points = start && geography ? paintedRoute(district, start.point, stage.point, id === 6) :
-      start && previous ? [start.point, ...riversideRoute(previous.people[id].venue, world.people[id].venue), stage.point] : [];
+    const points = start ? paintedRoute(district, start.point, stage.point, id === 6) : [];
     const frames = riversideKeyframes(points);
     const distance = points.slice(1).reduce((sum, point, i) => sum + length(points[i], point), 0);
     const motion = frames.length > 1 ? {
@@ -88,17 +82,36 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     } : undefined;
     return { id, name: world.people[id].name, art: art(id), ...stage, motion };
   });
-  const pose = geography ? seatFor(geography, selected)?.task : riversideTask(person);
+  const pose = geography ? seatFor(geography, selected)?.task : undefined;
   const journal = screen === 'journal';
   const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, portrait: art(p.id).portrait })) : [];
+  const recent = screen === 'town' ? queryChronicle(history, { view: 'observer', person: selected, limit: 3, until: world.tick }) : [];
+  const shared = recent.find(row => row.event.people.some(id => id !== selected));
+  const contact = shared?.event.people.find(id => id !== selected);
+  const ribbon = [];
+  if (screen === 'town') {
+    for (let day = clock.dayIndex; day >= Math.max(0, clock.dayIndex - 11); day--) {
+      const from = day * SLOTS_PER_DAY + 1;
+      const until = Math.min(world.tick, from + SLOTS_PER_DAY - 1);
+      const batch = queryChronicle(history, { view: 'observer', from, until, person: following ? selected : undefined, limit: 20 });
+      const choice = batch.find(row => row.event.people.length > 1) ?? batch[0];
+      if (choice) ribbon.push(describe(choice.event, choice.id));
+    }
+  }
   return {
-    ...state, tick: world.tick, calendar, connected: Boolean(geography),
-    date: calendar ? calendarClock(world.tick) : townDate(world.tick),
-    light: calendar ? daylightAt(world.tick) : 'afternoon' as const,
-    plate: district === 'campus' ? campus : geography ? riverside : legacy,
-    actors, roster,
+    ...state, tick: world.tick, connected: Boolean(geography),
+    date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
+    light: daylightAt(world.tick),
+    plate: district === 'campus' ? campus : riverside,
+    actors, roster, seed: world.config.seed,
+    recent: recent.map(row => describe(row.event, row.id)), ribbon,
+    shared: shared && contact !== undefined ? {
+      contact: world.people[contact].name, portrait: art(contact).portrait,
+      records: queryChronicle(history, { view: 'observer', person: selected, counterpart: contact, limit: 3, until: world.tick })
+        .map(row => describe(row.event, row.id)),
+    } : undefined,
     resident: {
-      name: person.name, role: profile?.occupation ?? '',
+      name: person.name, age: person.age, role: profile?.occupation ?? '',
       art: art(selected), pose,
       activity: displayedActivity(person, journal),
       location: geography ? publicLocation(geography, selected, journal) : venues[person.venue],

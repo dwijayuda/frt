@@ -35,6 +35,7 @@ for (const browserName of browsers) {
         await ready(page, variant, server.url(variant), world);
         await capture('desktop');
         await page.setViewportSize({ width: 390, height: 900 });
+        if (variant !== 'baseline') await page.waitForFunction(() => window.townRenderEvidence().map.w < 390);
         await capture('mobile');
         if (variant === 'baseline') {
           await page.getByRole('navigation', { name: 'Town navigation' }).getByRole('link', { name: 'Research Desk' }).click();
@@ -59,12 +60,17 @@ for (const browserName of browsers) {
         assert.equal(await page.locator('canvas:visible').count(), 1);
         assert.equal(await page.locator('.game-text').getAttribute('class'), 'game-text visually-hidden');
         assert.deepEqual(await capturedRows(page), expectedRows('observer', 42, 12));
+        assert.ok(await page.locator('.game-ribbon [data-day]').count() > 1, 'Timeline spans actual calendar days');
         await point(page, 'district');
         assert.equal((await probe(page)).district, 'campus');
         await page.waitForTimeout(220);
         await capture('campus');
         await point(page, 'district');
-        const actor = (await probe(page)).actors.find(hit => hit.bounds.x > 80 && hit.bounds.y > 215);
+        const { map, actors } = await probe(page);
+        const actor = actors.find(({ bounds: b }) => {
+          const x = b.x + b.w / 2, y = b.y + b.h / 2;
+          return x > map.x + 15 && x < map.x + map.w - 15 && y > map.y + 42 && y < map.y + map.h - 15;
+        });
         assert.ok(actor, 'There is a selectable public actor');
         await page.locator('canvas').click({ position: {
           x: actor.bounds.x + actor.bounds.w / 2, y: actor.bounds.y + actor.bounds.h / 2,
@@ -80,6 +86,8 @@ for (const browserName of browsers) {
         assert.equal((await probe(page)).resident, world.people[0].name);
         await point(page, 'open-journal');
         assert.deepEqual(await capturedRows(page), expectedRows('resident', 42, 80, 0));
+        await point(page, 'entry-1');
+        assert.equal(await page.locator('[data-control=entry-1]').getAttribute('aria-pressed'), 'true');
         const ownerRows = expectedRows('resident', 42, 80, 0);
         const privateForOthers = history.events.find(row => Array.isArray(row.audience) &&
           !row.audience.includes(0) && !ownerRows.some(own => own.text === row.event.text));
@@ -120,15 +128,12 @@ for (const browserName of browsers) {
         assert.equal(await exportReplay(page, variant), townRecord(world));
         await point(page, 'town');
 
-        await point(page, 'accessible');
-        assert.equal(await page.locator('canvas:visible').count(), 0);
+        assert.equal(await page.getByRole('button', { name: /text mode|readable controls/i }).count(), 0);
         if (browserName === 'chromium') {
           const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
           result.axe = axe.violations.map(violation => violation.id);
           assert.deepEqual(result.axe, []);
         }
-        await page.getByRole('button', { name: 'Illustrated controls' }).click();
-        await page.locator('canvas:visible').waitFor();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await point(page, 'step');
         assert.equal((await probe(page)).walking, 0);
@@ -150,7 +155,8 @@ for (const browserName of browsers) {
         result.context = loss;
         if (loss !== 'unavailable') {
           await page.waitForFunction(() => window.townRenderEvidence().loss);
-          await page.locator('.game-text:not(.visually-hidden)').waitFor();
+          await page.locator('.graphics-notice:visible').waitFor();
+          assert.equal(await page.locator('.game-text:not(.visually-hidden)').count(), 0);
           const painted = (await probe(page)).paintedFrames;
           await page.evaluate(() => window.restoreTownGraphics());
           await page.waitForFunction(before => !window.townRenderEvidence().loss &&

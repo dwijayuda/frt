@@ -3,8 +3,8 @@ import { environmentalLight } from '../../src/town-environment-light.ts';
 import { pointAlongFrames } from '../../src/riverside-paths.ts';
 import type { Point } from '../../src/riverside-paths.ts';
 import type { View } from './projection.ts';
-import { colors, rect, surface, text } from './paper.ts';
-import type { Rect } from './paper.ts';
+import { emblem, font, frame, rect, surface, text } from './paper.ts';
+import type { Emblem, Rect } from './paper.ts';
 import type { Picture } from './render.ts';
 import type { Images } from './layout.ts';
 import { artMaps } from '../../src/town-presentation.ts';
@@ -15,8 +15,8 @@ type Part = { id: string; image: HTMLCanvasElement | HTMLImageElement; bounds: R
 const prepared = new Map<string, Part[]>();
 const poses = { study: 0, work: 1, greet: 2, listen: 3 };
 const lightFilter = {
-  morning: 'brightness(.99) saturate(.90) sepia(.10)',
-  afternoon: 'none',
+  morning: 'brightness(1.01) saturate(1.02)',
+  afternoon: 'brightness(1.015) saturate(1.13)',
   evening: 'brightness(.79) sepia(.28) saturate(1.05)',
   night: 'brightness(.53) saturate(.64) contrast(.93)',
 };
@@ -76,9 +76,11 @@ function scenery(view: View, images: Images) {
 
 type Camera = { zoom: number; pan: Point };
 export function cameraTransform(map: Rect, { zoom, pan }: Camera) {
-  const s = map.w * zoom / 1536;
-  const x = map.x - Math.max(0, Math.min(map.w * (zoom - 1), (map.w * (zoom - 1)) / 2 + pan[0]));
-  const y = map.y - Math.max(0, Math.min(map.h * (zoom - 1), (map.h * (zoom - 1)) / 2 + pan[1]));
+  const s = Math.max(map.w / 1536, map.h / 1024) * zoom;
+  const hiddenX = Math.max(0, 1536 * s - map.w);
+  const hiddenY = Math.max(0, 1024 * s - map.h);
+  const x = map.x - Math.max(0, Math.min(hiddenX, hiddenX * .5 + pan[0]));
+  const y = map.y - Math.max(0, Math.min(hiddenY, hiddenY * .38 + pan[1]));
   return { s, x, y };
 }
 
@@ -92,12 +94,14 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
   for (const part of scenery(view, images)) pictures.push({ ...part, bounds: transform(part.bounds) });
   if (map.w >= 640 || camera.zoom > 1) {
     const regions = view.district === 'campus' ? campus.regions : riverside.regions;
+    const icons: Emblem[] = ['journal', 'activity', 'people', 'leaf', 'activity'];
     for (const region of regions) {
       const venue = artMaps[view.district].venues[region.venue];
-      const sign = residentLabel(venue.label.split(' · ')[0]);
+      const name = venue.label.split(' · ')[0];
+      const sign = signLabel(name === 'Coworking' ? 'Coworking Studio' : name, icons[region.venue]);
       pictures.push({ id: 'venue-' + region.venue, image: sign, depth: 1340,
         bounds: rect(x + (region.x + region.width / 2) * 1536 * s - sign.width / 4,
-          y + region.y * 1024 * s - 24, sign.width / 2, 21) });
+          Math.max(map.y + 8, y + region.y * 1024 * s - 26), sign.width / 2, sign.height / 2) });
     }
   }
   const depthHits: { depth: number; id: number; bounds: Rect }[] = [];
@@ -111,7 +115,8 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
     const pose = actor.pose;
     const atlas = images(!walking && pose !== 'idle' ? actor.art.activities : actor.art.atlas);
     const frame = walking ? [1, 2, 3, 2][Math.floor(elapsed / 117.5) % 4] : pose === 'idle' ? 0 : poses[pose];
-    const size = paintedPersonSize(map.w * camera.zoom, b, view.connected) / s;
+    const size = paintedPersonSize(map.w * camera.zoom, b, view.connected) / s *
+      (map.w >= 640 ? 1.13 + .25 * b / 1024 : 1.06);
     const w = size * 1.13, h = size * 1.7;
     const bounds = transform(rect(a - w / 2, b - h * .972222, w, h));
     const depth = actorDepth(b);
@@ -124,7 +129,7 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
     }
     depthHits.push({ id: actor.id, bounds, depth });
     if (actor.id === view.selected) {
-      const label = residentLabel(actor.name);
+      const label = signLabel(actor.name);
       pictures.push({ id: 'selected-label', image: label,
         bounds: rect(bounds.x + (bounds.w - label.width / 2) / 2, bounds.y - 22, label.width / 2, 21), depth: 1400 });
     }
@@ -135,23 +140,20 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
 }
 
 const labels = new Map<string, HTMLCanvasElement>();
-function residentLabel(name: string) {
-  const existing = labels.get(name);
+function signLabel(name: string, icon?: Emblem) {
+  const key = name + (icon ?? '');
+  const existing = labels.get(key);
   if (existing) return existing;
   const sample = surface(1, 1).getContext('2d')!;
-  sample.font = '700 13px "DM Sans"';
-  const width = Math.ceil(sample.measureText(name).width + 18);
-  const canvas = surface(width * 2, 42);
+  font(sample, icon ? 15 : 12, !!icon, true);
+  const width = Math.ceil(sample.measureText(name).width + (icon ? 42 : 16));
+  const canvas = surface(width * 2, icon ? 58 : 44);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(2, 2);
-  ctx.beginPath();
-  ctx.roundRect(.5, .5, width - 1, 20, 8);
-  ctx.fillStyle = '#fff0bd';
-  ctx.fill();
-  ctx.strokeStyle = colors.muted;
-  ctx.stroke();
-  text(ctx, name, 9, 3, 13, false, true);
+  frame(ctx, rect(1, 1, width - 2, icon ? 27 : 20), false, icon ? '#fff9e3' : '#fff1c8', 8);
+  if (icon) emblem(ctx, icon, 8, 6, 17);
+  text(ctx, name, icon ? 30 : 8, icon ? 6 : 4, icon ? 15 : 12, !!icon, true);
   if (labels.size >= 40) labels.clear();
-  labels.set(name, canvas);
+  labels.set(key, canvas);
   return canvas;
 }

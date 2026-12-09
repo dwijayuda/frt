@@ -1,4 +1,4 @@
-import { advanceTown, CALENDAR_MODEL, createTown, defaults, replayTown, townLimit, townRecord } from '../../src/town.ts';
+import { CALENDAR_MODEL, createTown, defaults, townLimit, townRecord } from '../../src/town.ts';
 import type { Town } from '../../src/town.ts';
 import { advanceChronicle, inspectChronicle, runChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
@@ -25,7 +25,7 @@ export function createSession(notify: (animate: boolean) => void) {
   const initial = runChronicle(start, { tick: 42 });
   initial.history.checkpoints.unshift({ tick: start.tick, world: start });
   let world = initial.world;
-  let history: Chronicle | undefined = initial.history;
+  let history: Chronicle = initial.history;
   let present: Town | undefined;
   let previous: Town | undefined;
   let selected = 0;
@@ -58,7 +58,7 @@ export function createSession(notify: (animate: boolean) => void) {
       return false;
     }
     previous = world;
-    world = history ? advanceChronicle(world, history) : advanceTown(world);
+    world = advanceChronicle(world, history);
     reconcileScene();
     return true;
   }
@@ -70,7 +70,7 @@ export function createSession(notify: (animate: boolean) => void) {
       const changed = tick();
       schedule();
       notify(changed);
-    }, (world.geography ? 2400 : 1500) / speed);
+    }, 2400 / speed);
   }
 
   function cancelImport() {
@@ -80,7 +80,7 @@ export function createSession(notify: (animate: boolean) => void) {
     loading = false;
   }
 
-  function accept(imported: Town, archive?: Chronicle) {
+  function accept(imported: Town, archive: Chronicle) {
     if (imported.config.population > 40) throw Error('This map supports up to 40 residents');
     if (isAuthoredModel(imported.model) && !castArtVersionInstalled(imported.config.castArtVersion)) {
       throw Error('This replay requires a curated artwork version not installed in this build');
@@ -112,11 +112,7 @@ export function createSession(notify: (animate: boolean) => void) {
       if (file.size > 65_536) throw Error('Town record too large');
       const source = await file.text();
       if (generation !== revision) return;
-      if (JSON.parse(source)?.model !== CALENDAR_MODEL) {
-        accept(replayTown(source));
-        finish();
-        return;
-      }
+      if (JSON.parse(source)?.model !== CALENDAR_MODEL) throw Error('Choose a Calendar & Life History replay.');
       const archive: Chronicle = { events: [], checkpoints: [] };
       worker = new HistoryWorker();
       worker.onerror = () => finish('Calendar import failed. World unchanged.');
@@ -180,7 +176,6 @@ export function createSession(notify: (animate: boolean) => void) {
         schedule();
         break;
       case 'inspect':
-        if (!history) return;
         try {
           const live = present ?? world;
           world = inspectChronicle(live, history, command.tick);

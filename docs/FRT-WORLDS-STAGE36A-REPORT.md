@@ -1,5 +1,15 @@
 # FRT Worlds — Stage 3.6a renderer feasibility
 
+## Reference-board revision · 2026-12-09 WIB
+
+The maintainer asked for the supplied watercolor boards to direct the visual design. The approved HTML release serves as the simulation and replay comparison. The revised desktop Town follows R5 and R6 with compact illustrated navigation, a wide Riverside aperture, an activity vignette, a resident event panel, a ribbon of actual days, and three lower study panels. Mobile puts the map first, followed by district and playback controls, the resident card, and the event ribbon. The existing journal now opens as a selectable ledger spread based on R1. The Riverside and Campus views use their calibrated map and walking geometry, with crop and cast scale adjusted for the new composition. Cast size, encounters, identities, and events come from the running Calendar world. The study panels show authorized records and open the existing screens. Full directional views and what-if branches belong to their later gates.
+
+The page draws one continuous procedural paper field. The cards use local washes and thin ink lines. The visible Text mode and legacy replay import were removed from these prototypes at the maintainer's request. The single canvas still has semantic controls and focus cues in the same session. A renderer outage presents a small status notice. Current Calendar replay and history remain supported.
+
+The shared assets `board-brand.webp` and `board-flowers.webp` are decorative illustrations generated with the built-in ImageGen tool, downsized and encoded as transparent WebP. The prompts requested a warm ink-and-watercolor Riverside cottage with an olive tree and wildflowers, and a low right-heavy border of lavender hydrangeas, daisies, and sage leaves. Both requested isolated artwork with genuine alpha and no writing. The reference-board text, example timelines, and sample ages are visual examples. The interface displays the simulation's own values.
+
+The earlier results below apply to the preceding design at its recorded commits. Use draft PR #40 for the latest visual checkpoint, its rebuilt artifacts, and acceptance status.
+
 Status **VERIFYING**. Maintainer authorization dated 2026-12-09 WIB applies only to Stage 3.6a and the exact planning parent `9d0bac7da20115dbaa19bf8006ba409eaf163fd0`. The comparison oracle is the frozen `9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92` release, also available at `archive/worlds-stage-3.5d-2026-12-09`. Implementation branch `experiment/worlds-stage36a-renderers` targets `design/worlds-stage36-canvas`. Maintainer clarified that the experimental UI and older game versions need no backward compatibility. The current Calendar replay and archive are acceptance targets, and the frozen release retains its existing tests and supports its existing imports.
 
 ## Research and implementation

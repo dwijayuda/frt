@@ -1,6 +1,5 @@
 import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-700.css';
-import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 import { openRenderer } from './renderer-entry.ts';
 import { createSession } from './session.ts';
@@ -11,36 +10,40 @@ import { cameraTransform, drawScene } from './scene.ts';
 import { inside, surface } from './paper.ts';
 import type { View } from './projection.ts';
 import type { Renderer } from './render.ts';
+import { boardHeight } from './town-board.ts';
 
 declare const __RENDERER__: 'canvas' | 'pixi';
 
 const root = document.querySelector<HTMLElement>('#town')!;
 root.innerHTML = `<canvas aria-hidden="true"></canvas>
-  <section class="game-text" aria-label="Living Town controls">
+  <p class="graphics-notice" role="status">Painting Living Town…</p>
+  <section class="game-text visually-hidden" aria-label="Living Town controls">
     <h1>FRT Worlds / Living Town</h1>
-    <div class="game-controls"></div>
+    <nav class="game-controls" aria-label="Town controls"></nav>
     <h2 id="reading" tabindex="-1"></h2>
     <p class="game-summary"></p>
     <p class="game-status" aria-live="polite"></p>
     <ul class="game-records" aria-label="Recorded events"></ul>
+    <ol class="game-ribbon" aria-label="Daily event timeline"></ol>
   </section>
   <input type="file" hidden aria-label="Town replay file" accept="application/json,.json">`;
 const canvas = root.querySelector('canvas')!;
-const semantic = root.querySelector<HTMLElement>('.game-text')!;
+const notice = root.querySelector<HTMLElement>('.graphics-notice')!;
 const group = root.querySelector<HTMLElement>('.game-controls')!;
 const heading = root.querySelector<HTMLElement>('#reading')!;
 const summary = root.querySelector<HTMLElement>('.game-summary')!;
 const status = root.querySelector<HTMLElement>('.game-status')!;
 const records = root.querySelector<HTMLElement>('.game-records')!;
+const ribbon = root.querySelector<HTMLElement>('.game-ribbon')!;
 const file = root.querySelector<HTMLInputElement>('input')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let driver: Renderer | undefined;
-let textMode = false;
 let loss = false;
 let error = '';
 let animation = 0, epoch = 0, paintedFrames = 0, walking = 0, layoutDirty = true, semanticsDirty = true;
 let animateView = false;
 let offset = 0;
+let entry = -1;
 let focused = '';
 let zoom = 1;
 let pan: [number, number] = [0, 0];
@@ -76,7 +79,10 @@ function update(animate: boolean) {
     records.replaceChildren();
     summary.textContent = '';
   }
-  if (view?.screen !== next.screen || view.selected !== next.selected || view.tick !== next.tick) offset = 0;
+  if (view?.screen !== next.screen || view.selected !== next.selected || view.tick !== next.tick) {
+    offset = 0;
+    entry = -1;
+  }
   if (view?.district !== next.district) pan = [0, 0];
   if (view && view.tick === next.tick && view.screen === next.screen && view.district === next.district && !animate) {
     const motions = new Map(view.actors.map(actor => [actor.id, actor.motion]));
@@ -92,11 +98,6 @@ function update(animate: boolean) {
 
 function go(action: Action, buttonId?: string) {
   switch (action.type) {
-    case 'accessible':
-      if (!driver || loss) return;
-      textMode = !textMode;
-      setSurface();
-      break;
     case 'zoom':
       zoom = zoom === 1 ? 1.8 : 1;
       canvas.style.touchAction = zoom === 1 ? '' : 'pinch-zoom';
@@ -105,12 +106,17 @@ function go(action: Action, buttonId?: string) {
       requestFrame();
       break;
     case 'scroll': {
-      const count = view.screen === 'residents' ? view.roster.length : view.rows.length;
+      const count = view.screen === 'residents' ? view.roster.length : view.screen === 'town' ? view.ribbon.length : view.rows.length;
       offset = Math.min(Math.max(0, count - 1), Math.max(0, offset + action.by));
       layoutDirty = semanticsDirty = true;
       requestFrame();
       break;
     }
+    case 'entry':
+      entry = action.index;
+      layoutDirty = semanticsDirty = true;
+      requestFrame();
+      break;
     case 'cutoff':
       session.dispatch({ type: 'inspect', tick: view.tick - action.offset });
       break;
@@ -122,6 +128,7 @@ function go(action: Action, buttonId?: string) {
         history.pushState(null, '', '#' + action.screen);
       }
       session.dispatch(action);
+      window.scrollTo(0, 0);
       requestAnimationFrame(() => heading.focus({ preventScroll: true }));
       break;
     case 'select':
@@ -143,8 +150,10 @@ window.addEventListener('popstate', onRoute);
 window.addEventListener('hashchange', onRoute);
 
 function setSurface() {
-  canvas.hidden = textMode || loss || !driver;
-  semantic.classList.toggle('visually-hidden', !canvas.hidden);
+  canvas.hidden = !driver;
+  notice.hidden = !!driver && !loss;
+  notice.textContent = loss ? 'Graphics interrupted. Waiting for the illustrated town to recover.' :
+    error || 'Painting Living Town…';
   layoutDirty = semanticsDirty = true;
   resize();
 }
@@ -155,8 +164,7 @@ function requestFrame() {
 
 function resize() {
   const w = document.documentElement.clientWidth;
-  const minimum = w <= 850 ? (w - 20) * 2 / 3 + 550 : (w - 34) * .718 * 2 / 3 + 218;
-  const h = Math.ceil(Math.max(window.innerHeight, minimum));
+  const h = Math.ceil(Math.max(window.innerHeight, boardHeight(w)));
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (width !== w || height !== h || dpr !== scale) {
     width = w;
@@ -202,7 +210,7 @@ function semanticControls(controls: Control[]) {
     } else {
       button.removeAttribute('aria-description');
     }
-    button.disabled = !!control.disabled || (control.id === 'accessible' && (!driver || loss));
+    button.disabled = !!control.disabled || !driver || loss;
     if (control.action.type === 'screen' && control.id === control.action.screen) {
       if (control.active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -225,7 +233,7 @@ function semanticControls(controls: Control[]) {
       [view.resident.name, view.resident.role, view.resident.activity, view.followContext || view.resident.location].filter(Boolean).join(' · ') :
       view.screen === 'events' && view.following ? 'Public events for ' + view.resident.name : '',
   ].filter(Boolean).join(' · ');
-  const feedback = loss ? 'Graphics interrupted. Text mode is available while graphics recover.' : error || view.message;
+  const feedback = loss ? '' : view.message;
   if (status.textContent !== feedback) status.textContent = feedback;
   records.hidden = !view.rows.length;
   records.replaceChildren(...view.rows.map(row => {
@@ -235,6 +243,13 @@ function semanticControls(controls: Control[]) {
     item.textContent = row.date + ' · ' + row.text;
     return item;
   }));
+  ribbon.hidden = !view.ribbon.length;
+  ribbon.replaceChildren(...view.ribbon.map(row => {
+    const item = document.createElement('li');
+    item.dataset.day = String(row.day);
+    item.textContent = 'Day ' + row.day + ' · ' + row.text;
+    return item;
+  }));
 }
 
 function paint(now: number) {
@@ -242,19 +257,20 @@ function paint(now: number) {
   if (!width || !height) return;
   if (layoutDirty || !layout) {
     layout = compose(surface(Math.round(width * dpr), Math.round(height * dpr)),
-      width, height, dpr, view, image, offset, zoom, focused, canvas.hidden ? 'text' : 'canvas');
+      width, height, dpr, view, image, offset, entry, zoom, focused);
     layoutDirty = false;
     if (semanticsDirty) semanticControls(layout.controls);
     semanticsDirty = false;
   }
-  if (!driver || canvas.hidden) return;
+  if (!driver || loss) return;
   const elapsed = animateView ? Math.max(0, now - epoch) : Infinity;
-  if (view.following && zoom > 1 && layout.map) {
+  if (view.following && layout.map) {
     const selected = view.actors.find(actor => actor.id === view.selected);
     if (selected) {
       const point = selected.point;
       const { s } = cameraTransform(layout.map, { zoom, pan });
-      pan = [(point[0] - 768) * s, (point[1] - 512) * s];
+      const hiddenY = 1024 * s - layout.map.h;
+      pan = [(point[0] - 768) * s, point[1] * s - layout.map.h / 2 - hiddenY * .38];
     }
   }
   latestScene = drawScene(view, layout.map, { zoom, pan }, elapsed, image);
@@ -266,6 +282,10 @@ function paint(now: number) {
 
 root.addEventListener('focusin', event => {
   focused = (event.target as HTMLElement).dataset.control ?? '';
+  const b = layout?.controls.find(control => control.id === focused)?.bounds;
+  if (b && (b.y < window.scrollY || b.y + b.h > window.scrollY + innerHeight)) {
+    window.scrollTo(0, Math.max(0, b.y - 50));
+  }
   layoutDirty = true;
   requestFrame();
 });
@@ -364,7 +384,7 @@ update(false);
 onRoute();
 setSurface();
 try {
-  await Promise.all([document.fonts.load('33px "Instrument Serif"'), document.fonts.load('400 14px "DM Sans"'), document.fonts.load('700 14px "DM Sans"')]);
+  await Promise.all([document.fonts.load('400 14px "DM Sans"'), document.fonts.load('700 14px "DM Sans"')]);
   driver = await openRenderer(canvas);
   driver.resize(width, height, dpr);
 } catch (failure) {
