@@ -109,8 +109,8 @@ def exposure4 (a : Bool × Bool × Bool × Bool) : Bool :=
   a.2.1 || a.2.2.1 || a.2.2.2
 
 theorem own_assignment_not_exposure :
-    (false,false,false,false : Bool × Bool × Bool × Bool).1 =
-      (false,false,false,true : Bool × Bool × Bool × Bool).1 ∧
+    ((false,false,false,false) : Bool × Bool × Bool × Bool).1 =
+      ((false,false,false,true) : Bool × Bool × Bool × Bool).1 ∧
     exposure4 (false,false,false,false) ≠ exposure4 (false,false,false,true) := by decide
 
 /-- A fixed finite synthetic assignment design (one atom per list entry).
