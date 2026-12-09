@@ -119,3 +119,7 @@ Theory -> versioned model/assumption IDs -> pure transition/oracle fixtures -> s
 ## Next gate
 
 Continue current authorized SR5 with live exact-head logs, inherited regression repair only in authorized scope, unknown slot validation, overlapping history/role/exclusivity and withdrawal-first material recheck, original WorldEpisodes correspondence, independent exhaustive bounded oracles/adversarial mutations and exact evidence ledger, review limitations disclosed. Acceptance only under recorded conditional authorization. Freeze and stop scheduled work only when every requirement is met. Then present consolidation proposal for explicit decision. This report is a first research pass with important access/audit gaps, not the comprehensive literature or proof audit requested as ultimate objective.
+
+
+## Research pass II (2026-12-09)
+See [voluntary interaction, identification and compositionality](FRT-SCIENTIFIC-REASSESSMENT-II.md). Targeted primary-literature comparison adds Mate Evaluation Theory and the 2025 worldwide registered preference-matching study; corrects simplistic claims of preference nonpredictivity; reviews actual controlled, all-horizon, coevolution, decentralized, concern and plural-agency definitions. Exact finite checks C8–C10 expose private-policy, voluntary-uptake and higher-order compatibility boundaries. Recommends a scoped voluntary-regime identification program and candidate SR5-C refinements; not a new Lean theorem, canonical gate amendment, accepted stage or human validation.
