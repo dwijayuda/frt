@@ -198,3 +198,6 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## PC01–PC06. Portable skills and changing projects
 
 [`canPrepare_iff`, `canPrepare_alternative_methods`, `runnable_after_exit_iff`, `runnable_after_revoke_iff`, `runnable_of_more_skills`, `fits_iff`, `canPrepare_permitted_routes`](../FRT/Research/PortableCapability.lean) characterize affordable preparation for alternative projects, the effect of withdrawal on permission, preservation of routes under added skills, and the coverage assumption on finite catalog checking. PC06 combines preparation and later permission scenarios. [Research note and countermodels](../research/PORTABLE-CAPABILITY.md)
+
+## SR1 candidate (not accepted)
+[SocialRoles](../FRT/Research/SocialRoles.lean) — see [SR1 report](FRT-SR1-REPORT.md) for proposed declaration IDs SR1-01–06, exact hypotheses, scoped finite comparisons and outstanding verification. No new established theorem status until exact-head build and audit; inherited EN03, Unified and Consent unchanged.

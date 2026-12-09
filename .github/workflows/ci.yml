@@ -80,6 +80,10 @@ jobs:
           node --check playground/shell.mjs
           node --check playground/anchor-lab.mjs
           node --test playground/model.test.mjs playground/anchor-model.test.mjs
+      - name: Compare SR1 scoped role and authority fixtures
+        run: |
+          lake env lean --run tests/SocialRoles.lean > "$RUNNER_TEMP/sr1-lean.csv"
+          python3.12 tests/sr1_oracle.py "$RUNNER_TEMP/sr1-lean.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
