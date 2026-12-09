@@ -9,6 +9,8 @@ import { townRecord } from '../../src/town.ts';
 import { queryChronicle } from '../../src/town-chronicle.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { riversideStaging } from '../../src/riverside-staging.ts';
+import { castAppearance, castArtFilename, profileFor } from '../../src/town-cast.ts';
+import { place } from '../../src/town-geography.ts';
 import { browsers, fixture, launch, upload, widths } from '../stage36a/evidence.mjs';
 
 const evidence = resolve('evidence');
@@ -42,6 +44,16 @@ const domButton = (page, id) => page.locator('button[data-control="' + id + '"]'
 const project = ({ history }, cutoff) => queryChronicle(history, { view: 'observer', limit: 12, until: cutoff })
   .map(row => ({ id: row.id, tick: row.event.tick, text: row.event.text }));
 const initial = fixture();
+function residentHistory(owner, cutoff, kind, before) {
+  const authorized = initial.history.events.filter(({ event, audience }) => event.tick <= cutoff &&
+    (audience === 'public' ? event.people.includes(owner) : Array.isArray(audience) && audience.includes(owner)) &&
+    (kind === 'all' || event.kind === kind)).reverse();
+  const start = before ? authorized.findIndex(row => row.id === before) + 1 : 0;
+  return authorized.slice(start, start + 5).map(({ id, event, placeId }) => {
+    const match = placeId ? place(placeId) : undefined;
+    return { id, tick: event.tick, text: event.text, kind: event.kind, ...(match?.exposure === 'public' ? { place: match.label } : {}) };
+  });
+}
 const publicActors = (world, current) => {
   assert.ok(current.actors.length > 0, 'The district has illustrated residents');
   for (const actor of current.actors) {
@@ -60,6 +72,97 @@ async function click(page, id) {
   const { x, y, w, h } = control.bounds;
   await page.locator('canvas').click({ position: { x: x + w / 2, y: y + h / 2 } });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function waitPage(page, expected) {
+  await page.waitForFunction(expected => window.fieldGuideEvidence().page === expected, expected);
+}
+
+async function checkResidentPages(page, capture) {
+  await click(page, 'residents');
+  await waitPage(page, 'residents');
+  await page.waitForLoadState('networkidle');
+  const residents = (await probe(page)).roster;
+  assert.equal(residents.length, 32);
+  assert.equal(await page.locator('button[data-control^=resident-]').count(), 32);
+  const art = initial.world.config.castArtVersion;
+  residents.forEach(({ id, name, role, portrait }, index) => {
+    assert.equal(id, index);
+    assert.equal(name, initial.world.people[id].name);
+    assert.equal(role, profileFor(initial.world.model, id).occupation);
+    const stem = castArtFilename(castAppearance(id, art), 'portrait', art).replace(/\.png$/, '');
+    assert.ok(portrait.startsWith(stem + '-'), 'Canonical portrait for ' + name);
+  });
+  await capture('directory');
+
+  await domButton(page, 'resident-0').focus();
+  await page.keyboard.press('Enter');
+  await waitPage(page, 'perspective');
+  assert.equal(await page.locator('.view-heading').textContent(), 'Rina’s Perspective');
+  assert.ok((await page.locator('.perspective-details').textContent()).includes(profileFor(initial.world.model, 0).goal));
+  await page.waitForLoadState('networkidle');
+  await capture('perspective');
+  await click(page, 'open-journal');
+  await waitPage(page, 'journal');
+  const latest = (await probe(page)).journal;
+  assert.equal(latest.owner, 0);
+  assert.deepEqual(latest.rows, residentHistory(0, 42, 'all'));
+  const withPlace = latest.rows.find(row => row.place);
+  if (withPlace) await click(page, 'journal-entry-' + withPlace.id);
+  await page.waitForLoadState('networkidle');
+  await capture('journal');
+  await page.goBack();
+  await waitPage(page, 'perspective');
+  await page.waitForFunction(() => document.activeElement.dataset.control === 'open-journal');
+  await page.goForward();
+  await waitPage(page, 'journal');
+  await click(page, 'journal-filter-activity');
+  const activities = residentHistory(0, 42, 'activity');
+  assert.deepEqual((await probe(page)).journal.rows, activities);
+  await click(page, 'journal-older');
+  const earlier = residentHistory(0, 42, 'activity', activities.at(-1).id);
+  assert.ok(earlier.length > 0);
+  assert.deepEqual((await probe(page)).journal.rows, earlier);
+  await click(page, 'journal-newer');
+  assert.deepEqual((await probe(page)).journal.rows, activities);
+  await click(page, 'notebook-back');
+  await waitPage(page, 'perspective');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.control), 'open-journal');
+  await click(page, 'notebook-back');
+  await waitPage(page, 'residents');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.control), 'resident-0');
+
+  // At slot 42 this participant-only memory appears in Jun's latest journal.
+  const exclusive = initial.history.events.find(row => row.id === '41.101');
+  assert.deepEqual(exclusive.audience, [4]);
+  await click(page, 'resident-4');
+  await click(page, 'open-journal');
+  assert.deepEqual((await probe(page)).journal.rows, residentHistory(4, 42, 'all'));
+  await click(page, 'journal-entry-' + exclusive.id);
+  assert.ok((await page.locator('.records').textContent()).includes(exclusive.event.text));
+  await click(page, 'replay');
+  await click(page, 'history');
+  await page.waitForFunction(() => window.fieldGuideEvidence().journal?.cutoff === 38);
+  assert.deepEqual((await probe(page)).journal.rows, residentHistory(4, 38, 'all'));
+  assert.ok(!(await page.locator('.reading').textContent()).includes(exclusive.event.text));
+  await click(page, 'replay');
+  await click(page, 'history');
+  await click(page, 'journal-entry-' + exclusive.id);
+  const cleared = await domButton(page, 'residents').evaluate((button, privateText) => {
+    button.click();
+    const stillPresent = document.querySelector('.reading').textContent.includes(privateText);
+    const rgba = Array.from(document.querySelector('canvas').getContext('2d').getImageData(200, 175, 1, 1).data);
+    return { stillPresent, rgba };
+  }, exclusive.event.text);
+  assert.equal(cleared.stillPresent, false);
+  assert.deepEqual(cleared.rgba, [0, 0, 0, 255]);
+  await click(page, 'resident-0');
+  await click(page, 'open-journal');
+  assert.deepEqual((await probe(page)).journal.rows, residentHistory(0, 42, 'all'));
+  assert.ok(!(await page.locator('.reading').textContent()).includes(exclusive.event.text));
+  await click(page, 'replay');
+  assert.equal(await download(page, () => click(page, 'save')), townRecord(initial.world));
+  await page.keyboard.press('Escape');
 }
 
 try {
@@ -85,6 +188,7 @@ try {
       assert.deepEqual((await probe(page)).records, project(initial, 42));
       assert.ok(await page.evaluate(() => document.fonts.check('400 26px "Instrument Serif"') &&
         document.fonts.check('italic 400 22px "Instrument Serif"')));
+      await page.waitForFunction(() => window.fieldGuideEvidence().actors?.length > 0);
       const start = await probe(page);
       publicActors(initial.world, start);
       const staging = riversideStaging(initial.world);
@@ -215,6 +319,11 @@ try {
       await click(page, 'replay');
       await page.getByRole('dialog').waitFor({ state: 'visible' });
       assert.equal((await probe(page)).controls.length, 4);
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.waitForFunction(() => parseFloat(document.querySelector('canvas').style.width) === 1440);
+      await checkResidentPages(page, capture);
       await context.close();
 
       const offline = await browser.newContext({
@@ -264,12 +373,26 @@ try {
       await phone.locator('canvas').dispatchEvent('contextrestored');
       assert.equal((await probe(phone)).tick, 42);
       assert.equal((await probe(phone)).lost, false);
+      await phone.setViewportSize({ width: 320, height: 890 });
+      await phone.waitForFunction(() => parseFloat(document.querySelector('canvas').style.width) === 320);
+      for (const id of ['residents', 'resident-0', 'open-journal']) {
+        const item = (await probe(phone)).controls.find(control => control.id === id);
+        assert.ok(item && item.bounds.w >= 44 && item.bounds.h >= 44);
+        const { x, y, w, h } = item.bounds;
+        await phone.locator('canvas').tap({ position: { x: x + w / 2, y: y + h / 2 } });
+        await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      }
+      await waitPage(phone, 'journal');
+      assert.deepEqual((await probe(phone)).journal.rows, residentHistory(0, 42, 'all'));
+      assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 320);
+      await phone.screenshot({ path: resolve(evidence, browserName + '-journal-phone.png'), fullPage: true });
       assert.deepEqual(network, []);
       assert.deepEqual(errors, []);
       await offline.close();
       results.push({ browserName, version: browser.version(), viewports: widths, axe: browserName === 'chromium' ? axe : 'not run',
         status: 'passed', exactReplayTicks: [39, 42, 43], cutoff: 38, contextRecovery: 'synthetic event', offline: 'phone DPR 2',
         bridgeActor, publicFollow: 'Nadia, Riverside → private and in transit → Hill Campus',
+        residents: 32, journal: 'Exact owner, filter, cursor and cutoff; old owner pixels and text cleared',
         hostedBytes, coldBytes, offlineBytes: (await stat(resolve('dist/living-town.html'))).size });
     } finally {
       await browser.close();

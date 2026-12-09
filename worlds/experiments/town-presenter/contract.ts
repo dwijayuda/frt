@@ -1,9 +1,11 @@
 import type { District } from '../../src/town-geography.ts';
 import type { View } from './projection.ts';
 
-export type Screen = 'town' | 'residents' | 'events' | 'journal' | 'replay';
+export type Screen = 'town' | 'residents' | 'events' | 'perspective' | 'journal' | 'replay';
+export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival';
+export type JournalRequest = Readonly<{ kind: JournalFilter; cutoff: number; before?: string }>;
 export type Command =
-  | { type: 'screen'; screen: Screen }
+  | { type: 'screen'; screen: Screen; resident?: number }
   | { type: 'select'; id: number }
   | { type: 'district'; district: District }
   | { type: 'speed'; speed: 1 | 2 | 4 }
@@ -13,7 +15,7 @@ export type Command =
 
 export interface TownSession {
   dispatch(command: Command): void;
-  view(animate: boolean): View;
+  view(animate: boolean, journal?: JournalRequest): View;
   dispose(): void;
 }
 

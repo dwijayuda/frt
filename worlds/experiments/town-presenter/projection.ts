@@ -4,7 +4,7 @@ import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
 import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
 import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
-import { publicLocation, seatFor } from '../../src/town-geography.ts';
+import { place, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { queryChronicle } from '../../src/town-chronicle.ts';
@@ -17,7 +17,7 @@ import { isRiversideVenue, length, riversideFacings, riversideKeyframes } from '
 import type { Facing, Point } from '../../src/riverside-paths.ts';
 import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
-import type { Screen } from './contract.ts';
+import type { JournalRequest, Screen } from './contract.ts';
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };
@@ -54,6 +54,22 @@ const describe = (row: Event, id: string) => ({
   day: calendarAt(row.tick).dayIndex + 1, date: calendarClock(row.tick),
 });
 export type RecordRow = ReturnType<typeof describe>;
+const journalPageSize = 5;
+
+function journalPage(history: Chronicle, owner: number, cutoff: number, request: JournalRequest) {
+  // The session supplies the owner and cutoff. The reader supplies a page cursor and a filter.
+  const found = queryChronicle(history, { view: 'resident', resident: owner, until: cutoff,
+    kind: request.kind === 'all' ? undefined : request.kind,
+    before: request.cutoff === cutoff ? request.before : undefined, limit: journalPageSize + 1 });
+  const rows = found.slice(0, journalPageSize).map(({ id, event, placeId }) => {
+    const knownPlace = placeId ? place(placeId) : undefined;
+    return { ...describe(event, id), location: knownPlace ? {
+      district: knownPlace.district, label: knownPlace.label, venue: knownPlace.venue,
+      plate: knownPlace.district === 'campus' ? campus : riverside,
+    } : undefined };
+  });
+  return { rows, next: found.length > journalPageSize ? rows.at(-1)?.id : undefined };
+}
 
 function eventRows(world: Town, history: Chronicle, owner: number | undefined, limit: number, followed?: number) {
   const view = owner === undefined ? 'observer' : 'resident';
@@ -61,7 +77,7 @@ function eventRows(world: Town, history: Chronicle, owner: number | undefined, l
     .map(row => describe(row.event, row.id));
 }
 
-export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState) {
+export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState, request?: JournalRequest) {
   const { district, selected, screen, following } = state;
   const person = world.people[selected];
   const profile = profileFor(world.model, selected);
@@ -84,7 +100,9 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   });
   const pose = geography ? seatFor(geography, selected)?.task : undefined;
   const journal = screen === 'journal';
-  const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, portrait: art(p.id).portrait })) : [];
+  const own = journal || screen === 'perspective';
+  const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, age: p.age,
+    role: profileFor(world.model, p.id)?.occupation ?? '', portrait: art(p.id).portrait })) : [];
   const recent = screen === 'town' ? queryChronicle(history, { view: 'observer', person: selected, limit: 3, until: world.tick }) : [];
   const shared = recent.find(row => row.event.people.some(id => id !== selected));
   const contact = shared?.event.people.find(id => id !== selected);
@@ -99,11 +117,20 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, tick: world.tick, connected: Boolean(geography),
+    ...state, tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
     plate: district === 'campus' ? campus : riverside,
     actors, roster, seed: world.config.seed,
+    journal: journal && request ? journalPage(history, selected, world.tick, request) : undefined,
+    perspective: screen === 'perspective' ? {
+      aspiration: profile?.goal ?? '',
+      pronouns: profile?.pronouns ?? '',
+      memories: Object.entries(person.observations).sort((a, b) => b[1].seen - a[1].seen || Number(a[0]) - Number(b[0]))
+        .slice(0, 4).map(([id, observation]) => ({
+          name: world.people[Number(id)].name, portrait: art(Number(id)).portrait, date: calendarClock(observation.seen),
+        })),
+    } : undefined,
     recent: recent.map(row => describe(row.event, row.id)), ribbon,
     shared: shared && contact !== undefined ? {
       contact: world.people[contact].name, portrait: art(contact).portrait,
@@ -113,8 +140,8 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     resident: {
       name: person.name, age: person.age, role: profile?.occupation ?? '',
       art: art(selected), pose,
-      activity: displayedActivity(person, journal),
-      location: geography ? publicLocation(geography, selected, journal) : venues[person.venue],
+      activity: displayedActivity(person, own),
+      location: geography ? publicLocation(geography, selected, own) : venues[person.venue],
     },
     followContext: following && location && location.kind !== 'scene' ? {
       travel: 'In transit · waiting for public arrival',
@@ -123,7 +150,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
       'off-map': 'Off map',
       unavailable: 'Location unavailable',
     }[location.kind] : '',
-    rows: journal ? eventRows(world, history, selected, 80) :
+    rows: journal && !request ? eventRows(world, history, selected, 80) :
       screen === 'town' || screen === 'events' ?
         eventRows(world, history, undefined, screen === 'town' ? 12 : 80, following ? selected : undefined) : [],
   };

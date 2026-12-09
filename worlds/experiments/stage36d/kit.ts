@@ -96,6 +96,11 @@ function pen(ink: Ink, size: number, style: 'serif' | 'body' | 'bold' | 'hand', 
   ink.textAlign = 'left';
 }
 
+export function handwritingHeight(ink: Ink, value: string, width: number, size: number) {
+  pen(ink, size, 'hand');
+  return wrap(ink, value, width).length * Math.ceil(size * 1.21);
+}
+
 export function lettering(
   ink: Ink, value: string, b: Rect, size = 14, style: 'serif' | 'body' | 'bold' | 'hand' = 'body',
   color = textInk, centered = false,

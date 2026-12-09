@@ -11,16 +11,19 @@ import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, modalText, ribbonPage } from './gallery.ts';
-import type { Action, GuideState } from './gallery.ts';
-import { listWindow } from './kit.ts';
+import { drawGuide, guideBounds, guideView, isNotebook, modalText, ribbonPage } from './gallery.ts';
+import type { Action, GuideState, Page } from './gallery.ts';
+import { handwritingHeight, listWindow } from './kit.ts';
 import type { Control } from './kit.ts';
+import { notebookBounds } from './resident-pages.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
 const status = root.querySelector<HTMLElement>('.graphics-status')!;
 const reading = root.querySelector<HTMLElement>('.reading')!;
+const viewHeading = root.querySelector<HTMLElement>('.view-heading')!;
 const summary = root.querySelector<HTMLElement>('.summary')!;
+const perspectiveDetails = root.querySelector<HTMLElement>('.perspective-details')!;
 const navigation = root.querySelector<HTMLElement>('nav')!;
 const cast = root.querySelector<HTMLElement>('.scene-cast')!;
 const records = root.querySelector<HTMLOListElement>('.records')!;
@@ -31,10 +34,12 @@ const dialogControls = root.querySelector<HTMLElement>('.dialog-controls')!;
 const announcement = root.querySelector<HTMLElement>('.announcement')!;
 const file = root.querySelector<HTMLInputElement>('input')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const metrics = surface(1, 1).getContext('2d')!;
 
 const images = new Map<string, HTMLImageElement>();
 const buttons = new Map<string, HTMLButtonElement>();
 const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '', modal: false, zoomed: false,
+  journalFilter: 'all', journalPage: 1, journalEntry: '',
   focus: '', hover: '', pressed: '' };
 const session = createSession(update);
 let snapshot = session.view(false);
@@ -52,6 +57,8 @@ let nextFocus = '';
 let press: { id: number; control: string; x: number; y: number } | undefined;
 let drag: { id: number; x: number; y: number; pan: Point; moved: boolean } | undefined;
 let paintedFrames = 0;
+let bodyHeight = 0, scrollToEvents = false, lastJournalWheel = -Infinity;
+const journalCursors: (string | undefined)[] = [undefined];
 
 function queueFrame() {
   if (!pending && !document.hidden) pending = requestAnimationFrame(draw);
@@ -77,7 +84,14 @@ function image(url?: string) {
 }
 
 function update(animate: boolean) {
-  const next = session.view(animate && !reducedMotion.matches);
+  const next = session.view(animate && !reducedMotion.matches, {
+    cutoff: snapshot.tick, kind: local.journalFilter, before: journalCursors.at(-1),
+  });
+  const ownScope = snapshot.screen === 'journal' || snapshot.screen === 'perspective';
+  if (ownScope && (next.screen !== snapshot.screen || next.selected !== snapshot.selected || next.tick < snapshot.tick)) {
+    clearScope();
+  }
+  if (next.tick !== snapshot.tick || next.selected !== snapshot.selected) resetJournalPage();
   if (next.tick !== snapshot.tick) {
     local.offset = 0;
     local.ribbonOffset = 0;
@@ -102,6 +116,87 @@ function update(animate: boolean) {
   requestPaint();
 }
 
+function clearScope() {
+  // Drop old owner text and hit targets before painting the next scope.
+  summary.textContent = '';
+  perspectiveDetails.replaceChildren();
+  records.replaceChildren();
+  navigation.replaceChildren();
+  for (const button of buttons.values()) button.textContent = '';
+  if (driver) {
+    const ink = canvas.getContext('2d')!;
+    ink.save();
+    ink.resetTransform();
+    ink.clearRect(0, 0, canvas.width, canvas.height);
+    ink.restore();
+  }
+  const buffer = brush?.getContext('2d');
+  if (buffer && brush) {
+    buffer.save();
+    buffer.resetTransform();
+    buffer.clearRect(0, 0, brush.width, brush.height);
+    buffer.restore();
+  }
+  frame = undefined;
+  scene = undefined;
+  press = drag = undefined;
+  local.focus = local.hover = local.pressed = '';
+}
+
+function resetJournalPage() {
+  journalCursors.length = 1;
+  local.journalPage = 1;
+  local.journalEntry = '';
+}
+
+function turnJournalPage(direction: 1 | -1) {
+  if (local.page !== 'journal') return;
+  if (direction === 1) {
+    if (!view.journal?.next) return;
+    journalCursors.push(view.journal.next);
+  } else {
+    if (journalCursors.length === 1) return;
+    journalCursors.pop();
+  }
+  local.journalPage = journalCursors.length;
+  local.journalEntry = '';
+  update(false);
+}
+
+function navigate(page: Page, resident?: number, focus?: string, record = true) {
+  const priorPage = local.page;
+  const owner = resident ?? snapshot.selected;
+  const scoped = page === 'journal' || page === 'perspective';
+  const same = page === priorPage && (!scoped || owner === snapshot.selected);
+  if (!same) {
+    local.page = page;
+    local.journalFilter = 'all';
+    resetJournalPage();
+    if (record) {
+      const fragment = '#' + page + (scoped ? '/' + owner : '');
+      if (location.hash !== fragment) history.pushState(null, '', fragment);
+    }
+    const townFocus = priorPage === 'residents' ? 'residents' : 'open-resident';
+    nextFocus = focus ?? (isNotebook(page) ? '@heading' : isNotebook(priorPage) ? townFocus : '');
+    session.dispatch({ type: 'screen', screen: isNotebook(page) ? page : 'town', resident });
+  }
+  scrollToEvents = page === 'events';
+  if (!scrollToEvents) window.scrollTo(0, 0);
+  requestPaint();
+}
+
+function syncLocation() {
+  const value = location.hash.slice(1);
+  const match = /^(journal|perspective)\/([0-9]{1,2})$/.exec(value);
+  const resident = match ? Number(match[2]) : undefined;
+  const page: Page = match && resident !== undefined && resident < snapshot.population ? match[1] as Page :
+    value === 'residents' || value === 'events' ? value : 'town';
+  if (local.modal) closeDialog();
+  const focus = page === 'residents' && isNotebook(local.page) ? 'resident-' + snapshot.selected :
+    page === 'perspective' && local.page === 'journal' ? 'open-journal' : undefined;
+  navigate(page, match && page === match[1] ? resident : undefined, focus, false);
+}
+
 function boundedOffset(offset: number) {
   return listWindow(view.rows.length, guideBounds(logicalWidth).rowsPerPage, offset).start;
 }
@@ -121,7 +216,7 @@ function shiftRibbon(by: number) {
 }
 
 function moveCamera(dx: number, dy: number, origin = pan) {
-  if (!frame || !local.zoomed || view.following) return;
+  if (!frame?.map || !local.zoomed || view.following) return;
   pan = boundedPan(frame.map, { zoom: 1.8, pan: [origin[0] + dx, origin[1] + dy] });
   queueFrame();
 }
@@ -136,8 +231,7 @@ function activate(control: Control<Action>) {
   const action = control.action;
   switch (action.type) {
     case 'route':
-      local.page = action.page;
-      window.scrollTo(0, action.page === 'events' ? frame?.ledger.y ?? 0 : 0);
+      navigate(action.page, action.resident, action.focus);
       break;
     case 'command':
       session.dispatch(action.command);
@@ -162,6 +256,22 @@ function activate(control: Control<Action>) {
     case 'entry':
       local.entry = action.id;
       break;
+    case 'journal-entry':
+      local.journalEntry = action.id;
+      if (frame?.compact) window.scrollTo(0, (frame.list?.y ?? 0) + 428);
+      break;
+    case 'journal-filter':
+      if (action.filter === local.journalFilter) break;
+      local.journalFilter = action.filter;
+      resetJournalPage();
+      update(false);
+      break;
+    case 'journal-page': {
+      const keyboard = document.activeElement === buttons.get(control.id);
+      turnJournalPage(action.direction);
+      if (keyboard && view.journal?.rows[0]) nextFocus = 'journal-entry-' + view.journal.rows[0].id;
+      break;
+    }
     case 'ribbon': {
       const page = shiftRibbon(action.by);
       const atEnd = action.by > 0 ? !page.canAdvance : !page.canRetreat;
@@ -219,10 +329,11 @@ function reconcile(parent: HTMLElement, items: readonly Control<Action>[]) {
 
 function syncSemantics() {
   if (!frame) return;
-  const actorControls: Control<Action>[] = [...snapshot.actors].sort((a, b) => a.id - b.id).map(actor => ({
-    id: 'actor-' + actor.id, bounds: frame!.map, label: 'Select ' + actor.name,
+  const map = frame.map;
+  const actorControls: Control<Action>[] = map ? [...snapshot.actors].sort((a, b) => a.id - b.id).map(actor => ({
+    id: 'actor-' + actor.id, bounds: map, label: 'Select ' + actor.name,
     selected: actor.id === snapshot.selected, action: { type: 'command', command: { type: 'select', id: actor.id } },
-  }));
+  })) : [];
   const alive = new Set([...frame.controls, ...frame.modalControls, ...actorControls].map(control => control.id));
   const previous = document.activeElement;
   for (const [id, button] of buttons) {
@@ -236,24 +347,45 @@ function syncSemantics() {
   reconcile(navigation, frame.controls);
   reconcile(cast, actorControls);
   reconcile(dialogControls, frame.modalControls);
-  summary.textContent = [view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
+  viewHeading.textContent = local.page === 'residents' ? 'Town residents' :
+    local.page === 'perspective' ? view.resident.name + '’s Perspective' :
+      local.page === 'journal' ? view.resident.name + '’s Journal' : 'FRT Worlds / Living Town';
+  if (local.page === 'journal') {
+    summary.textContent = 'Known to ' + view.resident.name + ' · Through ' + view.date + ' · Page ' + local.journalPage;
+  } else if (local.page === 'residents') {
+    summary.textContent = view.roster.length + ' residents';
+  } else {
+    summary.textContent = [local.page === 'perspective' ? 'Viewing as ' + view.resident.name :
+      view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
     view.date, view.resident.name, view.resident.activity, view.followContext || view.resident.location,
     view.present === undefined ? '' : 'Historical record'].filter(Boolean).join(' · ');
+  }
+  perspectiveDetails.replaceChildren();
+  if (view.perspective) {
+    const lines = [view.resident.role, view.perspective.aspiration ? 'Aspiration · ' + view.perspective.aspiration : '',
+      ...view.perspective.memories.map(memory => 'Last observed ' + memory.name + ' · ' + memory.date)];
+    for (const line of lines.filter(Boolean)) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      perspectiveDetails.append(p);
+    }
+  }
   dialogSummary.textContent = modalText(view);
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
   const selected = frame.controls.find(control => control.id.startsWith('record-') && control.selected);
-  const row = view.rows.find(record => 'record-' + record.id === selected?.id);
+  const row = frame.journalEntry ?? view.rows.find(record => 'record-' + record.id === selected?.id);
   const item = row ? document.createElement('li') : undefined;
   if (item && row) item.textContent = row.date + ' · ' + row.text;
+  records.setAttribute('aria-label', local.page === 'journal' ? 'Selected journal entry' : 'Public event record');
   records.replaceChildren(...(item ? [item] : []));
   ribbon.replaceChildren(...frame.ribbonRows.map(record => {
     const item = document.createElement('li');
     item.textContent = 'Day ' + record.day + ' · ' + record.text;
     return item;
   }));
-  const focus = nextFocus ? buttons.get(nextFocus) : undefined;
+  const focus = nextFocus === '@heading' ? viewHeading : nextFocus ? buttons.get(nextFocus) : undefined;
   nextFocus = '';
-  if (focus && !focus.disabled) focus.focus({ preventScroll: true });
+  if (focus && !(focus instanceof HTMLButtonElement && focus.disabled)) focus.focus({ preventScroll: true });
   else if (previous instanceof HTMLButtonElement && !previous.isConnected && previous.dataset.control?.startsWith('actor-')) {
     buttons.get('follow')?.focus({ preventScroll: true });
   }
@@ -268,8 +400,12 @@ function draw(now: number) {
   if (chromeDirty || !frame) {
     const ink = brush.getContext('2d')!;
     ink.setTransform(dpr, 0, 0, dpr, 0, 0);
-    frame = drawGuide(ink, logicalWidth, viewportHeight, window.scrollY, view, local, image);
+    frame = drawGuide(ink, logicalWidth, logicalHeight, viewportHeight, window.scrollY, view, local, image, bodyHeight);
     chromeDirty = false;
+  }
+  if (scrollToEvents) {
+    window.scrollTo(0, frame.ledger.y);
+    scrollToEvents = false;
   }
   if (semanticDirty) {
     semanticDirty = false;
@@ -278,7 +414,7 @@ function draw(now: number) {
   if (driver && !lost) {
     const elapsed = reducedMotion.matches ? Infinity : Math.max(0, now - sceneEpoch);
     const zoom = local.zoomed ? 1.8 : 1;
-    if (view.following) {
+    if (view.following && frame.map) {
       const selected = snapshot.actors.find(actor => actor.id === snapshot.selected);
       if (selected) pan = boundedPan(frame.map, { zoom, pan: centerPan(frame.map, zoom, actorPosition(selected, elapsed)) });
     }
@@ -294,7 +430,14 @@ function draw(now: number) {
 function resize() {
   const w = document.documentElement.clientWidth;
   const v = window.innerHeight;
-  const h = Math.max(v, guideBounds(w).height);
+  bodyHeight = 0;
+  if (local.page === 'journal' && w <= 850) {
+    for (const entry of view.journal?.rows ?? []) {
+      bodyHeight = Math.max(bodyHeight, handwritingHeight(metrics, entry.text, w - 80, 21));
+    }
+  }
+  const content = isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) : guideBounds(w);
+  const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;
   logicalWidth = w;
@@ -334,7 +477,7 @@ canvas.addEventListener('pointerdown', event => {
     press = { id: event.pointerId, control: control.id, x, y };
     local.pressed = control.id;
     requestPaint();
-  } else if (frame && !local.modal && inside(frame.map, x, y)) {
+  } else if (frame?.map && !local.modal && inside(frame.map, x, y)) {
     drag = { id: event.pointerId, x, y, pan, moved: false };
   } else return;
   canvas.setPointerCapture(event.pointerId);
@@ -362,7 +505,7 @@ canvas.addEventListener('pointerup', event => {
   } else if (drag?.id === event.pointerId) {
     const moved = drag.moved;
     drag = undefined;
-    if (moved || local.modal || !frame || !scene) return;
+    if (moved || local.modal || !frame?.map || !scene) return;
     const at = coordinates(event);
     const hit = pickActor(scene.hits, view.district, frame.map, visibleCamera, ...at);
     if (hit) session.dispatch({ type: 'select', id: hit.id });
@@ -372,7 +515,18 @@ canvas.addEventListener('pointerleave', () => { local.hover = ''; requestPaint()
 canvas.addEventListener('pointercancel', cancelPress);
 canvas.addEventListener('lostpointercapture', cancelPress);
 canvas.addEventListener('wheel', event => {
-  if (event.ctrlKey || local.modal || !frame || !inside(frame.list, ...coordinates(event))) return;
+  if (event.ctrlKey || local.modal || !frame?.list || !inside(frame.list, ...coordinates(event))) return;
+  if (local.page === 'journal') {
+    if (frame.compact || !event.deltaY) return;
+    const direction = event.deltaY > 0 ? 1 : -1;
+    if (direction === 1 ? !view.journal?.next : local.journalPage === 1) return;
+    event.preventDefault();
+    if (performance.now() - lastJournalWheel >= 240) {
+      lastJournalWheel = performance.now();
+      turnJournalPage(direction);
+    }
+    return;
+  }
   if (!shift(Math.sign(event.deltaY))) return;
   event.preventDefault();
   semanticDirty = true;
@@ -382,7 +536,7 @@ canvas.addEventListener('wheel', event => {
 root.addEventListener('focusin', event => {
   local.focus = (event.target as HTMLElement).dataset.control ?? '';
   const actor = local.focus.startsWith('actor-') ? snapshot.actors.find(actor => 'actor-' + actor.id === local.focus) : undefined;
-  if (actor && frame && !view.following) {
+  if (actor && frame?.map && !view.following) {
     const { map } = frame;
     const { s, x, y } = cameraTransform(map, visibleCamera);
     if (!inside(map, x + actor.point[0] * s, y + actor.point[1] * s)) {
@@ -423,6 +577,10 @@ document.addEventListener('keydown', event => {
 file.addEventListener('change', () => {
   const replay = file.files?.[0];
   if (replay) {
+    if (isNotebook(local.page)) {
+      navigate('town');
+      restoreFocus = 'replay';
+    }
     session.dispatch({ type: 'import', file: replay });
     nextFocus = 'close';
     requestPaint();
@@ -447,6 +605,8 @@ canvas.addEventListener('contextrestored', () => {
   setGraphics(true, '');
 });
 window.addEventListener('resize', requestPaint);
+window.addEventListener('popstate', syncLocation);
+window.addEventListener('hashchange', syncLocation);
 window.addEventListener('scroll', () => { if (local.modal) requestPaint(); }, { passive: true });
 document.addEventListener('visibilitychange', requestPaint);
 reducedMotion.addEventListener('change', () => update(false));
@@ -459,6 +619,12 @@ window.addEventListener('pagehide', event => {
 
 Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   model: CALENDAR_MODEL, tick: view.tick, historical: view.present !== undefined, playing: view.playing,
+  page: local.page, roster: view.roster.map(({ id, name, role, portrait }) => ({ id, name, role,
+    portrait: portrait.startsWith('data:') ? 'embedded' : portrait.split('/').at(-1) })),
+  journal: view.journal ? { cutoff: view.tick, owner: view.selected, page: local.journalPage, filter: local.journalFilter,
+    rows: view.journal.rows.map(({ id, tick, text, kind, location }) => ({ id, tick, text, kind,
+      ...(location ? { place: location.label } : {}) })),
+    selected: frame?.journalEntry?.id } : undefined,
   controls: controls().map(({ id, bounds, disabled, selected }) => ({ id, bounds, disabled, selected })),
   layout: frame?.compact ? 'phone' : 'desktop',
   offset: local.offset, records: view.rows.map(({ id, tick, text }) => ({ id, tick, text })),
@@ -470,6 +636,7 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   painting: paintedFrames, pressed: local.pressed, lost,
 }) });
 
+syncLocation();
 resize();
 try {
   await Promise.all([
