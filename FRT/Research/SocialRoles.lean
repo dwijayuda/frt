@@ -238,10 +238,10 @@ theorem grant_irrelevant_outside_list (c : Contract Agent Role Group Scope Act)
     have eqs := same i hi
     exact ⟨eqs.1 ▸ after.1, eqs.2 ▸ after.2⟩
 
+set_option genCtorIdx false in
 /-- Diagnostic reasons are for an explicitly authorized analyst, not the
 participant observation projection. A declined/unauthorized proposal still
 has no joint effect. The diagnostic never overrides the kernel decision. -/
-set_option genCtorIdx false in
 inductive Denial where
   | malformed
   | initiator
@@ -251,7 +251,6 @@ inductive Denial where
   | personal
   | unwilling
   | inconsistent
-  deriving DecidableEq
 
 def denialReason (c : Contract Agent Role Group Scope Act)
     (s : Session (World Agent Role Group Act) Agent Scope) (r : Request Agent Scope Act) : Denial :=

@@ -69,14 +69,14 @@ def altered (n : Nat) (rename : Bool) (roles members scenario : Nat)
   let g1 := groupTag rename 1
   let flip := if bit members 1 then members-2 else members+2
   match scenario with
-  | 1 => roleUpdate (permit n rename) s admin (.tie r0 a b (!bit roles 0))
-  | 2 => roleUpdate (permit n rename) s (some a) (.tie r0 a b (!bit roles 0))
+  | 1 => roleUpdate (permit n rename) s admin (.tie r0 a b (!(bit roles 0)))
+  | 2 => roleUpdate (permit n rename) s (some a) (.tie r0 a b (!(bit roles 0)))
   | 3 => roleUpdate (permit n rename) s admin (.membership g0 (membersOf n rename flip))
   | 4 => roleUpdate (permit n rename) (control s (some a) (.revoke a scope))
       admin (.membership g0 (membersOf n rename members))
   | 5 => control s (some b) (.revoke a scope)
   | 6 => roleUpdate (permit n rename)
-      (roleUpdate (permit n rename) s admin (.tie r1 a b (!bit roles 1)))
+      (roleUpdate (permit n rename) s admin (.tie r1 a b (!(bit roles 1))))
       admin (.membership g1 [c])
   | 7 => control (roleUpdate (permit n rename) s admin (.tie r0 inst a false))
       (some a) (.revoke a scope)
