@@ -1,5 +1,7 @@
 # Theorem and countermodel registry
 
+For a question-level index of what these results answer and leave open, see the [research question registry](RESEARCH-QUESTION-REGISTRY.md) and [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). This does not replace the theorem inventory.
+
 The declarations below are in the root import graph. Names without a prefix refer to the linked module. The [audit](../tests/Audit.lean) checks transitive dependencies. See [verification](VERIFICATION.md) for commands and the audited axiom classes.
 
 | ID | Type and declarations | Scope and proof | Precedent and interpretation |
