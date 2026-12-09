@@ -113,6 +113,69 @@ theorem own_assignment_not_exposure :
       ((false,false,false,true) : Bool × Bool × Bool × Bool).1 ∧
     exposure4 (false,false,false,false) ≠ exposure4 (false,false,false,true) := by decide
 
+/-- A four-agent star, with three exogenous peer bits and realized edges.
+This extension retains the same restricted similarity/previous-edge rule.
+The all-edges withholding choice is a synthetic opportunity restriction,
+not authority to compel participation in the ordinary regime. -/
+abbrev ThreeLinks := Bool × Bool × Bool
+
+structure Star4 where
+  focal : Bool
+  links : ThreeLinks
+
+def ready4 (s : Star4) (peers : ThreeLinks) : ThreeLinks :=
+  (s.focal == peers.1 || s.links.1,
+   s.focal == peers.2.1 || s.links.2.1,
+   s.focal == peers.2.2 || s.links.2.2)
+
+def any4 (a : ThreeLinks) : Bool := a.1 || a.2.1 || a.2.2
+
+def step4 (m : Mechanism) (s : Star4) (peers context : ThreeLinks)
+    (withhold : Bool) : Star4 :=
+  let candidates := if withhold then (false,false,false) else
+    match m with
+    | .common => context
+    | _ => ready4 s peers
+  ⟨match m with
+    | .influence => any4 candidates
+    | .selection => any4 (ready4 s peers)
+    | .common => any4 context,
+   candidates⟩
+
+theorem ordinary4_equal (m : Mechanism) (s : Star4) (peers : ThreeLinks) :
+    step4 m s peers (ready4 s peers) false =
+      step4 .influence s peers (ready4 s peers) false := by
+  cases m <;> rfl
+
+theorem withhold4_no_edges (m : Mechanism) (s : Star4)
+    (peers context : ThreeLinks) :
+    (step4 m s peers context true).links = (false,false,false) := by
+  cases m <;> rfl
+
+/-- A structural identified set relative to a declared candidate list
+and exact observed signature (e.g. a normalized law on a common scale).
+It is not a finite-sample confidence set or a claim of exhaustive human
+mechanisms. Repeated target values may appear; membership is set-like. -/
+def compatibleCandidates [DecidableEq O] (signature : M → O)
+    (observed : O) (candidates : List M) : List M :=
+  candidates.filter fun m => decide (signature m = observed)
+
+theorem mem_compatible_iff [DecidableEq O] (signature : M → O)
+    (observed : O) (candidates : List M) (m : M) :
+    m ∈ compatibleCandidates signature observed candidates ↔
+      m ∈ candidates ∧ signature m = observed := by
+  simp [compatibleCandidates]
+
+def identifiedTargets [DecidableEq O] (signature : M → O) (target : M → T)
+    (observed : O) (candidates : List M) : List T :=
+  (compatibleCandidates signature observed candidates).map target
+
+theorem mem_identified_iff [DecidableEq O] (signature : M → O) (target : M → T)
+    (observed : O) (candidates : List M) (t : T) :
+    t ∈ identifiedTargets signature target observed candidates ↔
+      ∃ m ∈ candidates, signature m = observed ∧ target m = t := by
+  simp [identifiedTargets, List.mem_map, mem_compatible_iff, and_assoc]
+
 /-- A fixed finite synthetic assignment design (one atom per list entry).
 Positive exposure counts are needed before a conditional mean is defined.
 No estimator or causal identification from observational conditioning. -/
@@ -284,6 +347,20 @@ theorem submit_balanced (c : SocialNorms.Config Role Group Scope Act Key)
   cases w with
   | true => exact h
   | false => exact c.material_balanced s (.proposal q) supply h
+
+/-- An explicitly supplied local response is separate from the material
+effect. Refusal does not authorize a joint update, nor assert that local
+state must remain fixed. This is not a model of involuntary human change. -/
+def submitWithReaction (c : SocialNorms.Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (q : Request Nat Scope Act) (w : Bool)
+    (reaction : X → X) (x : X) : X × NormState Role Group Scope Act Key :=
+  (reaction x, submit c s q w)
+
+theorem denied_reaction_frame (c : SocialNorms.Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (q : Request Nat Scope Act) (w : Bool)
+    (reaction : X → X) (x : X) (h : c.allowed s q = false) :
+    submitWithReaction c s q w reaction x = (reaction x,s) := by
+  simp [submitWithReaction, denied_stutters c s q w h]
 
 end Guarded
 
