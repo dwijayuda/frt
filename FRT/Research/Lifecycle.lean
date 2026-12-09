@@ -196,4 +196,111 @@ theorem role_episode_frame (s : State) (actor : Option Nat)
   | some i =>
     cases h : permit i e <;> simp [editRole,h]
 
+
+/-- Every local event preserves the closure watermark, including automatic
+cancellation of a pending attempt following contact denial. -/
+theorem local_monotone (p : Pair) (auth : Authorization Bool Unit) (policy : Bool)
+    (s : Ledger) (r : Request) :
+    s.closedThrough ≤ (localStep p auth policy s r).closedThrough := by
+  obtain ⟨actor,claimed,e⟩ := r
+  by_cases valid : actorOK p ⟨actor,claimed,e⟩ = true
+  · cases e with
+    | close id =>
+      simpa [localStep,valid] using step_closed_monotone s (.close id)
+    | propose id =>
+      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
+      · simpa [localStep,valid,pass] using guarded_monotone auth s (.propose id)
+      · simp [localStep,valid,pass]
+    | approve id side =>
+      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
+      · simpa [localStep,valid,pass] using guarded_monotone auth s (.approve id side)
+      · simp [localStep,valid,pass]
+    | form id =>
+      by_cases pass : SocialRoles.sameMembers claimed p.members && policy = true
+      · simpa [localStep,valid,pass] using guarded_monotone auth s (.form id)
+      · simp [localStep,valid,pass]
+  · simp [localStep,valid]
+
+/-- Full scope key: grants for a different slot or a different attempt
+cannot be read as current contact authorization. -/
+abbrev EpisodeKey := Nat × Nat
+
+def currentKey (s : State) (slot : Nat) : EpisodeKey :=
+  (slot, (s.episodes slot).nextId)
+
+def scopedAuth (c : Catalog) (auth : Authorization Nat EpisodeKey)
+    (slot : Nat) (key : EpisodeKey) : Authorization Bool Unit :=
+  ⟨fun side => auth.active (if side then (c.pair slot).left else (c.pair slot).right),
+   fun side _ => auth.granted (if side then (c.pair slot).left else (c.pair slot).right) key⟩
+
+structure ScopedState where
+  core : State
+  auth : Authorization Nat EpisodeKey
+
+def scopedStep (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request) : ScopedState :=
+  {s with core := stepAt c (scopedAuth c s.auth slot (currentKey s.core slot)) s.core slot r}
+
+/-- A control event can only target the current key, and only its
+authenticated owner (one of the slot's actual participants). A grant for
+a future key is not admitted by this interface. A revoke does not
+automatically close an active episode; it removes contact permission.
+A pending proposal is cancelled immediately, requiring a fresh attempt. -/
+def scopeControl (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) : ScopedState :=
+  match actor with
+  | none => s
+  | some i =>
+    if key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members then
+      if grant then {s with auth := s.auth.grant i key}
+      else
+        let core := if (s.core.episodes key.1).phase = some false then
+          stepAt c (scopedAuth c s.auth key.1 key) s.core key.1
+            ⟨some i, [], .close key.2⟩
+          else s.core
+        ⟨core, s.auth.revoke i key⟩
+    else s
+
+theorem scope_wrong_key (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) (wrong : key ≠ currentKey s.core key.1) :
+    scopeControl c s actor key grant = s := by
+  cases actor <;> simp [scopeControl,wrong]
+
+theorem scope_outsider (c : Catalog) (s : ScopedState) (i : Nat)
+    (key : EpisodeKey) (grant : Bool) (outside : i ∉ (c.pair key.1).members) :
+    scopeControl c s (some i) key grant = s := by
+  simp [scopeControl,outside]
+
+theorem revoke_current_grant (c : Catalog) (s : ScopedState) (i slot : Nat)
+    (member : i ∈ (c.pair slot).members) :
+    (scopeControl c s (some i) (currentKey s.core slot) false).auth.granted i
+      (currentKey s.core slot) = false := by
+  simp [scopeControl,currentKey,member,Authorization.revoke]
+
+theorem scoped_step_other (c : Catalog) (s : ScopedState) (slot j : Nat)
+    (r : Request) (different : j ≠ slot) :
+    (scopedStep c s slot r).core.episodes j = s.core.episodes j :=
+  step_other c _ s.core slot j r different
+
+theorem scoped_step_monotone (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request) :
+    (s.core.episodes slot).closedThrough ≤
+      ((scopedStep c s slot r).core.episodes slot).closedThrough := by
+  obtain ⟨actor,claimed,e⟩ := r
+  cases e <;> simp only [scopedStep,stepAt,if_pos rfl] <;> apply local_monotone
+
+theorem scoped_old_inert (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request)
+    (old : eventId r.event ≤ (s.core.episodes slot).closedThrough) :
+    (scopedStep c s slot r).core.episodes slot = s.core.episodes slot := by
+  obtain ⟨actor,claimed,e⟩ := r
+  cases e <;> simp only [scopedStep,stepAt,if_pos rfl] <;> apply stale_inert <;> exact old
+
+/-- Fixed-catalog embedding of the original WorldEpisodes transition for
+an authenticated event with a correct footprint and unrestricted policy.
+No claim of equivalence for malformed or unauthenticated calls. -/
+theorem original_embedding (p : Pair) (auth : Authorization Bool Unit)
+    (s : Ledger) (r : Request) (valid : actorOK p r = true)
+    (footprint : SocialRoles.sameMembers r.claimed p.members = true) :
+    localStep p auth true s r = guardedStep auth s r.event := by
+  obtain ⟨actor,claimed,e⟩ := r
+  cases e <;> simp [localStep,valid,footprint,guardedStep]
+
 end FRT.Continuation.Lifecycle
