@@ -1,0 +1,148 @@
+name: FRT Worlds product
+on:
+  workflow_call:
+    inputs:
+      character_codec:
+        type: string
+        default: png
+permissions:
+  contents: read
+jobs:
+  worlds:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regenerate exact AH04 targets
+        run: |
+          python3 -m simulations.worlds_fixture > "$RUNNER_TEMP/ah04.json"
+          diff -u worlds/fixtures/ah04.json "$RUNNER_TEMP/ah04.json"
+      - name: Install and verify Worlds
+        working-directory: worlds
+        env:
+          CHARACTER_CODEC: ${{ inputs.character_codec || 'png' }}
+        run: |
+          npm ci
+          node scripts/verify-riverside-art.mjs
+          npm run build -- --outDir .generated/canonical-dist
+          export FRT_PROFILE_CANONICAL=1
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          if [ "$CHARACTER_CODEC" = webp-experiment ]; then
+            export FRT_CHARACTER_WEBP=1
+            "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+            "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-webp.py
+          else
+            export FRT_CHARACTER_PNG=1
+            "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+            "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          fi
+          npm run build
+          node --experimental-strip-types scripts/audit-hosted-distribution.mjs > "$RUNNER_TEMP/frt-hosted-distribution.json"
+          cat "$RUNNER_TEMP/frt-hosted-distribution.json"
+          npm test
+          node --experimental-strip-types scripts/profile-history-transfer.mjs > "$RUNNER_TEMP/frt-history-transfer.json"
+          cat "$RUNNER_TEMP/frt-history-transfer.json"
+          node scripts/package-town.mjs
+          npx playwright install --with-deps chromium firefox
+          chromium_status=0
+          firefox_status=0
+          npm run test:e2e -- --output test-results/chromium || chromium_status=$?
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
+          test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
+      - name: Archive character derivative manifest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-derivative-manifest
+          path: worlds/.generated/character-*/manifest.json
+          include-hidden-files: true
+          if-no-files-found: warn
+      - name: Archive browser pixel diagnostics separately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-webp-browser-diagnostics
+          path: worlds/test-results/**/reference-review-character-webp-diagnostics.json
+          if-no-files-found: warn
+      - name: Archive historical asset and paired load profiles
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-character-history-and-load-profiles
+          path: |
+            worlds/test-results/**/reference-review-historical-art.json
+            worlds/test-results/**/reference-review-paired-profile.json
+          if-no-files-found: warn
+      - name: Archive full hosted distribution audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-hosted-distribution-audit
+          path: ${{ runner.temp }}/frt-hosted-distribution.json
+          if-no-files-found: warn
+      - name: Archive history transfer profile separately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-history-transfer-profile
+          path: ${{ runner.temp }}/frt-history-transfer.json
+          if-no-files-found: warn
+      - name: Record synthetic Town baseline audit
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/audit-town-baseline.mjs > town-baseline-audit.json
+      - name: Archive Town baseline audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-town-baseline-audit
+          path: worlds/town-baseline-audit.json
+          if-no-files-found: error
+      - name: Compare synthetic social-life conditions
+        working-directory: worlds
+        run: node --experimental-strip-types scripts/compare-social-lives.mjs > social-lives-results.json
+      - name: Archive synthetic social-life comparison
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-social-lives-comparison
+          path: worlds/social-lives-results.json
+          if-no-files-found: error
+      - name: Upload illustrated UI review captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-visual-review
+          path: |
+            worlds/test-results/**/reference-review-*.png
+            worlds/test-results/**/reference-review-cast-art-metrics.json
+            worlds/test-results/**/reference-review-character-webp-diagnostics.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-static
+          path: |
+            worlds/dist
+            !worlds/dist/fieldwork.html
+          if-no-files-found: error
+      - name: Archive standalone offline edition
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-offline
+          path: worlds/dist/fieldwork.html
+          if-no-files-found: error
+      - name: Verify browser discovery in both engines
+        working-directory: worlds
+        shell: bash
+        run: |
+          npm run test:e2e -- --list | tee "$RUNNER_TEMP/frt-chromium-discovery.txt"
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --list | tee "$RUNNER_TEMP/frt-firefox-discovery.txt"
+          grep -E '^Total: 79 tests in [0-9]+ files$' "$RUNNER_TEMP/frt-chromium-discovery.txt"
+          grep -E '^Total: 79 tests in [0-9]+ files$' "$RUNNER_TEMP/frt-firefox-discovery.txt"
+      - name: Archive frt-worlds-discovery
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-worlds-discovery
+          path: "${{ runner.temp }}/frt-*-discovery.txt"
+          if-no-files-found: error
