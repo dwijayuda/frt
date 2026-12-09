@@ -101,7 +101,9 @@ Advance through the four review gates in order. Each gate gets a separate branch
 
 ## Stage 3.6 — Illustrated Game Scene Architecture (proposed 2026-12-09 revision)
 
-Maintainer agreed to resume original Living Town in the canvas-first direction and requested research, documentation and staged prompts. Preserve the released Stage 3.5d baseline at `9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92`, also archived at `archive/worlds-stage-3.5d-2026-12-09`. PR #28 is merged and [live smoke](https://github.com/dwijayuda/frt/actions/runs/48113729770) passed; reconcile the historical 3.5d status against authorization before advancing. No implementation, default change or publication is authorized by this planning PR alone.
+Maintainer agreed to resume original Living Town in the canvas-first direction and requested research, documentation and staged prompts. Preserve the released Stage 3.5d baseline at `9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92`, also archived at `archive/worlds-stage-3.5d-2026-12-09`. The maintainer's revised Stage 3.5d scope permitted simple repeatable online previews and deferred public offline downloads. PR #28 is merged and [live smoke](https://github.com/dwijayuda/frt/actions/runs/48113729770) passed. See the [release record](https://github.com/dwijayuda/frt/pull/28#issuecomment-7524502990).
+
+On 2026-12-09 WIB the maintainer explicitly approved planning [draft PR #39](https://github.com/dwijayuda/frt/pull/39) at `9d0bac7da20115dbaa19bf8006ba409eaf163fd0` and authorized Stage 3.6a only. See the [renderer feasibility report and handoff](FRT-WORLDS-STAGE36A-REPORT.md).
 
 Normal visible game controls and navigation should be drawn as part of one canvas scene, with an equivalent semantic/accessible fallback and necessary browser integrations. Preserve all existing world logic, replay and audience semantics. No new behavior, canonical cast changes or new district. The original Stage 4–8 scope remains unchanged but is sequenced after 3.6h acceptance and separate authorization.
 

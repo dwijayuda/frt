@@ -20,7 +20,8 @@ function characterDerivatives(codec: 'png'|'webp') {
     apply: 'build' as const,
     transform(code: string, id: string) {
       if (id.replaceAll('\\', '/') !== townArt) return;
-      if (!code.includes(pattern)) throw Error('Character registry changed; review derivative mapping');
+      const registry = code.includes(pattern) ? pattern : pattern.replaceAll('\n', '\r\n');
+      if (!code.includes(registry)) throw Error('Character registry changed; review derivative mapping');
       const manifest = JSON.parse(readFileSync(new URL('manifest.json', derivativeDir), 'utf8'));
       const names = readdirSync(sourceDir).filter(name => name.endsWith('.png')).sort();
       if (manifest.pillow !== '12.3.0' ||
@@ -43,7 +44,7 @@ function characterDerivatives(codec: 'png'|'webp') {
           JSON.stringify('../.generated/character-' + codec + '/' + derivative + '?url') + ';');
         keys.push(JSON.stringify('../art/characters/production/' + name) + ': frtArt' + i);
       }
-      return code.replace(pattern, imports.join('\n') + '\nconst images: Record<string,string> = {' +
+      return code.replace(registry, imports.join('\n') + '\nconst images: Record<string,string> = {' +
         keys.join(',') + '};');
     },
   };

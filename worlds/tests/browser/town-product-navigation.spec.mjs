@@ -65,6 +65,9 @@ test('compact calendar chrome and public timeline preserve the matched seed 73 s
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   const disclosure=page.locator('[data-town-time-disclosure]');
   await expect(disclosure).toBeVisible();
+  // The responsive dataset is committed by the app's ResizeObserver. Wait
+  // for that checkpoint before sampling native details state and toggling it.
+  await expect(disclosure).toHaveAttribute('data-town-compact',width<=850?'compact':'wide');
   const summary=disclosure.locator(':scope > summary');
   if(width<=850){
    if(await disclosure.evaluate(el=>el.open))await summary.click();
