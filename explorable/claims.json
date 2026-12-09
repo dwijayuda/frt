@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "0.1",
+  "stage": "E1",
+  "experiments": [
+    {
+      "id": "C01-E01",
+      "chapter": "C01",
+      "status": "candidate; pending exact-head fixture parity and acceptance",
+      "classification": "formally backed experiment",
+      "question": "Can mutual attraction exist without either agent knowing it?",
+      "sourceRevision": "9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92",
+      "source": "FRT/Examples/Epistemic.lean",
+      "claims": [
+        "T02",
+        "T03",
+        "F01"
+      ],
+      "declarations": [
+        "mutual_attraction_without_knowledge",
+        "attraction_not_identifiable",
+        "Information.checkKnowledge_iff"
+      ],
+      "domain": {
+        "agents": [
+          "Alex",
+          "Mira"
+        ],
+        "worlds": [
+          0,
+          1,
+          2
+        ],
+        "admissible": "all three",
+        "observation": "own interest bit",
+        "time": 0,
+        "transitions": "none"
+      },
+      "hypotheses": [
+        "Fin 3 only; neither-attracted excluded by stipulation",
+        "actual hypothetical world 0 for analyst scene",
+        "complete enumeration, equal observations"
+      ],
+      "fixture": {
+        "path": "explorable/tests/C01Fixture.lean",
+        "command": "lake env lean --run explorable/tests/C01Fixture.lean",
+        "schema": [
+          "agent",
+          "world",
+          "own",
+          "cell",
+          "mutual",
+          "knowsMutual",
+          "knowsNotMutual"
+        ],
+        "expectedRows": 6,
+        "adapter": "explorable/src/model.ts",
+        "test": "explorable/tests/model.test.mjs",
+        "digest": "record from exact-head CI artifact",
+        "expectedOutputReference": "explorable/tests/model.test.mjs, direct six-case reference plus actual Lean execution"
+      },
+      "observationBoundary": "learner projection by own bit, no actual-world ID; analyst separate",
+      "authorizationBoundary": "no contact permission, consent or relationship choice inferred",
+      "conclusion": "Mutual attraction can exist without either agent knowing it in this model.",
+      "unsupported": [
+        "real-world self-knowledge",
+        "probabilities",
+        "inference from smiles or reports",
+        "human prediction",
+        "consent"
+      ]
+    },
+    {
+      "id": "C01-I01",
+      "chapter": "C01",
+      "classification": "authored illustration",
+      "scene": "encounter",
+      "conclusion": "The fictional conversation is not evidence of attraction."
+    },
+    {
+      "id": "C01-Q01",
+      "chapter": "C01",
+      "classification": "open research question",
+      "scene": "context",
+      "conclusion": "A third-party report needs source, truth and delivery assumptions; no new formal mechanism."
+    }
+  ]
+}
