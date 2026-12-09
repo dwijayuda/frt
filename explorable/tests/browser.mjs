@@ -116,8 +116,12 @@ try{
     await expect(zoom.locator('[data-scene]')).toHaveAttribute('data-scene',id);
     await zoom.evaluate(async()=>{await document.fonts.ready;document.documentElement.style.fontSize='40px'});
     assert.equal(await zoom.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,engineName+' reflow '+id);
-    await zoom.locator('[data-action=reset]').scrollIntoViewIfNeeded();
-    await expect(zoom.locator('[data-action=reset]')).toBeVisible();
+    const resetControls=await zoom.locator('[data-action=reset]').all();
+    assert.equal(resetControls.length,id==='recap'?2:1);
+    for(const control of resetControls){
+     await control.scrollIntoViewIfNeeded();await expect(control).toBeVisible();
+     const rect=await control.boundingBox();assert.ok(rect&&rect.width>=44&&rect.height>=44,JSON.stringify({engine:engineName,scene:id,control:await control.textContent(),rect}));
+    }
     reflowResults.push({engine:engineName,scene:id,width:320,height:256,rootFontSize:'40px'});
     await zoom.screenshot({path:resolve(out,engineName+'-reflow-'+id+'.png'),fullPage:true});
    }
