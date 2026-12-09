@@ -9,18 +9,9 @@ import type { District } from '../../src/town-geography.ts';
 import HistoryWorker from '../../src/town-history-worker.ts?worker&inline';
 import type { HistoryReply } from '../../src/town-history-worker.ts';
 import { project } from './projection.ts';
+import type { Command, Screen, TownSession } from './contract.ts';
 
-export type Screen = 'town' | 'residents' | 'events' | 'journal' | 'replay';
-export type Command =
-  | { type: 'screen'; screen: Screen }
-  | { type: 'select'; id: number }
-  | { type: 'district'; district: District }
-  | { type: 'speed'; speed: 1 | 2 | 4 }
-  | { type: 'inspect'; tick: number }
-  | { type: 'import'; file: File }
-  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' };
-
-export function createSession(notify: (animate: boolean) => void) {
+export function createSession(notify: (animate: boolean) => void): TownSession {
   const start = createTown({ ...defaults, seed: 73 }, CALENDAR_MODEL);
   const initial = runChronicle(start, { tick: 42 });
   initial.history.checkpoints.unshift({ tick: start.tick, world: start });

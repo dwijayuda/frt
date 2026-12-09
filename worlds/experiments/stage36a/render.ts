@@ -1,4 +1,4 @@
-import type { Rect } from './paper.ts';
+import type { Rect } from '../town-presenter/contract.ts';
 
 export type Picture = {
   id: string;

@@ -2,13 +2,13 @@ import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-700.css';
 import './style.css';
 import { openRenderer } from './renderer-entry.ts';
-import { createSession } from './session.ts';
-import type { Screen } from './session.ts';
+import { createSession } from '../town-presenter/session.ts';
+import type { Screen } from '../town-presenter/contract.ts';
 import { compose } from './layout.ts';
 import type { Action, Control } from './layout.ts';
 import { cameraTransform, drawScene } from './scene.ts';
 import { inside, surface } from './paper.ts';
-import type { View } from './projection.ts';
+import type { View } from '../town-presenter/projection.ts';
 import type { Renderer } from './render.ts';
 import { boardHeight } from './town-board.ts';
 

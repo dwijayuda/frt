@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf4e7">
+  <title>FRT Worlds · Riverside Field Guide</title>
+</head>
+<body>
+  <main id="guide" aria-label="Riverside Field Guide">
+    <canvas aria-hidden="true"></canvas>
+    <p class="graphics-status" role="status">Painting Riverside…</p>
+    <div class="semantics">
+      <h1>Riverside Field Guide</h1>
+      <section class="reading">
+        <p class="summary"></p>
+        <nav aria-label="Field Guide controls"></nav>
+        <ol aria-label="Public event records"></ol>
+      </section>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+        <h2 id="dialog-title">Replay &amp; history</h2>
+        <p class="dialog-summary"></p>
+        <div class="dialog-controls"></div>
+      </section>
+      <p class="announcement" role="status"></p>
+    </div>
+    <input type="file" aria-label="Open Calendar replay" accept="application/json,.json" hidden>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

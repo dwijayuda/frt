@@ -1,8 +1,8 @@
-export type Rect = { x: number; y: number; w: number; h: number };
+import type { Rect } from '../town-presenter/contract.ts';
+export type { Rect } from '../town-presenter/contract.ts';
+export { inside, rect } from '../town-presenter/contract.ts';
 export type Ink = CanvasRenderingContext2D;
 export const colors = { ink: '#2d241b', muted: '#584b3e', paper: '#faf5e9', edge: '#c9b99d', sage: '#dce2ad' };
-export const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
-export const inside = (b: Rect, x: number, y: number) => x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h;
 
 export function surface(width: number, height: number) {
   const canvas = document.createElement('canvas');

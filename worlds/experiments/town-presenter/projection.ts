@@ -17,7 +17,7 @@ import { isRiversideVenue, length, riversideFacings, riversideKeyframes } from '
 import type { Facing, Point } from '../../src/riverside-paths.ts';
 import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
-import type { Screen } from './session.ts';
+import type { Screen } from './contract.ts';
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };

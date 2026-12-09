@@ -1,6 +1,6 @@
 import brand from './board-brand.webp?url';
-import type { View, RecordRow } from './projection.ts';
-import type { Command, Screen } from './session.ts';
+import type { View, RecordRow } from '../town-presenter/projection.ts';
+import type { Command, Screen } from '../town-presenter/contract.ts';
 import { backdrop, emblem, font, frame, paragraph, rect, text } from './paper.ts';
 import type { Emblem, Rect } from './paper.ts';
 import { compactBoard, drawTown } from './town-board.ts';
