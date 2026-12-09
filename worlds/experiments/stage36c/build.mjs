@@ -4,4 +4,4 @@ import { bundleOffline } from '../town-presenter/bundle.mjs';
 
 const configFile = resolve('vite.config.ts');
 await build({ configFile });
-await bundleOffline(configFile, resolve('dist', 'field-guide.html'));
+await bundleOffline(configFile, resolve('dist', 'living-town.html'));

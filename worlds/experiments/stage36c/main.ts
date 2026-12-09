@@ -5,11 +5,13 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import './style.css';
 import { openRenderer } from '../stage36a/native.ts';
 import type { Renderer } from '../stage36a/render.ts';
+import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor } from '../stage36a/scene.ts';
+import type { Point } from '../../src/riverside-paths.ts';
 import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, modalText } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, modalText, ribbonPage } from './gallery.ts';
 import type { Action, GuideState } from './gallery.ts';
 import { listWindow } from './kit.ts';
 import type { Control } from './kit.ts';
@@ -20,33 +22,48 @@ const status = root.querySelector<HTMLElement>('.graphics-status')!;
 const reading = root.querySelector<HTMLElement>('.reading')!;
 const summary = root.querySelector<HTMLElement>('.summary')!;
 const navigation = root.querySelector<HTMLElement>('nav')!;
-const records = root.querySelector<HTMLOListElement>('ol')!;
+const cast = root.querySelector<HTMLElement>('.scene-cast')!;
+const records = root.querySelector<HTMLOListElement>('.records')!;
+const ribbon = root.querySelector<HTMLOListElement>('.days')!;
 const dialog = root.querySelector<HTMLElement>('.dialog')!;
 const dialogSummary = root.querySelector<HTMLElement>('.dialog-summary')!;
 const dialogControls = root.querySelector<HTMLElement>('.dialog-controls')!;
 const announcement = root.querySelector<HTMLElement>('.announcement')!;
 const file = root.querySelector<HTMLInputElement>('input')!;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const images = new Map<string, HTMLImageElement>();
 const buttons = new Map<string, HTMLButtonElement>();
-const local: GuideState = { page: 'town', offset: 0, entry: '', modal: false, focus: '', hover: '', pressed: '' };
+const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '', modal: false, zoomed: false,
+  focus: '', hover: '', pressed: '' };
 const session = createSession(update);
-let view = guideView(session.view(false));
+let snapshot = session.view(false);
+let view = guideView(snapshot);
 let frame: ReturnType<typeof drawGuide> | undefined;
+let scene: ReturnType<typeof drawScene> | undefined;
 let driver: Renderer | undefined;
 let brush: HTMLCanvasElement | undefined;
 let logicalWidth = 0, logicalHeight = 0, viewportHeight = 0, dpr = 0, pending = 0;
-let semanticDirty = true, lost = false;
+let semanticDirty = true, chromeDirty = true, lost = false;
+let sceneEpoch = 0, pan: Point = [0, 0];
+let visibleCamera = { zoom: 1, pan };
 let restoreFocus = '';
 let nextFocus = '';
 let press: { id: number; control: string; x: number; y: number } | undefined;
+let drag: { id: number; x: number; y: number; pan: Point; moved: boolean } | undefined;
 let paintedFrames = 0;
 
-function requestPaint() {
+function queueFrame() {
   if (!pending && !document.hidden) pending = requestAnimationFrame(draw);
 }
 
-function image(url: string) {
+function requestPaint() {
+  chromeDirty = true;
+  queueFrame();
+}
+
+function image(url?: string) {
+  if (!url) return;
   let asset = images.get(url);
   if (!asset) {
     asset = new Image();
@@ -54,18 +71,33 @@ function image(url: string) {
     asset.onerror = () => { announcement.textContent = 'An illustration could not be loaded.'; };
     asset.src = url;
     images.set(url, asset);
-    if (images.size > 16) images.delete(images.keys().next().value!);
+    if (images.size > 96) images.delete(images.keys().next().value!);
   }
   return asset.complete && asset.naturalWidth > 0 ? asset : undefined;
 }
 
-function update() {
-  const next = guideView(session.view(false));
-  if (next.tick !== view.tick) {
+function update(animate: boolean) {
+  const next = session.view(animate && !reducedMotion.matches);
+  if (next.tick !== snapshot.tick) {
     local.offset = 0;
+    local.ribbonOffset = 0;
     local.entry = '';
+    scene = undefined;
   }
-  view = next;
+  if (next.district !== snapshot.district) {
+    pan = [0, 0];
+    drag = undefined;
+    scene = undefined;
+  } else if (!animate && !reducedMotion.matches && next.tick === snapshot.tick) {
+    const previous = new Map(snapshot.actors.map(actor => [actor.id, actor]));
+    for (const actor of next.actors) {
+      const last = previous.get(actor.id);
+      if (last?.point[0] === actor.point[0] && last.point[1] === actor.point[1]) actor.motion = last.motion;
+    }
+  }
+  if (animate) sceneEpoch = performance.now();
+  snapshot = next;
+  view = guideView(next);
   semanticDirty = true;
   requestPaint();
 }
@@ -80,6 +112,18 @@ function shift(by: number) {
   local.offset = offset;
   local.entry = '';
   return true;
+}
+
+function shiftRibbon(by: number) {
+  const page = listWindow(view.ribbon.length, ribbonPage(logicalWidth), local.ribbonOffset + by);
+  local.ribbonOffset = page.start;
+  return page;
+}
+
+function moveCamera(dx: number, dy: number, origin = pan) {
+  if (!frame || !local.zoomed || view.following) return;
+  pan = boundedPan(frame.map, { zoom: 1.8, pan: [origin[0] + dx, origin[1] + dy] });
+  queueFrame();
 }
 
 function controls() {
@@ -97,7 +141,17 @@ function activate(control: Control<Action>) {
       break;
     case 'command':
       session.dispatch(action.command);
-      if (action.command.type === 'inspect' || action.command.type === 'present') closeDialog();
+      if (action.command.type === 'inspect' || action.command.type === 'present') {
+        pan = [0, 0];
+        closeDialog();
+      }
+      break;
+    case 'zoom':
+      local.zoomed = !local.zoomed;
+      pan = [0, 0];
+      break;
+    case 'pan':
+      moveCamera(0, action.dy);
       break;
     case 'scroll':
       shift(action.by);
@@ -108,6 +162,14 @@ function activate(control: Control<Action>) {
     case 'entry':
       local.entry = action.id;
       break;
+    case 'ribbon': {
+      const page = shiftRibbon(action.by);
+      const atEnd = action.by > 0 ? !page.canAdvance : !page.canRetreat;
+      if (atEnd && document.activeElement === buttons.get(control.id)) {
+        nextFocus = action.by > 0 ? 'ribbon-latest' : 'ribbon-older';
+      }
+      break;
+    }
     case 'replay':
       restoreFocus = control.id;
       local.modal = true;
@@ -148,25 +210,34 @@ function reconcile(parent: HTMLElement, items: readonly Control<Action>[]) {
     if (control.selected !== undefined) element.setAttribute('aria-pressed', String(control.selected));
     else element.removeAttribute('aria-pressed');
     if (control.action.type === 'replay') element.setAttribute('aria-haspopup', 'dialog');
+    if (control.id === 'zoom') element.setAttribute('aria-description', local.zoomed && !view.following ?
+      'Use the arrow keys to pan. On a touch screen drag sideways or use the vertical pan buttons.' :
+      'Shows a closer view of the district.');
     element.onclick = () => activate(control);
   });
 }
 
 function syncSemantics() {
   if (!frame) return;
-  const alive = new Set([...frame.controls, ...frame.modalControls].map(control => control.id));
+  const actorControls: Control<Action>[] = [...snapshot.actors].sort((a, b) => a.id - b.id).map(actor => ({
+    id: 'actor-' + actor.id, bounds: frame!.map, label: 'Select ' + actor.name,
+    selected: actor.id === snapshot.selected, action: { type: 'command', command: { type: 'select', id: actor.id } },
+  }));
+  const alive = new Set([...frame.controls, ...frame.modalControls, ...actorControls].map(control => control.id));
+  const previous = document.activeElement;
   for (const [id, button] of buttons) {
     if (!alive.has(id)) {
       button.remove();
       buttons.delete(id);
     }
   }
-  const previous = document.activeElement;
   reading.inert = local.modal;
   dialog.hidden = !local.modal;
   reconcile(navigation, frame.controls);
+  reconcile(cast, actorControls);
   reconcile(dialogControls, frame.modalControls);
-  summary.textContent = [view.date, view.resident.name, view.resident.activity,
+  summary.textContent = [view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
+    view.date, view.resident.name, view.resident.activity, view.followContext || view.resident.location,
     view.present === undefined ? '' : 'Historical record'].filter(Boolean).join(' · ');
   dialogSummary.textContent = modalText(view);
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
@@ -175,27 +246,48 @@ function syncSemantics() {
   const item = row ? document.createElement('li') : undefined;
   if (item && row) item.textContent = row.date + ' · ' + row.text;
   records.replaceChildren(...(item ? [item] : []));
+  ribbon.replaceChildren(...frame.ribbonRows.map(record => {
+    const item = document.createElement('li');
+    item.textContent = 'Day ' + record.day + ' · ' + record.text;
+    return item;
+  }));
   const focus = nextFocus ? buttons.get(nextFocus) : undefined;
   nextFocus = '';
   if (focus && !focus.disabled) focus.focus({ preventScroll: true });
+  else if (previous instanceof HTMLButtonElement && !previous.isConnected && previous.dataset.control?.startsWith('actor-')) {
+    buttons.get('follow')?.focus({ preventScroll: true });
+  }
   else if (previous instanceof HTMLButtonElement && previous.isConnected && !previous.disabled &&
       !previous.closest('[inert], [hidden]') && document.activeElement !== previous) previous.focus({ preventScroll: true });
 }
 
-function draw() {
+function draw(now: number) {
   pending = 0;
   resize();
   if (!brush) return;
-  const ink = brush.getContext('2d')!;
-  ink.setTransform(dpr, 0, 0, dpr, 0, 0);
-  frame = drawGuide(ink, logicalWidth, viewportHeight, window.scrollY, view, local, image);
+  if (chromeDirty || !frame) {
+    const ink = brush.getContext('2d')!;
+    ink.setTransform(dpr, 0, 0, dpr, 0, 0);
+    frame = drawGuide(ink, logicalWidth, viewportHeight, window.scrollY, view, local, image);
+    chromeDirty = false;
+  }
   if (semanticDirty) {
     semanticDirty = false;
     syncSemantics();
   }
   if (driver && !lost) {
-    driver.draw({ chrome: brush, pictures: [] });
+    const elapsed = reducedMotion.matches ? Infinity : Math.max(0, now - sceneEpoch);
+    const zoom = local.zoomed ? 1.8 : 1;
+    if (view.following) {
+      const selected = snapshot.actors.find(actor => actor.id === snapshot.selected);
+      if (selected) pan = boundedPan(frame.map, { zoom, pan: centerPan(frame.map, zoom, actorPosition(selected, elapsed)) });
+    }
+    visibleCamera = { zoom, pan };
+    const focus = local.focus.startsWith('actor-') ? Number(local.focus.slice(6)) : undefined;
+    scene = drawScene(snapshot, frame.map, visibleCamera, elapsed, image, focus);
+    driver.draw({ chrome: brush, map: frame.map, pictures: scene.pictures });
     paintedFrames++;
+    if (scene.moving) queueFrame();
   }
 }
 
@@ -213,8 +305,9 @@ function resize() {
   canvas.style.height = h + 'px';
   brush = surface(Math.round(w * scale), Math.round(h * scale));
   local.offset = boundedOffset(local.offset);
+  shiftRibbon(0);
   driver?.resize(w, h, scale);
-  semanticDirty = true;
+  semanticDirty = chromeDirty = true;
 }
 
 function coordinates(event: PointerEvent | WheelEvent): [number, number] {
@@ -228,6 +321,7 @@ function controlAt(x: number, y: number) {
 
 function cancelPress() {
   press = undefined;
+  drag = undefined;
   local.pressed = '';
   requestPaint();
 }
@@ -236,15 +330,22 @@ canvas.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || lost) return;
   const [x, y] = coordinates(event);
   const control = controlAt(x, y);
-  if (!control) return;
-  press = { id: event.pointerId, control: control.id, x, y };
-  local.pressed = control.id;
+  if (control) {
+    press = { id: event.pointerId, control: control.id, x, y };
+    local.pressed = control.id;
+    requestPaint();
+  } else if (frame && !local.modal && inside(frame.map, x, y)) {
+    drag = { id: event.pointerId, x, y, pan, moved: false };
+  } else return;
   canvas.setPointerCapture(event.pointerId);
-  requestPaint();
 });
 canvas.addEventListener('pointermove', event => {
   const [x, y] = coordinates(event);
   if (press && Math.hypot(x - press.x, y - press.y) > 8) cancelPress();
+  if (drag?.id === event.pointerId && (drag.moved || Math.hypot(x - drag.x, y - drag.y) > 8)) {
+    drag.moved = true;
+    moveCamera(drag.x - x, drag.y - y, drag.pan);
+  }
   if (event.pointerType !== 'mouse') return;
   const hover = controlAt(x, y)?.id ?? '';
   if (hover === local.hover) return;
@@ -253,11 +354,19 @@ canvas.addEventListener('pointermove', event => {
   requestPaint();
 });
 canvas.addEventListener('pointerup', event => {
-  if (!press || press.id !== event.pointerId) return;
-  const control = controlAt(...coordinates(event));
-  const activateId = press.control;
-  cancelPress();
-  if (control?.id === activateId) activate(control);
+  if (press?.id === event.pointerId) {
+    const control = controlAt(...coordinates(event));
+    const activateId = press.control;
+    cancelPress();
+    if (control?.id === activateId) activate(control);
+  } else if (drag?.id === event.pointerId) {
+    const moved = drag.moved;
+    drag = undefined;
+    if (moved || local.modal || !frame || !scene) return;
+    const at = coordinates(event);
+    const hit = pickActor(scene.hits, view.district, frame.map, visibleCamera, ...at);
+    if (hit) session.dispatch({ type: 'select', id: hit.id });
+  }
 });
 canvas.addEventListener('pointerleave', () => { local.hover = ''; requestPaint(); });
 canvas.addEventListener('pointercancel', cancelPress);
@@ -272,7 +381,16 @@ canvas.addEventListener('wheel', event => {
 
 root.addEventListener('focusin', event => {
   local.focus = (event.target as HTMLElement).dataset.control ?? '';
-  const target = controls().find(control => control.id === local.focus)?.bounds;
+  const actor = local.focus.startsWith('actor-') ? snapshot.actors.find(actor => 'actor-' + actor.id === local.focus) : undefined;
+  if (actor && frame && !view.following) {
+    const { map } = frame;
+    const { s, x, y } = cameraTransform(map, visibleCamera);
+    if (!inside(map, x + actor.point[0] * s, y + actor.point[1] * s)) {
+      const zoom = visibleCamera.zoom;
+      pan = boundedPan(map, { zoom, pan: centerPan(map, zoom, actor.point) });
+    }
+  }
+  const target = actor ? frame?.map : controls().find(control => control.id === local.focus)?.bounds;
   if (!local.modal && target && (target.y < scrollY || target.y + target.h > scrollY + innerHeight)) {
     window.scrollTo(0, target.y - 40);
   }
@@ -280,7 +398,16 @@ root.addEventListener('focusin', event => {
 });
 root.addEventListener('focusout', () => { local.focus = ''; requestPaint(); });
 document.addEventListener('keydown', event => {
-  if (!local.modal) return;
+  if (!local.modal) {
+    if (local.focus !== 'zoom' || !local.zoomed || view.following) return;
+    const shifts: Record<string, Point> = { ArrowLeft: [-50, 0], ArrowRight: [50, 0], ArrowUp: [0, -50], ArrowDown: [0, 50] };
+    const shift = shifts[event.key];
+    if (shift) {
+      event.preventDefault();
+      moveCamera(...shift);
+    }
+    return;
+  }
   if (event.key === 'Escape') {
     event.preventDefault();
     closeDialog();
@@ -322,6 +449,7 @@ canvas.addEventListener('contextrestored', () => {
 window.addEventListener('resize', requestPaint);
 window.addEventListener('scroll', () => { if (local.modal) requestPaint(); }, { passive: true });
 document.addEventListener('visibilitychange', requestPaint);
+reducedMotion.addEventListener('change', () => update(false));
 window.addEventListener('pagehide', event => {
   if (event.persisted) return;
   session.dispose();
@@ -334,6 +462,11 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   controls: controls().map(({ id, bounds, disabled, selected }) => ({ id, bounds, disabled, selected })),
   layout: frame?.compact ? 'phone' : 'desktop',
   offset: local.offset, records: view.rows.map(({ id, tick, text }) => ({ id, tick, text })),
+  district: view.district, light: view.light, selected: snapshot.selected, resident: view.resident.name,
+  lightingOverlay: scene?.pictures.some(picture => picture.id === 'light'),
+  following: view.following, fallback: view.followContext, map: frame?.map, camera: visibleCamera,
+  actors: scene?.hits, moving: scene?.moving,
+  ribbon: frame?.ribbonRows.map(({ id, day, tick, text }) => ({ id, day, tick, text })),
   painting: paintedFrames, pressed: local.pressed, lost,
 }) });
 

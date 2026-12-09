@@ -8,19 +8,28 @@ import { backdrop, button, controlPlate, dialogPanel, divider, emblem, lettering
 import type { Control, Illustrations, Interaction } from './kit.ts';
 
 export type GuideView = Readonly<Pick<View,
-  'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message'>> & {
+  'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' |
+  'following' | 'followContext' | 'light'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
+    readonly ribbon: readonly Readonly<RecordRow>[];
+    readonly recent: readonly Readonly<RecordRow>[];
     readonly resident: Readonly<Pick<View['resident'], 'name' | 'age' | 'role' | 'activity' | 'location'>> & {
       readonly portrait: string;
+      readonly vignette?: { url: string; cell: number };
     };
   };
 
 export function guideView(snapshot: View): GuideView {
-  const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, resident } = snapshot;
+  const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, ribbon, recent,
+    following, followContext, light, resident } = snapshot;
   const { name, age, role, activity, location } = resident;
+  const pose = snapshot.actors.find(actor => actor.id === snapshot.selected)?.pose;
+  const url = resident.art.activities;
+  const cell = pose ? ['study', 'work', 'greet', 'listen'].indexOf(pose) : -1;
   return {
-    district, tick, day, date, present, playing, speed, plate, loading, message,
-    rows, resident: { name, age, role, activity, location, portrait: resident.art.portrait },
+    district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
+    rows, ribbon, recent, resident: { name, age, role, activity, location, portrait: resident.art.portrait,
+      vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
 
@@ -28,11 +37,13 @@ export type Action =
   | { type: 'command'; command: Command }
   | { type: 'route'; page: 'town' | 'events' }
   | { type: 'scroll'; by: number }
+  | { type: 'ribbon'; by: number }
+  | { type: 'pan'; dy: number }
   | { type: 'entry'; id: string }
-  | { type: 'replay' | 'close' | 'browse' };
+  | { type: 'zoom' | 'replay' | 'close' | 'browse' };
 
 export type GuideState = Interaction & {
-  page: 'town' | 'events'; offset: number; entry: string; modal: boolean;
+  page: 'town' | 'events'; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
 };
 type Ink = CanvasRenderingContext2D;
 type Add = (control: Control<Action>) => void;
@@ -40,20 +51,22 @@ const at = (b: Rect, x: number, y: number, w: number, h: number) => rect(b.x + x
 const townName = (view: GuideView) => view.district === 'campus' ? 'Hill Campus' : 'Riverside District';
 const command = (value: Command): Action => ({ type: 'command', command: value });
 const pageSize = (compact: boolean) => compact ? 3 : 4;
+export const ribbonPage = (width: number) => width <= 850 ? 2 : width < 1024 ? 3 : 5;
 
 export function guideBounds(width: number) {
-  const compact = width < 720;
+  const compact = width <= 850;
   const margin = compact ? 9 : 18;
   const w = Math.min(width - margin * 2, 1490);
   const x = (width - w) / 2;
   const top = compact ? 69 : 82;
   const mapW = compact ? w : Math.round(w * .725) - 8;
-  const mapH = compact ? Math.min(324, Math.round(w * .55)) : Math.max(336, Math.min(470, Math.round(mapW * .438)));
+  const mapH = compact ? Math.round((mapW - 8) * 2 / 3) : Math.max(336, Math.min(490, Math.round(mapW * .46)));
   const scene = rect(x, top, mapW, mapH + (compact ? 106 : 58));
   const resident = compact ? rect(x, scene.y + scene.h + 9, w, 167) :
     rect(x + mapW + 11, top, w - mapW - 11, scene.h);
-  const ledger = rect(x, resident.y + resident.h + 13, w, compact ? 514 : 370);
-  return { compact, scene, resident, ledger, rowsPerPage: pageSize(compact), height: ledger.y + ledger.h + 15 };
+  const ribbon = rect(x, resident.y + resident.h + 9, w, compact ? 94 : 66);
+  const ledger = rect(x, ribbon.y + ribbon.h + 12, w, compact ? 514 : 370);
+  return { compact, scene, resident, ribbon, ledger, rowsPerPage: pageSize(compact), height: ledger.y + ledger.h + 15 };
 }
 
 function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact: boolean, image: Illustrations, add: Add) {
@@ -61,8 +74,8 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
   picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
   const titleX = x + (compact ? 59 : 92);
   lettering(ink, 'FRT Worlds / Living Town', rect(titleX, compact ? 13 : 10, compact ? scene.w - 111 : 360, compact ? 36 : 45),
-    compact ? 24 : 38, 'serif');
-  lettering(ink, 'Riverside Field Guide', rect(titleX, compact ? 39 : 51, 175, 25), compact ? 11 : 14, 'bold', '#594630');
+    compact ? (scene.w < 328 ? 20 : 24) : 38, 'serif');
+  lettering(ink, 'A watercolor social simulation', rect(titleX, compact ? 39 : 51, 250, 25), compact ? 11 : 14, 'bold', '#594630');
   const left = compact ? x + total - 44 : x + total - 348;
   if (!compact) {
     add({ id: 'town', bounds: rect(left, 18, 92, 44), label: 'Town',
@@ -74,28 +87,40 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
     label: 'Replay & history', caption: compact ? '' : 'Replay', icon: 'replay', action: { type: 'replay' } });
 }
 
-function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: Illustrations, add: Add) {
+function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, add: Add) {
   panel(ink, b);
-  const photo = at(b, 4, compact ? 4 : 54, b.w - 8, b.h - (compact ? 104 : 58));
-  picture(ink, image(view.plate), photo);
-  const headline = at(b, 12, compact ? photo.h + 15 : 9, compact ? b.w - 24 : 216, 34);
-  emblem(ink, 'pin', headline.x, headline.y + 5, 20);
-  lettering(ink, townName(view), at(headline, 25, 0, headline.w - 25, 33), compact ? 26 : 31, 'serif');
+  const map = at(b, 4, compact ? 4 : 54, b.w - 8, b.h - (compact ? 106 : 58));
+  // The transparent opening keeps the cached chrome and map in one visible canvas.
+  ink.save();
+  ink.beginPath();
+  ink.roundRect(map.x, map.y, map.w, map.h, 9);
+  ink.clip();
+  ink.clearRect(map.x, map.y, map.w, map.h);
+  ink.restore();
   const y = compact ? b.y + b.h - 48 : b.y + 5;
   const controlW = 44;
   const right = b.x + b.w - 8;
   const buttonsW = 3 * controlW + 8;
   const left = right - buttonsW;
-  const dateW = Math.min(230, left - b.x - (compact ? 16 : 220));
+  const districtY = compact ? map.y + map.h + 4 : y;
+  const districtW = compact ? b.w - 66 : Math.min(204, Math.max(152, left - b.x - 151));
+  add({ id: 'district', bounds: rect(b.x + 8, districtY, districtW, 44),
+    label: townName(view) + '. Switch to ' + (view.district === 'riverside' ? 'Hill Campus' : 'Riverside District'),
+    caption: townName(view) + ' ▾', tone: 'sage', icon: 'pin',
+    action: command({ type: 'district', district: view.district === 'riverside' ? 'campus' : 'riverside' }) });
+  add({ id: 'zoom', bounds: rect(b.x + 13 + districtW, districtY, 44, 44),
+    label: local.zoomed ? 'Reset map zoom' : 'Zoom map', caption: '', icon: 'search',
+    selected: local.zoomed, action: { type: 'zoom' } });
+  const dateW = Math.min(230, left - b.x - (compact ? 16 : districtW + 66));
   const dateX = compact ? b.x + 8 : left - dateW - 8;
   const stamp = rect(dateX, y, dateW, 44);
   panel(ink, stamp, view.present === undefined ? 'apricot' : 'lilac', 'tab');
   const hasIcon = dateW > 153;
-  if (hasIcon) emblem(ink, view.present === undefined ? 'sun' : 'clock', dateX + 8, y + 12, 18);
+  if (hasIcon) emblem(ink, view.present !== undefined ? 'clock' : view.light === 'night' ? 'moon' : 'sun', dateX + 8, y + 12, 18);
   const [weekday, , phase] = view.date.split(' · ');
   const date = (view.present === undefined ? 'Day ' : 'Past · Day ') + view.day + ' · ' +
     (dateW > 188 ? weekday.slice(0, 3) + ' · ' : '') + phase;
-  lettering(ink, date, rect(dateX + (hasIcon ? 31 : 7), y + 13, dateW - (hasIcon ? 37 : 14), 31),
+  lettering(ink, date, rect(dateX + (hasIcon ? 31 : 7), y + (dateW < 125 ? 5 : 12), dateW - (hasIcon ? 37 : 14), 33),
     dateW < 145 ? 12 : 13, 'bold');
   add({ id: 'play', bounds: rect(left, y, controlW, 44), label: view.playing ? 'Pause' : 'Play',
     caption: '', icon: view.playing ? 'pause' : 'play', selected: view.playing,
@@ -104,38 +129,82 @@ function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: 
     caption: '', icon: 'step', disabled: view.present !== undefined || view.loading, action: command({ type: 'step' }) });
   add({ id: 'speed', bounds: rect(left + 96, y, controlW, 44), label: 'Playback speed ' + view.speed + '×',
     caption: view.speed + '×', tone: 'apricot', action: command({ type: 'speed', speed: view.speed === 1 ? 2 : view.speed === 2 ? 4 : 1 }) });
+  if (local.zoomed && !view.following) {
+    add({ id: 'pan-up', bounds: at(map, map.w - 49, map.h - 95, 44, 44), label: 'Pan map up',
+      caption: '↑', action: { type: 'pan', dy: -56 } });
+    add({ id: 'pan-down', bounds: at(map, map.w - 49, map.h - 48, 44, 44), label: 'Pan map down',
+      caption: '↓', action: { type: 'pan', dy: 56 } });
+  }
+  return map;
 }
 
-function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: Illustrations) {
+function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: Illustrations, add: Add) {
   panel(ink, b);
-  const portrait = compact ? 78 : 112;
+  const portrait = compact || b.w < 295 ? 78 : 112;
   const resident = view.resident;
   const face = at(b, 10, 8, portrait, portrait);
   panel(ink, face, 'apricot');
   picture(ink, image(resident.portrait), face);
-  lettering(ink, resident.name, at(b, portrait + 21, compact ? 12 : 14, b.w - portrait - 28, 48),
-    compact ? 31 : 42, 'serif');
+  const follow = compact ? at(b, b.w - 52, 9, 44, 44) : at(b, 10, b.h - 55, Math.min(165, b.w - 75), 44);
+  add({ id: 'follow', bounds: follow, label: view.following ? 'Stop following ' + resident.name : 'Follow ' + resident.name,
+    caption: compact ? '' : view.following ? 'Following' : 'Follow resident', icon: 'pin', selected: view.following,
+    action: command({ type: 'follow' }) });
+  lettering(ink, resident.name, at(b, portrait + 21, compact ? 12 : 14, b.w - portrait - (compact ? 76 : 29), 48),
+    portrait < 100 ? 31 : 42, 'serif');
   lettering(ink, [resident.age, resident.role].filter(Boolean).join(' · '),
-    at(b, portrait + 21, compact ? 48 : 63, b.w - portrait - 28, 39), compact ? 12 : 14, 'bold');
+    at(b, portrait + 21, compact ? 48 : 63, b.w - portrait - 27, 39), compact ? 12 : 14, 'bold');
   const activity = at(b, 8, portrait + 16, b.w - 16, compact ? 65 : 109);
   panel(ink, activity, 'ivory');
   emblem(ink, 'activity', activity.x + 9, activity.y + 7, 21);
   lettering(ink, 'Current activity', at(activity, 36, 6, activity.w - 44, 28), compact ? 21 : 26, 'serif');
-  lettering(ink, resident.activity + (resident.location ? ' · ' + resident.location : ''),
-    at(activity, 11, compact ? 30 : 42, activity.w - 22, compact ? 32 : 52), compact ? 13 : 16);
+  const vignette = !compact && resident.vignette ? image(resident.vignette.url) : undefined;
+  const textX = vignette ? 75 : 11;
+  if (vignette && resident.vignette) {
+    const art = at(activity, 9, 34, 59, 66);
+    panel(ink, art, 'apricot');
+    const cellW = vignette.naturalWidth / 4;
+    picture(ink, vignette, art, false, 9, rect(cellW * resident.vignette.cell, 0, cellW, vignette.naturalHeight));
+  }
+  const activityText = view.followContext ? view.followContext + ' · ' + resident.activity :
+    resident.activity + (resident.location ? ' · ' + resident.location : '');
+  lettering(ink, activityText,
+    at(activity, textX, compact ? 30 : 42, activity.w - textX - 11, compact ? 32 : 59), compact ? 13 : 15);
   if (compact) return;
 
   const recentY = activity.y + activity.h + 11;
   emblem(ink, 'clock', b.x + 13, recentY, 21);
   lettering(ink, 'Recent events', rect(b.x + 42, recentY - 4, b.w - 52, 34), 26, 'serif');
   const rowH = b.h < 440 ? 42 : 47;
-  view.rows.slice(0, 3).forEach((row, i) => {
+  const count = Math.max(1, Math.floor((follow.y - recentY - 35) / rowH));
+  view.recent.slice(0, count).forEach((row, i) => {
     const y = recentY + 29 + i * rowH;
     divider(ink, b.x + 10, y, b.w - 20);
     emblem(ink, 'leaf', b.x + 13, y + 10, 13);
     lettering(ink, row.text, rect(b.x + 34, y + 6, b.w - 47, rowH - 7), 13);
   });
   picture(ink, image(flowers), at(b, b.w - 122, b.h - 58, 120, 55), false);
+}
+
+function eventRibbon(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, width: number, add: Add) {
+  panel(ink, b);
+  const count = ribbonPage(width), page = listWindow(view.ribbon.length, count, local.ribbonOffset);
+  const stem = compact ? 7 : 139;
+  const y = b.y + (compact ? 36 : 8);
+  emblem(ink, 'events', b.x + 11, b.y + (compact ? 8 : 18), 21);
+  lettering(ink, 'Event timeline', at(b, 38, compact ? 4 : 15, compact ? 155 : 99, 28), compact ? 23 : 19, 'serif');
+  add({ id: 'ribbon-latest', bounds: rect(b.x + stem, y, 44, 44), label: 'More recent days', caption: '‹',
+    disabled: !page.canRetreat, action: { type: 'ribbon', by: -count } });
+  add({ id: 'ribbon-older', bounds: rect(b.x + b.w - 51, y, 44, 44), label: 'Earlier days', caption: '›',
+    disabled: !page.canAdvance, action: { type: 'ribbon', by: count } });
+  const first = b.x + stem + 48, available = b.x + b.w - 56 - first;
+  const w = available / count;
+  view.ribbon.slice(page.start, page.end).forEach((row, i) => {
+    const card = rect(first + i * w, y, w - 4, 48);
+    panel(ink, card, row.day === view.day ? 'lilac' : 'ivory', 'tab');
+    lettering(ink, 'Day ' + row.day, at(card, 8, 4, card.w - 16, 15), 11, 'bold');
+    lettering(ink, row.text, at(card, 8, 18, card.w - 16, 29), 11);
+  });
+  return view.ribbon.slice(page.start, page.end);
 }
 
 function ledgerPage(ink: Ink, b: Rect, compact: boolean, row: Readonly<RecordRow> | undefined, view: GuideView, image: Illustrations) {
@@ -160,7 +229,7 @@ function ledgerPage(ink: Ink, b: Rect, compact: boolean, row: Readonly<RecordRow
 function ledgerCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, image: Illustrations, add: Add) {
   panel(ink, b, 'ivory', 'page');
   emblem(ink, 'events', b.x + 13, b.y + 13, 23);
-  lettering(ink, 'Event timeline', at(b, 44, 8, b.w - 52, 38), compact ? 27 : 34, 'serif');
+  lettering(ink, 'Public events', at(b, 44, 8, b.w - 52, 38), compact ? 27 : 34, 'serif');
   const prev = compact ? b.x + 10 : b.x + b.w - 226;
   const prevY = b.y + (compact ? 49 : 7);
   const navWidth = compact ? (b.w - 25) / 2 : 103;
@@ -217,7 +286,7 @@ export function modalText(view: GuideView) {
 
 export function drawGuide(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, state: GuideState, image: Illustrations) {
   const bounds = guideBounds(w);
-  const { compact, resident, scene, ledger } = bounds;
+  const { compact, resident, scene, ledger, ribbon } = bounds;
   const controls: Control<Action>[] = [];
   const add: Add = control => {
     controls.push(control);
@@ -225,13 +294,14 @@ export function drawGuide(ink: Ink, w: number, viewport: number, scroll: number,
   };
   backdrop(ink, w, Math.max(bounds.height, viewport));
   header(ink, scene, ledger.w, state, compact, image, add);
-  sceneCard(ink, scene, compact, view, image, add);
-  residentCard(ink, resident, compact, view, image);
+  const map = sceneCard(ink, scene, compact, view, state, add);
+  residentCard(ink, resident, compact, view, image, add);
+  const ribbonRows = eventRibbon(ink, ribbon, compact, view, state, w, add);
   const list = ledgerCard(ink, ledger, compact, view, state, image, add);
   const modalControls: Control<Action>[] = [];
   const modal = state.modal ? replayDialog(ink, w, viewport, scroll, view, image, control => {
     modalControls.push(control);
     button(ink, control, state);
   }) : undefined;
-  return { ...bounds, list, controls, modal, modalControls };
+  return { ...bounds, map, list, controls, modal, modalControls, ribbonRows };
 }
