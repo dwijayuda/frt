@@ -99,8 +99,8 @@ def fields (c : Material.Config) (s : Material.State) : List Nat :=
    (s.life.core.network.ties 1 0 2).toNat,(s.life.core.network.ties 2 0 2).toNat,
    (s.life.core.duties 0).toNat,(portableReady c s 1).toNat]
 
-def output (meta : List Nat) (c : Material.Config) (s : Material.State) : IO Unit :=
-  IO.println (String.intercalate "," ((meta ++ fields c s).map toString))
+def output (prefixFields : List Nat) (c : Material.Config) (s : Material.State) : IO Unit :=
+  IO.println (String.intercalate "," ((prefixFields ++ fields c s).map toString))
 
 def main : IO Unit := do
   for mask in List.range 4 do

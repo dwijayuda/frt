@@ -126,6 +126,7 @@ jobs:
         run: |
           lake env lean --run tests/SR5History.lean > "$RUNNER_TEMP/sr5-history.csv" || { cat "$RUNNER_TEMP/sr5-history.csv"; exit 1; }
           python3.12 tests/sr5_history.py "$RUNNER_TEMP/sr5-history.csv"
+          python3.12 tests/sr5_mutations.py
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"

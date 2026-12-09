@@ -128,7 +128,7 @@ def fields(s, flags):
          int((1,2,1) in s["ind"] and bool(flags&2) and (bool(flags&1) or s["delivered"]))])
 
 def rows():
-    stats={"order_diff":0,"contact_revoke_race":0,"unknown_mutants":0}
+    stats={"order_diff":0,"contact_revoke_race":0,"unknown_rejections":0}
     for mask,stock,flags,order in itertools.product(range(4),range(3),range(4),range(2)):
         s=initial(mask,stock,flags,order)
         check(s,mask,stock)
@@ -156,7 +156,7 @@ def rows():
                 yield row(2,i,j,tie)
         unknown=step(step(s,("grant",2,1,1),mask,flags),("indgrant",1,2,1),mask,flags)
         assert unknown==s
-        stats["unknown_mutants"]+=1
+        stats["unknown_rejections"]+=1
         yield row(3,0,0,unknown)
         fresh=s
         for e in (("close",0,1,0),("grant",0,1,0),("grant",0,2,0),("grant",0,2,1),
