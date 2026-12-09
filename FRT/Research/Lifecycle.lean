@@ -146,24 +146,125 @@ structure Catalog where
   slots : List Nat
   exclusive : Nat → Bool
 
+theorem overlaps_iff (p q : Pair) : p.overlaps q = true ↔
+    ∃ i, i ∈ p.members ∧ i ∈ q.members := by
+  simp [Pair.overlaps, List.any_eq_true]
+
+theorem overlaps_comm (p q : Pair) : p.overlaps q = q.overlaps p := by
+  have swap (a b : Pair) (h : a.overlaps b = true) : b.overlaps a = true := by
+    obtain ⟨i,ha,hb⟩ := (overlaps_iff a b).mp h
+    exact (overlaps_iff b a).mpr ⟨i,hb,ha⟩
+  cases hp : p.overlaps q <;> cases hq : q.overlaps p <;> try rfl
+  · have bad := swap q p hq
+    simp [hp] at bad
+  · have bad := swap p q hp
+    simp [hq] at bad
+
+def conflict (c : Catalog) (i j : Nat) : Bool :=
+  (c.pair i).overlaps (c.pair j) && (c.exclusive i || c.exclusive j)
+
+theorem conflict_comm (c : Catalog) (i j : Nat) :
+    conflict c i j = conflict c j i := by
+  unfold conflict
+  rw [overlaps_comm (c.pair i) (c.pair j), Bool.or_comm (c.exclusive i) (c.exclusive j)]
+
 def policyOK (c : Catalog) (s : State) (slot : Nat) : Bool :=
   c.slots.all fun j =>
-    j == slot || !((s.episodes j).phase == some true &&
-      ((c.pair slot).overlaps (c.pair j) && (c.exclusive slot || c.exclusive j)))
+    j == slot || !((s.episodes j).phase == some true && conflict c slot j)
 
-def stepAt (c : Catalog) (auth : Authorization Bool Unit) (s : State)
-    (slot : Nat) (r : Request) : State :=
+/-- Pairwise safety over the explicitly enumerated catalog, not a default
+monogamy rule. A trusted catalog enumerates the entire relevant domain
+and has distinct participants per pair. No assertion about omitted slots. -/
+def ExclusiveOK (c : Catalog) (s : State) : Prop :=
+  ∀ i j, i ∈ c.slots → j ∈ c.slots → i ≠ j →
+    (s.episodes i).phase = some true → (s.episodes j).phase = some true →
+    conflict c i j = false
+
+theorem policy_no_conflict (c : Catalog) (s : State) (slot j : Nat)
+    (member : j ∈ c.slots) (different : slot ≠ j)
+    (active : (s.episodes j).phase = some true)
+    (ok : policyOK c s slot = true) : conflict c slot j = false := by
+  unfold policyOK at ok
+  have row := (List.all_eq_true.mp ok) j member
+  simpa [Ne.symm different,active] using row
+
+def candidateLedger (c : Catalog) (auth : Authorization Bool Unit) (s : State)
+    (slot : Nat) (r : Request) : Ledger :=
   let policy := match r.event with
     | .form _ => policyOK c s slot
     | _ => true
-  {s with episodes := fun j => if j = slot
-    then localStep (c.pair slot) auth policy (s.episodes slot) r else s.episodes j}
+  localStep (c.pair slot) auth policy (s.episodes slot) r
+
+/-- The installation boundary checks every new activation, not just the
+form event. This defensive check never gates a close, revoke, already
+active ledger, or any other non-activation on unrelated policy. -/
+def checkedLedger (c : Catalog) (s : State) (slot : Nat) (next : Ledger) : Ledger :=
+  if next.phase = some true ∧ (s.episodes slot).phase ≠ some true ∧
+      policyOK c s slot = false then s.episodes slot else next
+
+theorem checkedLedger_monotone (c : Catalog) (s : State) (slot : Nat) (next : Ledger)
+    (mono : (s.episodes slot).closedThrough ≤ next.closedThrough) :
+    (s.episodes slot).closedThrough ≤ (checkedLedger c s slot next).closedThrough := by
+  unfold checkedLedger
+  split
+  · exact Nat.le_refl _
+  · exact mono
+
+theorem checkedLedger_new_active (c : Catalog) (s : State) (slot : Nat) (next : Ledger)
+    (old : (s.episodes slot).phase ≠ some true)
+    (active : (checkedLedger c s slot next).phase = some true) :
+    policyOK c s slot = true := by
+  by_cases phase : next.phase = some true
+  · cases p : policyOK c s slot
+    · simp [checkedLedger,phase,old,p] at active
+    · rfl
+  · simp [checkedLedger,phase] at active
+
+def stepAt (c : Catalog) (auth : Authorization Bool Unit) (s : State)
+    (slot : Nat) (r : Request) : State :=
+  {s with episodes := fun j => if j = slot ∧ slot ∈ c.slots
+    then checkedLedger c s slot (candidateLedger c auth s slot r) else s.episodes j}
+
+theorem stepAt_known (c : Catalog) (auth : Authorization Bool Unit) (s : State)
+    (slot : Nat) (r : Request) (known : slot ∈ c.slots) :
+    (stepAt c auth s slot r).episodes slot =
+      checkedLedger c s slot (candidateLedger c auth s slot r) := by
+  simp [stepAt,known]
+
+theorem stepAt_unknown (c : Catalog) (auth : Authorization Bool Unit) (s : State)
+    (slot : Nat) (r : Request) (unknown : slot ∉ c.slots) :
+    stepAt c auth s slot r = s := by
+  simp [stepAt,unknown]
 
 theorem step_other (c : Catalog) (auth : Authorization Bool Unit) (s : State)
     (slot j : Nat) (r : Request) (different : j ≠ slot) :
     (stepAt c auth s slot r).episodes j = s.episodes j := by
-  obtain ⟨actor,claimed,e⟩ := r
-  cases e <;> simp [stepAt,different]
+  simp [stepAt,different]
+
+theorem stepAt_exclusive (c : Catalog) (auth : Authorization Bool Unit) (s : State)
+    (slot : Nat) (r : Request) (good : ExclusiveOK c s) :
+    ExclusiveOK c (stepAt c auth s slot r) := by
+  intro i j hi hj different ai aj
+  by_cases ei : i = slot
+  · subst i
+    rw [step_other c auth s slot j r (Ne.symm different)] at aj
+    by_cases old : (s.episodes slot).phase = some true
+    · exact good slot j hi hj different old aj
+    · rw [stepAt_known c auth s slot r hi] at ai
+      exact policy_no_conflict c s slot j hj different aj
+        (checkedLedger_new_active c s slot _ old ai)
+  · by_cases ej : j = slot
+    · subst j
+      rw [step_other c auth s slot i r ei] at ai
+      by_cases old : (s.episodes slot).phase = some true
+      · exact good i slot hi hj different ai old
+      · rw [stepAt_known c auth s slot r hj] at aj
+        rw [conflict_comm c i slot]
+        exact policy_no_conflict c s slot i hi (Ne.symm different) ai
+          (checkedLedger_new_active c s slot _ old aj)
+    · rw [step_other c auth s slot i r ei] at ai
+      rw [step_other c auth s slot j r ej] at aj
+      exact good i j hi hj different ai aj
 
 theorem episode_frame (c : Catalog) (auth : Authorization Bool Unit) (s : State)
     (slot : Nat) (r : Request) :
@@ -173,10 +274,17 @@ theorem episode_frame (c : Catalog) (auth : Authorization Bool Unit) (s : State)
     (stepAt c auth s slot r).projects = s.projects := ⟨rfl,rfl,rfl,rfl⟩
 
 theorem close_current (c : Catalog) (auth : Authorization Bool Unit) (s : State)
-    (slot : Nat) (claimed : List Nat) (live : (s.episodes slot).phase ≠ none) :
+    (slot : Nat) (claimed : List Nat) (known : slot ∈ c.slots)
+    (live : (s.episodes slot).phase ≠ none) :
     (stepAt c auth s slot ⟨some (c.pair slot).left,claimed,.close (s.episodes slot).nextId⟩).episodes slot =
       ⟨(s.episodes slot).closedThrough+1,none,false,false⟩ := by
-  simpa [stepAt] using left_closes (c.pair slot) auth true (s.episodes slot) claimed live
+  rw [stepAt_known c auth s slot _ known]
+  have closed : candidateLedger c auth s slot
+      ⟨some (c.pair slot).left,claimed,.close (s.episodes slot).nextId⟩ =
+      ⟨(s.episodes slot).closedThrough+1,none,false,false⟩ :=
+    left_closes (c.pair slot) auth true (s.episodes slot) claimed live
+  rw [closed]
+  simp [checkedLedger]
 
 /-- Role edits use their own trusted jurisdiction. They do not restore
 episode grants or close other roles. -/
@@ -248,7 +356,7 @@ def scopeControl (c : Catalog) (s : ScopedState) (actor : Option Nat)
   match actor with
   | none => s
   | some i =>
-    if key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members then
+    if key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members ∧ key.1 ∈ c.slots then
       if grant then {s with auth := s.auth.grant i key}
       else
         let core := if (s.core.episodes key.1).phase = some false then
@@ -257,6 +365,15 @@ def scopeControl (c : Catalog) (s : ScopedState) (actor : Option Nat)
           else s.core
         ⟨core, s.auth.revoke i key⟩
     else s
+
+theorem scoped_unknown (c : Catalog) (s : ScopedState) (slot : Nat)
+    (r : Request) (unknown : slot ∉ c.slots) : scopedStep c s slot r = s := by
+  simp [scopedStep,stepAt_unknown c _ s.core slot r unknown]
+
+theorem scope_unknown (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) (unknown : key.1 ∉ c.slots) :
+    scopeControl c s actor key grant = s := by
+  cases actor <;> simp [scopeControl,unknown]
 
 theorem scope_wrong_key (c : Catalog) (s : ScopedState) (actor : Option Nat)
     (key : EpisodeKey) (grant : Bool) (wrong : key ≠ currentKey s.core key.1) :
@@ -269,10 +386,10 @@ theorem scope_outsider (c : Catalog) (s : ScopedState) (i : Nat)
   simp [scopeControl,outside]
 
 theorem revoke_current_grant (c : Catalog) (s : ScopedState) (i slot : Nat)
-    (member : i ∈ (c.pair slot).members) :
+    (member : i ∈ (c.pair slot).members) (known : slot ∈ c.slots) :
     (scopeControl c s (some i) (currentKey s.core slot) false).auth.granted i
       (currentKey s.core slot) = false := by
-  simp [scopeControl,currentKey,member,Authorization.revoke]
+  simp [scopeControl,currentKey,member,known,Authorization.revoke]
 
 theorem scoped_step_other (c : Catalog) (s : ScopedState) (slot j : Nat)
     (r : Request) (different : j ≠ slot) :
@@ -282,14 +399,26 @@ theorem scoped_step_other (c : Catalog) (s : ScopedState) (slot j : Nat)
 theorem scoped_step_monotone (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request) :
     (s.core.episodes slot).closedThrough ≤
       ((scopedStep c s slot r).core.episodes slot).closedThrough := by
-  obtain ⟨actor,claimed,e⟩ := r
-  cases e <;> simp [scopedStep,stepAt] <;> exact local_monotone _ _ _ _ _
+  by_cases known : slot ∈ c.slots
+  · change (s.core.episodes slot).closedThrough ≤
+      ((stepAt c (scopedAuth c s.auth slot (currentKey s.core slot)) s.core slot r).episodes slot).closedThrough
+    rw [stepAt_known c _ s.core slot r known]
+    exact checkedLedger_monotone c s.core slot _ (local_monotone _ _ _ _ _)
+  · rw [scoped_unknown c s slot r known]
+    exact Nat.le_refl _
 
 theorem scoped_old_inert (c : Catalog) (s : ScopedState) (slot : Nat) (r : Request)
     (old : eventId r.event ≤ (s.core.episodes slot).closedThrough) :
     (scopedStep c s slot r).core.episodes slot = s.core.episodes slot := by
-  obtain ⟨actor,claimed,e⟩ := r
-  cases e <;> simp [scopedStep,stepAt] <;> exact stale_inert _ _ _ _ _ old
+  by_cases known : slot ∈ c.slots
+  · change (stepAt c (scopedAuth c s.auth slot (currentKey s.core slot)) s.core slot r).episodes slot =
+      s.core.episodes slot
+    rw [stepAt_known c _ s.core slot r known]
+    have stale : candidateLedger c (scopedAuth c s.auth slot (currentKey s.core slot)) s.core slot r =
+        s.core.episodes slot := stale_inert _ _ _ _ _ old
+    rw [stale]
+    simp [checkedLedger]
+  · rw [scoped_unknown c s slot r known]
 
 /-- Fixed-catalog embedding of the original WorldEpisodes transition for
 an authenticated event with a correct footprint and unrestricted policy.
@@ -342,7 +471,7 @@ theorem control_all_monotone (c : Catalog) (s : ScopedState) (actor : Option Nat
   cases actor with
   | none => exact Nat.le_refl _
   | some i =>
-    by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members
+    by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members ∧ key.1 ∈ c.slots
     · cases grant with
       | true =>
         simp only [scopeControl, ite_eq_left valid, ite_true]
@@ -371,7 +500,7 @@ theorem control_future_clear (c : Catalog) (s : ScopedState) (actor : Option Nat
   cases actor with
   | none => exact denied
   | some who =>
-    by_cases valid : key = currentKey s.core key.1 ∧ who ∈ (c.pair key.1).members
+    by_cases valid : key = currentKey s.core key.1 ∧ who ∈ (c.pair key.1).members ∧ key.1 ∈ c.slots
     · have different : (j,id) ≠ key := by
         intro eq
         subst key
@@ -480,5 +609,46 @@ theorem role_step_commutes (c : Catalog) (s : ScopedState)
   | some i =>
     cases h : permit i edit <;>
       simp only [editRole,h,ite_true,ite_false,Bool.false_eq_true] <;> rfl
+
+theorem scoped_exclusive (c : Catalog) (s : ScopedState) (slot : Nat)
+    (r : Request) (good : ExclusiveOK c s.core) :
+    ExclusiveOK c (scopedStep c s slot r).core :=
+  stepAt_exclusive c _ s.core slot r good
+
+theorem control_exclusive (c : Catalog) (s : ScopedState) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) (good : ExclusiveOK c s.core) :
+    ExclusiveOK c (scopeControl c s actor key grant).core := by
+  cases actor with
+  | none => exact good
+  | some i =>
+    by_cases valid : key = currentKey s.core key.1 ∧ i ∈ (c.pair key.1).members ∧ key.1 ∈ c.slots
+    · cases grant with
+      | true => simpa only [scopeControl, ite_eq_left valid, ite_true] using good
+      | false =>
+        by_cases pending : (s.core.episodes key.1).phase = some false
+        · simpa only [scopeControl, ite_eq_left valid, Bool.false_eq_true, ite_false, ite_eq_left pending]
+            using stepAt_exclusive c (scopedAuth c s.auth key.1 key) s.core key.1
+              ⟨some i,[],.close key.2⟩ good
+        · simpa only [scopeControl, ite_eq_left valid, Bool.false_eq_true, ite_false, ite_eq_right pending] using good
+    · simpa only [scopeControl, ite_eq_right valid] using good
+
+theorem advance_exclusive (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (e : Input) (good : ExclusiveOK c s.core) :
+    ExclusiveOK c (advance c permit s e).core := by
+  rcases e with ⟨slot,r⟩ | ⟨actor,key,grant⟩ | ⟨actor,edit⟩ | u
+  · exact scoped_exclusive c s slot r good
+  · exact control_exclusive c s actor key grant good
+  · change ExclusiveOK c (editRole s.core actor permit edit)
+    simpa only [ExclusiveOK, role_episode_frame] using good
+  · exact good
+
+theorem history_exclusive (c : Catalog)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : ScopedState) (xs : List Input) (good : ExclusiveOK c s.core) :
+    ExclusiveOK c (history c permit s xs).core := by
+  induction xs generalizing s with
+  | nil => exact good
+  | cons e es ih => exact ih (advance c permit s e) (advance_exclusive c permit s e good)
 
 end FRT.Continuation.Lifecycle

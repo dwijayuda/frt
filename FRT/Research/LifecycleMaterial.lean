@@ -206,11 +206,17 @@ theorem no_stale_contact (c : Config) (s : State) (q : Request)
 /-- The independent grant port is owner-authenticated, accepts only a
 participant in the catalogued event kind, and cannot edit episode grants.
 An independent duty is a modeled route, not a legal obligation. -/
+def knownAct (c : Catalog) : Act → Bool
+  | .contact slot _ => decide (slot ∈ c.slots)
+  | .duty slot => decide (slot ∈ c.slots)
+  | .support slot => decide (slot ∈ c.slots)
+  | .project _ => true
+
 def controlIndependent (c : Config) (s : State) (actor : Option Nat)
     (a : Act) (grant : Bool) : State :=
   match actor, scope a with
   | some i, .inr k =>
-    if i ∈ participants c.catalog a then
+    if i ∈ participants c.catalog a ∧ knownAct c.catalog a = true then
       let old : Authorization Nat IndependentKey := ⟨s.life.auth.active,s.independent⟩
       let next := if grant then old.grant i k else old.revoke i k
       {s with independent := next.granted}
@@ -239,5 +245,103 @@ theorem episode_independent_frame (c : Config) (s : State) (slot : Nat)
 theorem control_independent_frame (c : Config) (s : State) (actor : Option Nat)
     (key : EpisodeKey) (grant : Bool) :
     (controlEpisode c s actor key grant).independent = s.independent := rfl
+
+theorem unknown_duty_control (c : Config) (s : State) (actor : Option Nat)
+    (slot : Nat) (grant : Bool) (unknown : slot ∉ c.catalog.slots) :
+    controlIndependent c s actor (.duty slot) grant = s := by
+  cases actor <;> simp [controlIndependent,scope,knownAct,unknown]
+
+theorem unknown_support_control (c : Config) (s : State) (actor : Option Nat)
+    (slot : Nat) (grant : Bool) (unknown : slot ∉ c.catalog.slots) :
+    controlIndependent c s actor (.support slot) grant = s := by
+  cases actor <;> simp [controlIndependent,scope,knownAct,unknown]
+
+/-- Use the inherited actual kernel and footprint validation, not a cached
+admission decision. Any missing required scoped grant blocks material effect. -/
+theorem missing_grant_blocks (c : Config) (s : State) (q : Request) (i : Nat)
+    (member : i ∈ participants c.catalog q.action)
+    (denied : (auth s).granted i (scope q.action) = false) : attempt c s q = s := by
+  cases yes : allowed c s q with
+  | false => exact denied_stutters c s q yes
+  | true =>
+    have kernel := (rules c s).allowed_kernel (materialView s) q yes
+    have footprint := (rules c s).contract.allowed_exact (materialView s).session q kernel
+    have claimed : i ∈ q.claimed := footprint.1.2 i member
+    have permitted := (((rules c s).contract.kernel.allowed_iff (materialView s).session q).mp kernel).1.2 i claimed
+    have granted := permitted.2
+    have same : q.scope = scope q.action := footprint.2
+    change (auth s).granted i q.scope = true at granted
+    rw [same,denied] at granted
+    contradiction
+
+set_option genCtorIdx false in
+/-- One completed equal-time batch; withdrawals (including unilateral close)
+are processed in input order before other actions, whose input order is
+also retained. Explicit new grants belong to a separately serialized
+control call, not to this same-time batch. This models completed inputs,
+not network delivery, authentication, liveness, or physical exit. -/
+inductive BatchEvent where
+  | episode (slot : Nat) (request : Lifecycle.Request)
+  | episodeRevoke (actor : Option Nat) (key : EpisodeKey)
+  | independentRevoke (actor : Option Nat) (action : Act)
+  | material (request : Request)
+  | role (actor : Option Nat) (edit : SocialRoles.Edit Nat Nat Nat)
+
+def withdrawal : BatchEvent → Bool
+  | .episode _ q => match q.event with
+    | .close _ => true
+    | _ => false
+  | .episodeRevoke _ _ => true
+  | .independentRevoke _ _ => true
+  | _ => false
+
+def execute (c : Config) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) : BatchEvent → State
+  | .episode slot q => advanceEpisode c s slot q
+  | .episodeRevoke actor key => controlEpisode c s actor key false
+  | .independentRevoke actor a => controlIndependent c s actor a false
+  | .material q => attempt c s q
+  | .role actor edit => {s with life := {s.life with core := editRole s.life.core actor permit edit}}
+
+def runBatch (c : Config) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (events : List BatchEvent) : State :=
+  (events.filter (fun e => !withdrawal e)).foldl (execute c permit)
+    ((events.filter withdrawal).foldl (execute c permit) s)
+
+theorem revoke_before_material (c : Config) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (q : Request) (actor : Option Nat) (key : EpisodeKey) :
+    runBatch c permit s [.material q,.episodeRevoke actor key] =
+      attempt c (controlEpisode c s actor key false) q := rfl
+
+theorem revoke_contact_recheck (c : Config) (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (q : Request) (i slot : Nat)
+    (member : i ∈ (c.catalog.pair slot).members) (known : slot ∈ c.catalog.slots)
+    (action : q.action = .contact slot (s.life.core.episodes slot).nextId) :
+    runBatch c permit s [.material q,.episodeRevoke (some i) (currentKey s.life.core slot)] =
+      controlEpisode c s (some i) (currentKey s.life.core slot) false := by
+  rw [revoke_before_material]
+  apply missing_grant_blocks c _ q i
+  · simpa [action,participants] using member
+  · rw [action]
+    exact revoke_current_grant c.catalog s.life i slot member known
+
+/-- PC route readiness is a declared optional preparation capability, not a
+guarantee of achievement. It still needs the beneficiary's own permission,
+effort and the separately checked SR2 stock/access and willingness. -/
+def projectRoute (i skill : Nat) : PortableCapability.Route Nat Scope Nat :=
+  ⟨[i], scope (.project i), [skill]⟩
+
+def projectPossessed (c : Config) (s : State) (i skill : Nat) : Bool :=
+  if skill = 0 then c.outside i else s.delivered i
+
+def portableReady (c : Config) (s : State) (i : Nat) : Bool :=
+  (PortableCapability.runnable (auth s) (projectPossessed c s i) (projectRoute i 0) ||
+   PortableCapability.runnable (auth s) (projectPossessed c s i) (projectRoute i 1)) && c.effort i
+
+theorem portable_project_correspondence (c : Config) (s : State) (i : Nat) :
+    portableReady c s i =
+      (authorized (auth s) [i] (scope (.project i)) && structural c s (.project i)) := by
+  cases h : authorized (auth s) [i] (scope (.project i)) <;>
+    simp [portableReady,PortableCapability.runnable,projectRoute,projectPossessed,structural,h]
 
 end FRT.Continuation.Lifecycle.Material
