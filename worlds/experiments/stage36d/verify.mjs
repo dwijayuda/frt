@@ -67,8 +67,10 @@ const download = async (page, dispatch) => {
   return readFile(await receipt.path(), 'utf8');
 };
 async function click(page, id) {
-  const control = (await probe(page)).controls.find(control => control.id === id);
-  assert.ok(control && !control.disabled, 'Available canvas control ' + id);
+  const target = await page.waitForFunction(id => window.fieldGuideEvidence?.().controls.find(
+    control => control.id === id && !control.disabled), id);
+  const control = await target.jsonValue();
+  await target.dispose();
   const { x, y, w, h } = control.bounds;
   await page.locator('canvas').click({ position: { x: x + w / 2, y: y + h / 2 } });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -161,6 +163,7 @@ async function checkResidentPages(page, capture) {
   }, exclusive.event.text);
   assert.equal(cleared.stillPresent, false);
   assert.deepEqual(cleared.rgba, [0, 0, 0, 255]);
+  await waitPage(page, 'residents');
   await click(page, 'resident-0');
   await click(page, 'open-journal');
   assert.deepEqual((await probe(page)).journal.rows, residentHistory(0, 42, 'all'));
