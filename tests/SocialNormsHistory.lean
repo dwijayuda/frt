@@ -96,6 +96,29 @@ example : (done 1 3 3 7).log.length = 2 := by decide
 example : code (flags t 0 (observe (done 1 3 3 7) 0)) = 1 := by decide
 example : code (flags t 0 (observe (done 1 3 3 7) 1)) = 2 := by decide
 
+-- Explicit declared lineage/revision authority, separate from authenticated relay.
+-- A and B are members of both reference groups in this fixture.
+def guardedConfig : SocialNorms.Config Nat Nat Nat Nat Nat :=
+  { config 15 with reportPermit := fun core d =>
+      d.audience.all (fun i => decide (i ∈ core.session.world.network.members d.payload.topic.1)) &&
+      (match d.payload.origin with
+        | none => d.payload.revision == 0
+        | some 0 => (d.relay == 2 && d.payload.revision == 0) ||
+          (d.relay == 3 && d.payload.revision ≤ 1)
+        | some 1 => d.relay == 3 && d.payload.revision ≤ 1
+        | some _ => false) }
+
+def guardedRun (es : List E) : S :=
+  guardedConfig.run (state 1 3 15) es
+
+example : (guardedRun [yes,msg t (some 0) 1 false [0] 2 (some 2)]).log.length = 1 := by decide
+example : (guardedRun [yes,msg t (some 1) 0 false [0] 2 (some 2)]).log.length = 1 := by decide
+example : (guardedRun [yes,msg t (some 0) 1 false [0] 3 (some 3)]).log.length = 2 := by decide
+example : code (flags t 0 (observe (guardedRun [yes,msg t (some 0) 1 false [0] 3 (some 3)]) 0)) = 2 := by decide
+example : code (flags t 0 (observe (guardedRun [yes,msg t (some 0) 1 false [0] 3 (some 3)]) 1)) = 1 := by decide
+example : (guardedRun [msg other (some 1) 0 true [0,1] 3 (some 3)]).log.length = 1 := by decide
+example : (guardedRun [msg t none 1 true [0]]).log.length = 0 := by decide
+
 end SR3Trace
 open SR3Trace
 

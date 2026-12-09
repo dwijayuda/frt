@@ -110,6 +110,12 @@ theorem reconciled_duplicate (topic : Topic) (origin : Nat) (p : Payload)
     reconciled topic origin (p :: ps) = reconciled topic origin ps := by
   simp [reconciled, flags_duplicate topic origin p ps h]
 
+theorem unrelated_topic_ignored (topic : Topic) (origin : Nat) (p : Payload)
+    (ps : List Payload) (h : p.topic ≠ topic) :
+    flags topic origin (p :: ps) = flags topic origin ps := by
+  have m : matchesLineage topic origin p = false := by simp [matchesLineage, h]
+  simp [flags, latest, level, m, copies, atRevision]
+
 /-- Missing origins never silently become independent evidence. -/
 theorem unknown_origin_ignored (topic : Topic) (origin : Nat) (p : Payload)
     (ps : List Payload) (h : p.origin = none) :
@@ -126,6 +132,18 @@ def productBits : List (Bool × Bool) :=
 
 theorem distinct_not_independent :
     (false,true) ∉ correlatedBits ∧ (false,true) ∈ productBits := by decide
+
+/-- Under uniform weighting of the listed rows, both coordinates have
+probability 1/2 of true in both distributions; the correlated joint event
+(false,true) has probability zero instead of 1/4. Counts avoid importing
+any independence premise into the reconciliation rule. -/
+theorem equal_marginals_different_joint :
+    (correlatedBits.filter (fun p => p.1)).length * productBits.length =
+      (productBits.filter (fun p => p.1)).length * correlatedBits.length ∧
+    (correlatedBits.filter (fun p => p.2)).length * productBits.length =
+      (productBits.filter (fun p => p.2)).length * correlatedBits.length ∧
+    (correlatedBits.filter (fun p => !p.1 && p.2)).length * productBits.length ≠
+      (productBits.filter (fun p => !p.1 && p.2)).length * correlatedBits.length := by decide
 
 /-- Private endorsement and perceived expectation remain independent.
 The public compliance witness is only one supplied rival rule, not a
@@ -262,6 +280,17 @@ theorem approval_cannot_grant (c : Config Role Group Scope Act Key)
     (actor : Option Nat) (d : Delivery) (denied : c.rules.allowed s.core q = false) :
     c.allowed (c.deliver s actor d) q = false := by
   simp [allowed, deliver_core, denied]
+
+theorem report_allowed_unchanged (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (q : Request Nat Scope Act)
+    (actor : Option Nat) (d : Delivery) :
+    c.allowed (c.deliver s actor d) q = c.allowed s q := by
+  simp [allowed, deliver_core]
+
+theorem private_allowed_unchanged (c : Config Role Group Scope Act Key)
+    (s : NormState Role Group Scope Act Key) (q : Request Nat Scope Act)
+    (actor : Option Nat) (owner : Nat) (topic : Topic) (value : Option Bool) :
+    c.allowed (endorse s actor owner topic value) q = c.allowed s q := rfl
 
 variable [DecidableEq Role] [DecidableEq Group]
 

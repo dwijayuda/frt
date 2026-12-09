@@ -102,6 +102,8 @@ jobs:
           python3.12 tests/sr3_oracle.py "$RUNNER_TEMP/sr3.csv"
           lake env lean --run tests/SocialNormsHistory.lean > "$RUNNER_TEMP/sr3-traces.csv" || { cat "$RUNNER_TEMP/sr3-traces.csv"; exit 1; }
           python3.12 tests/sr3_history.py "$RUNNER_TEMP/sr3-traces.csv"
+          lake env lean --run tests/SocialNormsTable.lean > "$RUNNER_TEMP/sr3-table.csv" || { cat "$RUNNER_TEMP/sr3-table.csv"; exit 1; }
+          python3.12 tests/sr3_table.py "$RUNNER_TEMP/sr3-table.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
