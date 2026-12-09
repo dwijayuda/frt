@@ -16,7 +16,21 @@ All ten attachments were inspected as a contact sheet. Attachment order matches 
 
 ## Calendar synchronization
 
-The frozen Chromium regression failed at the existing compact-collapse assertion. The test sampled `details.open` after viewport change while the app's ResizeObserver could still be applying the new mode. It now waits for the existing `data-town-compact` value before deciding whether to click the summary. All prior geometry, visibility and keyboard assertions remain in place. Treatment is scoped to test synchronization. The Stage 3.5d calendar behavior in the application has no change.
+The frozen Chromium regression failed at the existing compact-collapse assertion in six consecutive repeats. The test sampled `details.open` after viewport change while the app's ResizeObserver could still be applying the new mode. It now waits for the existing `data-town-compact` value before deciding whether to click the summary. The same six-repeat run then passed. All prior geometry, visibility and keyboard assertions remain in place. Treatment is scoped to test synchronization. The Stage 3.5d disclosure code is untouched.
+
+## Artifact checks
+
+| Check | Evidence |
+|---|---|
+| Real interaction and composition | Chromium and Firefox opened both packaged renderers. The exercises use actual canvas coordinates for selection, clock advance, history controls, playback and map changes. Desktop map width is 72% of useful area, and the 390px map starts 114px from the top. The screenshots distinguish native and WebGL raster differences from authored artwork. |
+| Canonical assets | A local byte comparison matched 149 PNGs and three WebPs across both designs and the frozen hosted tree. This includes the 140 character PNGs and the 1536×1024 district plates. Release derivative qualification remains in the established CI job. |
+| Read rules and replay | Public and resident journal rows match independent accepted chronicle queries. The historical fixture has cutoff 38 and forbids records beyond that slot. The accepted HTML and both prototypes export the same Calendar replay at slot 42. The prototypes produce independent matched exports after actual clock advance, navigation and import. |
+| Offline and follow | Both packaged HTML files run with the network denied at DPR 2. They import Nadia's actual slot-39 replay, follow her out of Riverside and into Hill Campus at slot 42, then export the matched trajectory. |
+| Recovery and accessibility | Chromium Axe reported zero violations in text mode. Keyboard navigation, the same-session DOM controls, focus cues and reduced motion were exercised. Real WebGL extension loss and restore were exercised in both Chromium and Firefox. Canvas 2D was checked with synthetic context events, and real driver loss and restoration need platform evidence. Manual screen-reader, physical mobile and Safari checks remain pending. |
+
+The [packaged browser run](https://github.com/dwijayuda/frt/actions/runs/48337272103) records the actual Chromium and Firefox results for implementation commit `e6f6be408391ccd262739430255fab75f816ef1c`. Its [artifact](https://github.com/dwijayuda/frt/actions/runs/48337272103/artifacts/16302880339) includes both hosted trees, standalone files, captures, verification JSON and SHA-256 inventory. Use the [draft PR](https://github.com/dwijayuda/frt/pull/40) for the latest exact-head checks, final benchmark interpretation and outstanding gate evidence.
+
+On the Windows optimized build, Canvas 2D totals 11,383,715 hosted bytes and 14,788,743 standalone bytes. PixiJS totals 11,860,514 hosted bytes and 15,274,550 standalone bytes. Both hosted trees fit the 12,000,000-byte ceiling and are smaller than the established 11,959,758-byte pre-optimization comparison. The frozen online tree includes compatibility and provenance files. Its bundled `fieldwork.html` is a redirect, so measure the standalone package separately. The accepted hosted budget and separate <3,000,000-byte cold budget retain their original definitions.
 
 ## Reproduce and continue
 
@@ -31,6 +45,12 @@ npm ci
 FRT_CHARACTER_PNG=1 npm run build
 npm run verify
 npm run benchmark
+```
+
+For the two paired loads used in the review, run the same harness with `FRT_MEASURED=1 FRT_WARMUPS=0 FRT_SAMPLE_MS=60000 FRT_BENCHMARK_FILE=benchmark-60s.ndjson`, then with `FRT_SAMPLE_MS=12000 FRT_BENCHMARK_FILE=benchmark-repeated.ndjson` and default counts. Optionally exercise a long current Calendar replay and real cutoff on both standalone builds:
+
+```sh
+FRT_BROWSER_NAME=chromium node verify-long.mjs
 ```
 
 Use [the frozen protocol](../worlds/experiments/stage36a/protocol.md) to distinguish full measurements from quick scenarios. The benchmark uses the actual release tree at `worlds/play`, or explicitly supplied `FRT_BASELINE_HTML`. The verifier serves all variants on a nested path and opens independent network-denied single-file builds. Evidence includes raw browser measurements, actual PNGs, exact artifacts and hashes. The existing repository CI continues to run the baseline Lean, static lab, Worlds unit and browser checks. The separate feasibility workflow uploads both prototypes and their targeted verification evidence.

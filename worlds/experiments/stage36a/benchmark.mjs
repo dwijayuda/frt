@@ -70,6 +70,9 @@ async function measure(page, variant, url, world) {
   await ready(page, variant, url, world);
   const coldActionableMs = performance.now() - start;
   const cold = await network(page);
+  // A hash change on the original game can reuse its document and its
+  // ResourceTiming buffer. Preserve the HTTP cache while isolating the visit.
+  await page.goto('about:blank');
   const startWarm = performance.now();
   await ready(page, variant, url, world);
   const warmActionableMs = performance.now() - startWarm;
@@ -82,16 +85,19 @@ async function measure(page, variant, url, world) {
     idleFrames = settled.paintedFrames - initial.paintedFrames;
   }
   await configure(page, variant);
-  await page.evaluate(() => {
-    const work = { frames: [], heap: [], longTasks: [], started: performance.now(), running: true };
+  await page.evaluate(renderer => {
+    const work = { frames: [], heap: [], actors: [], longTasks: [], started: performance.now(), running: true };
     window.benchmarkWork = work;
-    let previous = work.started, heapAt = previous - 1000;
+    let previous = work.started, nextSample = work.started;
     const frame = at => {
       work.frames.push(at - previous);
       previous = at;
-      if (performance.memory && at - heapAt > 500) {
-        work.heap.push(performance.memory.usedJSHeapSize);
-        heapAt = at;
+      if (at >= nextSample) {
+        if (performance.memory) work.heap.push(performance.memory.usedJSHeapSize);
+        work.actors.push(renderer === 'baseline' ?
+          document.querySelectorAll('.town-riverside-actor:not([hidden])').length :
+          window.townRenderEvidence().actorCount);
+        nextSample = at + 500;
       }
       if (work.running) requestAnimationFrame(frame);
     };
@@ -101,7 +107,7 @@ async function measure(page, variant, url, world) {
         ({startTime, duration}) => ({ startTime, duration }))));
       window.benchmarkObserver.observe({ type: 'longtask' });
     }
-  });
+  }, variant);
   const began = performance.now();
   const input = [];
   for (let i = 0; i < 10; i++) {
