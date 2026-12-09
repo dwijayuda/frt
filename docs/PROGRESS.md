@@ -1,5 +1,9 @@
 # Progress
 
+## SR2 research candidate (not accepted)
+
+SR1 approved at e8cbb27956afa569d3fad48fa239c09b31583385. SR2 only authorized; [resource allocation report](FRT-SR2-REPORT.md). No gameplay changes.
+
 ## SR1 research candidate (not accepted)
 
 SR0 approved at c4d781fd5778898363d043edf1e940290cb59afe; SR1 only authorized. See [SR1 report](FRT-SR1-REPORT.md) for candidate scope, prior art, verification and open gates. No gameplay or deployment changes.

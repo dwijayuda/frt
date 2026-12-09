@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SR2 research candidate: resource/window stock ledger, distinct availability menus and SR1 guarded allocation, with independent fixture oracle. [Report](docs/FRT-SR2-REPORT.md). No gameplay change.
+
 - SR1 research candidate: scoped role/group network and authority adapter to the existing guarded kernel, with independent finite fixture oracle (not accepted; no gameplay changes). [SR1 report](docs/FRT-SR1-REPORT.md).
 
 - Separate Living Town presentation, model metadata, and deferred web research routes while preserving the single-file offline edition and historical replays. [Stage 3.5a report](docs/FRT-WORLDS-STAGE35A-REPORT.md)
