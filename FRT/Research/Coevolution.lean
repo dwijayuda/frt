@@ -160,6 +160,11 @@ theorem hidden_bit_no_local_policy :
   rintro ⟨choose,h⟩
   exact Bool.noConfusion ((h false).symm.trans (h true))
 
+theorem pointwise_not_uniform :
+    (∀ b : Bool, ∃ a : Bool, a = b) ∧
+    ¬ (∃ choose : Unit → Bool, ∀ b : Bool, choose () = b) :=
+  ⟨fun b => ⟨b,rfl⟩,hidden_bit_no_local_policy⟩
+
 /-- A fixed compatible joint policy uses the declared shared record and
 shared device draw. The environment draw is separate; the joint seed law
 can correlate draws across actors, environment, time and initial state. -/
@@ -231,7 +236,7 @@ theorem controlled_target_not_identified
     exact equal c.val c.property path
   exact different (hM.symm.trans ((congrArg decode h).trans hN))
 
-open SocialRoles ResourceAllocation
+open SocialRoles ResourceAllocation SocialNorms
 
 namespace Guarded
 variable {Role : Type v} {Group : Type w} {Scope : Type s} {Act : Type a} {Key : Type k}

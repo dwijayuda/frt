@@ -11,17 +11,19 @@ def star (n : Nat) : Star := ⟨bit n 2,links n⟩
 def mech (n : Nat) : Mechanism :=
   if n == 0 then .influence else if n == 1 then .selection else .common
 
--- Device draw is encoded by peer input and measurement bit. All regimes
--- keep ordinary permission true; the withdrawal adapter is tested separately.
+-- Each draw has two peer bits and two measurement bits. Regimes 0–3
+-- flip the record with probability 1/4, regime 4 with probability 1/2.
+-- Uniform atoms are repeated intentionally. All ordinary permissions true.
+def noiseFor (r z : Nat) : Bool := if r == 4 then bit z 2 else z / 4 == 3
 def regime (r : Nat) (s : Star) (z : Nat) (prev : Bool) : Input :=
   let p := links z
-  let base := ordinaryInput s p (bit z 2)
+  let base := ordinaryInput s p (noiseFor r z)
   if r == 0 then base
-  else if r == 1 then ⟨p,base.context,base.permit,(true,true),base.noise⟩
+  else if r == 1 || r == 4 then ⟨p,base.context,base.permit,(true,true),base.noise⟩
   else if r == 2 then ⟨p,base.context,base.permit,(prev,prev),base.noise⟩
   else ⟨p,(false,false),base.permit,(true,true),base.noise⟩
 
-def read (s : Star) (z : Nat) : Nat := code s.links + (if (record s (bit z 2)).2 then 4 else 0)
+def read (r : Nat) (s : Star) (z : Nat) : Nat := code s.links + (if (record s (noiseFor r z)).2 then 4 else 0)
 
 def fullStep (x : Bool × Bool) (a : Bool) (e : Bool) : (Bool × Bool) × Bool :=
   let y := (x.1 != a) != e
@@ -63,12 +65,12 @@ open SR4Fixture
 
 def main : IO Unit := do
   IO.println "regime,mechanism,initial,draw0,draw1,record0,record1,latent0,latent1"
-  for r in List.range 4 do
+  for r in List.range 5 do
     for m in List.range 3 do
       for initial in List.range 8 do
-        for z0 in List.range 8 do
-          for z1 in List.range 8 do
+        for z0 in List.range 16 do
+          for z1 in List.range 16 do
             let s := star initial
             let t := step (mech m) s (regime r s z0 false)
-            let u := step (mech m) t (regime r t z1 (record t (bit z0 2)).2)
-            IO.println s!"{r},{m},{initial},{z0},{z1},{read t z0},{read u z1},{t.focal},{u.focal}"
+            let u := step (mech m) t (regime r t z1 (record t (noiseFor r z0)).2)
+            IO.println s!"{r},{m},{initial},{z0},{z1},{read r t z0},{read r u z1},{t.focal},{u.focal}"
