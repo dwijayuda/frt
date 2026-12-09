@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Documentation-only research question registry draft: question-to-source crosswalk, 16 additional families and explicit limits of premise/empirical verification. [Audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md). No implementation or accepted-stage change.
+- Documentation-only research question registry draft: 123 individual semantic reviews, corrected scope and assumptions, qualified-name/axiom crosswalk, 313 full declaration extracts, and explicit remaining verification gates. [Audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md). No implementation or accepted-stage change.
 
 - SR4 candidate: restricted coevolution rivals, exposure counterexample, compatible joint seed projection and guarded regime adapter. No gameplay change.
 

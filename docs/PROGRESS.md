@@ -2,7 +2,7 @@
 
 ## Documentation-only research question registry candidate
 
-[Question registry](RESEARCH-QUESTION-REGISTRY.md), [extension](RESEARCH-QUESTION-REGISTRY-EXTENSION.md), [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). Frozen SR4 reference; 123 question families, 340 original source-local named references located. Full semantic premise audit pending. No model or research-stage advancement.
+[Question registry](RESEARCH-QUESTION-REGISTRY.md), [extension](RESEARCH-QUESTION-REGISTRY-EXTENSION.md), [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). Frozen SR4 reference; 123 question families, 340 original source-local named references located. Individual source-level premise review for 123 rows, 313 full declaration extracts across 74 modules, and qualified axiom crosswalk added; exhaustive mechanized dependency closure and final exact-head CI remain gates. No model or research-stage advancement.
 
 ## SR4 candidate (not accepted)
 
