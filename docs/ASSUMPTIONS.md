@@ -1,5 +1,7 @@
 # Assumptions and claim types
 
+The [research question registry](RESEARCH-QUESTION-REGISTRY.md) maps assumptions to motivating questions; its [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md) states verification limits and unresolved premise checks. Existing assumption IDs remain authoritative.
+
 | ID | Type | Statement and scope | Check or limitation |
 |---|---|---|---|
 | D01 | Definition | Information records induce equivalence at a fixed agent and time. | Time synchrony is a modeling convention. |
