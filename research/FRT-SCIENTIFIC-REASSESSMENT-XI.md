@@ -134,3 +134,7 @@ Pre-registration record fields in this draft: hypotheses and target quantities �
 
 ## 10. Disposition
 MP01 is intentionally modest: demonstrate ability to define a falsifiable observable protocol and conditional identification limitations with voluntary nonresponse, rather than prove relationships transform people. Retain VIII–X math as explicit conditional tools; XI adds a concrete operational protocol, sample uncertainty projection and synthetic factorial response-table audit. Standard research design and partial-ID methods, originality not established. Potential FRT contribution still actual accepted guarded-protocol to causal/measurement correspondence, separate future authorized research. No change to active SR5 or accepted foundations/dependencies. No start of SR5-C, SR6, SR7 or ER. Next recommended research-only consolidation and independent protocol adversarial review, or reciprocal relational coevolution research under audited caveats. Stop at research commit.
+
+
+## Reassessment XII — revised draft
+See [adversarial audit](FRT-SCIENTIFIC-REASSESSMENT-XII.md), [MP01 v0.2 minimal protocol](FRT-MP01-PROTOCOL-v0.2.md) and [independent synthetic audit](FRT-MP01-XII-AUDIT-CHECKS.js). XI is preserved as historical v0.1; proposed v0.2 supersedes its empirical design with fixed-roster observable-only confirmatory inference, corrected timing, record/count distinction and explicit deferral of latent empirical claims. Original iid arithmetic and synthetic results reproduced under their assumptions, not an approved study or authorization.
