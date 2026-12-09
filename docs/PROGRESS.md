@@ -1,5 +1,9 @@
 # Progress
 
+## Documentation-only research question registry candidate
+
+[Question registry](RESEARCH-QUESTION-REGISTRY.md), [extension](RESEARCH-QUESTION-REGISTRY-EXTENSION.md), [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). Frozen SR4 reference; 123 question families, 340 original source-local named references located. Full semantic premise audit pending. No model or research-stage advancement.
+
 ## SR4 candidate (not accepted)
 
 SR3 accepted at bd47f42fc55bc1c87ecf4d139585cb4aae109cea. SR4 only; [coevolution report](FRT-SR4-REPORT.md).
