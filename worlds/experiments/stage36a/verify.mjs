@@ -9,6 +9,7 @@ import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { browsers, evidence, exportReplay, fixture, launch, point, probe, ready, serve, upload, variants, widths } from './evidence.mjs';
 
 const { world, history } = fixture();
+const beforeArrival = fixture(39).world;
 const server = await serve();
 const results = [];
 const expectedRows = (view, until, limit, resident) => queryChronicle(history, { view, resident, until, limit })
@@ -165,10 +166,17 @@ for (const browserName of browsers) {
           await ready(standalone, variant, pathToFileURL(resolve('dist/offline', variant + '.html')).href, world);
           await point(standalone, 'district');
           await point(standalone, 'replay');
-          await standalone.getByLabel('Town replay file').setInputFiles(upload(fixture(43).world));
-          await standalone.waitForFunction(() => window.townRenderEvidence().tick === 43);
-          assert.equal(await exportReplay(standalone, variant), townRecord(fixture(43).world));
-          result.offline = 'network denied, DPR 2, import/export exact';
+          await standalone.getByLabel('Town replay file').setInputFiles(upload(beforeArrival));
+          await standalone.waitForFunction(() => window.townRenderEvidence().tick === 39);
+          await point(standalone, 'residents');
+          await point(standalone, 'resident-2');
+          await point(standalone, 'follow');
+          assert.equal((await probe(standalone)).district, 'riverside');
+          for (let t = 40; t <= 42; t++) await point(standalone, 'step');
+          assert.equal((await probe(standalone)).district, 'campus');
+          await point(standalone, 'replay');
+          assert.equal(await exportReplay(standalone, variant), townRecord(world));
+          result.offline = 'network denied, DPR 2, followed Nadia Riverside to Campus, exact export';
         } finally {
           await offline.close();
         }

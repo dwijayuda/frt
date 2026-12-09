@@ -50,8 +50,8 @@ async function configure(page, variant) {
     await page.locator('[data-town-speed]').selectOption('4');
     await page.locator('[data-town=pause]').click();
   } else {
-    await point(page, 'speed4');
-    await point(page, 'play');
+    await point(page, 'speed4', false);
+    await point(page, 'play', false);
   }
 }
 
@@ -60,8 +60,8 @@ async function swap(page, variant, index) {
     await page.locator('[data-town-map-style-picker]').selectOption(index % 2 ? 'riverside' : 'campus');
     if (index === 0 || index === 9) await page.locator('[data-town=zoom]').click();
   } else {
-    await point(page, 'district');
-    if (index === 0 || index === 9) await point(page, 'zoom');
+    await point(page, 'district', false);
+    if (index === 0 || index === 9) await point(page, 'zoom', false);
   }
 }
 
@@ -74,11 +74,12 @@ async function measure(page, variant, url, world) {
   await ready(page, variant, url, world);
   const warmActionableMs = performance.now() - startWarm;
   const warm = await network(page);
+  let idleFrames = null;
   if (variant !== 'baseline') {
     const initial = await probe(page);
     await page.waitForTimeout(220);
     const settled = await probe(page);
-    initial.idleFrames = settled.paintedFrames - initial.paintedFrames;
+    idleFrames = settled.paintedFrames - initial.paintedFrames;
   }
   await configure(page, variant);
   await page.evaluate(() => {
@@ -120,7 +121,7 @@ async function measure(page, variant, url, world) {
   });
   const after = variant === 'baseline' ? await page.locator('[data-town-clock]').innerText() : await probe(page);
   return {
-    coldActionableMs, warmActionableMs, cold, warm, input, inputStats: sortedStats(input),
+    coldActionableMs, warmActionableMs, cold, warm, input, inputStats: sortedStats(input), idleFrames,
     ...timing, frameStats: sortedStats(timing.frames), peakHeap: timing.heap.length ? Math.max(...timing.heap) : null,
     steadyHeap: sortedStats(timing.heap.slice(-8)).p50, after,
   };
@@ -130,8 +131,8 @@ const server = await serve();
 const file = resolve(evidence, process.env.FRT_BENCHMARK_FILE ?? 'benchmark.ndjson');
 const { world } = fixture();
 const bytes = await Promise.all(variants.map(async variant => {
-  const path = variant === 'baseline' ? resolve(baseline, 'fieldwork.html') : resolve('dist/offline', variant + '.html');
-  const standalone = await readFile(path).catch(() => undefined);
+  const path = variant === 'baseline' ? process.env.FRT_BASELINE_OFFLINE : resolve('dist/offline', variant + '.html');
+  const standalone = path && await readFile(path).catch(() => undefined);
   const folder = variant === 'baseline' ? baseline : resolve('dist', variant);
   return { variant, hosted: await directory(folder), offline: standalone && {
     bytes: standalone.length, sha256: createHash('sha256').update(standalone).digest('hex'),

@@ -40,8 +40,9 @@ jobs:
         working-directory: worlds/experiments/stage36a
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          FRT_FIREFOX_HEADED: '1'
         run: |
-          npm run verify
+          xvfb-run -a npm run verify
       - name: Record exact source and bundle hashes
         if: always()
         working-directory: worlds/experiments/stage36a

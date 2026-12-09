@@ -71,6 +71,11 @@ const session = createSession(update);
 
 function update(animate: boolean) {
   const next = session.view(animate && !reducedMotion.matches);
+  if (view?.screen === 'journal' &&
+      (next.screen !== 'journal' || next.selected !== view.selected || next.tick < view.tick)) {
+    records.replaceChildren();
+    summary.textContent = '';
+  }
   if (view?.screen !== next.screen || view.selected !== next.selected || view.tick !== next.tick) offset = 0;
   if (view?.district !== next.district) pan = [0, 0];
   if (view && view.tick === next.tick && view.screen === next.screen && view.district === next.district && !animate) {
@@ -192,6 +197,11 @@ function semanticControls(controls: Control[]) {
     }
     if (group.children[index] !== button) group.insertBefore(button, group.children[index] ?? null);
     if (button.textContent !== control.label) button.textContent = control.label;
+    if (control.id === 'zoom' && zoom > 1 && !view.following) {
+      button.setAttribute('aria-description', 'Use arrow keys to pan the map.');
+    } else {
+      button.removeAttribute('aria-description');
+    }
     button.disabled = !!control.disabled || (control.id === 'accessible' && (!driver || loss));
     if (control.action.type === 'screen' && control.id === control.action.screen) {
       if (control.active) button.setAttribute('aria-current', 'page');
@@ -262,6 +272,18 @@ root.addEventListener('focusin', event => {
 root.addEventListener('focusout', () => {
   focused = '';
   layoutDirty = true;
+  requestFrame();
+});
+group.addEventListener('keydown', event => {
+  if ((event.target as HTMLElement).dataset.control !== 'zoom' || zoom === 1 || view.following) return;
+  const step = 45;
+  const shifts: Record<string, [number, number]> = {
+    ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+  };
+  const shift = shifts[event.key];
+  if (!shift) return;
+  event.preventDefault();
+  pan = [pan[0] + shift[0], pan[1] + shift[1]];
   requestFrame();
 });
 file.addEventListener('change', () => {

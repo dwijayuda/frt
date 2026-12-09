@@ -82,7 +82,8 @@ export function compose(chrome: HTMLCanvasElement, width: number, height: number
   };
 
   emblem(ctx, 'town', pad + 2, 14, phone ? 33 : 42);
-  text(ctx, phone ? 'Living Town' : 'FRT Worlds / Living Town', pad + (phone ? 43 : 54), phone ? 9 : 10, phone ? 33 : 36, true);
+  const phoneTitle = width < 361 && view.present !== undefined && view.screen !== 'replay' ? 24 : 33;
+  text(ctx, phone ? 'Living Town' : 'FRT Worlds / Living Town', pad + (phone ? 43 : 54), phone ? 9 : 10, phone ? phoneTitle : 36, true);
   if (!phone) text(ctx, 'A social world shaped by the lives of its residents', pad + 57, 48, 12);
   button('accessible', mode === 'canvas' ? 'Readable controls' : 'Illustrated controls',
     rect(width - pad - (phone ? 91 : 152), 10, phone ? 91 : 152, 44), { type: 'accessible' },
@@ -220,7 +221,7 @@ export function compose(chrome: HTMLCanvasElement, width: number, height: number
   }
   if (view.present !== undefined && view.screen !== 'replay') {
     const y = phone ? 10 : height - 54;
-    button('return', 'Return to present', rect(phone ? width - pad - 188 : pad, y, phone ? 92 : 156, 44),
+    button('return', 'Return to present', rect(phone ? width - pad - 163 : pad, y, phone ? 68 : 156, 44),
       { type: 'present' }, { caption: phone ? 'Present' : 'Return to present', active: true });
   }
   return { map, records, controls, chrome };

@@ -7,6 +7,9 @@ import { colors, rect, surface, text } from './paper.ts';
 import type { Rect } from './paper.ts';
 import type { Picture } from './render.ts';
 import type { Images } from './layout.ts';
+import { artMaps } from '../../src/town-presentation.ts';
+import riverside from '../../art/maps/production/riverside-layout.json';
+import campus from '../../art/maps/production/hill-campus-layout.json';
 
 type Part = { id: string; image: HTMLCanvasElement | HTMLImageElement; bounds: Rect; depth: number };
 const prepared = new Map<string, Part[]>();
@@ -87,6 +90,16 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
   const { s, x, y } = cameraTransform(map, camera);
   const transform = (b: Rect) => rect(x + b.x * s, y + b.y * s, b.w * s, b.h * s);
   for (const part of scenery(view, images)) pictures.push({ ...part, bounds: transform(part.bounds) });
+  if (map.w >= 640 || camera.zoom > 1) {
+    const regions = view.district === 'campus' ? campus.regions : riverside.regions;
+    for (const region of regions) {
+      const venue = artMaps[view.district].venues[region.venue];
+      const sign = residentLabel(venue.label.split(' · ')[0]);
+      pictures.push({ id: 'venue-' + region.venue, image: sign, depth: 1340,
+        bounds: rect(x + (region.x + region.width / 2) * 1536 * s - sign.width / 4,
+          y + region.y * 1024 * s - 24, sign.width / 2, 21) });
+    }
+  }
   const depthHits: { depth: number; id: number; bounds: Rect }[] = [];
   for (const actor of view.actors) {
     const motion = actor.motion;

@@ -56,7 +56,10 @@ export async function serve() {
 
 export const launch = browser => (browser === 'firefox' ? firefox : chromium).launch({
   executablePath: process.env[browser === 'firefox' ? 'FRT_FIREFOX_BIN' : 'FRT_CHROMIUM_BIN'],
-  ...(browser === 'chromium' ? { args: ['--enable-unsafe-swiftshader'] } : {}),
+  ...(browser === 'chromium' ? { args: ['--enable-unsafe-swiftshader'] } : {
+    headless: process.env.FRT_FIREFOX_HEADED !== '1',
+    firefoxUserPrefs: { 'webgl.force-enabled': true },
+  }),
 });
 
 export const probe = page => page.evaluate(() => window.townRenderEvidence());
@@ -81,11 +84,12 @@ export async function ready(page, variant, url, world) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-export async function point(page, id) {
+export async function point(page, id, settle = true) {
   const control = (await probe(page)).controls.find(control => control.id === id);
   if (!control || control.disabled) throw Error('Unavailable canvas control ' + id);
   const { x, y, w, h } = control.bounds;
   await page.locator('canvas').click({ position: { x: x + w / 2, y: y + h / 2 } });
+  if (settle) await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 export async function exportReplay(page, variant) {
