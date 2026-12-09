@@ -94,6 +94,8 @@ jobs:
           python3.12 tests/sr2_oracle.py "$RUNNER_TEMP/sr2.csv"
           lake env lean --run tests/ResourceAllocationTrajectory.lean > "$RUNNER_TEMP/sr2-traces.csv"
           python3.12 tests/sr2_trajectory.py "$RUNNER_TEMP/sr2-traces.csv"
+          lake env lean --run tests/AvailabilityHistory.lean > "$RUNNER_TEMP/sr2-records.csv"
+          python3.12 tests/sr2_records.py "$RUNNER_TEMP/sr2-records.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
