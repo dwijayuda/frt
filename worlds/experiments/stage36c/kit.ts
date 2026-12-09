@@ -164,15 +164,16 @@ export function listWindow(total: number, count: number, offset: number) {
   return { start, end: Math.min(total, start + count), canRetreat: start > 0, canAdvance: start < limit };
 }
 
-export function picture(ink: Ink, image: HTMLImageElement | undefined, b: Rect, cover = true, radius = 10) {
+export function picture(ink: Ink, image: HTMLImageElement | undefined, b: Rect, cover = true, radius = 10, crop?: Rect) {
   if (!image) return;
-  const scale = (cover ? Math.max : Math.min)(b.w / image.naturalWidth, b.h / image.naturalHeight);
-  const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+  const source = crop ?? rect(0, 0, image.naturalWidth, image.naturalHeight);
+  const scale = (cover ? Math.max : Math.min)(b.w / source.w, b.h / source.h);
+  const width = source.w * scale, height = source.h * scale;
   ink.save();
   ink.beginPath();
   ink.roundRect(b.x, b.y, b.w, b.h, radius);
   ink.clip();
-  ink.drawImage(image, b.x + (b.w - width) / 2, b.y + (b.h - height) / 2, width, height);
+  ink.drawImage(image, source.x, source.y, source.w, source.h, b.x + (b.w - width) / 2, b.y + (b.h - height) / 2, width, height);
   ink.restore();
 }
 

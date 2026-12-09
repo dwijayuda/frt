@@ -8,6 +8,7 @@ import type { Emblem, Rect } from './paper.ts';
 import type { Picture } from './render.ts';
 import type { Images } from './layout.ts';
 import { artMaps } from '../../src/town-presentation.ts';
+import { inside } from '../town-presenter/contract.ts';
 import riverside from '../../art/maps/production/riverside-layout.json';
 import campus from '../../art/maps/production/hill-campus-layout.json';
 
@@ -74,7 +75,7 @@ function scenery(view: View, images: Images) {
   return parts;
 }
 
-type Camera = { zoom: number; pan: Point };
+export type Camera = { zoom: number; pan: Point };
 export function cameraTransform(map: Rect, { zoom, pan }: Camera) {
   const s = Math.max(map.w / 1536, map.h / 1024) * zoom;
   const hiddenX = Math.max(0, 1536 * s - map.w);
@@ -84,8 +85,44 @@ export function cameraTransform(map: Rect, { zoom, pan }: Camera) {
   return { s, x, y };
 }
 
-export function drawScene(view: View, map: Rect | undefined, camera: Camera, elapsed: number, images: Images) {
-  const hits: { id: number; bounds: Rect }[] = [];
+export function centerPan(map: Rect, zoom: number, point: Point): Point {
+  const { s } = cameraTransform(map, { zoom, pan: [0, 0] });
+  return [(point[0] - 768) * s, point[1] * s - map.h / 2 - Math.max(0, 1024 * s - map.h) * .38];
+}
+
+export function boundedPan(map: Rect, { zoom, pan }: Camera): Point {
+  const { s, x, y } = cameraTransform(map, { zoom, pan });
+  return [map.x - x - Math.max(0, 1536 * s - map.w) * .5,
+    map.y - y - Math.max(0, 1024 * s - map.h) * .38];
+}
+
+type SceneActor = View['actors'][number];
+export function actorPosition(actor: SceneActor, elapsed: number): Point {
+  const motion = actor.motion;
+  return motion && elapsed < motion.duration ? pointAlongFrames(motion.frames, elapsed / motion.duration) : actor.point;
+}
+
+type Hit = { id: number; bounds: Rect; point: Point; depth: number; pose: SceneActor['pose'] | 'walk'; cell: number };
+
+function contains(polygon: readonly Point[], x: number, y: number) {
+  let hit = false;
+  for (let i = 0, prior = polygon.length - 1; i < polygon.length; prior = i++) {
+    const [ax, ay] = polygon[i], [bx, by] = polygon[prior];
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+}
+
+export function pickActor(hits: readonly Hit[], district: View['district'], map: Rect, camera: Camera, x: number, y: number) {
+  if (!inside(map, x, y)) return;
+  const stage = cameraTransform(map, camera);
+  const point: Point = [(x - stage.x) / stage.s, (y - stage.y) / stage.s];
+  return hits.find(hit => inside(hit.bounds, x, y) &&
+    !foregroundSlices[district].some(mask => mask.depth > hit.depth && contains(mask.polygon, ...point)));
+}
+
+export function drawScene(view: View, map: Rect | undefined, camera: Camera, elapsed: number, images: Images, focused?: number) {
+  const hits: Hit[] = [];
   const pictures: (Picture & { depth: number })[] = [];
   let moving = 0;
   if (!map) return { hits, pictures, moving };
@@ -104,13 +141,13 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
           Math.max(map.y + 8, y + region.y * 1024 * s - 26), sign.width / 2, sign.height / 2) });
     }
   }
-  const depthHits: { depth: number; id: number; bounds: Rect }[] = [];
   for (const actor of view.actors) {
     const motion = actor.motion;
     const walking = motion && elapsed < motion.duration;
     if (walking) moving++;
     const t = walking ? elapsed / motion.duration : 1;
-    const [a, b] = walking ? pointAlongFrames(motion.frames, t) : actor.point;
+    const point = actorPosition(actor, elapsed);
+    const [a, b] = point;
     const facing = walking ? motion.turns.findLast(turn => turn.offset <= t)?.facing ?? actor.facing : actor.facing;
     const pose = actor.pose;
     const atlas = images(!walking && pose !== 'idle' ? actor.art.activities : actor.art.atlas);
@@ -123,25 +160,28 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
     if (atlas) {
       pictures.push({ id: 'actor-' + actor.id, image: atlas, bounds, depth, flip: facing === 'left',
         crop: rect(atlas.width / 4 * frame, 0, atlas.width / 4, atlas.height) });
+      hits.push({ id: actor.id, bounds, depth, point, pose: walking ? 'walk' : pose, cell: frame });
     } else if (!actor.art.atlas) {
       const portrait = images(actor.art.portrait);
-      if (portrait) pictures.push({ id: 'actor-' + actor.id, image: portrait, bounds, depth });
+      if (portrait) {
+        pictures.push({ id: 'actor-' + actor.id, image: portrait, bounds, depth });
+        hits.push({ id: actor.id, bounds, depth, point, pose: 'idle', cell: 0 });
+      }
     }
-    depthHits.push({ id: actor.id, bounds, depth });
-    if (actor.id === view.selected) {
-      const label = signLabel(actor.name);
-      pictures.push({ id: 'selected-label', image: label,
+    if (actor.id === view.selected || actor.id === focused) {
+      const label = signLabel(actor.name, undefined, actor.id === focused);
+      pictures.push({ id: `${actor.id}-resident-label`, image: label,
         bounds: rect(bounds.x + (bounds.w - label.width / 2) / 2, bounds.y - 22, label.width / 2, 21), depth: 1400 });
     }
   }
   pictures.sort((a, b) => a.depth - b.depth || a.id.localeCompare(b.id));
-  hits.push(...depthHits.sort((a, b) => b.depth - a.depth || a.id - b.id));
+  hits.sort((a, b) => b.depth - a.depth || String(b.id).localeCompare(String(a.id)));
   return { hits, pictures, moving };
 }
 
 const labels = new Map<string, HTMLCanvasElement>();
-function signLabel(name: string, icon?: Emblem) {
-  const key = name + (icon ?? '');
+function signLabel(name: string, icon?: Emblem, focus = false) {
+  const key = name + (icon ?? '') + focus;
   const existing = labels.get(key);
   if (existing) return existing;
   const sample = surface(1, 1).getContext('2d')!;
@@ -150,7 +190,7 @@ function signLabel(name: string, icon?: Emblem) {
   const canvas = surface(width * 2, icon ? 58 : 44);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(2, 2);
-  frame(ctx, rect(1, 1, width - 2, icon ? 27 : 20), false, icon ? '#fff9e3' : '#fff1c8', 8);
+  frame(ctx, rect(1, 1, width - 2, icon ? 27 : 20), focus, focus ? undefined : icon ? '#fff9e3' : '#fff1c8', 8);
   if (icon) emblem(ctx, icon, 8, 6, 17);
   text(ctx, name, icon ? 30 : 8, icon ? 6 : 4, icon ? 15 : 12, !!icon, true);
   if (labels.size >= 40) labels.clear();
