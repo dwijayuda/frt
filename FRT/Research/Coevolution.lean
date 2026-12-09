@@ -216,6 +216,18 @@ theorem seed_law_projection (p : X → Y)
     simp only [List.map_cons]
     rw [trace_projection p f g joint choose [] z.1 z.2, ih]
 
+/-- Positive seed size and exact event count are inherited from the
+same joint initial pushforward. This is an equality of numerator and
+denominator, so no floating point or independence assumption is needed. -/
+theorem seed_denominator (p : X → Y)
+    (full : List (X × List (Draw D E))) (reduced : List (Y × List (Draw D E)))
+    (initial : full.map (fun z => (p z.1,z.2)) = reduced)
+    (positive : 0 < full.length) :
+    full.length = reduced.length ∧ 0 < reduced.length := by
+  have h := congrArg List.length initial
+  simp only [List.length_map] at h
+  exact ⟨h,h ▸ positive⟩
+
 /-- Same normalized controlled transcript laws under every permitted
 policy cannot identify a different target. Policy space is explicitly
 restricted; no assertion that all forced words are feasible. -/

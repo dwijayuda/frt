@@ -110,6 +110,8 @@ jobs:
           python3.12 tests/sr4_oracle.py "$RUNNER_TEMP/sr4.csv"
           lake env lean --run tests/CoevolutionGuarded.lean > "$RUNNER_TEMP/sr4-guard.csv" || { cat "$RUNNER_TEMP/sr4-guard.csv"; exit 1; }
           python3.12 tests/sr4_guard.py "$RUNNER_TEMP/sr4-guard.csv"
+          lake env lean --run tests/CoevolutionLaw.lean > "$RUNNER_TEMP/sr4-law.csv" || { cat "$RUNNER_TEMP/sr4-law.csv"; exit 1; }
+          python3.12 tests/sr4_law.py "$RUNNER_TEMP/sr4-law.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
