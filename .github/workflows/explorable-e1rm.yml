@@ -30,8 +30,14 @@ jobs:
           npm ci --prefix worlds
           cd worlds
           npx playwright install --with-deps chromium firefox
-      - name: Inspect prototype interaction, reflow and targeted accessibility
+      - name: Inspect R0.1 prototype interaction, reflow and targeted accessibility
         run: node explorable/feasibility/minimalist/browser.mjs
+      - name: Build review-only Town observer prototype
+        run: |
+          node explorable/feasibility/minimalist/build-town.mjs
+          du -ab e1rm-review/town-preview | sort -n > e1rm-review/town-size.txt
+      - name: Exercise actual Town observer prototype
+        run: node explorable/feasibility/minimalist/town-browser.mjs
       - name: Archive feasibility evidence (no publication)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
