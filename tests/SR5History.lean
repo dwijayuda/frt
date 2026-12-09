@@ -129,8 +129,38 @@ def main : IO Unit := do
           let proposed := execute c permit renewed (episode c 0 (.propose 2) 0)
           let one := execute c permit proposed (episode c 0 (.approve 2 true) 0)
           let two := execute c permit one (episode c 0 (.approve 2 false) 1)
-          output [mask,stock,flags,order,3,1,0] c
-            (execute c permit two (episode c 0 (.form 2) 0))
+          let reopened := execute c permit two (episode c 0 (.form 2) 0)
+          output [mask,stock,flags,order,3,1,0] c reopened
+          output [mask,stock,flags,order,3,2,0] c u
+          output [mask,stock,flags,order,3,3,0] c stale
+          output [mask,stock,flags,order,3,4,0] c
+            (execute c permit fresh (episode c 0 (.propose 2) 0))
+          output [mask,stock,flags,order,3,5,0] c
+            (controlEpisode c s (some 2) (0,1) false)
+          let idle := controlEpisode c
+            (controlEpisode c (start stock) (some 0) (0,1) true) (some 1) (0,1) true
+          let propEvent := episode c 0 (.propose 1) 0
+          let revEvent := BatchEvent.episodeRevoke (some 1) (0,1)
+          let justProposed := execute c permit idle propEvent
+          output [mask,stock,flags,order,3,6,0] c (execute c permit justProposed revEvent)
+          output [mask,stock,flags,order,3,7,0] c (runBatch c permit idle [propEvent,revEvent])
+          let pending := ready c (start stock) 0
+          output [mask,stock,flags,order,3,8,0] c
+            (runBatch c permit pending [episode c 0 (.form 1) 0,revEvent])
+          output [mask,stock,flags,order,3,9,0] c (submit c s none)
+          output [mask,stock,flags,order,3,10,0] c
+            (attempt c reopened (request c (.contact 0 1) 0))
+          let supportEvent := BatchEvent.material (request c (.support 0) 0)
+          let projectEvent := BatchEvent.material (request c (.project 1) 1)
+          let closeEvent := episode c 0 (.close 1) 0
+          output [mask,stock,flags,order,3,11,0] c
+            (runBatch c permit s [supportEvent,projectEvent,closeEvent])
+          output [mask,stock,flags,order,3,12,0] c
+            (runBatch c permit s [supportEvent,projectEvent,.independentRevoke (some 1) (.support 0),closeEvent])
+          output [mask,stock,flags,order,3,13,0] c
+            (execute c permit s (episode c 2 (.close 1) 1))
+          output [mask,stock,flags,order,3,14,0] c
+            (execute c permit justProposed (episode c 0 (.approve 1 true) 1))
 
 end SR5History
 

@@ -325,6 +325,107 @@ theorem revoke_contact_recheck (c : Config) (permit : Nat → SocialRoles.Edit N
   · rw [action]
     exact revoke_current_grant c.catalog s.life i slot member known
 
+/-- Independent grant edits do not change the lifecycle, roles, or book. -/
+theorem controlIndependent_life (c : Config) (s : State) (actor : Option Nat)
+    (a : Act) (grant : Bool) :
+    (controlIndependent c s actor a grant).life = s.life := by
+  cases actor with
+  | none => rfl
+  | some i =>
+    cases a <;> simp only [controlIndependent,scope] <;> split <;> rfl
+
+theorem controlEpisode_book (c : Config) (s : State) (actor : Option Nat)
+    (key : EpisodeKey) (grant : Bool) :
+    (controlEpisode c s actor key grant).life.core.book = s.life.core.book := by
+  cases actor with
+  | none => rfl
+  | some i =>
+    simp only [controlEpisode,scopeControl]
+    split
+    · split
+      · rfl
+      · split <;> rfl
+    · rfl
+
+theorem editRole_book (s : Lifecycle.State) (actor : Option Nat)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (edit : SocialRoles.Edit Nat Nat Nat) :
+    (editRole s actor permit edit).book = s.book := by
+  cases actor with
+  | none => rfl
+  | some i =>
+    simp only [editRole]
+    split <;> rfl
+
+theorem execute_exclusive (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (e : BatchEvent) (good : ExclusiveOK c.catalog s.life.core) :
+    ExclusiveOK c.catalog (execute c permit s e).life.core := by
+  cases e with
+  | episode slot q => exact scoped_exclusive c.catalog s.life slot q good
+  | episodeRevoke actor key => exact control_exclusive c.catalog s.life actor key false good
+  | independentRevoke actor a =>
+    change ExclusiveOK c.catalog (controlIndependent c s actor a false).life.core
+    rw [controlIndependent_life]
+    exact good
+  | material q =>
+    change ExclusiveOK c.catalog (attempt c s q).life.core
+    simpa only [ExclusiveOK,episode_frame] using good
+  | role actor edit =>
+    change ExclusiveOK c.catalog (editRole s.life.core actor permit edit)
+    simpa only [ExclusiveOK,role_episode_frame] using good
+
+theorem execute_balanced (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (e : BatchEvent) (supply : Nat → Nat)
+    (good : s.life.core.book.Balanced supply) :
+    (execute c permit s e).life.core.book.Balanced supply := by
+  cases e with
+  | episode slot q => exact good
+  | episodeRevoke actor key =>
+    change (controlEpisode c s actor key false).life.core.book.Balanced supply
+    rw [controlEpisode_book]
+    exact good
+  | independentRevoke actor a =>
+    change (controlIndependent c s actor a false).life.core.book.Balanced supply
+    rw [controlIndependent_life]
+    exact good
+  | material q => exact attempt_balanced c s q supply good
+  | role actor edit =>
+    change (editRole s.life.core actor permit edit).book.Balanced supply
+    rw [editRole_book]
+    exact good
+
+theorem execute_list_exclusive (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (events : List BatchEvent) (good : ExclusiveOK c.catalog s.life.core) :
+    ExclusiveOK c.catalog (events.foldl (execute c permit) s).life.core := by
+  induction events generalizing s with
+  | nil => exact good
+  | cons e es ih => exact ih (execute c permit s e) (execute_exclusive c permit s e good)
+
+theorem execute_list_balanced (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (events : List BatchEvent) (supply : Nat → Nat)
+    (good : s.life.core.book.Balanced supply) :
+    (events.foldl (execute c permit) s).life.core.book.Balanced supply := by
+  induction events generalizing s with
+  | nil => exact good
+  | cons e es ih => exact ih (execute c permit s e) (execute_balanced c permit s e supply good)
+
+theorem batch_exclusive (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (events : List BatchEvent) (good : ExclusiveOK c.catalog s.life.core) :
+    ExclusiveOK c.catalog (runBatch c permit s events).life.core :=
+  execute_list_exclusive c permit _ _ (execute_list_exclusive c permit s _ good)
+
+theorem batch_balanced (c : Config)
+    (permit : Nat → SocialRoles.Edit Nat Nat Nat → Bool)
+    (s : State) (events : List BatchEvent) (supply : Nat → Nat)
+    (good : s.life.core.book.Balanced supply) :
+    (runBatch c permit s events).life.core.book.Balanced supply :=
+  execute_list_balanced c permit _ _ supply (execute_list_balanced c permit s _ supply good)
+
 /-- PC route readiness is a declared optional preparation capability, not a
 guarantee of achievement. It still needs the beneficiary's own permission,
 effort and the separately checked SR2 stock/access and willingness. -/

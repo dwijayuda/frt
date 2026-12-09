@@ -163,6 +163,46 @@ def rows():
                   ("propose",0,2,0),("left",0,2,0),("right",0,2,1),("form",0,2,0)):
             fresh=step(fresh,e,mask,flags)
         yield row(3,1,0,fresh)
+        u=step(s,("grant",2,1,1),mask,flags)
+        yield row(3,2,0,u)
+        closed=step(s,OPS[0],mask,flags)
+        stale=step(closed,("grant",0,1,0),mask,flags)
+        assert stale==closed
+        yield row(3,3,0,stale)
+        one=step(stale,("grant",0,2,0),mask,flags)
+        premature=step(one,("propose",0,2,0),mask,flags)
+        assert premature["ep"][0][1]==0
+        yield row(3,4,0,premature)
+        wrong=step(s,("revoke",0,1,2),mask,flags)
+        assert wrong==s
+        yield row(3,5,0,wrong)
+        idle=state(stock)
+        for e in (("grant",0,1,0),("grant",0,1,1)):
+            idle=step(idle,e,mask,flags)
+        prop=("propose",0,1,0)
+        rev=("revoke",0,1,1)
+        proposed=step(idle,prop,mask,flags)
+        normal=step(proposed,rev,mask,flags)
+        tie=step(step(idle,rev,mask,flags),prop,mask,flags)
+        assert normal["ep"][0]==(1,0,0,0) and tie["ep"][0]==(0,0,0,0)
+        yield row(3,6,0,normal)
+        yield row(3,7,0,tie)
+        pending=step(step(proposed,("left",0,1,0),mask,flags),("right",0,1,1),mask,flags)
+        blocked=step(step(pending,rev,mask,flags),("form",0,1,0),mask,flags)
+        assert blocked["ep"][0]==(1,0,0,0)
+        yield row(3,8,0,blocked)
+        yield row(3,9,0,s)
+        oldact=step(fresh,OPS[7],mask,flags)
+        assert oldact==fresh
+        yield row(3,10,0,oldact)
+        supported=step(step(closed,OPS[10],mask,flags),OPS[11],mask,flags)
+        yield row(3,11,0,supported)
+        blocked_support=step(step(step(step(s,OPS[12],mask,flags),OPS[0],mask,flags),OPS[10],mask,flags),OPS[11],mask,flags)
+        yield row(3,12,0,blocked_support)
+        yield row(3,13,0,step(s,("close",2,1,1),mask,flags))
+        wrong_side=step(proposed,("left",0,1,1),mask,flags)
+        assert wrong_side==proposed
+        yield row(3,14,0,wrong_side)
     print("SR5 history adversarial counts:",stats)
 
 def main():
@@ -178,7 +218,7 @@ def main():
         for e in rows():
             digest.update((",".join(e)+"\n").encode())
             n+=1
-    assert n==113088,n
+    assert n==114336,n
     print(f"SR5 histories: {n} rows; canonical expected SHA256 {digest.hexdigest()}")
 
 if __name__=="__main__":

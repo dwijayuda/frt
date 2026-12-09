@@ -37,11 +37,11 @@ def main : IO Unit := do
               let auth : Authorization Nat EpisodeKey :=
                 ⟨fun i => if i == 0 then activeLeft else activeRight,
                  fun i _ => if i == 0 then contactLeft else contactRight⟩
-              let scoped : ScopedState := ⟨core,auth⟩
+              let scopedState : ScopedState := ⟨core,auth⟩
               for id in List.range 5 do
                 for event in events id do
                   let actor := match event with
                     | .approve _ false => 1
                     | _ => 0
-                  IO.println (ledgerLine ((scopedStep catalog scoped 0
+                  IO.println (ledgerLine ((scopedStep catalog scopedState 0
                     ⟨some actor,[0,1],event⟩).core.episodes 0))
