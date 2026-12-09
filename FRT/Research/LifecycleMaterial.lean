@@ -6,6 +6,7 @@ namespace FRT.Continuation.Lifecycle.Material
 /-- Different event kinds have disjoint scopes. An episode key includes
 its slot and incarnation. Independent duty/support scopes do not inherit
 romantic permission, nor does a delivery itself execute a project. -/
+set_option genCtorIdx false in
 inductive Act where
   | contact (slot id : Nat)
   | duty (slot : Nat)
