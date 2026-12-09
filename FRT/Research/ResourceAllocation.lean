@@ -453,9 +453,9 @@ def advance (r : Rules Agent Role Group Scope Act Key)
   | .abstain => s
   | .consent actor event => control s actor event
   | .supply actor key incoming amount =>
-      { s with book := flow r.catalog (supplyPermit s.session.world.network)
-        s.book actor key incoming amount }
-  | .admin actor edit => { s with session := roleUpdate adminPermit s.session actor edit }
+      ⟨s.session, flow r.catalog (supplyPermit s.session.world.network)
+        s.book actor key incoming amount⟩
+  | .admin actor edit => ⟨roleUpdate adminPermit s.session actor edit, s.book⟩
 
 theorem advance_balanced (r : Rules Agent Role Group Scope Act Key)
     (adminPermit : Network Agent Role Group → Agent → Edit Agent Role Group → Bool)
