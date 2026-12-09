@@ -75,7 +75,12 @@ async function click(page, id) {
 }
 
 async function waitPage(page, expected) {
-  await page.waitForFunction(expected => window.fieldGuideEvidence().page === expected, expected);
+  await page.waitForFunction(expected => {
+    const view = window.fieldGuideEvidence();
+    const heading = expected === 'residents' ? 'Town residents' : expected === 'perspective' ? view.resident + '’s Perspective' :
+      expected === 'journal' ? view.resident + '’s Journal' : 'FRT Worlds / Living Town';
+    return view.page === expected && document.querySelector('.view-heading')?.textContent === heading;
+  }, expected);
 }
 
 async function checkResidentPages(page, capture) {
