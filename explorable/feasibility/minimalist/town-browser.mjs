@@ -21,7 +21,7 @@ try{
  for(const [engine,driver] of [['chromium',chromium],['firefox',firefox]]){
   const b=await driver.launch();
   try{for(const width of [320,390,768,1440]){
-   const p=await b.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),errors=[];
+   const context=await b.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const p=await context.newPage(),errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    await p.goto(base);await p.locator('.person').first().waitFor();
    for(const [model,count] of [['small',16],['calendar',32]]){
@@ -47,7 +47,7 @@ try{
     await p.locator('#restart').click();assert.equal(await p.locator('#clock').textContent(),'Moment 0');
     assert.deepEqual(errors,[]);results.push({engine,width,model,count,axeViolations:0,timingsMs:timings});
    }
-   await p.close();
+   await context.close();
   }}finally{await b.close()}
  }
  console.log('E1RM_TOWN_BROWSER_CASES '+results.length);
