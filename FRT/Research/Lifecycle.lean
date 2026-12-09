@@ -162,7 +162,8 @@ def stepAt (c : Catalog) (auth : Authorization Bool Unit) (s : State)
 theorem step_other (c : Catalog) (auth : Authorization Bool Unit) (s : State)
     (slot j : Nat) (r : Request) (different : j ≠ slot) :
     (stepAt c auth s slot r).episodes j = s.episodes j := by
-  simp [stepAt,different]
+  obtain ⟨actor,claimed,e⟩ := r
+  cases e <;> simp [stepAt,different]
 
 theorem episode_frame (c : Catalog) (auth : Authorization Bool Unit) (s : State)
     (slot : Nat) (r : Request) :
@@ -192,6 +193,7 @@ theorem role_episode_frame (s : State) (actor : Option Nat)
     (editRole s actor permit e).episodes = s.episodes := by
   cases actor with
   | none => rfl
-  | some i => unfold editRole; split <;> rfl
+  | some i =>
+    cases h : permit i e <;> simp [editRole,h]
 
 end FRT.Continuation.Lifecycle
