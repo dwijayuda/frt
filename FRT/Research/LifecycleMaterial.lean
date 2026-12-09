@@ -154,14 +154,16 @@ theorem support_not_achievement (c : Config) (s : State) (slot : Nat)
     (q : Request) (h : q.action = .support slot) :
     (attempt c s q).life.core.projects = s.life.core.projects := by
   by_cases yes : allowed c s q = true
-  · simp [attempt,yes,h,projectEffect]
+  · simp only [attempt,yes,if_true,h]
+    rfl
   · simp [attempt,yes]
 
 theorem duty_not_achievement (c : Config) (s : State) (slot : Nat)
     (q : Request) (h : q.action = .duty slot) :
     (attempt c s q).life.core.projects = s.life.core.projects := by
   by_cases yes : allowed c s q = true
-  · simp [attempt,yes,h,projectEffect]
+  · simp only [attempt,yes,if_true,h]
+    rfl
   · simp [attempt,yes]
 
 theorem project_other (c : Config) (s : State) (i j : Nat)
