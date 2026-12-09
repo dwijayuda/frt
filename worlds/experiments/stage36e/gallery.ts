@@ -2,15 +2,16 @@ import brand from '../stage36a/board-brand.webp?url';
 import flowers from '../stage36a/board-flowers.webp?url';
 import { SLOTS_PER_DAY } from '../../src/town-calendar.ts';
 import { rect } from '../town-presenter/contract.ts';
-import type { Command, JournalFilter, Rect } from '../town-presenter/contract.ts';
+import type { Command, JournalFilter, Rect, RelationshipScope } from '../town-presenter/contract.ts';
 import type { View, RecordRow } from '../town-presenter/projection.ts';
 import { backdrop, button, controlPlate, dialogPanel, divider, emblem, lettering, listWindow, panel, picture } from './kit.ts';
 import type { Control, Illustrations, Interaction } from './kit.ts';
 import { drawNotebook } from './resident-pages.ts';
+import { drawRelationships } from './relationship-pages.ts';
 
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' |
-  'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster'>> & {
+  'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
@@ -22,22 +23,23 @@ export type GuideView = Readonly<Pick<View,
 
 export function guideView(snapshot: View): GuideView {
   const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, ribbon, recent,
-    following, followContext, light, resident, selected, screen, perspective, journal, roster } = snapshot;
+    following, followContext, light, resident, selected, screen, perspective, journal, roster, relationships } = snapshot;
   const { name, age, role, activity, location } = resident;
   const pose = snapshot.actors.find(actor => actor.id === snapshot.selected)?.pose;
   const url = resident.art.activities;
   const cell = pose ? ['study', 'work', 'greet', 'listen'].indexOf(pose) : -1;
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
-    rows, ribbon, recent, selected, screen, perspective, journal, roster,
+    rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships,
     resident: { name, age, role, activity, location, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
 
 export type ResidentPage = 'residents' | 'perspective' | 'journal';
-export type Page = 'town' | 'events' | ResidentPage;
-export const isNotebook = (page: Page): page is ResidentPage => page !== 'town' && page !== 'events';
+export type Page = 'town' | 'events' | ResidentPage | 'relationships';
+export const isNotebook = (page: Page): page is ResidentPage => page === 'residents' || page === 'perspective' || page === 'journal';
+export const hasOwnScope = (page: View['screen']) => page === 'perspective' || page === 'journal' || page === 'relationships';
 export type Action =
   | { type: 'command'; command: Command }
   | { type: 'route'; page: Page; resident?: number; focus?: string }
@@ -48,11 +50,18 @@ export type Action =
   | { type: 'journal-entry'; id: string }
   | { type: 'journal-filter'; filter: JournalFilter }
   | { type: 'journal-page'; direction: 1 | -1 }
+  | { type: 'relationship-scope'; owner?: number }
+  | { type: 'relationship-pair'; person: number }
+  | { type: 'relationship-page'; direction: 1 | -1 }
+  | { type: 'relationship-network-page'; by: number }
+  | { type: 'relationship-list' }
   | { type: 'zoom' | 'replay' | 'close' | 'browse' };
 
 export type GuideState = Interaction & {
   page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
   journalFilter: JournalFilter; journalEntry: string; journalPage: number;
+  relationshipScope: RelationshipScope; relationshipOther?: number; relationshipPage: number;
+  networkOffset: number; networkList: boolean;
 };
 type Ink = CanvasRenderingContext2D;
 export type Add = (control: Control<Action>, paint?: boolean) => void;
@@ -83,21 +92,26 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
   picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
   const titleX = x + (compact ? 59 : 92);
   lettering(ink, compact ? 'FRT Worlds' : 'FRT Worlds / Living Town',
-    rect(titleX, compact ? 11 : 10, compact ? total - 158 : 360, 45), compact ? 26 : 38, 'serif');
+    rect(titleX, compact ? 11 : 10, compact ? total - 204 : 358, 45), compact ? (total < 344 ? 21 : 26) : total < 990 ? 33 : 38, 'serif');
   lettering(ink, compact ? 'Living Town' : 'A watercolor social simulation',
-    rect(titleX, compact ? 40 : 51, compact ? total - 158 : 250, 25), compact ? 12 : 14, 'bold', '#594630');
-  const left = compact ? x + total - 93 : x + total - 434;
-  if (!compact) {
-    add({ id: 'town', bounds: rect(left, 18, 90, 44), label: 'Town',
-      icon: 'town', selected: local.page === 'town', action: { type: 'route', page: 'town' } });
-    add({ id: 'events', bounds: rect(left + 98, 18, 90, 44), label: 'Events',
-      icon: 'events', selected: local.page === 'events', action: { type: 'route', page: 'events' } });
+    rect(titleX, compact ? 40 : 51, compact ? total - 204 : 250, 25), compact ? 12 : 14, 'bold', '#594630');
+  const sections = [
+    { id: 'town', label: 'Town', icon: 'town', w: 74 },
+    { id: 'residents', label: 'Residents', icon: 'residents', w: 105 },
+    { id: 'relationships', label: 'Relationships', icon: 'network', w: 128 },
+    { id: 'events', label: 'Events', icon: 'events', w: 78 },
+    { id: 'replay', label: 'Replay', icon: 'replay', w: 78 },
+  ] as const;
+  const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : sections;
+  let left = x + total - shown.reduce((w, item) => w + (compact ? 44 : item.w) + 5, -5);
+  for (const item of shown) {
+    const itemW = compact ? 44 : item.w;
+    add({ id: item.id, bounds: rect(left, compact ? 12 : 18, itemW, 44),
+      label: item.id === 'replay' ? 'Replay & history' : item.label, caption: compact ? '' : item.label, icon: item.icon,
+      selected: item.id === 'replay' ? undefined : local.page === item.id || (item.id === 'residents' && isNotebook(local.page)),
+      action: item.id === 'replay' ? { type: 'replay' } : { type: 'route', page: item.id } });
+    left += itemW + 5;
   }
-  add({ id: 'residents', bounds: rect(compact ? left : left + 196, compact ? 12 : 18, compact ? 44 : 116, 44),
-    label: 'Residents', caption: compact ? '' : 'Residents', icon: 'residents', selected: isNotebook(local.page),
-    action: { type: 'route', page: 'residents' } });
-  add({ id: 'replay', bounds: rect(compact ? left + 49 : left + 320, compact ? 12 : 18, compact ? 44 : 114, 44),
-    label: 'Replay & history', caption: compact ? '' : 'Replay', icon: 'replay', action: { type: 'replay' } });
 }
 
 function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, add: Add) {
@@ -302,7 +316,7 @@ export function modalText(view: GuideView) {
 }
 
 export function drawGuide(ink: Ink, w: number, height: number, viewport: number, scroll: number,
-  view: GuideView, state: GuideState, image: Illustrations, bodyHeight: number) {
+  view: GuideView, state: GuideState, image: Illustrations, bodyHeight: number, relationshipRows: readonly number[]) {
   const bounds = guideBounds(w);
   const { compact, resident, scene, ledger, ribbon } = bounds;
   const controls: Control<Action>[] = [];
@@ -316,7 +330,9 @@ export function drawGuide(ink: Ink, w: number, height: number, viewport: number,
   let list: Rect | undefined;
   let journalEntry: NonNullable<GuideView['journal']>['rows'][number] | undefined;
   let ribbonRows: readonly Readonly<RecordRow>[] = [];
-  if (isNotebook(state.page)) {
+  if (state.page === 'relationships') {
+    list = drawRelationships(ink, w, view, state, image, add, relationshipRows);
+  } else if (isNotebook(state.page)) {
     const notebook = drawNotebook(ink, w, state.page, view, state, image, add, bodyHeight);
     list = notebook?.list;
     journalEntry = notebook?.journalEntry;

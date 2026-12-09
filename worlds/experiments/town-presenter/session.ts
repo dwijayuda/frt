@@ -214,9 +214,9 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   document.addEventListener('visibilitychange', schedule);
   return {
     dispatch,
-    view: (animate, journal) => project(world, animate ? previous : undefined, history, {
+    view: (animate, journal, relationship) => project(world, animate ? previous : undefined, history, {
       selected, district, following, playing, speed, screen, message, loading, present: present?.tick,
-    }, journal),
+    }, journal, relationship),
     dispose() {
       document.removeEventListener('visibilitychange', schedule);
       stopTimer();

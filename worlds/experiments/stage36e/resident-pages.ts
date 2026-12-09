@@ -145,9 +145,13 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
     lettering(ink, memory.name, at(cell, 63, 5, cell.w - 72, 28), compact ? 22 : 26, 'serif');
     lettering(ink, 'Last observed · ' + memory.date, at(cell, 63, 33, cell.w - 72, 23), compact ? 10 : 12);
   });
-  add({ id: 'perspective-town', bounds: at(memories, 14, memories.h - 52, Math.min(memories.w - 28, 203), 44),
-    label: 'Return to Town with ' + resident.name + ' selected', caption: 'Show in Town', icon: 'town',
+  const actionW = Math.min(173, (memories.w - 35) / 2);
+  add({ id: 'perspective-town', bounds: at(memories, 14, memories.h - 52, actionW, 44),
+    label: 'Return to Town with ' + resident.name + ' selected', caption: 'Show in Town', icon: actionW >= 145 ? 'town' : undefined,
     action: { type: 'route', page: 'town', focus: 'open-resident' } });
+  add({ id: 'open-relationships', bounds: at(memories, 21 + actionW, memories.h - 52, actionW, 44),
+    label: 'Open ' + resident.name + '’s relationship records', caption: 'Connections', icon: actionW >= 145 ? 'people' : undefined,
+    action: { type: 'route', page: 'relationships' } });
 }
 
 function journalPhoto(ink: Ink, b: Rect, row: JournalRow, view: GuideView, image: Illustrations) {

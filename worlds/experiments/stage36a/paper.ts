@@ -106,7 +106,7 @@ export function paragraph(ctx: Ink, value: string, b: Rect, size = 14, serif = f
 }
 
 export type Emblem = 'town' | 'residents' | 'events' | 'journal' | 'replay' | 'leaf' | 'play' | 'pause' | 'step' |
-  'sun' | 'moon' | 'pin' | 'search' | 'clock' | 'menu' | 'talk' | 'activity' | 'people' | 'heart';
+  'sun' | 'moon' | 'pin' | 'search' | 'clock' | 'menu' | 'talk' | 'activity' | 'people' | 'heart' | 'network';
 export function emblem(ctx: Ink, name: Emblem, x: number, y: number, size: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -164,6 +164,11 @@ export function emblem(ctx: Ink, name: Emblem, x: number, y: number, size: numbe
     area('#e6d1a9',[[5,16],[19,16],[22,20],[2,20]]);
   } else if (name === 'heart') {
     area('#f1c5bc',[[12,20],[3,11],[3,7],[7,4],[12,8],[17,4],[21,7],[21,11]]);
+  } else if (name === 'network') {
+    ctx.beginPath();
+    ctx.moveTo(4,18); ctx.lineTo(12,6); ctx.lineTo(20,18);
+    ctx.stroke();
+    dot('#efcc87',12,6,3); dot('#c4ce96',4,18,3); dot('#d2b9d8',20,18,3);
   } else if (name === 'people') {
     dot('#f0bf93',7,8,3); dot('#e7ac87',17,8,3);
     area('#dae0b1',[[1,20],[2,15],[7,12],[12,15],[12,20]]);

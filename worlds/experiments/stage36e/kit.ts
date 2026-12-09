@@ -96,8 +96,8 @@ function pen(ink: Ink, size: number, style: 'serif' | 'body' | 'bold' | 'hand', 
   ink.textAlign = 'left';
 }
 
-export function handwritingHeight(ink: Ink, value: string, width: number, size: number) {
-  pen(ink, size, 'hand');
+export function letteringHeight(ink: Ink, value: string, width: number, size: number, style: 'body' | 'hand') {
+  pen(ink, size, style);
   return wrap(ink, value, width).length * Math.ceil(size * 1.21);
 }
 

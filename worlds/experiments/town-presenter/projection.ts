@@ -7,7 +7,7 @@ import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
 import { place, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
-import { queryChronicle } from '../../src/town-chronicle.ts';
+import { chronicleConnections, queryChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
 import { displayedActivity } from '../../src/features/town/actors.ts';
 import { riversideStaging, riversideWaiting } from '../../src/riverside-staging.ts';
@@ -17,7 +17,7 @@ import { isRiversideVenue, length, riversideFacings, riversideKeyframes } from '
 import type { Facing, Point } from '../../src/riverside-paths.ts';
 import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
-import type { JournalRequest, Screen } from './contract.ts';
+import type { JournalRequest, RelationshipRequest, Screen } from './contract.ts';
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };
@@ -56,6 +56,22 @@ const describe = (row: Event, id: string) => ({
 export type RecordRow = ReturnType<typeof describe>;
 const journalPageSize = 5;
 
+function relationshipPage(world: Town, history: Chronicle, owner: number, request: RelationshipRequest,
+  portrait: (id: number) => string) {
+  const view = request.scope === 'resident' ? 'resident' : 'observer';
+  const person = (id: number) => ({ id, name: world.people[id].name, portrait: portrait(id) });
+  const nodes = chronicleConnections(history, view, owner, world.tick, world.people.length).map(person)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
+  const specified = request.counterpart;
+  const counterpart = specified !== undefined && specified !== owner && world.people[specified] ? specified : nodes[0]?.id;
+  const found = counterpart === undefined ? [] : queryChronicle(history, { view,
+    resident: view === 'resident' ? owner : undefined, person: owner, counterpart, until: world.tick,
+    before: world.tick === request.cutoff ? request.before : undefined, limit: 6 });
+  const rows = found.slice(0, 5).map(({ id, event }) => describe(event, id));
+  return { scope: request.scope, anchor: person(owner), counterpart: counterpart === undefined ? undefined : person(counterpart),
+    nodes, rows, next: found.length > rows.length ? rows.at(-1)?.id : undefined };
+}
+
 function journalPage(history: Chronicle, owner: number, cutoff: number, request: JournalRequest) {
   // The session supplies the owner and cutoff. The reader supplies a page cursor and a filter.
   const found = queryChronicle(history, { view: 'resident', resident: owner, until: cutoff,
@@ -77,7 +93,8 @@ function eventRows(world: Town, history: Chronicle, owner: number | undefined, l
     .map(row => describe(row.event, row.id));
 }
 
-export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState, request?: JournalRequest) {
+export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState,
+  request?: JournalRequest, relationship?: RelationshipRequest) {
   const { district, selected, screen, following } = state;
   const person = world.people[selected];
   const profile = profileFor(world.model, selected);
@@ -123,6 +140,8 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     plate: district === 'campus' ? campus : riverside,
     actors, roster, seed: world.config.seed,
     journal: journal && request ? journalPage(history, selected, world.tick, request) : undefined,
+    relationships: screen === 'relationships' ? relationshipPage(world, history, selected,
+      relationship ?? { scope: 'public', cutoff: world.tick }, id => art(id).portrait) : undefined,
     perspective: screen === 'perspective' ? {
       aspiration: profile?.goal ?? '',
       pronouns: profile?.pronouns ?? '',
