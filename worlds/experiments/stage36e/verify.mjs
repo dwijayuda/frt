@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { townRecord } from '../../src/town.ts';
 import { queryChronicle } from '../../src/town-chronicle.ts';
+import { calendarClock } from '../../src/town-lighting.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { riversideStaging } from '../../src/riverside-staging.ts';
 import { castAppearance, castArtFilename, profileFor } from '../../src/town-cast.ts';
@@ -185,11 +186,21 @@ function relationshipEvidence(scope, owner, counterpart, cutoff, skip = 0) {
 }
 
 async function checkRelationship(page, scope, owner, counterpart, cutoff = 42, skip = 0) {
-  const { list, page: number, ...current } = (await probe(page)).relationship;
-  assert.equal(number, 1 + skip / 5);
-  assert.deepEqual(current, relationshipEvidence(scope, owner, counterpart, cutoff, skip));
-  assert.equal(await page.locator('.records li').count(), current.rows.length);
-  for (const row of current.rows) assert.ok((await page.locator('.records').textContent()).includes(row.text));
+  const expected = relationshipEvidence(scope, owner, counterpart, cutoff, skip);
+  const name = initial.world.people[owner].name;
+  const pair = expected.counterpart === undefined ? name : name + ' and ' + initial.world.people[expected.counterpart].name;
+  const pageNumber = 1 + skip / 5;
+  const summary = [scope === 'public' ? 'Public record' : 'Known to ' + name, pair,
+    'Through ' + calendarClock(cutoff), 'Page ' + pageNumber].join(' · ');
+  await page.waitForFunction(text => document.querySelector('.summary')?.textContent === text, summary);
+  const { relationship: { list, page: number, ...current }, spoken } = await page.evaluate(() => ({
+    relationship: window.fieldGuideEvidence().relationship,
+    spoken: [...document.querySelectorAll('.records li')].map(row => row.textContent),
+  }));
+  assert.equal(number, pageNumber);
+  assert.deepEqual(current, expected);
+  assert.equal(spoken.length, current.rows.length);
+  for (const [i, row] of current.rows.entries()) assert.ok(spoken[i].includes(row.text));
   return { ...current, list };
 }
 

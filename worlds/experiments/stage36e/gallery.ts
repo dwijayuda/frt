@@ -89,12 +89,6 @@ export function guideBounds(width: number) {
 
 function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact: boolean, image: Illustrations, add: Add) {
   const x = scene.x;
-  picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
-  const titleX = x + (compact ? 59 : 92);
-  lettering(ink, compact ? 'FRT Worlds' : 'FRT Worlds / Living Town',
-    rect(titleX, compact ? 11 : 10, compact ? total - 204 : 358, 45), compact ? (total < 344 ? 21 : 26) : total < 990 ? 33 : 38, 'serif');
-  lettering(ink, compact ? 'Living Town' : 'A watercolor social simulation',
-    rect(titleX, compact ? 40 : 51, compact ? total - 204 : 250, 25), compact ? 12 : 14, 'bold', '#594630');
   const sections = [
     { id: 'town', label: 'Town', icon: 'town', w: 74 },
     { id: 'residents', label: 'Residents', icon: 'residents', w: 105 },
@@ -104,6 +98,14 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
   ] as const;
   const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : sections;
   let left = x + total - shown.reduce((w, item) => w + (compact ? 44 : item.w) + 5, -5);
+  const shortBrand = compact || total < 900;
+  picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
+  const titleX = x + (compact ? 59 : 92);
+  const titleW = Math.min(358, left - titleX - 8);
+  lettering(ink, shortBrand ? 'FRT Worlds' : 'FRT Worlds / Living Town',
+    rect(titleX, compact ? 11 : 10, titleW, 45), compact ? (total < 344 ? 21 : 26) : total < 990 ? 33 : 38, 'serif');
+  lettering(ink, shortBrand ? 'Living Town' : 'A watercolor social simulation',
+    rect(titleX, compact ? 40 : 51, Math.min(250, titleW), 25), compact ? 12 : 14, 'bold', '#594630');
   for (const item of shown) {
     const itemW = compact ? 44 : item.w;
     add({ id: item.id, bounds: rect(left, compact ? 12 : 18, itemW, 44),

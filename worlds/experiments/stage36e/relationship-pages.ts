@@ -78,9 +78,11 @@ function network(ink: Ink, b: Rect, width: number, r: Relations, state: GuideSta
     visible.forEach((person, i) => {
       const angle = -(compact ? 3 : 2) * Math.PI / 4 + i * Math.PI * 2 / visible.length;
       const x = cx + Math.cos(angle) * orbitX, y = cy + Math.sin(angle) * orbitY;
+      const dx = cx - x, dy = cy - y;
+      const edge = 1 / Math.max(Math.abs(dx) / (nw / 2), Math.abs(dy) / (nh / 2));
       ink.beginPath();
       ink.moveTo(cx, cy);
-      ink.lineTo(x, y);
+      ink.lineTo(x + dx * edge, y + dy * edge);
       ink.lineWidth = 1.35;
       ink.strokeStyle = '#8f825c';
       ink.stroke();
