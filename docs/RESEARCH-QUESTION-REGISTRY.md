@@ -10,9 +10,9 @@ This documentation-only candidate retains all 107 original question IDs. See [so
 
 Formal = conditional theorem; Counterexample = verified possibility/nonimplication; Protocol = guarantee of a designed system; Analytical = argument or finite checks, not a Lean theorem for the stated target; Candidate = unaccepted SR5; Open = target not established. Evidence IDs are external comparators or construct evidence, not direct empirical validation of FRT. The declarations below are source-local identifiers paired with module paths, not claimed fully qualified Lean names. Related declarations in open/analytical entries are not proofs of those targets. The source-local identifiers in the imported index have now been cross-matched against pinned source. Source-located links below distinguish modules and candidate commits. The audit checks source existence, not full proof semantics or every implicit assumption.
 
-**Scope:** 107 question families, 21 evidence categories. Representative mapping, not an exhaustive inventory of all declarations or every possible human relationship question. No fresh Lean build, external peer review, independent full-text literature audit or human data collection. VR source links refer to the separate mutable research branch. IDs are new editorial identifiers; they do not supersede FRT theorem IDs.
+**Scope:** 107 original question families plus 16 extension entries (123 total), 21 evidence categories. Representative mapping, not an exhaustive inventory of all declarations or every possible human relationship question. No fresh Lean build, external peer review, independent full-text literature audit or human data collection. VR source links are pinned to the separate research snapshot b99b77c4af75a55e0bf6162ca62804aea1d89274. Evidence links inherited from the initial registry may still refer to main or external sources. IDs are new editorial identifiers; they do not supersede FRT theorem IDs.
 
-## Status summary
+## Status summary — original 107 entries
 
 | Status | Questions |
 |---|---:|
