@@ -87,3 +87,31 @@ jobs:
             ${{ runner.temp }}/sj7-axioms.log
             ${{ runner.temp }}/sj7-actual.csv
           if-no-files-found: error
+  ci1-shadow-live-observer:
+    needs: [ci1-shadow-routing, ci1-shadow-sj7-science]
+    if: always() && (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Observe actual current-run producing jobs and archive bytes using pinned code
+        env:
+          CI1_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ci1-live"
+          git show 3d3b595d5e62f5563a5858b15f810d386a7986c0:tools/ftsjm_ci1/live_observe.py > "$RUNNER_TEMP/ci1-live-observer.py"
+          test "$(git hash-object "$RUNNER_TEMP/ci1-live-observer.py")" = "27ff4d705005887f2bb22b09e57456b00e786699"
+          python3 -I "$RUNNER_TEMP/ci1-live-observer.py" "$RUNNER_TEMP/ci1-live/receipt.json" | tee "$RUNNER_TEMP/ci1-live/observer.log"
+      - name: Archive current-run advisory observation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci1-shadow-live-evidence
+          path: ${{ runner.temp }}/ci1-live/
+          if-no-files-found: error
