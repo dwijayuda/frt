@@ -53,6 +53,10 @@ def rows():
                     cap=1 if resource<7 else 2
                     assert load<=cap
                     out.append(asrow("load",i,j,resource,t,load,cap))
+    for i in range(2):
+        for j in range(2):
+            out.append(asrow("context1",i,j,str((i,j)==(1,1)).lower()))
+    out.append(asrow("split","reference-valid","attack-preserved","projection-rejected"))
     for r,k,t,owner,closing in [(2,2,8,0,False),(5,2,8,0,False),(2,4,16,0,True),(6,4,16,0,True)]:
         out.append(asrow("marker",r,k,t,owner,str(closing).lower()))
     for t,ms in zip([0,2,4,6,8,10,12,14,16,17],[0,250,500,750,1050,1400,1700,1950,2300,2475]):
@@ -86,6 +90,8 @@ def rows():
     out.append(asrow("vocal-resource",6,5,-3,2,-3,*trace))
     out.append(asrow("vocal-target",16,1,2,-20,710,100,500,129,182))
     controls={
+      "bad-origin-admitted-domain":"reference","duplicate-id-admitted-domain":"reference",
+      "zero-span-admitted-domain":"reference","broken-tie-admitted-domain":"reference",
       "mixed01":"joint","mixed10":"joint","short-horizon":"reference",
       "capacity-one":"resources","zero-grid":"reference","missing-plan":"reference",
       "duplicated-plan":"reference","closing-marker-lost":"reference",

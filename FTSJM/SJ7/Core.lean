@@ -170,6 +170,13 @@ def load (a : Arrangement) (r : Resource) (t : Nat) : Nat :=
     if a.events.any (fun e => decide (e.key = d.key ∧ e.pitch ≠ none ∧
         e.start ≤ t ∧ t < e.stop)) then d.amount else 0).sum
 
+-- Independent rational-time membership: n/d measured in grid units.
+-- Direct cross-multiplication, without first rounding to a cell.
+def rationalLoad (a : Arrangement) (r : Resource) (n d : Nat) : Nat :=
+  (r.demands.map fun demand =>
+    if a.events.any (fun e => decide (e.key = demand.key ∧ e.pitch ≠ none ∧
+        e.start * d ≤ n ∧ n < e.stop * d)) then demand.amount else 0).sum
+
 def pointLoad (a : Arrangement) (r : Resource) (t : Nat) : Nat :=
   load a r t + ((r.batches.filter fun b => decide (b.1 = t)).map Prod.snd).sum
 
@@ -191,10 +198,17 @@ abbrev OriginMatch (e q : Event) : Prop :=
   e.origin = some q.key ∧ q.key.role = e.key.role ∧ q.pitch = e.pitch ∧
   q.attack = true ∧ q.carrier = e.carrier ∧
   ((e.attack = true ∧ e.key = q.key) ∨
-   (e.attack = false ∧ e.key ≠ q.key ∧ q.stop = e.start))
+   (e.attack = false ∧ e.key ≠ q.key ∧ q.stop ≤ e.start))
+
+abbrev PredecessorMatch (e q : Event) : Prop :=
+  q.key ≠ e.key ∧ q.key.role = e.key.role ∧ q.origin = e.origin ∧
+  q.pitch = e.pitch ∧ q.carrier = e.carrier ∧ q.stop = e.start
 
 def Origin (a : Arrangement) (e : Event) : Prop :=
-  if e.pitch.isSome then ∃ q ∈ a.events, OriginMatch e q else True
+  if e.pitch.isSome then
+    (∃ q ∈ a.events, OriginMatch e q) ∧
+    (if e.attack then True else ∃ q ∈ a.events, PredecessorMatch e q)
+  else True
 
 abbrev MarkerMatch (p : Profile) (m : Marker) (e : Event) : Prop :=
   m.key = e.key ∧ m.atTick = e.start ∧ e.attack = true ∧ e.pitch ≠ none ∧
@@ -265,11 +279,15 @@ def Valid (p : Profile) (a : Arrangement) : Prop :=
 end Spec
 
 def checkOrigin (a : Arrangement) (e : Event) : Bool :=
-  if e.pitch.isSome then a.events.any (fun q => decide (Spec.OriginMatch e q)) else true
+  if e.pitch.isSome then
+    a.events.any (fun q => decide (Spec.OriginMatch e q)) &&
+    (if e.attack then true else a.events.any (fun q => decide (Spec.PredecessorMatch e q)))
+  else true
 
 theorem origin_iff (a : Arrangement) (e : Event) :
     checkOrigin a e = true ↔ Spec.Origin a e := by
-  cases h : e.pitch.isSome <;> simp [checkOrigin, Spec.Origin, h, List.any_eq_true]
+  cases h : e.pitch.isSome <;> cases ha : e.attack <;>
+    simp [checkOrigin, Spec.Origin, h, ha, List.any_eq_true, Bool.and_eq_true]
 
 def checkPlan (p : Profile) (a : Arrangement) (plan : Plan) : Bool :=
   decide (plan ∈ p.domains) &&
@@ -318,13 +336,27 @@ theorem kar02 (t period : Nat) (hp : 0 < period) :
   subst q
   exact ⟨rfl, by omega⟩
 
-/-- KAR05: attack identity is independent of the number of continuation segments. -/
+def sourceCarrier (e : Event) : Option EventId × Option Nat := (e.origin,e.carrier)
+
+/-- KAR05: a positive adjacent split with the retained attack identity and
+    inherited source-carrier relation preserves the attack trace and duration.
+    This is not a claim of unchanged raw notation IDs or full profile validity. -/
 theorem kar05 (e first tail : Event) (rest : List Event)
     (hkey : first.key = e.key) (hstart : first.start = e.start)
-    (hcarrier : first.carrier = e.carrier) (hattack : first.attack = e.attack)
-    (htail : tail.attack = false) :
-    attackProjection (first :: tail :: rest) = attackProjection (e :: rest) := by
-  simp [attackProjection, List.filterMap_cons, hkey, hstart, hcarrier, hattack, htail]
+    (hattack : first.attack = e.attack) (htail : tail.attack = false)
+    (hfirstSource : sourceCarrier first = sourceCarrier e)
+    (htailSource : sourceCarrier tail = sourceCarrier e)
+    (hpos : first.start < first.stop ∧ tail.start < tail.stop)
+    (hadj : first.stop = tail.start) (hend : tail.stop = e.stop) :
+    attackProjection (first :: tail :: rest) = attackProjection (e :: rest) ∧
+    (attackProjection (first :: tail :: rest)).length = (attackProjection (e :: rest)).length ∧
+    sourceCarrier first = sourceCarrier e ∧ sourceCarrier tail = sourceCarrier e ∧
+    (first.stop - first.start) + (tail.stop - tail.start) = e.stop - e.start := by
+  have hc : first.carrier = e.carrier := congrArg Prod.snd hfirstSource
+  have hproj : attackProjection (first :: tail :: rest) = attackProjection (e :: rest) := by
+    simp [attackProjection, List.filterMap_cons, hkey, hstart, hc, hattack, htail]
+  refine ⟨hproj, congrArg List.length hproj, hfirstSource, htailSource, ?_⟩
+  omega
 
 def checkSlots (p : Profile) (a : Arrangement) : Bool :=
   decide (attackOnsets a .interlock0 = p.slots0) &&
@@ -374,23 +406,30 @@ theorem rational_cell (n d lo hi : Nat) (hd : 0 < d) :
     (lo ≤ n / d ∧ n / d < hi) ↔ (lo * d ≤ n ∧ n < hi * d) := by
   rw [Nat.le_div_iff_mul_le hd, Nat.div_lt_iff_lt_mul hd]
 
+theorem rational_load_eq (a : Arrangement) (r : Resource) (n d : Nat) (hd : 0 < d) :
+    rationalLoad a r n d = load a r (n / d) := by
+  simp only [rationalLoad, load, ← Nat.le_div_iff_mul_le hd, ← Nat.div_lt_iff_lt_mul hd]
+
 /-- KAR07: occupancy on every rational time in the half-open grid horizon,
     plus separately checked atomic batches. Capacities are constant per grid
     cell and each event contributes once to a resource via its unique demand. -/
 theorem kar07 (a : Arrangement) (r : Resource) :
     Spec.ResourceSafe a r ↔
       ((∀ n d : Nat, 0 < d → n < a.horizon * d →
-          load a r (n / d) ≤ capacityAt r (n / d)) ∧
+          rationalLoad a r n d ≤ capacityAt r (n / d)) ∧
        (∀ b ∈ r.batches, b.1 < a.horizon ∧ pointLoad a r b.1 ≤ capacityAt r b.1)) := by
   constructor
   · rintro ⟨h, hb⟩
     refine ⟨?_, hb⟩
     intro n d hd hn
+    rw [rational_load_eq a r n d hd]
     exact h (n / d) ((Nat.div_lt_iff_lt_mul hd).2 hn)
   · rintro ⟨h, hb⟩
     refine ⟨?_, hb⟩
     intro t ht
-    simpa using h t 1 (by decide) (by simpa using ht)
+    have h1 := h t 1 (by decide) (by simpa using ht)
+    rw [rational_load_eq a r t 1 (by decide)] at h1
+    simpa using h1
 
 def checkJoint (p : Profile) (a : Arrangement) : Bool :=
   decide (a.context = p.context) && p.allowedPairs.any (fun pair => decide (Spec.PairMatch a pair))
@@ -442,6 +481,14 @@ theorem feasible_iff (p : Profile) (xs : List Arrangement) (a : Arrangement) :
     a ∈ feasible p xs ↔ a ∈ xs ∧ Spec.Valid p a := by
   simp [feasible, List.mem_filter, kar23]
 
+theorem kar11_finite (p : Profile) (xs : List Arrangement)
+    (extra : Arrangement → Bool) (a : Arrangement)
+    (ha : a ∈ xs.filter (fun x => check p x && extra x)) :
+    a ∈ feasible p xs := by
+  have h := List.mem_filter.mp ha
+  have hc := Bool.and_eq_true_iff.mp h.2
+  exact List.mem_filter.mpr ⟨h.1,hc.1⟩
+
 /-- A finite exact natural-number objective (a rational integer subdomain).
     Ties use the earliest member of the supplied candidate enumeration. -/
 def minimumWith {α : Type} (cost : α → Nat) (x : α) : List α → α
@@ -478,8 +525,8 @@ def choose {α : Type} (cost : α → Nat) : List α → Option α
   | [] => none
   | x :: xs => some (minimumWith cost x xs)
 
-theorem filter_empty_of_false (xs : List Event)
-    (h : ∀ e ∈ xs, vocalOnly e = false) : xs.filter vocalOnly = [] := by
+theorem filter_empty_of_false {α : Type} (xs : List α) (pred : α → Bool)
+    (h : ∀ e ∈ xs, pred e = false) : xs.filter pred = [] := by
   induction xs with
   | nil => rfl
   | cons x rest ih =>
@@ -487,11 +534,16 @@ theorem filter_empty_of_false (xs : List Event)
     have hr := ih (fun e he => h e (List.mem_cons_of_mem _ he))
     simp [List.filter, hx, hr]
 
-/-- KAR22: fresh nonvocal extension with unchanged scoped payload and clock
-    reconstructs the original vocal projection. Identity/order are retained. -/
-theorem kar22 (xs ys : List Event) (clock : List (Nat × Nat)) (v : VocalPayload)
-    (h : ∀ e ∈ ys, vocalOnly e = false) :
-    projectVocal (xs ++ ys) clock v = projectVocal xs clock v := by
-  simp [projectVocal, List.filter_append, filter_empty_of_false ys h]
+/-- KAR22: fresh nonvocal extension and additional clock knots strictly
+    outside the scoped horizon reconstruct the unchanged vocal projection. -/
+theorem kar22 (xs ys : List Event) (clock extra : List (Nat × Nat)) (v : VocalPayload)
+    (h : ∀ e ∈ ys, vocalOnly e = false)
+    (ht : ∀ k ∈ extra, v.horizon < k.1) :
+    projectVocal (xs ++ ys) (clock ++ extra) v = projectVocal xs clock v := by
+  have hc : extra.filter (fun k => decide (k.1 ≤ v.horizon)) = [] := by
+    apply filter_empty_of_false
+    intro k hk
+    simp [Nat.not_le_of_gt (ht k hk)]
+  simp [projectVocal, List.filter_append, filter_empty_of_false ys vocalOnly h, hc]
 
 end FTSJM.SJ7

@@ -11,7 +11,18 @@ def eventRow (i j : Nat) (e : Event) : String :=
 def mutationCases : List (String × Profile × Arrangement × String) :=
   let a := p6 0 0
   let p := p6Profile
-  [("mixed01",p,p6 0 1,"joint"),("mixed10",p,p6 1 0,"joint"),
+  let badOrigin : Plan := {vocalPlan with events := vocalPlan.events.map
+    (fun e => if e.key.serial = 2 then {e with origin := some (key .vocal 99)} else e)}
+  let duplicate : Plan := {vocalPlan with events := vocalPlan.events ++ vocalPlan.events.take 1}
+  let zeroSpan : Plan := {vocalPlan with events := vocalPlan.events.map
+    (fun e => if e.key.serial = 0 then {e with stop := e.start} else e)}
+  let gapTie : Plan := {splitContinuationPlan with events := splitContinuationPlan.events.map
+    (fun e => if e.key.serial = 8 then {e with start := 6, stop := 7} else e)}
+  [("bad-origin-admitted-domain",allowVocal p badOrigin,replaceVocal a badOrigin,"reference"),
+   ("duplicate-id-admitted-domain",allowVocal p duplicate,replaceVocal a duplicate,"reference"),
+   ("zero-span-admitted-domain",allowVocal p zeroSpan,replaceVocal a zeroSpan,"reference"),
+   ("broken-tie-admitted-domain",allowVocal p gapTie,replaceVocal a gapTie,"reference"),
+   ("mixed01",p,p6 0 1,"joint"),("mixed10",p,p6 1 0,"joint"),
    ("short-horizon",p,{a with horizon := 16},"reference"),
    ("capacity-one",{p with resources := p.resources.map
      (fun r => if r.id = 7 then {r with capacities := List.replicate 17 1} else r)},a,"resources"),
@@ -51,8 +62,19 @@ def main : IO Unit := do
       for e in a.events do IO.println (eventRow i j e)
       for r in p6Profile.resources do
         for t in List.range a.horizon do
+          require (rationalLoad a r (2*t+1) 2 == load a r t) "rational midpoint equivalence"
           IO.println s!"load,{i},{j},{r.id},{t},{load a r t},{capacityAt r t}"
   let a := p6 0 0
+  for i in [0,1] do
+    for j in [0,1] do
+      let ok := check p6Profile1 {p6 i j with context := 1}
+      require (ok == (i == 1 && j == 1)) "P6 second context"
+      IO.println s!"context1,{i},{j},{ok}"
+  let splitA := replaceVocal a splitContinuationPlan
+  require (checkReference (allowVocal p6Profile splitContinuationPlan) splitA) "split tie chain"
+  require (decide (attackProjection splitA.events = attackProjection a.events)) "split attack identity"
+  require (!check (allowVocal p6Profile splitContinuationPlan) splitA) "raw projection must not silently change"
+  IO.println "split,reference-valid,attack-preserved,projection-rejected"
   for m in a.markers do
     IO.println s!"marker,{m.key.role.code},{m.key.serial},{m.atTick},{m.ownerCycle},{m.closing}"
   for k in a.clock do IO.println s!"clock,{k.1},{k.2}"

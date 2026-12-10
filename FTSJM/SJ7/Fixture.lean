@@ -159,8 +159,8 @@ theorem kar14 :
       b.events.filter (fun e => decide (e.key.role = .reference)) := by
   exact ⟨p6 0 0,p6 1 1,by decide,p6_valid00,p6_valid11,by decide,by decide⟩
 
-/-- KAR24: exact four-variant finite universe; both witnesses and both countermodels. -/
 set_option maxHeartbeats 4000000 in
+/-- KAR24: exact four-variant finite universe; both witnesses and both countermodels. -/
 theorem kar24 :
     feasible p6Profile p6Candidates = [p6 0 0,p6 1 1] ∧
     (p6 0 0).plans.length = 7 ∧ (p6 0 0).events.length = 24 ∧
@@ -168,5 +168,40 @@ theorem kar24 :
     (attackProjection (p6 0 0).events).length = 22 ∧
     projection (p6 0 0) = inheritedProjection ∧
     projection (p6 1 1) = inheritedProjection := by decide
+
+def p6Profile1 : Profile := {p6Profile with context := 1, allowedPairs := [(1,1)]}
+
+def p6Context1 : List Arrangement := p6Candidates.map (fun a => {a with context := 1})
+
+set_option maxHeartbeats 4000000 in
+theorem p6_context1_only :
+    feasible p6Profile1 p6Context1 = [{p6 1 1 with context := 1}] := by decide
+
+-- Split the continuation e1b, retaining original attack and carrier provenance.
+-- This changes raw segment inventory; the original P4 projection must not silently pass.
+def splitContinuationPlan : Plan := ⟨.vocal,0,[
+  note .vocal 0 0 2 .a (some 0),
+  note .vocal 1 2 4 .b (some 1),
+  continuation .vocal 2 1 4 5 .b 1,
+  continuation .vocal 8 1 5 6 .b 1,
+  note .vocal 3 6 8 .c (some 2),
+  rest .vocal 4 8 10,
+  note .vocal 5 10 12 .b (some 3),
+  note .vocal 6 12 14 .c (some 4),
+  note .vocal 7 14 16 .d (some 5)]⟩
+
+def replaceVocal (a : Arrangement) (v : Plan) : Arrangement :=
+  {a with plans := a.plans.map (fun pl => if pl.role = .vocal then v else pl)}
+
+def allowVocal (p : Profile) (v : Plan) : Profile :=
+  {p with domains := v :: p.domains}
+
+set_option maxHeartbeats 4000000 in
+theorem split_control :
+    checkReference (allowVocal p6Profile splitContinuationPlan)
+      (replaceVocal (p6 0 0) splitContinuationPlan) = true ∧
+    attackProjection (replaceVocal (p6 0 0) splitContinuationPlan).events =
+      attackProjection (p6 0 0).events ∧
+    projection (replaceVocal (p6 0 0) splitContinuationPlan) ≠ inheritedProjection := by decide
 
 end FTSJM.SJ7

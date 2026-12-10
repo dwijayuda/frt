@@ -10,19 +10,19 @@ Score coordinates are nonnegative rational numbers represented as natural numera
 |---|---|
 | KAR01 | FTSJM.SJ7.kar01, membership/reference checker equivalence |
 | KAR02 | kar02, nonnegative rational grid phase decomposition and uniqueness; explicit marker owner check |
-| KAR05 | kar05, preserve attack/carrier identity under a continuation split; tie and positive spans separately checked |
+| KAR05 | kar05, positive adjacent split preserves attack trace/count, source-carrier pair and total duration; reference checker accepts a contiguous multi-segment tie chain, projection change remains separately rejected |
 | KAR06 | kar06, disjoint duplicate-free slot list equality and combined count |
-| KAR07 | rational_cell, resource_iff, kar07, exact rational point queries via grid cells and atomic batches |
+| KAR07 | rational_cell, rational_load_eq, resource_iff, kar07, direct rational cross-multiplication load equals cell load, with separately checked atomic batches |
 | KAR11 | kar11, conjunction restricts feasible domain |
 | KAR12 | kar12, finite nonempty exact natural cost minimum attained |
 | KAR14 | kar14, two distinct valid P6 realizations in same context/reference |
-| KAR22 | kar22, nonvocal extension preserves original scoped projection; P6 concrete projection checks |
+| KAR22 | kar22, nonvocal extension and clock extension beyond the scoped horizon preserve original scoped projection; P6 concrete projection checks |
 | KAR23 | kar23, executable checker iff declarative specification; feasible_iff |
 | KAR24 | kar24, exact four-variant P6 selection and concrete event/projection counts, p6_valid00/11, p6_reject01/10 |
 
 These are **proposed implemented declarations pending actual compiler and audit results**. The adopted slice is narrower than some general SJ6 candidates (notably arbitrary rational times, occupancy unions, arbitrary finite role search, general objective orders and source-to-target contextual interpretation). Broader statements are not marked proved. No native_decide or custom axiom intended. Finite Boolean computations for ground witnesses must elaborate in kernel; code and audit require exact-head verification. Source snapshots of SJ4 and SJ5 are encoded as explicit fixture provenance, not new source evidence. The original provisional syllable labels, carrier/tie mapping, phone windows, contour, dynamics, occupancy proxy, clock and abstract resource trace are preserved as data, not verified human performance.
 
-P6 oracle independently uses Fraction quarter units, original four role variants, rational midpoint occupancy, P5 contour and phone tables, and compares emitted rows. Mutation controls cover variant mismatch, grid, horizon, missing/duplicate plans, marker owner, capacity/atomic batches, invalid demand IDs/duplicates, unknown/conflicting evidence, scoped payload changes, clock, lag and slots. This is material finite testing, not a claim all possible mutations or full physiology verified. The independent oracle does not prove all theorems. A separate assistant review and actual axiom closure are still required.
+P6 oracle independently uses Fraction quarter units, original four role variants, rational midpoint occupancy, P5 contour and phone tables, and compares emitted rows. Mutation controls cover variant mismatch, grid, horizon, missing/duplicate plans, marker owner, capacity/atomic batches, invalid demand IDs/duplicates, unknown/conflicting evidence, scoped payload changes, clock, lag and slots. This is material finite testing, not a claim all possible mutations or full physiology verified. The second context is explicitly restricted to (a1,b1). Four extra reference controls admit the corrupted plan into the finite domain first (dangling tie origin, duplicate ID, zero span, broken tie), so rejection cannot be attributed to plan membership alone. A positive split control keeps attack identity but rejects a changed raw scoped projection. The independent oracle does not prove all theorems. A separate assistant review and actual axiom closure are still required.
 
 ## Inherited Worlds regression — not waived
 
