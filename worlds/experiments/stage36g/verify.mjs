@@ -676,6 +676,12 @@ try {
       await phone.keyboard.press('Escape');
       await phone.locator('canvas').dispatchEvent('contextlost');
       assert.equal((await probe(phone)).lost, true);
+      await domButton(phone, 'open-calendar').focus();
+      await phone.keyboard.press('Enter');
+      await waitPage(phone, 'calendar');
+      await domButton(phone, 'return-town').focus();
+      await phone.keyboard.press('Enter');
+      await waitPage(phone, 'town');
       await phone.locator('canvas').dispatchEvent('contextrestored');
       assert.equal((await probe(phone)).tick, 42);
       assert.equal((await probe(phone)).lost, false);
@@ -727,11 +733,19 @@ try {
       const restarted = await probe(phone);
       assert.equal(restarted.tick, 0);
       assert.equal(restarted.playing, true);
+      const cleaned = await phone.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+        const canvas = document.querySelector('canvas');
+        return { textureBytes: window.fieldGuideEvidence().decodedImageBytes, width: canvas.width, height: canvas.height };
+      });
+      assert.deepEqual(cleaned, { textureBytes: 0, width: 0, height: 0 });
       assert.deepEqual(network, []);
       assert.deepEqual(errors, []);
       await offline.close();
       results.push({ browserName, version: browser.version(), viewports: widths, axe: browserName === 'chromium' ? axe : 'not run',
-        status: 'passed', exactReplayTicks: [39, 42, 43], cutoff: 38, contextRecovery: 'synthetic event', offline: 'phone DPR 2',
+        status: 'passed', exactReplayTicks: [39, 42, 43], cutoff: 38,
+        contextRecovery: 'synthetic loss and restoration with keyboard routing',
+        surfaceCleanup: 'simulated non-persisted pagehide', offline: 'phone DPR 2',
         bridgeActor, publicFollow: 'Nadia, Riverside → private and in transit → Hill Campus',
         residents: 32, journal: 'Exact owner, filter, cursor and cutoff; old owner pixels and text cleared',
         relationships: { scopes: ['public', 'Jun → Teo', 'Teo → Jun'], cutoff: 38, exactGraphAndRows: true,

@@ -108,11 +108,11 @@ function calendar(ink: Ink, b: Rect, view: GuideView, time: TimeSelection, compa
   const replay = view.replay!;
   const content = compact ? b.w - 20 : Math.min(490, (b.w - 30) * .49);
   const right = compact ? at(b, 10, 530, content, 535) : at(b, 20 + content, 116, b.w - content - 30, 513);
-  month(ink, at(b, 10, 116, content, compact ? 404 : 381), time, compact, replay.limit, add);
   const modeW = Math.min(170, (b.w - 25) / 2);
   entry(add, at(b, 10, 61, modeW, 44), 'calendar-advance-mode', 'Advance Town', { type: 'calendar-mode', mode: 'advance' }, time.mode === 'advance');
   entry(add, at(b, 15 + modeW, 61, modeW, 44), 'calendar-inspect-mode', 'Recorded history',
     { type: 'calendar-mode', mode: 'inspect' }, time.mode === 'inspect');
+  month(ink, at(b, 10, 116, content, compact ? 404 : 381), time, compact, replay.limit, add);
   panel(ink, right, 'ivory', 'panel');
   const past = view.present !== undefined;
   const reading = time.mode === 'inspect';
