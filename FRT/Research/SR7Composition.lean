@@ -219,7 +219,8 @@ theorem decoder_project {H K O V : Type} (p : H → K)
     obtain ⟨k,ky⟩ := onto y
     have eq : record (p h) = record (p k) := by rw [hx,ky]; exact same
     have result := constant h k eq
-    rwa [hx,ky] at result
+    change target (p h) = target (p k) at result
+    simpa only [hx,ky] using result
   · intro constant h k same
     exact constant (p h) (p k) same
 
