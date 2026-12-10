@@ -478,7 +478,7 @@ theorem guard_checks_exact (c : Config) (s : State) (q : Request) :
     (guardChecks c s q).all Prod.snd = allowed c s q := by
   simp [guardChecks,allowed,ResourceAllocation.Rules.allowed,
     ResourceAllocation.Rules.actual,RelationalKernel.allowed,SocialRoles.Contract.kernel,
-    SocialRoles.Contract.gate,SocialRoles.Contract.validate,view,rules,Bool.and_assoc]
+    SocialRoles.Contract.gate,SocialRoles.Contract.validate,view,rules,Bool.and_assoc] <;> rfl
 
 def failures (c : Config) (s : State) (q : Request) : List String :=
   ((guardChecks c s q).filter (fun p => !p.2)).map Prod.fst
