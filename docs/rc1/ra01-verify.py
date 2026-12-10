@@ -87,11 +87,22 @@ def replay(name, args, cwd):
     code = run(name, args, cwd, check=False)
     log = (out / (name + ".log")).read_text(errors="replace")
     accepted = {n: log.count(n + " kernel accepts the solution") for n in ROSTER}
-    matches = re.findall(r"Uses axioms: \{([^}]*)\}", log)
-    axioms = {s.strip() for s in matches[-1].split(",") if s.strip()} if matches else set()
-    axiom_receipt = bool(matches) or "Uses no axioms" in log
-    ok = code == 0 and all(n == 1 for n in accepted.values()) and axiom_receipt and axioms <= ALLOWED
-    checks[name] = {"exit": code, "checker_acceptances": accepted, "axioms": sorted(axioms), "pass": ok}
+    # Lean v4.36.0 emits an unbraced, comma-separated axiom list.
+    # Keep the receipt check fail-closed for absent, duplicate, or unknown axioms.
+    matches = re.findall(r"^Uses axioms:[ \t]*([^\r\n]+)$", log, re.M)
+    no_axioms = re.findall(r"^Uses no axioms[ \t]*$", log, re.M)
+    axioms = set()
+    axiom_receipt = False
+    if len(matches) == 1 and not no_axioms:
+        fields = [s.strip() for s in matches[0].split(",")]
+        axioms = set(fields)
+        axiom_receipt = all(fields) and len(axioms) == len(fields) and axioms <= ALLOWED
+    elif len(no_axioms) == 1 and not matches:
+        axiom_receipt = True
+    ok = (code == 0 and all(n == 1 for n in accepted.values()) and axiom_receipt
+          and axioms <= ALLOWED and "kernel rejected the solution" not in log)
+    checks[name] = {"exit": code, "checker_acceptances": accepted, "axioms": sorted(axioms),
+                    "axiom_receipt": axiom_receipt, "pass": ok}
     save("checker-results.json", checks)
     return ok
 def inventory(path):
@@ -211,12 +222,15 @@ try:
             run("rc1-audit", [lake, "env", lean, "tests/Audit.lean"], rc)
             audit_text = (out / "rc1-audit.log").read_text(errors="replace")
             expected = {n: sorted(a) for n, a in inv["audit_entries"].items()}
-            observed = {}
-            for line in audit_text.splitlines():
-                match = re.search(r"(\S+): \[([^\]]*)\]$", line)
-                if match and match.group(1) in expected:
-                    observed[match.group(1)] = sorted(a.strip() for a in match.group(2).split(",") if a.strip())
-            require(observed == expected and len(observed) == 2427, "RC1 theorem/axiom audit differs from frozen inventory")
+            # The strict audit pretty-printer wraps some long declaration axiom lists.
+            marker = "Audited 2427 FRT theorem declarations."
+            require(audit_text.count(marker) == 1, "missing or duplicate strict audit summary")
+            block = audit_text.split(marker, 1)[0]
+            rows = re.findall(r"^([^:\s]+):[ \t]*\[([^\]]*)\][ \t]*$", block, re.M)
+            observed = {n: sorted(x for x in re.split(r"[,\s]+", values) if x)
+                        for n, values in rows}
+            require(len(rows) == len(observed) == 2427 and observed == expected,
+                    "RC1 theorem/axiom audit differs from frozen inventory")
             save("rc1-audit-comparison.json", {"expected": len(expected), "matched": len(observed), "equal": observed == expected})
             default = out / "rc1-default-environment.ndjson"
             run("rc1-export-coverage", [lake, "env", exporter, "FRT"], rc, default)
