@@ -45,8 +45,13 @@ function aggregate(required,receipts,observed,context){
     if(!r||!required.includes(r.id)||by.has(r.id)){errors.push("unknown-or-duplicate-receipt");continue;}by.set(r.id,r);
   }
   for(const id of required){
-    const r=by.get(id), o=observed[id];
-    if(!r||!o){errors.push(id+":missing");continue;}
+    const r=by.get(id), o=Object.hasOwn(observed,id)?observed[id]:null, e=context.expected&&Object.hasOwn(context.expected,id)?context.expected[id]:null;
+    if(!r||!o||!e){errors.push(id+":missing-independent-expectation-or-receipt");continue;}
+    if(e.verified!==true||!same(e.identity,context.identity)||e.claim!==context.claim||e.closure!==context.closure||
+       !same(e.execution,o.execution)||typeof e.archiveRequired!=="boolean"||typeof e.freshRequired!=="boolean"||
+       !["science","pure-product","mixed"].includes(e.kind)){
+      errors.push(id+":unexpected-check-source-or-policy");continue;
+    }
     // Independent observation is supplied by the verifier, never inferred from
     // a candidate's claim of verification or platform-level success.
     if(o.verified!==true||!same(r.identity,o.identity)||!same(o.identity,context.identity)||
@@ -55,7 +60,7 @@ function aggregate(required,receipts,observed,context){
        r.status!==o.status||r.exit!==o.exit||
        !same(r.artifacts,o.artifacts)||!Array.isArray(o.artifacts)||
        o.artifacts.some(a=>!a||a.verifiedBytes!==true||!Number.isSafeInteger(a.size)||a.size<=0||!/^[a-f0-9]{64}$/.test(a.sha256)||!a.path)||
-       (o.archiveRequired&&o.artifacts.length===0)){
+       (e.archiveRequired&&o.artifacts.length===0)||new Set(o.artifacts.map(a=>a.path)).size!==o.artifacts.length){
       errors.push(id+":unverified-or-mismatched");continue;
     }
     const ex=o.execution;
@@ -68,13 +73,20 @@ function aggregate(required,receipts,observed,context){
       // Future disposition simulation is explicitly separate from this policy.
       // Live shadow always uses activeDisposition=false.
       const q=context.dispositions?.[id];
-      if(context.activeDisposition===true&&q?.verified===true&&q.productOnly===true&&q.disjoint===true&&q.scope===context.claim&&same(q.identity,context.identity)&&o.kind==="pure-product"&&!o.mixed){
+      if(context.dispositionSimulation===true&&context.activeDisposition===true&&q?.verified===true&&q.productOnly===true&&q.disjoint===true&&q.scope===context.claim&&same(q.identity,context.identity)&&e.kind==="pure-product"&&!o.mixed){
         deferred.push(id);continue;
       }
       failures.push(id);continue;
     }
     if(r.status==="REUSED"){
-      if(o.freshRequired||!o.reuse||o.reuse.validated!==true||o.reuse.originalStatus!=="PASS"||o.reuse.closure!==context.closure||!o.reuse.producingExecution||!o.reuse.originalIdentity||o.exit!==0){errors.push(id+":invalid-reuse");continue;}
+      const p=context.reuseExpected&&Object.hasOwn(context.reuseExpected,id)?context.reuseExpected[id]:null;
+      if(e.freshRequired||o.freshRequired||!o.reuse||!p||p.verified!==true||!same(r.reuse,o.reuse)||o.reuse.validated!==true||o.reuse.originalStatus!=="PASS"||
+        o.reuse.claim!==context.claim||p.claim!==context.claim||o.reuse.closure!==context.closure||p.closure!==context.closure||
+        !same(o.reuse.producingExecution,p.producingExecution)||!same(o.reuse.originalIdentity,p.originalIdentity)||
+        !same(o.artifacts,p.artifacts)||!p.originalIdentity||!p.producingExecution||
+        p.producingExecution.tested!==p.originalIdentity.tested||p.producingExecution.event!==p.originalIdentity.event||
+        p.originalIdentity.repository!==context.identity.repository||p.originalIdentity.policy!==context.identity.policy||
+        o.exit!==0){errors.push(id+":invalid-reuse");continue;}
       reused.push(id);continue;
     }
     if(r.status!=="PASS"||r.exit!==0||o.executed!==true||o.semanticComplete!==true){errors.push(id+":not-complete-success");continue;}

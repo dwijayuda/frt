@@ -950,5 +950,91 @@
         ]
       }
     ]
+  },
+  {
+    "path": ".github/workflows/worlds-keyboard-focus-diagnosis.yml",
+    "blob": "f5db6642816abf27d47335047d2e325970823a49",
+    "steps": [
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Install existing locked browser test dependencies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Verify and unpack exact successful CI1 static artifact",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Controlled full-product baseline focus probes (no production changes)",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Build the repaired full product with existing dependencies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Controlled repaired full-product probes and unchanged mixed test",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Archive exact diagnostic event histories",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      }
+    ]
   }
 ]

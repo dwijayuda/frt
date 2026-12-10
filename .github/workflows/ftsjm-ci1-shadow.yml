@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   ci1-shadow-routing:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -35,6 +36,7 @@ jobs:
           path: ${{ runner.temp }}/ci1-shadow/
           if-no-files-found: error
   ci1-shadow-sj7-science:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5

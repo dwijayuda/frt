@@ -57,6 +57,13 @@ function main(){
   for(const w of crosswalk){
     if(g("rev-parse",BASE+":"+w.path)!==w.blob||g("rev-parse",tested+":"+w.path)!==w.blob)throw Error("original workflow differs: "+w.path);
   }
+  // Preserve every pre-existing workflow, even unrelated tracks not yet
+  // mapped in the narrow CI1 inventory. Any difference is a blocker.
+  const baselineWorkflows=[...tree(BASE)].filter(([p])=>p.startsWith(".github/workflows/"));
+  const testedTree=tree(tested);
+  for(const [p,v] of baselineWorkflows){
+    if(JSON.stringify(testedTree.get(p))!==JSON.stringify(v))throw Error("pre-existing workflow differs: "+p);
+  }
   const candidate=inspect(BASE,head,tested,event,eventBase);
   const samples=[
     inspect("3e0d4b8d4a2abb86be8152639b8bc75d8e4d68c6",BASE,BASE,"historical-documentation","3e0d4b8d4a2abb86be8152639b8bc75d8e4d68c6"),
@@ -64,6 +71,9 @@ function main(){
   ];
   const report={status:"ADVISORY_ONLY",run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,unresolved,candidate,samples,
     originalSteps:crosswalk.reduce((n,w)=>n+w.steps.length,0),
+    originalWorkflowCount:baselineWorkflows.length,
+    unmappedOriginalWorkflows:baselineWorkflows.map(([p])=>p).filter(p=>!crosswalk.some(w=>w.path===p)),
+    sourceTrust:"CANDIDATE_ADVISORY_ONLY",
     currentReadiness:aggregate(candidate.route.currentFloor,[],{},{identity:candidate.identity,claim:"shadow-only",closure:candidate.wholeTreeDigest,activeDisposition:false}),
     trustedEvaluator:"UNESTABLISHED",activation:"NOT_PERFORMED"};
   writeFileSync(process.argv[2],JSON.stringify(report,null,2)+"\n");
