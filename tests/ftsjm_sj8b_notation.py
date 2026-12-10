@@ -106,6 +106,19 @@ def main(evidence,schemas):
         ("utf16-no-bom-entity",('<!DOCTYPE score-partwise [<!ENTITY sample "benign">]><score-partwise version="4.0">&sample;</score-partwise>').encode("utf-16le"),"Encoding"),
         ("compressed",b"PK\x03\x04","Syntax")]:
         negative(rows,name,lambda data=data:r.read(data),code)
+    # Parser syntax limits are distinct from admitted P6 musical semantics.
+    # Check positive exact boundaries, plus isolated element-node overflow.
+    node_xml=b"<r>"+b"<n/>"*(r.MAX_NODES-1)+b"</r>"
+    require(len(list(r.parse_safe(node_xml)))==r.MAX_NODES-1,"exact XML nodes")
+    rows.append({"control":"xml-nodes-at-limit","observed":"bounded syntax","nodes":r.MAX_NODES})
+    negative(rows,"xml-nodes-over-limit",
+             lambda:r.parse_safe(b"<r>"+b"<n/>"*r.MAX_NODES+b"</r>"),"ResourceLimit")
+    depth_xml=b"<a>"*r.MAX_DEPTH+b"</a>"*r.MAX_DEPTH
+    require(r.parse_safe(depth_xml).tag=="a","exact XML depth")
+    rows.append({"control":"xml-depth-at-limit","observed":"bounded syntax","depth":r.MAX_DEPTH})
+    byte_xml=b"<r>"+b"x"*(r.MAX_XML-7)+b"</r>"
+    require(len(byte_xml)==r.MAX_XML and r.parse_safe(byte_xml).tag=="r","exact XML bytes")
+    rows.append({"control":"xml-bytes-at-limit","observed":"bounded syntax","bytes":r.MAX_XML})
     # Manifest tampering must fail after schema/semantic validation.
     dest=bundles["p6-c0-00"];path=dest/"manifest.json";pristine=path.read_bytes()
     for name,mutate in [
@@ -117,6 +130,13 @@ def main(evidence,schemas):
         m=json.loads(pristine);mutate(m)
         path.write_bytes(n.canonical(m))
         try:negative(rows,name,lambda:n.verify_bundle(dest,schemas),"Manifest")
+        finally:path.write_bytes(pristine)
+    # Manifest size and nesting must fail closed before reconstruction.
+    for name,invalid in [
+        ("manifest-bytes-over-limit",b" "*(n.MAX_MANIFEST+1)),
+        ("manifest-depth-over-limit",b"["*(t.MAX_DEPTH+1)+b"]"*(t.MAX_DEPTH+1))]:
+        path.write_bytes(invalid)
+        try:negative(rows,name,lambda:n.verify_bundle(dest,schemas),"ResourceLimit")
         finally:path.write_bytes(pristine)
     (evidence/"notation-controls.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n")
     print("SJ8_NOTATION",len(rows),"controls; three accepted variants + provenance collision",flush=True)

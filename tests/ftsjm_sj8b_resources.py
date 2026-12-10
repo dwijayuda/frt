@@ -104,6 +104,29 @@ def main(root):
             reject(rows,"work-above",lambda:t.certificate_preflight(y),"ExecutionLimit")
             require("work proxy" in rows[-1]["detail"],"work must be first failure")
             rows[-1]["work"]=work
+    # Also exercise the exact work-proxy equality, not just straddling
+    # values. 124 events and no domain events; the four resource groups
+    # realize 125^2 + 125*(3*129*257 + 128*222) = 16,000,000.
+    y=strip(x,"Envelope")
+    y["arrangement"]["horizon"]="128"
+    e=copy.deepcopy(x["arrangement"]["plans"][0]["events"][4])
+    y["arrangement"]["plans"]=[{"role":"0","choice":"0",
+         "events":[dict(e,key={"role":"0","serial":str(i)}) for i in range(124)]}]
+    y["profile"]["resources"]=[
+        {"id":str(i),"capacities":[],
+         "demands":[{"key":{"role":"0","serial":str(j)},"amount":"1"} for j in range(d)],
+         "batches":[["0","0"] for _ in range(b)]}
+        for i,(d,b) in enumerate([(128,128)]*3+[(127,93)])]
+    require(125**2+125*(3*129*257+128*222)==t.CERT_WORK,"exact work fixture")
+    require(count(y,"Envelope")<=t.CERT_NODES and len(t.encode(y))<=t.MAX_BYTES,
+            "work fixture isolates work bound")
+    t.certificate_preflight(y)
+    rows.append({"control":"work-exact","work":t.CERT_WORK,"observed":"preflight"})
+    y["profile"]["resources"][-1]["batches"].append(["0","0"])
+    t.validate(y,cert=True)
+    reject(rows,"work-exact-plus-batch",lambda:t.certificate_preflight(y),"ExecutionLimit")
+    require("work proxy" in rows[-1]["detail"],"isolated exact work overflow")
+    rows[-1]["work"]=t.CERT_WORK+125*128
     # Actual controlled benign child verifies the SAME production hard limits.
     # Replace only the trusted executable in the harness, never user input,
     # and shorten the wall deadline only in the timeout control.
@@ -124,6 +147,35 @@ def main(root):
     with patch.object(t.subprocess,"run",side_effect=file_probe):
         reject(rows,"controlled-file-exhaustion",lambda:t.bridge(x,"roundtrip"),"ExecutionLimit")
         require("exit=-25" in rows[-1]["detail"],"actual SIGXFSZ")
+    # Attempt a virtual mapping larger than the real address-space cap.
+    # No pages are touched; a successful mapping would itself be a failure.
+    as_probe="""import errno,mmap,resource
+assert resource.getrlimit(resource.RLIMIT_AS)==(3*1024**3,)*2
+try:
+    mmap.mmap(-1,3*1024**3+4096)
+except OSError as e:
+    assert e.errno==errno.ENOMEM,repr(e)
+    print("actual address-space refusal")
+except MemoryError:
+    print("actual address-space refusal")
+else:
+    raise AssertionError("address-space limit bypass")
+"""
+    refusal=real_run([sys.executable,"-c",as_probe],preexec_fn=t._child_limits,
+                     capture_output=True,timeout=5,check=True)
+    require(refusal.stdout.strip()==b"actual address-space refusal","real AS refusal")
+    rows.append({"control":"controlled-address-space-refusal","observed":"real OS refusal"})
+    # Burn CPU only in the substituted trusted probe, under the unchanged
+    # production 30/31s CPU and 45s wall limits; no scientific result implied.
+    def cpu_probe(command,**kw):
+        require(kw["timeout"]==45 and kw["preexec_fn"] is t._child_limits,
+                "production CPU and wall cap")
+        return real_run([sys.executable,"-c",
+            "import resource,signal;resource.setrlimit(resource.RLIMIT_CORE,(0,0));signal.signal(signal.SIGXCPU,signal.SIG_DFL)\nwhile True: pass"],**kw)
+    with patch.object(t.subprocess,"run",side_effect=cpu_probe):
+        reject(rows,"controlled-cpu-exhaustion",lambda:t.bridge(x,"certify"),"ExecutionLimit")
+        require("exit=-24" in rows[-1]["detail"] or "exit=-9" in rows[-1]["detail"],
+                "actual CPU termination (not wall timeout)")
     def invalid_probe(command,**kw):
         return real_run([sys.executable,"-c","raise SystemExit(7)"],**kw)
     with patch.object(t.subprocess,"run",side_effect=invalid_probe):

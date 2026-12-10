@@ -40,9 +40,21 @@ theorem objectCount (xs : List (String × Json))
 theorem objectLookup (xs : List (String × Json)) (k : String) (v : Json)
     (hd : xs.Pairwise (fun a b => compare a.1 b.1 ≠ .eq)) (hm : (k,v) ∈ xs) :
     (Json.mkObj xs).getObjVal? k = .ok v := by
-  have hk : compare k k = .eq := compare_self k
+  have hk : compare k k = .eq := by
+    simp only [Std.ReflCmp.compare_self]
   have hg := Std.TreeMap.Raw.getElem?_ofList_of_mem hk hd hm
   simp [Json.mkObj, Json.getObjVal?, Std.TreeMap.Raw.get?_eq_getElem?, hg]
+
+-- Apply already proved lookup and decoder equalities without unfolding a
+-- large nested record decoder during the elaborator's definitional equality
+-- search. This is a generic consequence of the actual field definition.
+theorem fieldOfLookup {α : Type} (j : Json) (name : String)
+    (dec : Json → Except String α) (v : Json) (x : α)
+    (hl : j.getObjVal? name = .ok v) (hr : dec v = .ok x) :
+    field j name dec = .ok x := by
+  calc
+    field j name dec = dec v := by simp only [field, hl, sj8BindOk]
+    _ = .ok x := hr
 
 def goodNat (_ : Nat) : Prop := True
 def goodInt (_ : Int) : Prop := True
@@ -608,9 +620,9 @@ theorem rtVocalProjection (x : VocalProjection) (h : goodVocalProjection x) :
   have lookup2 : (Json.mkObj fs).getObjVal? "payload" = .ok (encVocalPayload v2) :=
     objectLookup fs "payload" (encVocalPayload v2) hd (List.Mem.tail (("events", (encList encEvent) v0)) (List.Mem.tail (("clock", (encList (encPair encNat encNat)) v1)) (List.Mem.head [])))
   have field2 : field (Json.mkObj fs) "payload" decVocalPayload = .ok v2 := by
-    unfold field
-    rw [lookup2]
-    exact rtVocalPayload v2 h2
+    change goodVocalPayload v2 at h2
+    exact fieldOfLookup (Json.mkObj fs) "payload" decVocalPayload
+      (encVocalPayload v2) v2 lookup2 (rtVocalPayload v2 h2)
   rw [obj]
   simp [decVocalProjection, count, field0, field1, field2]
 
@@ -763,9 +775,9 @@ theorem rtArrangement (x : Arrangement) (h : goodArrangement x) :
   have lookup6 : (Json.mkObj fs).getObjVal? "vocal" = .ok (encVocalPayload v6) :=
     objectLookup fs "vocal" (encVocalPayload v6) hd (List.Mem.tail (("grid", encNat v0)) (List.Mem.tail (("horizon", encNat v1)) (List.Mem.tail (("context", encNat v2)) (List.Mem.tail (("plans", (encList encPlan) v3)) (List.Mem.tail (("markers", (encList encMarker) v4)) (List.Mem.tail (("clock", (encList (encPair encNat encNat)) v5)) (List.Mem.head [])))))))
   have field6 : field (Json.mkObj fs) "vocal" decVocalPayload = .ok v6 := by
-    unfold field
-    rw [lookup6]
-    exact rtVocalPayload v6 h6
+    change goodVocalPayload v6 at h6
+    exact fieldOfLookup (Json.mkObj fs) "vocal" decVocalPayload
+      (encVocalPayload v6) v6 lookup6 (rtVocalPayload v6 h6)
   rw [obj]
   simp [decArrangement, count, field0, field1, field2, field3, field4, field5, field6]
 
@@ -924,9 +936,9 @@ theorem rtProfile (x : Profile) (h : goodProfile x) :
   have lookup16 : (Json.mkObj fs).getObjVal? "vocal" = .ok (encVocalProjection v16) :=
     objectLookup fs "vocal" (encVocalProjection v16) hd (List.Mem.tail (("grid", encNat v0)) (List.Mem.tail (("horizon", encNat v1)) (List.Mem.tail (("context", encNat v2)) (List.Mem.tail (("evidence", encEvidence v3)) (List.Mem.tail (("roles", (encList encRole) v4)) (List.Mem.tail (("domains", (encList encPlan) v5)) (List.Mem.tail (("cycleStart", encNat v6)) (List.Mem.tail (("period", encNat v7)) (List.Mem.tail (("slots0", (encList encNat) v8)) (List.Mem.tail (("slots1", (encList encNat) v9)) (List.Mem.tail (("slots", (encList encNat) v10)) (List.Mem.tail (("pulses", (encList (encPair encNat encNat)) v11)) (List.Mem.tail (("resources", (encList encResource) v12)) (List.Mem.tail (("allowedPairs", (encList (encPair encNat encNat)) v13)) (List.Mem.tail (("markers", (encList encMarker) v14)) (List.Mem.tail (("clock", (encList (encPair encNat encNat)) v15)) (List.Mem.head [("closeMs", encNat v17), ("arrivalPitch", encInt v18), ("lagLow", encInt v19), ("lagHigh", encInt v20)])))))))))))))))))
   have field16 : field (Json.mkObj fs) "vocal" decVocalProjection = .ok v16 := by
-    unfold field
-    rw [lookup16]
-    exact rtVocalProjection v16 h16
+    change goodVocalProjection v16 at h16
+    exact fieldOfLookup (Json.mkObj fs) "vocal" decVocalProjection
+      (encVocalProjection v16) v16 lookup16 (rtVocalProjection v16 h16)
   have lookup17 : (Json.mkObj fs).getObjVal? "closeMs" = .ok (encNat v17) :=
     objectLookup fs "closeMs" (encNat v17) hd (List.Mem.tail (("grid", encNat v0)) (List.Mem.tail (("horizon", encNat v1)) (List.Mem.tail (("context", encNat v2)) (List.Mem.tail (("evidence", encEvidence v3)) (List.Mem.tail (("roles", (encList encRole) v4)) (List.Mem.tail (("domains", (encList encPlan) v5)) (List.Mem.tail (("cycleStart", encNat v6)) (List.Mem.tail (("period", encNat v7)) (List.Mem.tail (("slots0", (encList encNat) v8)) (List.Mem.tail (("slots1", (encList encNat) v9)) (List.Mem.tail (("slots", (encList encNat) v10)) (List.Mem.tail (("pulses", (encList (encPair encNat encNat)) v11)) (List.Mem.tail (("resources", (encList encResource) v12)) (List.Mem.tail (("allowedPairs", (encList (encPair encNat encNat)) v13)) (List.Mem.tail (("markers", (encList encMarker) v14)) (List.Mem.tail (("clock", (encList (encPair encNat encNat)) v15)) (List.Mem.tail (("vocal", encVocalProjection v16)) (List.Mem.head [("arrivalPitch", encInt v18), ("lagLow", encInt v19), ("lagHigh", encInt v20)]))))))))))))))))))
   have field17 : field (Json.mkObj fs) "closeMs" decNat = .ok v17 := by
@@ -1012,7 +1024,8 @@ theorem rtSource (x : Source) (h : goodSource x) :
     rw [lookup4]
     exact rtString v4 h4
   rw [obj]
-  simp [decSource, count, field0, field1, field2, field3, field4, hgrammar]
+  simp [decSource, count, field0, field1, field2, field3, field4] <;>
+    simpa using hgrammar
 
 def goodEnvelope (x : Envelope) : Prop :=
   goodString x.format ∧
@@ -1054,23 +1067,24 @@ theorem rtEnvelope (x : Envelope) (h : goodEnvelope x) :
   have lookup2 : (Json.mkObj fs).getObjVal? "source" = .ok (encSource v2) :=
     objectLookup fs "source" (encSource v2) hd (List.Mem.tail (("format", encString v0)) (List.Mem.tail (("version", encString v1)) (List.Mem.head [("profile", encProfile v3), ("arrangement", encArrangement v4)])))
   have field2 : field (Json.mkObj fs) "source" decSource = .ok v2 := by
-    unfold field
-    rw [lookup2]
-    exact rtSource v2 h2
+    change goodSource v2 at h2
+    exact fieldOfLookup (Json.mkObj fs) "source" decSource
+      (encSource v2) v2 lookup2 (rtSource v2 h2)
   have lookup3 : (Json.mkObj fs).getObjVal? "profile" = .ok (encProfile v3) :=
     objectLookup fs "profile" (encProfile v3) hd (List.Mem.tail (("format", encString v0)) (List.Mem.tail (("version", encString v1)) (List.Mem.tail (("source", encSource v2)) (List.Mem.head [("arrangement", encArrangement v4)]))))
   have field3 : field (Json.mkObj fs) "profile" decProfile = .ok v3 := by
-    unfold field
-    rw [lookup3]
-    exact rtProfile v3 h3
+    change goodProfile v3 at h3
+    exact fieldOfLookup (Json.mkObj fs) "profile" decProfile
+      (encProfile v3) v3 lookup3 (rtProfile v3 h3)
   have lookup4 : (Json.mkObj fs).getObjVal? "arrangement" = .ok (encArrangement v4) :=
     objectLookup fs "arrangement" (encArrangement v4) hd (List.Mem.tail (("format", encString v0)) (List.Mem.tail (("version", encString v1)) (List.Mem.tail (("source", encSource v2)) (List.Mem.tail (("profile", encProfile v3)) (List.Mem.head [])))))
   have field4 : field (Json.mkObj fs) "arrangement" decArrangement = .ok v4 := by
-    unfold field
-    rw [lookup4]
-    exact rtArrangement v4 h4
+    change goodArrangement v4 at h4
+    exact fieldOfLookup (Json.mkObj fs) "arrangement" decArrangement
+      (encArrangement v4) v4 lookup4 (rtArrangement v4 h4)
   rw [obj]
-  simp [decEnvelope, count, field0, field1, field2, field3, field4, hgrammar]
+  simp [decEnvelope, count, field0, field1, field2, field3, field4] <;>
+    simpa using hgrammar
 
 /-- INT01: exact left inverse on the independent character/grammar domain.
 The public byte domain further restricts this by finite transport limits. -/
