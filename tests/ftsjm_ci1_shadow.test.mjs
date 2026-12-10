@@ -28,7 +28,7 @@ function runControls(){
   const tr={separateAuthority:true,trustedPolicy:true,coverage:true,uniqueSource:true,eventsCovered:true,priorChecksVerified:true,newChecksVerified:true,rollbackVerified:true};
   // Expected results stated directly from CI07, not derived from actual output.
   const cases=[
-    ["A01",()=>eq(route(docs,["D"]).conservative,["D"])&&eq(route({...docs,claimExpansion:true},["D","S"]).conservative,["D","S"])&&eq(classify(docs).conservative,full)],
+    ["A01",()=>eq(route(mk(["docs/ftsjm/AI-ONLY-COMPLETION-SCOPE-AMENDMENT.md"]),full).conservative,full)&&eq(route(docs,["D"]).conservative,["D"])&&eq(route({...docs,claimExpansion:true},["D","S"]).conservative,["D","S"])&&eq(classify(docs).conservative,full)],
     ["A02",()=>eq(route({...docs,machineConsumed:true,mixed:true},["D","S","W"]).conservative,["D","S","W"])],
     ["A03",()=>eq(route(mk(["FTSJM/SJ7/Core.lean","docs/ftsjm/renamed.md"]),["D","S"]).conservative,["D","S"])],
     ["A04",()=>agg([reuseR],{s:{...reuseO,reuse:{...reuseO.reuse,closure:"changed"}}}).status==="BLOCKED"],

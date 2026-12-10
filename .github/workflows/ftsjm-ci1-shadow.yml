@@ -38,6 +38,10 @@ jobs:
           set -euo pipefail
           python3 tools/ftsjm_ci1/historical_observe.py "$RUNNER_TEMP/ci1-shadow/historical.json" | tee "$RUNNER_TEMP/ci1-shadow/historical.log"
           node tools/ftsjm_ci1/historical_replay.mjs "$RUNNER_TEMP/ci1-shadow/historical.json" "$RUNNER_TEMP/ci1-shadow/historical-aggregation.json"
+      - name: Exact frozen-input projection controls
+        run: |
+          set -euo pipefail
+          python3 tools/ftsjm_ci1/projection_audit.py "$RUNNER_TEMP/ci1-shadow/projection.json" | tee "$RUNNER_TEMP/ci1-shadow/projection.log"
       - name: Archive advisory reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

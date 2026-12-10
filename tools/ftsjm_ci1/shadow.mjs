@@ -12,7 +12,7 @@ function classify(f,proof=null){
     if(typeof p!=="string"||!p||seen.has(p)||p.includes("\0")||p.split("/").some(x=>x===".."||x===""||x===".")){issues.push("invalid-inventory");all();continue;}
     seen.add(p);
     if(!["100644","100755",null].includes(d.oldMode)||!["100644","100755",null].includes(d.newMode)||(!d.oldMode&&!d.newMode)){issues.push("unclassified-mode");all();continue;}
-    if(p.startsWith(".github/")||p.startsWith("tools/ftsjm_ci1/")||p==="tests/ftsjm_ci1_shadow.test.mjs"||["lakefile.toml","lake-manifest.json","lean-toolchain"].includes(p)){
+    if(p==="docs/ftsjm/AI-ONLY-COMPLETION-SCOPE-AMENDMENT.md"||p==="docs/ftsjm/CI1-SHADOW-IMPLEMENTATION.md"||p.startsWith(".github/")||p.startsWith("tools/ftsjm_ci1/")||p==="tests/ftsjm_ci1_shadow.test.mjs"||["lakefile.toml","lake-manifest.json","lean-toolchain"].includes(p)){
       issues.push("shared-or-verifier-input");all();
     }else if(p.startsWith("docs/ftsjm/")){
       if(f.machineConsumed||f.claimExpansion){hypothesis.add("S");if(f.interchangeClaim)hypothesis.add("I");if(f.mixed||f.adapter)hypothesis.add("W");}
