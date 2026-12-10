@@ -5,11 +5,11 @@ namespace FRT.Continuation.SR7.Integrated
 open FRT.Continuation
 open FRT.Continuation.SR6
 
+set_option genCtorIdx false in
 /-- Local proposals carry no caller-supplied authenticated actor. The trusted
 actor slot supplies identity; the actual interpreter still checks willingness,
 required principals, exact scope, controller and institutional permissions,
 and capacity. Submission is not successful material execution. -/
-set_option genCtorIdx false in
 inductive Command where
   | bundle (key scope : Material.Key) (claimed : List Nat)
   | grant (key : Material.Key)
