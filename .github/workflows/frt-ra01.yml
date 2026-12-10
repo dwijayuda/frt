@@ -6,8 +6,13 @@ permissions:
   contents: read
 jobs:
   replay:
+    name: RA-01 / ${{ matrix.phase }}
     runs-on: ubuntu-22.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [pr41-project, pr41-exact-export, rc1-project]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -20,12 +25,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends bubblewrap zstd
           bwrap --version
+      - name: Verify pinned toolchain, source, and raw export preparation
+        run: python3 -u docs/rc1/ra01-verify.py prepare "${{ matrix.phase }}"
+      - name: Retain preparation evidence before long replay
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-preparation-${{ matrix.phase }}
+          path: ${{ runner.temp }}/ra01-evidence
+          if-no-files-found: error
       - name: Run pinned independent proof checks
-        run: python3 docs/rc1/ra01-verify.py
-      - name: Retain verification evidence even on failure
+        run: python3 -u docs/rc1/ra01-verify.py replay "${{ matrix.phase }}"
+      - name: Retain final verification evidence including ordinary failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ra01-proof-evidence
+          name: ra01-proof-${{ matrix.phase }}
           path: ${{ runner.temp }}/ra01-evidence
           if-no-files-found: error

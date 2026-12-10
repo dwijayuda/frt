@@ -33,7 +33,7 @@ temp = Path(os.environ["RUNNER_TEMP"])
 out = temp / "ra01-evidence"
 work = temp / "ra01-work"
 out.mkdir(exist_ok=True)
-work.mkdir()
+work.mkdir(exist_ok=True)
 env = {"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], "LANG": "C.UTF-8",
        "LC_ALL": "C.UTF-8", "TZ": "UTC", "NO_COLOR": "1"}
 records = []
@@ -58,7 +58,16 @@ def run(name, args, cwd=repo, export=None, check=True):
     start = datetime.datetime.now(datetime.timezone.utc).isoformat()
     print("START", name, flush=True)
     with log.open("wb") as stream:
-        if export is None:
+        if export is None and name in ('pr41-project', 'pr41-exact-export', 'rc1-project', 'rc1-supplemental'):
+            result = subprocess.Popen(args, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for line in iter(result.stdout.readline, b''):
+                stream.write(line)
+                stream.flush()
+                sys.stdout.buffer.write(line)
+                sys.stdout.buffer.flush()
+            result.stdout.close()
+            result.wait()
+        elif export is None:
             result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT)
         else:
             with export.open("wb") as raw:
@@ -111,116 +120,174 @@ def snapshot(path):
     return {"head": git("rev-parse", "HEAD", cwd=path),
             "tree": git("rev-parse", "HEAD^{tree}", cwd=path),
             "status": git("status", "--porcelain=v1", "--untracked-files=all", cwd=path)}
+
+def manifest():
+    (out / "SHA256SUMS").write_text("".join(sha(p) + "  " + p.name + "\n" for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
+
+def verify_manifest():
+    manifest_path = out / "SHA256SUMS"
+    expected = {}
+    for line in manifest_path.read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        require(Path(name).name == name and name not in expected, "invalid preparation manifest")
+        expected[name] = digest
+    actual = {p.name: sha(p) for p in out.iterdir() if p.is_file() and p.name != "SHA256SUMS"}
+    require(expected == actual, "preparation manifest mismatch")
+
+def verify_preservation(refs, states):
+    for path, state in states.items():
+        require(snapshot(path) == state, "source state changed")
+    require(git("for-each-ref", "--format=%(refname) %(objectname)") == refs, "ref state changed")
+
+require(len(sys.argv) == 3 and sys.argv[1] in ("prepare", "replay") and
+        sys.argv[2] in ("pr41-project", "pr41-exact-export", "rc1-project"), "usage: prepare|replay PHASE")
+mode, phase = sys.argv[1:]
 error = None
 refs = git("for-each-ref", "--format=%(refname) %(objectname)")
 try:
-    require(git("rev-parse", RC + "^{tree}") == TREE, "RC tree changed")
-    run("host", ["uname", "-a"])
-    run("bubblewrap-version", ["bwrap", "--version"])
-    run("sandbox-preflight", ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--", "/usr/bin/true"])
-    archive = work / "lean-4.36.0-linux.tar.zst"
-    run("download", ["curl", "-fL", "--retry", "3", "-o", archive,
-         "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst"])
-    require(sha(archive) == ARCHIVE, "archive digest mismatch")
-    run("extract", ["tar", "--zstd", "-xf", archive, "-C", work])
-    bins = list(work.glob("*/bin/lake"))
-    require(len(bins) == 1, "toolchain identity")
-    binary = bins[0].parent
-    actual = {n: sha(binary / n) for n in BINARIES}
-    require(actual == BINARIES, "checker binary mismatch")
-    save("toolchain.json", {"archive": ARCHIVE, "binaries": actual})
-    env["PATH"] = str(binary) + ":/usr/bin:/bin"
-    lake, lean, exporter = map(str, (binary / "lake", binary / "lean", binary / "leanexport"))
-    run("lean-version", [lean, "--version"])
-    for label, commit in (("pr41", PR), ("rc1", RC)):
-        path = work / label
-        run("checkout-" + label, ["git", "worktree", "add", "--detach", path, commit])
-        state = snapshot(path)
-        require(state["head"] == commit and state["status"] == "", "dirty checkout")
-        states[path] = state
-    pr, rc = work / "pr41", work / "rc1"
-    q = json.loads((rc / "docs/rc1/question-review.json").read_text())
-    inv = json.loads((rc / "docs/rc1/theorem-inventory.json").read_text())
-    prior = sorted({d["name"] for row in q["rows"] for d in row["prior_roots"]})
-    later = {d["audit_matches"][0] for m in inv["modules"] for d in m["source_theorems"]}
-    required = set(prior) | later
-    require(len(prior) == 302 and len(later) == 339 and len(required) == 641, "root counts")
-    rootfile = out / "original-ordered-roots.txt"
-    rootfile.write_text("\n".join(prior) + "\n")
-    require(sha(rootfile) == ROOTS, "original root order digest mismatch")
-    save("required-roots.json", {"original": prior, "later": sorted(later)})
-    run("pr41-build", [lake, "build"], pr)
-    run("pr41-audit", [lake, "env", lean, "tests/Audit.lean"], pr)
-    original = out / "original-exact-export.ndjson"
-    run("original-export", [lake, "env", exporter, "FRT", "--", *prior], pr, original)
-    require(sha(original) == ORIGINAL, "not byte-identical to recovered original export")
-    ds, ths, ax = inventory(original)
-    require(len(ds) == 4565 and set(prior) <= ths and ax <= ALLOWED, "original coverage")
-    excluded = {
-        "FRT.Continuation.Lifecycle.Material.duty_not_achievement",
-        "FRT.Continuation.Lifecycle.Material.support_not_achievement",
-        "FRT.Continuation.Lifecycle.episode_frame",
-        "FRT.Continuation.Lifecycle.fresh_auth_clear",
-        "FRT.Continuation.Lifecycle.history_clear",
-        "FRT.Continuation.Lifecycle.history_old_control_inert",
-        "FRT.Continuation.Lifecycle.history_old_episode_inert",
-        "FRT.Continuation.Lifecycle.left_closes",
-        "FRT.Continuation.Lifecycle.right_closes",
-        "FRT.Continuation.Lifecycle.role_episode_frame",
-        "FRT.Continuation.Lifecycle.role_step_commutes",
-    }
-    require(not excluded & ds and excluded <= later, "historical candidate boundary changed")
-    save("original-coverage.json", {"count": len(ds), "roots": len(prior),
-         "excluded_present": sorted(excluded & ds), "excluded_later_accepted": sorted(excluded & later),
-         "axioms": sorted(ax)})
-    a = replay("pr41-project", [lake, "check", "--paranoid"], pr)
-    b = replay("pr41-exact-export", [lake, "check", "--from-export=" + str(original), "--paranoid"], pr)
-    require(a and b, "original assurance checks did not both pass")
-    run("rc1-build", [lake, "build"], rc)
-    run("rc1-audit", [lake, "env", lean, "tests/Audit.lean"], rc)
-    audit_text = (out / "rc1-audit.log").read_text(errors="replace")
-    expected = {n: sorted(a) for n, a in inv["audit_entries"].items()}
-    observed = {}
-    for line in audit_text.splitlines():
-        match = re.search(r"(\S+): \[([^\]]*)\]$", line)
-        if match and match.group(1) in expected:
-            observed[match.group(1)] = sorted(a.strip() for a in match.group(2).split(",") if a.strip())
-    require(observed == expected and len(observed) == 2427, "RC1 theorem/axiom audit differs from frozen inventory")
-    save("rc1-audit-comparison.json", {"expected": len(expected), "matched": len(observed), "equal": observed == expected})
-    require(replay("rc1-project", [lake, "check", "--paranoid"], rc), "RC project replay failed")
-    default = work / "default.ndjson"
-    run("rc1-export-coverage", [lake, "env", exporter, "FRT"], rc, default)
-    ds, ths, ax = inventory(default)
-    missing = sorted(required - ths)
-    save("rc1-coverage.json", {"export_sha256": sha(default), "declarations": len(ds),
-        "required": len(required), "covered": len(required & ths), "missing": missing,
-        "axioms": sorted(ax), "audit_entries_covered": len(set(inv["audit_entries"]) & ths)})
-    require(ax <= ALLOWED, "unexpected axiom")
-    if missing:
-        supplemental = out / "rc1-supplemental-roots.ndjson"
-        run("rc1-supplemental-export", [lake, "env", exporter, "FRT", "--", *missing], rc, supplemental)
-        sd, st, sa = inventory(supplemental)
-        require(set(missing) <= st and sa <= ALLOWED, "supplemental export failed exact compiled-name coverage")
-        require(replay("rc1-supplemental", [lake, "check", "--from-export=" + str(supplemental), "--paranoid"], rc), "supplemental independent replay failed")
-        ths |= st
-    require(required <= ths, "incomplete final proof-root coverage")
-    save("final-coverage.json", {"covered": len(required & ths), "required": 641,
-         "missing": sorted(required - ths), "audit_entries_covered": len(set(inv["audit_entries"]) & ths),
-         "audit_entries_total": len(inv["audit_entries"])})
+    if mode == "prepare":
+        require(git("rev-parse", RC + "^{tree}") == TREE, "RC tree changed")
+        run("host", ["uname", "-a"])
+        run("bubblewrap-version", ["bwrap", "--version"])
+        run("sandbox-preflight", ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--", "/usr/bin/true"])
+        archive = work / "lean-4.36.0-linux.tar.zst"
+        run("download", ["curl", "-fL", "--retry", "3", "-o", archive,
+             "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst"])
+        require(sha(archive) == ARCHIVE, "archive digest mismatch")
+        run("extract", ["tar", "--zstd", "-xf", archive, "-C", work])
+        bins = list(work.glob("*/bin/lake"))
+        require(len(bins) == 1, "toolchain identity")
+        binary = bins[0].parent
+        actual = {n: sha(binary / n) for n in BINARIES}
+        require(actual == BINARIES, "checker binary mismatch")
+        save("toolchain.json", {"archive": ARCHIVE, "binaries": actual})
+        env["PATH"] = str(binary) + ":/usr/bin:/bin"
+        lake, lean, exporter = map(str, (binary / "lake", binary / "lean", binary / "leanexport"))
+        run("lean-version", [lean, "--version"])
+        for label, commit in (("pr41", PR), ("rc1", RC)):
+            path = work / label
+            run("checkout-" + label, ["git", "worktree", "add", "--detach", path, commit])
+            state = snapshot(path)
+            require(state["head"] == commit and state["status"] == "", "dirty checkout")
+            states[path] = state
+        pr, rc = work / "pr41", work / "rc1"
+        q = json.loads((rc / "docs/rc1/question-review.json").read_text())
+        inv = json.loads((rc / "docs/rc1/theorem-inventory.json").read_text())
+        prior = sorted({d["name"] for row in q["rows"] for d in row["prior_roots"]})
+        later = {d["audit_matches"][0] for m in inv["modules"] for d in m["source_theorems"]}
+        required = set(prior) | later
+        require(len(prior) == 302 and len(later) == 339 and len(required) == 641, "root counts")
+        rootfile = out / "original-ordered-roots.txt"
+        rootfile.write_text("\n".join(prior) + "\n")
+        require(sha(rootfile) == ROOTS, "original root order digest mismatch")
+        save("required-roots.json", {"original": prior, "later": sorted(later)})
+        if phase.startswith("pr41-"):
+            run("pr41-build", [lake, "build"], pr)
+            run("pr41-audit", [lake, "env", lean, "tests/Audit.lean"], pr)
+            original = out / "original-exact-export.ndjson"
+            run("original-export", [lake, "env", exporter, "FRT", "--", *prior], pr, original)
+            require(sha(original) == ORIGINAL, "not byte-identical to recovered original export")
+            ds, ths, ax = inventory(original)
+            require(len(ds) == 4565 and set(prior) <= ths and ax <= ALLOWED, "original coverage")
+            excluded = {
+                "FRT.Continuation.Lifecycle.Material.duty_not_achievement",
+                "FRT.Continuation.Lifecycle.Material.support_not_achievement",
+                "FRT.Continuation.Lifecycle.episode_frame",
+                "FRT.Continuation.Lifecycle.fresh_auth_clear",
+                "FRT.Continuation.Lifecycle.history_clear",
+                "FRT.Continuation.Lifecycle.history_old_control_inert",
+                "FRT.Continuation.Lifecycle.history_old_episode_inert",
+                "FRT.Continuation.Lifecycle.left_closes",
+                "FRT.Continuation.Lifecycle.right_closes",
+                "FRT.Continuation.Lifecycle.role_episode_frame",
+                "FRT.Continuation.Lifecycle.role_step_commutes",
+            }
+            require(not excluded & ds and excluded <= later, "historical candidate boundary changed")
+            save("original-coverage.json", {"count": len(ds), "roots": len(prior),
+                 "excluded_present": sorted(excluded & ds), "excluded_later_accepted": sorted(excluded & later),
+                 "axioms": sorted(ax)})
+        else:
+            run("rc1-build", [lake, "build"], rc)
+            run("rc1-audit", [lake, "env", lean, "tests/Audit.lean"], rc)
+            audit_text = (out / "rc1-audit.log").read_text(errors="replace")
+            expected = {n: sorted(a) for n, a in inv["audit_entries"].items()}
+            observed = {}
+            for line in audit_text.splitlines():
+                match = re.search(r"(\S+): \[([^\]]*)\]$", line)
+                if match and match.group(1) in expected:
+                    observed[match.group(1)] = sorted(a.strip() for a in match.group(2).split(",") if a.strip())
+            require(observed == expected and len(observed) == 2427, "RC1 theorem/axiom audit differs from frozen inventory")
+            save("rc1-audit-comparison.json", {"expected": len(expected), "matched": len(observed), "equal": observed == expected})
+            default = out / "rc1-default-environment.ndjson"
+            run("rc1-export-coverage", [lake, "env", exporter, "FRT"], rc, default)
+            ds, ths, ax = inventory(default)
+            missing = sorted(required - ths)
+            save("rc1-coverage.json", {"export_sha256": sha(default), "declarations": len(ds),
+                "required": len(required), "covered": len(required & ths), "missing": missing,
+                "axioms": sorted(ax), "audit_entries_covered": len(set(inv["audit_entries"]) & ths)})
+            require(ax <= ALLOWED, "unexpected axiom")
+        verify_preservation(refs, states)
+        save("prepared.json", {"phase": phase, "rc": RC, "tree": TREE,
+            "refs": refs, "states": {str(p): s for p,s in states.items()},
+            "binary": str(binary)})
+        save("preparation-result.json", {"pass": True, "phase": phase,
+            "independent_replay_completed": False})
+        print("PREPARATION COMPLETE:", phase, "no checker acceptance claimed", flush=True)
+    else:
+        verify_manifest()
+        prepared = json.loads((out / "prepared.json").read_text())
+        require(prepared["phase"] == phase and prepared["rc"] == RC and prepared["tree"] == TREE, "preparation scope mismatch")
+        states = {Path(p): s for p,s in prepared["states"].items()}
+        refs = prepared["refs"]
+        verify_preservation(refs, states)
+        records = json.loads((out / "commands.json").read_text())
+        binary = Path(prepared["binary"])
+        require({n: sha(binary / n) for n in BINARIES} == BINARIES, "checker identities changed since preparation")
+        env["PATH"] = str(binary) + ":/usr/bin:/bin"
+        lake, lean, exporter = map(str, (binary / "lake", binary / "lean", binary / "leanexport"))
+        pr, rc = work / "pr41", work / "rc1"
+        if phase.startswith("pr41-"):
+            original = out / "original-exact-export.ndjson"
+            require(sha(original) == ORIGINAL, "original export digest changed")
+            args = [lake, "check", "--paranoid"] if phase == "pr41-project" else [
+                lake, "check", "--from-export=" + str(original), "--paranoid"]
+            require(replay(phase, args, pr), "original independent replay failed")
+        else:
+            inv = json.loads((rc / "docs/rc1/theorem-inventory.json").read_text())
+            roots = json.loads((out / "required-roots.json").read_text())
+            required = set(roots["original"]) | set(roots["later"])
+            require(len(required) == 641, "accepted root coverage count changed")
+            default = out / "rc1-default-environment.ndjson"
+            coverage = json.loads((out / "rc1-coverage.json").read_text())
+            require(sha(default) == coverage["export_sha256"], "default environment export changed")
+            ds, ths, ax = inventory(default)
+            missing = sorted(required - ths)
+            require(missing == coverage["missing"] and ax <= ALLOWED, "default coverage changed")
+            require(replay("rc1-project", [lake, "check", "--paranoid"], rc), "RC project replay failed")
+            if missing:
+                supplemental = out / "rc1-supplemental-roots.ndjson"
+                run("rc1-supplemental-export", [lake, "env", exporter, "FRT", "--", *missing], rc, supplemental)
+                sd, st, sa = inventory(supplemental)
+                require(set(missing) <= st and sa <= ALLOWED, "supplemental export failed exact compiled-name coverage")
+                require(replay("rc1-supplemental", [lake, "check", "--from-export=" + str(supplemental), "--paranoid"], rc), "supplemental independent replay failed")
+                ths |= st
+            require(required <= ths, "incomplete final proof-root coverage")
+            save("final-coverage.json", {"covered": len(required & ths), "required": 641,
+                 "missing": sorted(required - ths), "audit_entries_covered": len(set(inv["audit_entries"]) & ths),
+                 "audit_entries_total": len(inv["audit_entries"])})
+        require(checks.get(phase, {}).get("pass"), "required checker receipt absent")
 except BaseException as exc:
     error = str(exc)
-    (out / "failure.txt").write_text(traceback.format_exc())
+    (out / ("failure-" + mode + ".txt")).write_text(traceback.format_exc())
 finally:
     try:
-        for path, state in states.items():
-            require(snapshot(path) == state, "source state changed")
-        require(git("for-each-ref", "--format=%(refname) %(objectname)") == refs, "ref state changed")
-        save("preservation.json", {"refs_unchanged": True, "worktrees": list(states.values())})
+        verify_preservation(refs, states)
+        save("preservation-" + mode + ".json", {"refs_unchanged": True, "worktrees": list(states.values())})
     except BaseException as exc:
         error = str(exc) if error is None else error + "; " + str(exc)
-    ok = error is None and all(checks.get(k, {}).get("pass") for k in ("pr41-project", "pr41-exact-export", "rc1-project"))
-    save("summary.json", {"pass": bool(ok), "error": error, "rc": RC, "tree": TREE, "checks": checks,
-                          "scope": "Evidence only; no owner acceptance or merge"})
-    print(json.dumps({"pass": bool(ok), "error": error, "checks": checks}, indent=2), flush=True)
-    (out / "SHA256SUMS").write_text("".join(sha(p) + "  " + p.name + "\n" for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
+    ok = error is None and (mode == "prepare" or checks.get(phase, {}).get("pass"))
+    save("summary-" + mode + ".json", {"pass": bool(ok), "phase": phase, "mode": mode, "error": error,
+        "rc": RC, "tree": TREE, "checks": checks, "scope": "This phase only; all three phases required; no owner acceptance or merge"})
+    print(json.dumps({"pass": bool(ok), "phase": phase, "mode": mode, "error": error, "checks": checks}, indent=2), flush=True)
+    manifest()
 sys.exit(0 if ok else 1)
