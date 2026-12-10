@@ -64,7 +64,7 @@ theorem rtList {α : Type} (g : α → Prop) (e : α → Json) (d : Json → Exc
       have ha := rt a (h a (by simp))
       have ht := ih (fun x hx => h x (by simp [hx]))
       simp [List.mapM_cons, ha, ht]
-  simpa [decList, encList, Json.getArr?, Array.toList_toArray] using inner
+  simpa [decList, encList, Json.getArr?, List.toList_toArray] using inner
 
 theorem rtOption {α : Type} (g : α → Prop) (e : α → Json) (d : Json → Except String α)
     (rt : ∀ x, g x → d (e x) = .ok x) (nonnull : ∀ x, (e x).isNull = false)

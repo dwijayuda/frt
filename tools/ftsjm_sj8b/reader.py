@@ -30,8 +30,8 @@ def parse_safe(data):
         s=data.decode("utf-8","strict")
     except UnicodeError as e:
         raise ValueError("Encoding: XML UTF-8") from e
-    if s.startswith("\ufeff"):
-        raise ValueError("Encoding: XML BOM")
+    if s.startswith("\ufeff") or "\x00" in s:
+        raise ValueError("Encoding: XML BOM/NUL or non-UTF-8 byte encoding")
     # Do not pass declarations to either external parser. In particular,
     # reject DOCTYPE/internal subset/entity declarations even on tiny input.
     if "<!DOCTYPE" in s or "<!ENTITY" in s:
@@ -45,8 +45,9 @@ def parse_safe(data):
     depth=nodes=0
     root=None
     try:
-        for offset in range(0,len(data),4096):
-            parser.feed(data[offset:offset+4096])
+        for offset in range(0,len(s),4096):
+            # Parse validated Unicode, never auto-detected raw UTF-16 bytes.
+            parser.feed(s[offset:offset+4096])
             for event,element in parser.read_events():
                 if event=="start":
                     depth+=1;nodes+=1
@@ -56,7 +57,7 @@ def parse_safe(data):
                     if not isinstance(element.tag,str) or "{" in element.tag:
                         raise ValueError("Prohibited: namespaced extension")
                     for key,val in element.attrib.items():
-                        if "{" in key or key in ("href","src","schemaLocation","noNamespaceSchemaLocation"):
+                        if "{" in key or key in ("href","src","source","schemaLocation","noNamespaceSchemaLocation"):
                             raise ValueError("Prohibited: external/extension attribute")
                 else:
                     depth-=1
@@ -220,8 +221,12 @@ def read(data,*,pristine=True):
                                 lyrics.append(lyric_active);lyric_active=None
                     else:
                         require(lyric_active is None,"omitted lyric extension")
+                raw_lyric=None
+                if lyric is not None:
+                    ext=one(lyric,"extend",True)
+                    raw_lyric={"text":txt(lyric,"text",True),"extend":ext.get("type") if ext is not None else None}
                 fragments.append({"id":fid,"role":role,"measure":mi+1,"start":cursor,"stop":stop,
-                                  "pitch":pitch,"ties":sorted(tie)})
+                                  "pitch":pitch,"ties":sorted(tie),"lyric":raw_lyric})
                 cursor=stop
             require(cursor==end and (beats,beat_type)==((4,4),(1,16))[mi],"measure coverage")
         require(active is None and lyric_active is None and cursor==17,"unclosed chain or horizon")

@@ -122,18 +122,24 @@ def main(directory):
     # Field-level mutation independently visits every record field occurrence
     # category, choosing one representative instance per declared field.
     edits={}
+    def sample(ty):
+        if ty.startswith("?"):return None
+        if ty.startswith("*"):return []
+        if "," in ty:return [sample(st) for st in ty.split(",")]
+        if ty in ("N","I","R","P","E"):return "0"
+        if ty=="T":return "test"
+        if ty=="B":return False
+        return {k:sample(st) for k,st in t.FIELDS[ty].items()}
     def change(v, ty):
-        if ty.startswith("?"):
-            return None if v is not None else {"P":"0","N":"0","EventId":{"role":"0","serial":"0"}}[ty[1:]]
-        if ty.startswith("*"):
-            return list(reversed(v)) if len(v)>1 and v!=list(reversed(v)) else v+[copy.deepcopy(v[0])] if v else None
-        if "," in ty:
-            return [change(v[0],ty.split(",")[0]),v[1]]
+        if ty.startswith("?"):return None if v is not None else sample(ty[1:])
+        if ty.startswith("*"):return list(reversed(v)) if len(v)>1 and v!=list(reversed(v)) else v+[sample(ty[1:])]
+        if "," in ty:return [change(v[0],ty.split(",")[0]),v[1]]
         if ty in ("N","I"):return str(int(v)+1)
         if ty in ("R","P","E"):return str((int(v)+1)%{"R":7,"P":5,"E":4}[ty])
         if ty=="T":return v+"x"
         if ty=="B":return not v
-        return None
+        out=copy.deepcopy(v);k,st=next(iter(t.FIELDS[ty].items()));out[k]=change(v[k],st)
+        return out
     def collect(v,ty,path):
         if ty.startswith("?"):
             if v is not None:collect(v,ty[1:],path)
@@ -145,22 +151,71 @@ def main(directory):
             for k,st in t.FIELDS[ty].items():
                 if ty not in ("Source","Envelope"):
                     cv=change(v[k],st)
-                    if cv is not None or st.startswith("?"):
-                        edits.setdefault((ty,k),(path+[k],cv))
+                    require(cv!=v[k],(ty,k,"nonvacuous field mutation"))
+                    edits.setdefault((ty,k),(path+[k],cv))
                 collect(v[k],st,path+[k])
     collect(x,"Envelope",[])
-    # Structural mutations are batched in a later proof/negative review; here
-    # actual individual codec correspondence is executed for representative
-    # scalar/list/option/pair edits, without certifying them as valid scores.
-    selected=[("Event","start"),("Event","pitch"),("Event","attack"),("VocalPayload","dynamics"),
-              ("VocalPayload","syllables"),("VocalPayload","pitchAllowance"),("Profile","roles"),
-              ("Profile","domains"),("Profile","allowedPairs"),("Marker","ownerCycle")]
-    for key in selected:
-        path,value=edits[key];mut=copy.deepcopy(x);cursor=mut
+    required={(record,key) for record,fields in t.FIELDS.items()
+              if record not in ("Source","Envelope") for key in fields}
+    require(set(edits)==required and len(edits)==79,("complete field coverage",set(required)-set(edits)))
+    for key,(path,value) in edits.items():
+        mut=copy.deepcopy(x);cursor=mut
         for part in path[:-1]:cursor=cursor[part]
         cursor[path[-1]]=value
-        require(t.encode(t.bridge(mut,"roundtrip"))==t.encode(mut),key)
+        data=t.encode(mut)
+        require(data!=good,key)
+        require(t.encode(t.bridge(mut,"roundtrip"))==data,key)
         rows.append({"control":"field:"+ ".".join(key),"observed":"exact"})
+    for name,edit_ok,edit_bad,code in [
+        ("digits",lambda v:v["profile"].update(context="9"*t.MAX_DIGITS),
+         lambda v:v["profile"].update(context="9"*(t.MAX_DIGITS+1)),"ResourceLimit"),
+        ("signed-digits",lambda v:v["profile"].update(lagLow="-"+"9"*t.MAX_DIGITS),
+         lambda v:v["profile"].update(lagLow="-"+"9"*(t.MAX_DIGITS+1)),"ResourceLimit"),
+        ("array",lambda v:v["profile"].update(slots=["0"]*t.MAX_LIST),
+         lambda v:v["profile"].update(slots=["0"]*(t.MAX_LIST+1)),"ResourceLimit"),
+        ("utf8-string",lambda v:v["source"].update(label="\U00010000"*(t.MAX_STRING_BYTES//4)),
+         lambda v:v["source"].update(label="\U00010000"*(t.MAX_STRING_BYTES//4)+"x"),"ResourceLimit")]:
+        ok=copy.deepcopy(x);edit_ok(ok);data=t.encode(ok)
+        require(t.encode(t.bridge(ok,"roundtrip"))==data,name)
+        rows.append({"control":name+"-at-limit","observed":"exact"})
+        bad=copy.deepcopy(x);edit_bad(bad)
+        expect_error(name+"-over-limit",lambda bad=bad:t.encode(bad),code,rows)
+    t.scan_depth("["*t.MAX_DEPTH+"]"*t.MAX_DEPTH)
+    rows.append({"control":"depth-scan-at-limit","observed":"accepted syntax depth"})
+    edge=copy.deepcopy(x)
+    payload=edge["profile"]["vocal"]["payload"]
+    payload["syllables"]=[]
+    def raw_size(v):
+        return len(json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
+    while t.MAX_BYTES-raw_size(edge)>6*t.MAX_STRING_BYTES+3:
+        payload["syllables"].append("\0"*t.MAX_STRING_BYTES)
+    remaining=t.MAX_BYTES-raw_size(edge)
+    if remaining>=3:
+        overhead=3 if payload["syllables"] else 2
+        budget=remaining-overhead
+        q,r=divmod(budget,6)
+        payload["syllables"].append("\0"*q+"a"*r)
+    remaining=t.MAX_BYTES-raw_size(edge)
+    edge["source"]["label"]+="x"*remaining
+    data=t.encode(edge)
+    require(len(data)==t.MAX_BYTES and t.decode(data)==edge,"encoded byte exact boundary")
+    require(t.encode(t.bridge(edge,"roundtrip"))==data,"encoded byte exact Lean boundary")
+    rows.append({"control":"encoded-bytes-at-limit","observed":"exact"})
+    edge["source"]["label"]+="x"
+    expect_error("encoded-bytes-over-limit",lambda:t.encode(edge),"ResourceLimit",rows)
+    for field,bound in (("grid",t.CERT_GRID),("horizon",t.CERT_HORIZON)):
+        candidate=copy.deepcopy(x);candidate["arrangement"][field]=str(bound)
+        t.certificate_preflight(candidate)
+        rows.append({"control":"cert-"+field+"-at-limit","observed":"preflight"})
+        candidate["arrangement"][field]=str(bound+1)
+        expect_error("cert-"+field+"-over-limit",lambda candidate=candidate:t.certificate_preflight(candidate),"ExecutionLimit",rows)
+    for value,label,ok in ((str(2**t.CERT_BITS-1),"bits-at-limit",True),(str(2**t.CERT_BITS),"bits-over-limit",False)):
+        candidate=copy.deepcopy(x);candidate["profile"]["context"]=value
+        if ok:
+            t.certificate_preflight(candidate)
+            rows.append({"control":"cert-"+label,"observed":"preflight"})
+        else:
+            expect_error("cert-"+label,lambda candidate=candidate:t.certificate_preflight(candidate),"ExecutionLimit",rows)
     # Adjacent integer strings remain distinct; normalization forbidden.
     big=fixtures["large-adjacent"]["envelope"]
     require(big["profile"]["context"]=="9007199254740992" and big["arrangement"]["context"]=="9007199254740993","adjacent")

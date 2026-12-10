@@ -277,6 +277,8 @@ def verify_fragments(a,rows,parsed):
         start,stop=f["start"],f["stop"]
         demand((r["role"],r["measure"],r["start"],r["stop"],r["pitch"],sorted(r["ties"]))==
                (role,str(f["measure"]),str(start),str(stop),f["pitch"],f["ties"]),"Manifest","XML fragment fields")
+        raw_lyric=None if r["lyric"] is None else {"text":r["lyric"]["text"],"extend":r["lyric"]["extend"]}
+        demand(raw_lyric==f["lyric"],"Manifest","actual pristine lyric text/extension mapping")
         events=a["plans"][int(role)]["events"]
         matches=[e for e in events if int(e["start"])<=start<stop<=int(e["stop"])]
         if not matches:
@@ -317,7 +319,10 @@ def verify_bundle(directory,schemas):
         demand(path.is_file() and not path.is_symlink() and path.stat().st_size<=limit,"ResourceLimit","bundle files")
     data,xml,raw=[p.read_bytes() for p in paths]
     x,result=preflight(data)
-    try:manifest=json.loads(raw.decode("utf-8","strict"),object_pairs_hook=t.unique_members,
+    try:
+        manifest_text=raw.decode("utf-8","strict")
+        t.scan_depth(manifest_text)
+        manifest=json.loads(manifest_text,object_pairs_hook=t.unique_members,
                             parse_int=t.no_number,parse_float=t.no_number,parse_constant=t.no_number)
     except (UnicodeError,json.JSONDecodeError) as e:raise t.TransportError("Manifest",str(e)) from e
     demand(canonical(manifest)==raw,"Manifest","canonical bytes")

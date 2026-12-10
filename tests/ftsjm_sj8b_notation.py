@@ -103,6 +103,7 @@ def main(evidence,schemas):
         ("entity",b'<!DOCTYPE score-partwise [<!ENTITY x SYSTEM "https://example.invalid/x">]>'+raw,"Prohibited"),
         ("oversize",b" "*(r.MAX_XML+1),"ResourceLimit"),
         ("depth",b"<a>"*(r.MAX_DEPTH+1)+b"</a>"*(r.MAX_DEPTH+1),"ResourceLimit"),
+        ("utf16-no-bom-entity",('<!DOCTYPE score-partwise [<!ENTITY sample "benign">]><score-partwise version="4.0">&sample;</score-partwise>').encode("utf-16le"),"Encoding"),
         ("compressed",b"PK\x03\x04","Syntax")]:
         negative(rows,name,lambda data=data:r.read(data),code)
     # Manifest tampering must fail after schema/semantic validation.
