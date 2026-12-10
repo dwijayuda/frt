@@ -99,6 +99,27 @@ Advance through the four review gates in order. Each gate gets a separate branch
 
 **Gate and risks.** Verify the live unauthenticated URL on desktop and mobile in Chromium and Firefox. Test deep links and refresh, assets, workers, chronology, journals, relationship history, branch comparison, replay transfers, legacy routes and evidence. Verify accessibility, performance, notices, rollback and existing site preservation. Seek explicit release approval. Stage 4 stays locked until separately authorized.
 
+## Stage 3.6 — Illustrated Game Scene Architecture (proposed 2026-12-09 revision)
+
+Maintainer agreed to resume original Living Town in the canvas-first direction and requested research, documentation and staged prompts. Preserve the released Stage 3.5d baseline at `9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92`, also archived at `archive/worlds-stage-3.5d-2026-12-09`. The maintainer's revised Stage 3.5d scope permitted simple repeatable online previews and deferred public offline downloads. PR #28 is merged and [live smoke](https://github.com/dwijayuda/frt/actions/runs/48113729770) passed. See the [release record](https://github.com/dwijayuda/frt/pull/28#issuecomment-7524502990).
+
+On 2026-12-09 WIB the maintainer explicitly approved planning [draft PR #39](https://github.com/dwijayuda/frt/pull/39) at `9d0bac7da20115dbaa19bf8006ba409eaf163fd0` and authorized Stage 3.6a only. See the [renderer feasibility report and handoff](FRT-WORLDS-STAGE36A-REPORT.md).
+
+Normal visible game controls and navigation should be drawn as part of one canvas scene, with an equivalent semantic/accessible fallback and necessary browser integrations. Preserve all existing world logic, replay and audience semantics. No new behavior, canonical cast changes or new district. The original Stage 4–8 scope remains unchanged but is sequenced after 3.6h acceptance and separate authorization.
+
+Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), [ten-reference register](FRT-WORLDS-STAGE36-REFERENCES.md), and [Work/Codex goal and stage prompts](FRT-WORLDS-STAGE36-PROMPTS.md). Each stage requires explicit preceding acceptance, exact-head evidence, separate reviewable PR and no automatic merge or advancement.
+
+| Stage | Scope | Status |
+|---|---|---|
+| 3.6a | Native Canvas2D vs PixiJS functional renderer feasibility, matched baseline | Accepted at `3be7d82` |
+| 3.6b | Approved renderer, session/projection contract, illustrated UI kit | Accepted at `716bc2a` |
+| 3.6c | Riverside/Campus living scenes, motion, occlusion, lighting, HUD | Accepted at `3b8d930` |
+| 3.6d | Resident directory, perspective and illustrated journal | Accepted at `c85303a` |
+| 3.6e | Directional relationship histories and network | Accepted at `59b39c2` |
+| 3.6f | Calendar, historical replay, comparison and research navigation | Accepted at `f014900` |
+| 3.6g | Full responsive, performance, accessibility and visual qualification | Accepted at `0bd0ad4` with [open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) |
+| 3.6h | Independent release review and separately authorized publication | [Canvas default release authorized](FRT-WORLDS-STAGE36H-REPORT.md) |
+
 ## Stage 4 — realistic observation, autonomous goals and social behavior
 
 **Prompt:** Execute Stage 4 only. Replace perfect encounter knowledge in new model with evidence records, uncertainty, selective disclosure, memory aging and belief updates. Implement bounded goal/plan-based decision policies with feasibility, resource costs, recurring social ties, independent aspirations, work and rest. Compare current random mixing/perfect observation and advanced policy across matched seeds; document assumptions and sensitivity. Integrate v5 affect explicitly as experimental baseline or justify changes; avoid diagnostic labels. Distinguish directed preferences, actual qualities, beliefs, trust and observable behavior. Make existing refusal and unilateral exit independent of accumulated strain in new model; fresh approval for new relationship scopes. Provide resident-perspective UI and separate researcher trace. No LLM-dependent authoritative transitions. Add bounded autonomous destination policies for meaningful adult healthcare, civic/public services, optional worship/spiritual reflection or secular alternatives, volunteering, work/business, libraries and leisure. Implement a small functioning clinic/hospital, civic service and optional worship/community scene vertical slice using the shared scene registry; research need/appointment/visiting rules, voluntary care, resources, availability and privacy. Beliefs and clothing do not determine personality, moral rank or relationship outcomes; no compulsory religion or illness as a romantic reward. Preserve independent goals, abstention and nonparticipation. No family transitions yet.
@@ -141,7 +162,8 @@ Advance through the four review gates in order. Each gate gets a separate branch
 | 3.5b | ACCEPTED | Maintainer approved `8f93cc8d9b95c8a9e9fe9f64d8c26ecd85c4157d` on 2026-12-08 WIB; [PR #26](https://github.com/dwijayuda/frt/pull/26) merged as `c51342cd74055f642b52c588583df29cac9aceca` with identical approved tree. [CI](https://github.com/dwijayuda/frt/actions/runs/48057870698). |
 | 3.5c | ACCEPTED | Maintainer approved `e1aa14c2b8171af44fb8b821c302c29c7594f998`; [PR #27](https://github.com/dwijayuda/frt/pull/27) merged at `0528a0b275d49bf548006879de92c09b0a8a53ea` with identical approved tree. [Independent review](https://github.com/dwijayuda/frt/pull/27#issuecomment-7523447327). |
 | 3.5d | AUTHORIZED | Maintainer authorized public release only; `feature/worlds-pages-release`; [Stage 3.5d report](FRT-WORLDS-STAGE35D-REPORT.md). |
-| 4–8 | LOCKED | Await preceding accepted gate and explicit authorization. |
+| 3.6a–h | PROPOSED | See Stage 3.6 design and staged prompts. No implementation in planning PR. |
+| 4–8 | LOCKED | Await 3.6h accepted gate (if revision approved) and separate explicit authorization. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
 

@@ -3,15 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16382f">
-  <meta name="description" content="A playable scientific world about relationships, observation, and uncertainty.">
-  <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <title>FRT Worlds</title>
-  <script type="module" crossorigin src="./assets/index-BqBRmOtO.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-dtPk1Ih4.css">
+  <meta name="theme-color" content="#faf4e7">
+  <title>FRT Worlds · Living Town</title>
+  <script type="module" crossorigin src="./assets/index-B3C4ublA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DAlTUCoS.css">
 </head>
 <body>
-  <a href="#workspace" class="skip">Skip to world</a>
-  <div id="app"></div>
+  <main id="guide" aria-label="Living Town">
+    <canvas aria-hidden="true"></canvas>
+    <p class="graphics-status" role="status">Painting Living Town…</p>
+    <div class="semantics">
+      <h1 class="view-heading" tabindex="-1">FRT Worlds / Living Town</h1>
+      <section class="reading">
+        <p class="summary"></p>
+        <div class="perspective-details"></div>
+        <nav aria-label="Town controls"></nav>
+        <div class="scene-cast" role="group" aria-label="Residents at public places in this district"></div>
+        <ol class="days" aria-label="Daily public event ribbon"></ol>
+        <ol class="records" aria-label="Public event record" tabindex="-1"></ol>
+      </section>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+        <h2 id="dialog-title">Replay &amp; history</h2>
+        <p class="dialog-summary"></p>
+        <div class="dialog-controls"></div>
+      </section>
+      <p class="announcement" role="status"></p>
+    </div>
+    <input type="file" aria-label="Open Calendar replay" accept="application/json,.json" hidden>
+  </main>
 </body>
 </html>
