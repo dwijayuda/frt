@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": { "target": "ES2023" },
-  "include": ["*.ts"],
-  "exclude": ["vite.config.ts"]
+  "include": ["*.ts", "research/*.ts"],
+  "exclude": ["*.config.ts"]
 }

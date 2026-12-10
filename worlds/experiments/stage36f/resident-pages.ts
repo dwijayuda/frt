@@ -148,7 +148,7 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
   const actionW = Math.min(173, (memories.w - 35) / 2);
   add({ id: 'perspective-town', bounds: at(memories, 14, memories.h - 52, actionW, 44),
     label: 'Return to Town with ' + resident.name + ' selected', caption: 'Show in Town', icon: actionW >= 145 ? 'town' : undefined,
-    action: { type: 'route', page: 'town', focus: 'open-resident' } });
+    action: { type: 'locate' } });
   add({ id: 'open-relationships', bounds: at(memories, 21 + actionW, memories.h - 52, actionW, 44),
     label: 'Open ' + resident.name + '’s relationship records', caption: 'Connections', icon: actionW >= 145 ? 'people' : undefined,
     action: { type: 'route', page: 'relationships' } });

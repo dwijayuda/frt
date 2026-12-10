@@ -11,12 +11,14 @@ import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, modalText, ribbonPage } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
 import type { Action, GuideState, Page } from './gallery.ts';
 import { letteringHeight, listWindow } from './kit.ts';
 import type { Control } from './kit.ts';
 import { notebookBounds } from './resident-pages.ts';
 import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
+import { selectCalendar, shiftCalendar, timePageBounds, timeReading } from './time-pages.ts';
+import { openStudy } from './study-links.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
@@ -41,7 +43,7 @@ const images = new Map<string, HTMLImageElement>();
 const buttons = new Map<string, HTMLButtonElement>();
 const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '', modal: false, zoomed: false,
   journalFilter: 'all', journalPage: 1, journalEntry: '',
-  relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false,
+  relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false, time: selectCalendar(1), confirmRestart: false,
   focus: '', hover: '', pressed: '' };
 const session = createSession(update);
 let snapshot = session.view(false);
@@ -53,6 +55,7 @@ let brush: HTMLCanvasElement | undefined;
 let logicalWidth = 0, logicalHeight = 0, viewportHeight = 0, dpr = 0, pending = 0;
 let semanticDirty = true, chromeDirty = true, lost = false;
 let sceneEpoch = 0, pan: Point = [0, 0];
+let locatePending = false;
 let visibleCamera = { zoom: 1, pan };
 let restoreFocus = '';
 let nextFocus = '';
@@ -110,6 +113,16 @@ function update(animate: boolean) {
     local.ribbonOffset = 0;
     local.entry = '';
     scene = undefined;
+  }
+  const busy = next.replay?.operation, priorOperation = snapshot.replay?.operation;
+  if (busy !== priorOperation) {
+    const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.control : undefined;
+    if (local.page === 'calendar' && (focused === 'calendar-submit' || focused === 'cancel-advance')) {
+      nextFocus = busy === 'advance' ? 'cancel-advance' : '@heading';
+    }
+    if (local.page === 'what-if' && (focused === 'compare' || focused === 'cancel-comparison')) {
+      nextFocus = busy === 'compare' ? 'cancel-comparison' : 'compare';
+    }
   }
   if (next.district !== snapshot.district) {
     pan = [0, 0];
@@ -236,14 +249,19 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
     local.relationshipOther = undefined;
     local.networkOffset = 0;
     resetRelationshipPage();
+    if (page === 'calendar') {
+      const past = view.present !== undefined;
+      local.time = selectCalendar(past ? view.tick : Math.min(view.tick + 1, view.replay!.limit), past ? 'inspect' : 'advance');
+    }
     if (record) {
       const fragment = '#' + page + (scoped ? '/' + owner : '');
       if (location.hash !== fragment) history.pushState(null, '', fragment);
     }
     const townFocus = priorPage === 'residents' ? 'residents' : 'open-resident';
-    nextFocus = focus ?? (scoped || page === 'residents' ? '@heading' :
-      priorPage === 'relationships' ? 'relationships' : isNotebook(priorPage) ? townFocus : '');
-    session.dispatch({ type: 'screen', screen: isNotebook(page) || page === 'relationships' ? page : 'town', resident });
+    nextFocus = focus ?? (scoped || page === 'residents' || isTimePage(page) ? '@heading' :
+      priorPage === 'relationships' ? 'relationships' : priorPage === 'calendar' ? 'open-calendar' :
+        isTimePage(priorPage) ? 'replay' : isNotebook(priorPage) ? townFocus : '');
+    session.dispatch({ type: 'screen', screen: isNotebook(page) || page === 'relationships' || isTimePage(page) ? page : 'town', resident });
   }
   scrollToEvents = page === 'events';
   if (!scrollToEvents) window.scrollTo(0, 0);
@@ -255,7 +273,7 @@ function syncLocation() {
   const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
   const page: Page = match && resident !== undefined && resident < snapshot.population ? match[1] as Page :
-    value === 'residents' || value === 'events' ? value : 'town';
+    value === 'residents' || value === 'events' || isTimePage(value) ? value : 'town';
   if (local.modal) closeDialog();
   const focus = page === 'residents' && isNotebook(local.page) ? 'resident-' + snapshot.selected :
     page === 'perspective' && local.page === 'journal' ? 'open-journal' :
@@ -297,14 +315,47 @@ function activate(control: Control<Action>) {
   const action = control.action;
   switch (action.type) {
     case 'route':
+      if (local.modal) closeDialog();
       navigate(action.page, action.resident, action.focus);
       break;
     case 'command':
       session.dispatch(action.command);
       if (action.command.type === 'inspect' || action.command.type === 'present') {
         pan = [0, 0];
-        closeDialog();
+        if (local.modal) closeDialog();
       }
+      if (action.command.type === 'restart') {
+        closeDialog();
+        navigate('town', undefined, 'replay');
+      }
+      break;
+    case 'confirm-restart':
+      local.confirmRestart = true;
+      nextFocus = 'close';
+      break;
+    case 'locate':
+      navigate('town', undefined, 'open-resident');
+      session.dispatch({ type: 'locate' });
+      locatePending = snapshot.actors.some(actor => actor.id === snapshot.selected);
+      if (locatePending) local.zoomed = true;
+      break;
+    case 'calendar-month':
+      local.time = shiftCalendar(local.time, action.by, view.replay!.limit);
+      break;
+    case 'calendar-day':
+      local.time.day = action.day;
+      break;
+    case 'calendar-phase':
+      local.time.phase = action.phase;
+      break;
+    case 'calendar-mode':
+      local.time = { ...local.time, mode: action.mode };
+      break;
+    case 'calendar-stop':
+      local.time.stop = action.stop;
+      break;
+    case 'study':
+      openStudy(action.id);
       break;
     case 'zoom':
       local.zoomed = !local.zoomed;
@@ -391,8 +442,9 @@ function activate(control: Control<Action>) {
 }
 
 function closeDialog() {
-  if (view.loading) session.dispatch({ type: 'cancel' });
+  if (view.replay?.operation === 'import') session.dispatch({ type: 'cancel' });
   local.modal = false;
+  local.confirmRestart = false;
   nextFocus = restoreFocus;
   restoreFocus = '';
   semanticDirty = true;
@@ -444,9 +496,11 @@ function syncSemantics() {
   viewHeading.textContent = local.page === 'residents' ? 'Town residents' :
     local.page === 'perspective' ? view.resident.name + '’s Perspective' :
       local.page === 'journal' ? view.resident.name + '’s Journal' : local.page === 'relationships' ?
-        'Relationships' : 'FRT Worlds / Living Town';
+        'Relationships' : isTimePage(local.page) ? timeTitles[local.page] : 'FRT Worlds / Living Town';
   const relation = view.relationships;
-  if (local.page === 'journal') {
+  if (isTimePage(local.page)) {
+    summary.textContent = timeReading(local.page, view, local.time);
+  } else if (local.page === 'journal') {
     summary.textContent = 'Known to ' + view.resident.name + ' · Through ' + view.date + ' · Page ' + local.journalPage;
   } else if (local.page === 'residents') {
     summary.textContent = view.roster.length + ' residents';
@@ -470,7 +524,8 @@ function syncSemantics() {
       perspectiveDetails.append(p);
     }
   }
-  dialogSummary.textContent = modalText(view);
+  dialog.querySelector('h2')!.textContent = local.confirmRestart ? 'Restart Town' : 'Replay & history';
+  dialogSummary.textContent = modalText(view, local.confirmRestart);
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
   const selected = frame.controls.find(control => control.id.startsWith('record-') && control.selected);
   const row = frame.journalEntry ?? view.rows.find(record => 'record-' + record.id === selected?.id);
@@ -522,9 +577,10 @@ function draw(now: number) {
   if (driver && !lost) {
     const elapsed = reducedMotion.matches ? Infinity : Math.max(0, now - sceneEpoch);
     const zoom = local.zoomed ? 1.8 : 1;
-    if (view.following && frame.map) {
+    if ((view.following || locatePending) && frame.map) {
       const selected = snapshot.actors.find(actor => actor.id === snapshot.selected);
       if (selected) pan = boundedPan(frame.map, { zoom, pan: centerPan(frame.map, zoom, actorPosition(selected, elapsed)) });
+      locatePending = false;
     }
     visibleCamera = { zoom, pan };
     const focus = local.focus.startsWith('actor-') ? Number(local.focus.slice(6)) : undefined;
@@ -552,7 +608,8 @@ function resize() {
       letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
-    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) : guideBounds(w);
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) :
+      isTimePage(local.page) ? timePageBounds(w, local.page) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;
@@ -737,6 +794,7 @@ window.addEventListener('pagehide', event => {
 
 Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   model: CALENDAR_MODEL, tick: view.tick, historical: view.present !== undefined, playing: view.playing,
+  calendar: local.page === 'calendar' ? { ...local.time } : undefined, replay: view.replay,
   page: local.page, roster: view.roster.map(({ id, name, role, portrait }) => ({ id, name, role,
     portrait: portrait.startsWith('data:') ? 'embedded' : portrait.split('/').at(-1) })),
   journal: view.journal ? { cutoff: view.tick, owner: view.selected, page: local.journalPage, filter: local.journalFilter,
