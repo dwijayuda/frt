@@ -9,6 +9,9 @@ permissions:
   contents: read
 jobs:
   ci1-shadow-routing:
+    permissions:
+      contents: read
+      actions: read
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow')
     runs-on: ubuntu-24.04
     steps:
@@ -28,6 +31,13 @@ jobs:
         run: |
           set -euo pipefail
           node tools/ftsjm_ci1/runner.mjs "$RUNNER_TEMP/ci1-shadow/routing.json" | tee "$RUNNER_TEMP/ci1-shadow/routing.log"
+      - name: Replay accepted historical job metadata and raw archives
+        env:
+          CI1_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/ftsjm_ci1/historical_observe.py "$RUNNER_TEMP/ci1-shadow/historical.json" | tee "$RUNNER_TEMP/ci1-shadow/historical.log"
+          node tools/ftsjm_ci1/historical_replay.mjs "$RUNNER_TEMP/ci1-shadow/historical.json" "$RUNNER_TEMP/ci1-shadow/historical-aggregation.json"
       - name: Archive advisory reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

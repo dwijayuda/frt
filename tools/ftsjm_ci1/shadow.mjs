@@ -40,6 +40,11 @@ function aggregate(required,receipts,observed,context){
   const errors=[], failures=[], reused=[], passed=[], deferred=[];
   if(!Array.isArray(required)||!required.length||new Set(required).size!==required.length){return {status:"BLOCKED",errors:["invalid-required-set"],failures:[],authority:"NONE"};}
   if(!Array.isArray(receipts)||!observed||typeof observed!=="object"||!context||!context.identity)return {status:"BLOCKED",errors:["missing-evidence"],failures:[],authority:"NONE"};
+  const reportedFailures=receipts.filter(r=>r&&["FAIL","CANCELLED"].includes(r.status)).map(r=>({id:r.id,status:r.status}));
+  if(context.expectedSetVerified!==true||!Array.isArray(context.requiredIds)||
+    !same([...required].sort(),[...context.requiredIds].sort())||
+    !context.expected||!same([...required].sort(),Object.keys(context.expected).sort()))
+    return {status:"BLOCKED",errors:["required-set-not-independently-established"],failures:[],reportedFailures,originalRequired:[...required],authority:"NONE",accepted:false};
   const by=new Map();
   for(const r of receipts){
     if(!r||!required.includes(r.id)||by.has(r.id)){errors.push("unknown-or-duplicate-receipt");continue;}by.set(r.id,r);
@@ -48,7 +53,7 @@ function aggregate(required,receipts,observed,context){
     const r=by.get(id), o=Object.hasOwn(observed,id)?observed[id]:null, e=context.expected&&Object.hasOwn(context.expected,id)?context.expected[id]:null;
     if(!r||!o||!e){errors.push(id+":missing-independent-expectation-or-receipt");continue;}
     if(e.verified!==true||!same(e.identity,context.identity)||e.claim!==context.claim||e.closure!==context.closure||
-       !same(e.execution,o.execution)||typeof e.archiveRequired!=="boolean"||typeof e.freshRequired!=="boolean"||
+       !same(e.execution,o.execution)||!same(e.artifacts,o.artifacts)||typeof e.archiveRequired!=="boolean"||typeof e.freshRequired!=="boolean"||
        !["science","pure-product","mixed"].includes(e.kind)){
       errors.push(id+":unexpected-check-source-or-policy");continue;
     }
@@ -93,7 +98,7 @@ function aggregate(required,receipts,observed,context){
     passed.push(id);
   }
   const status=failures.length?"FAIL":errors.length?"BLOCKED":"TECHNICALLY_READY";
-  return {status,errors,failures,passed,reused,deferred,originalRequired:[...required],
+  return {status,errors,failures,reportedFailures,passed,reused,deferred,originalRequired:[...required],
     ownerDecision:context.ownerAccepted===true?"RECORDED":"PENDING",
     qualifiedReview:context.reviewRequired&&!context.reviewSatisfied?"PENDING":"NOT_BLOCKING",
     // This module is advisory only, even when a synthetic future case is green.

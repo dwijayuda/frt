@@ -8,8 +8,8 @@ function runControls(){
   const a={path:"evidence",size:1,sha256:"a".repeat(64),verifiedBytes:true};
   const receipt={id:"s",identity:id,execution:ev,claim:"bounded",closure:"c",status:"PASS",exit:0,artifacts:[a]};
   const observation={...receipt,verified:true,archiveRequired:true,executed:true,semanticComplete:true,kind:"science"};
-  const expectation={verified:true,identity:id,execution:ev,claim:"bounded",closure:"c",archiveRequired:true,freshRequired:false,kind:"science"};
-  ctx.expected={s:expectation};
+  const expectation={verified:true,identity:id,execution:ev,claim:"bounded",closure:"c",archiveRequired:true,freshRequired:false,kind:"science",artifacts:[a]};
+  ctx.expected={s:expectation};ctx.requiredIds=["s"];ctx.expectedSetVerified=true;
   const agg=(r=[receipt],o={s:observation},x=ctx,req=["s"])=>aggregate(req,r,o,x);
   const eq=(a,b)=>same(a,b);
   const full=["D","S","I","W"];
@@ -36,7 +36,7 @@ function runControls(){
     ["A06",()=>eq(route({...sci,oracleChangedTogether:true},full).conservative,full)],
     ["A07",()=>eq(route(mk(["tools/ftsjm_ci1/shadow.mjs"]),full).conservative,full)&&agg([receipt],{s:{...observation,verified:false}}).status==="BLOCKED"&&agg([receipt],{s:observation},{...ctx,expected:{}}).status==="BLOCKED"],
     ["A08",()=>agg([{...receipt,status:"SKIPPED"}],{s:{...observation,status:"SKIPPED"}}).status==="BLOCKED"],
-    ["A09",()=>agg([],{}).status==="BLOCKED"&&agg([],{},ctx,[]).status==="BLOCKED"],
+    ["A09",()=>agg([],{}).status==="BLOCKED"&&agg([],{},ctx,[]).status==="BLOCKED"&&agg([receipt],{s:observation},{...ctx,requiredIds:["s","missing"],expected:{s:expectation,missing:expectation}}).status==="BLOCKED"],
     ["A10",()=>agg([receipt,receipt]).status==="BLOCKED"&&agg([receipt,{...receipt,id:"unknown"}]).status==="BLOCKED"],
     ["A11",()=>eq(route({...docs,testedDiff:true},full).conservative,full)&&agg([receipt],{s:observation},{...ctx,identity:{...id,tested:"merge"}}).status==="BLOCKED"],
     ["A12",()=>agg([{...receipt,execution:{...ev,attempt:2}}]).status==="BLOCKED"&&agg([{...receipt,artifacts:[{...a,sha256:"b".repeat(64)}]}]).status==="BLOCKED"&&agg([{...receipt,execution:{...ev,source:"spoof"}}],{s:{...observation,execution:{...ev,source:"spoof"}}}).status==="BLOCKED"&&agg([{...reuseR,reuse:{...reuse,producingExecution:{...producingExecution,attempt:2}}}],{s:{...reuseO,reuse:{...reuse,producingExecution:{...producingExecution,attempt:2}}}}).status==="BLOCKED"],
