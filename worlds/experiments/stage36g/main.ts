@@ -518,9 +518,18 @@ function syncSemantics() {
   if (view.perspective || view.researcher) {
     const goals = view.perspective?.goals;
     const aspiration = view.perspective?.aspiration;
+    const family = view.perspective?.family;
+    const child = family?.child;
     const lines = [view.resident.role, aspiration ? 'Aspiration · ' + aspiration : '',
       ...(goals ? [`${goals.progress} goal sessions · Energy ${goals.energy} of 10 · Funds ${goals.money} of 16`, goals.scope,
         goals.booking ? 'Clinic booking · ' + goals.booking : ''] : []),
+      ...(family ? ['Household and family · ' + family.dwelling + ' · ' + family.members.join(', '),
+        family.funds === undefined ? '' : 'Shared funds · ' + family.funds,
+        family.pending ?? '', family.scene?.title ?? '',
+        ...(child ? ['Parentage · ' + child.parents.join(' and '), child.name + ' · Age ' + child.age,
+          child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
+          `${child.learning} school · ${child.play} play · ${child.visits} clinic sessions`] :
+          family.pending ? [] : ['Independent household · no child care responsibilities'])] : []),
       ...(view.perspective?.memories ?? []).map(memory => [memory.name, memory.impression, memory.context, memory.date].filter(Boolean).join(' · ')),
       ...(view.researcher ? [view.researcher.goal, view.researcher.activity, view.researcher.budget, view.researcher.truth, ...view.researcher.choices] : [])];
     for (const line of lines.filter(Boolean)) {
@@ -614,7 +623,7 @@ function resize() {
       letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
-    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, Boolean(view.perspective?.room)) :
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, Boolean(view.perspective?.room), Boolean(view.perspective?.family)) :
       isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);

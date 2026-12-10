@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 6 candidate
+
+- Added the opt-in Families model with household budgets, authorized care, residential and school visits, and family records.
+
 ## Stage 5 candidate
 
 - Added the opt-in Commitments model with versioned assent, civil registration and dissolution, and audience-scoped conflict records.

@@ -1,4 +1,4 @@
-import {districts,institutionPlaces,INSTITUTION_GEOGRAPHY,places,privateInstitutionTravel} from './town-geography.ts';
+import {districts,familyPlaces,institutionPlaces,FAMILY_GEOGRAPHY,INSTITUTION_GEOGRAPHY,places,privateInstitutionTravel} from './town-geography.ts';
 import type {District,Geography,Institution,PlaceExposure} from './town-geography.ts';
 
 export type SceneEntry<Id extends string> = Readonly<{
@@ -40,7 +40,7 @@ export function resolveObserverScene<Id extends string>(
 
 export const townSceneArtwork={riverside:'riverside-circulation',campus:'hill-campus-circulation'} as const satisfies Readonly<Record<District,string>>;
 export type TownSceneArtwork = typeof townSceneArtwork[District];
-const exposure=new Map(places.map(site=>[site.id,site.exposure]));
+const exposure=new Map([...places,...Object.values(familyPlaces)].map(site=>[site.id,site.exposure]));
 const registry=sceneRegistry(districts.map(id=>({
   id,
   artworkVersion:townSceneArtwork[id],
@@ -54,12 +54,13 @@ export function townObserverScene(geography:Geography,resident:number):SceneReso
 const institutionScenes = sceneRegistry([
   {id:'civic',artworkVersion:'civic-room-v1',placeIds:[institutionPlaces.civic.id]},
   {id:'commons',artworkVersion:'commons-room-v1',placeIds:[institutionPlaces.commons.id]},
+  {id:'quarter',artworkVersion:'residential-quarter-v1',placeIds:[familyPlaces.quarter.id]},
   {id:'clinic',artworkVersion:'clinic-reception-v1',placeIds:[institutionPlaces.clinic.id]},
 ] as const);
-export type PublicInstitution = Exclude<Institution,'clinic'>;
+export type PublicInstitution = Exclude<Institution,'clinic'> | 'quarter';
 
 export function townFollowScene(geography:Geography,resident:number):SceneResolution<District|PublicInstitution> {
-  if(geography.version!==INSTITUTION_GEOGRAPHY)return townObserverScene(geography,resident);
+  if(geography.version!==INSTITUTION_GEOGRAPHY&&geography.version!==FAMILY_GEOGRAPHY)return townObserverScene(geography,resident);
   if(privateInstitutionTravel(geography,resident))return {kind:'private'};
   const position=geography.positions[resident];
   if(position?.at===institutionPlaces.clinic.id)return {kind:'private'};
@@ -69,7 +70,8 @@ export function townFollowScene(geography:Geography,resident:number):SceneResolu
 
 /** Call only inside the explicitly selected resident's perspective. Includes no other occupants. */
 export function townOwnInstitution(geography:Geography,resident:number):SceneEntry<Institution>|undefined {
-  if(geography.version!==INSTITUTION_GEOGRAPHY)return;
+  if(geography.version!==INSTITUTION_GEOGRAPHY&&geography.version!==FAMILY_GEOGRAPHY)return;
   const position=geography.positions[resident];
-  if(position?.at&&!position.trip&&!position.online)return institutionScenes.get(position.at);
+  const scene=position?.at&&!position.trip&&!position.online?institutionScenes.get(position.at):undefined;
+  if(scene&&scene.id!=='quarter')return {...scene,id:scene.id};
 }

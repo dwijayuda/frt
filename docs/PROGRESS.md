@@ -1,5 +1,9 @@
 # Progress
 
+## Worlds families
+
+Stage 5 was approved at `718b111`. Stage 6 adds the opt-in household and care replay. See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the care allocator, audience boundaries, and current acceptance items.
+
 ## Worlds commitments
 
 Stage 4 was approved at `b8325a6`. Stage 5 adds a separate replay version for agreement versions, civil choices and directional conflict records. See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for the comparison and open acceptance items.
