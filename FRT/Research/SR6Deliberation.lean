@@ -116,10 +116,10 @@ theorem retained_exact (menu : List Nat) (r : Relation)
     refine ⟨inside,List.all_eq_true.mpr ?_⟩
     intro b _
     cases ab : reachable menu r b a with
-    | false => simp [ab]
+    | false => rfl
     | true =>
       cases ba : reachable menu r a b with
-      | true => simp [ab,ba]
+      | true => rfl
       | false =>
         exact False.elim (maximal b ⟨(reachable_exact menu r cert b a).mp ab,
           fun back => Bool.noConfusion (ba.symm.trans ((reachable_exact menu r cert a b).mpr back))⟩)
@@ -138,13 +138,13 @@ def report (menu : List Nat) (r : Relation) : Option Report :=
 theorem report_exact (menu : List Nat) (r : Relation) (rep : Report)
     (h : report menu r = some rep) (a : Nat) :
     a ∈ rep.options ↔ PluralAgency.Retained (fun x y => r x y = true) (fun v => v ∈ menu) a := by
-  unfold report at h
-  split at h
-  · rename_i cert
-    have eq := Option.some.inj h
+  by_cases cert : closed menu (reachable menu r) = true
+  · have eq : (⟨retained menu (reachable menu r),
+        menu.any (fun a => reachable menu r a a)⟩ : Report) = rep := by
+      simpa [report,cert] using h
     rw [← eq]
     exact retained_exact menu r cert a
-  · contradiction
+  · simp [report,cert] at h
 
 theorem report_nonempty (menu : List Nat) (r : Relation) (rep : Report)
     (h : report menu r = some rep) (nonempty : menu ≠ []) : ∃ a, a ∈ rep.options := by
@@ -160,7 +160,8 @@ theorem cycle_exact (menu : List Nat) (r : Relation)
   constructor
   · intro no a chain
     have yes := (reachable_exact menu r cert a a).mpr chain
-    have found := List.any_eq_true.mpr ⟨a,chain.endpoints.1,yes⟩
+    have found : menu.any (fun v => reachable menu r v v) = true :=
+      List.any_eq_true.mpr ⟨a,chain.endpoints.1,yes⟩
     exact Bool.noConfusion (no.symm.trans found)
   · intro no
     cases h : menu.any (fun a => reachable menu r a a) with
