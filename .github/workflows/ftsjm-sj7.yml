@@ -23,7 +23,7 @@ jobs:
           use-mathlib-cache: false
       - name: Build exact certificate and audit roots
         run: |
-          set -eu
+          set -euo pipefail
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
           lake env lean --version
           lake build FTSJM

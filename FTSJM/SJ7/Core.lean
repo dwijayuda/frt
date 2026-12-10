@@ -286,8 +286,8 @@ def checkReference (p : Profile) (a : Arrangement) : Bool :=
 /-- KAR01: finite reference checks versus declarative membership/integrity. -/
 theorem kar01 (p : Profile) (a : Arrangement) :
     checkReference p a = true ↔ Spec.Reference p a := by
-  simp [checkReference, checkPlan, Spec.Reference, origin_iff, List.all_eq_true,
-    List.any_eq_true, Bool.and_eq_true, and_assoc]
+  simp [checkReference, checkPlan, Spec.Reference, Spec.LocalEvent, origin_iff,
+    List.all_eq_true, List.any_eq_true, Bool.and_eq_true, and_assoc]
 
 /-- KAR02: exact nonnegative grid-coordinate phase decomposition. -/
 theorem kar02 (t period : Nat) (hp : 0 < period) :
@@ -301,14 +301,15 @@ theorem kar02 (t period : Nat) (hp : 0 < period) :
   refine ⟨hd, hr, ?_⟩
   intro q r hrl he
   have hq : q = t / period := by
-    by_contra hn
-    rcases Nat.lt_or_gt_of_ne hn with hlt | hgt
-    · have hm := Nat.mul_le_mul_left period (show q + 1 ≤ t / period by omega)
-      rw [Nat.mul_add, Nat.mul_one] at hm
-      omega
-    · have hm := Nat.mul_le_mul_left period (show t / period + 1 ≤ q by omega)
-      rw [Nat.mul_add, Nat.mul_one] at hm
-      omega
+    by_cases hsame : q = t / period
+    · exact hsame
+    · by_cases hlt : q < t / period
+      · have hm := Nat.mul_le_mul_left period (show q + 1 ≤ t / period by omega)
+        rw [Nat.mul_add, Nat.mul_one] at hm
+        omega
+      · have hm := Nat.mul_le_mul_left period (show t / period + 1 ≤ q by omega)
+        rw [Nat.mul_add, Nat.mul_one] at hm
+        omega
   subst q
   exact ⟨rfl, by omega⟩
 
@@ -318,7 +319,7 @@ theorem kar05 (e first tail : Event) (rest : List Event)
     (hcarrier : first.carrier = e.carrier) (hattack : first.attack = e.attack)
     (htail : tail.attack = false) :
     attackProjection (first :: tail :: rest) = attackProjection (e :: rest) := by
-  simp [attackProjection, hkey, hstart, hcarrier, hattack, htail]
+  simp [attackProjection, List.filterMap_cons, hkey, hstart, hcarrier, hattack, htail]
 
 def checkSlots (p : Profile) (a : Arrangement) : Bool :=
   decide (attackOnsets a .interlock0 = p.slots0) &&
@@ -328,7 +329,7 @@ def checkSlots (p : Profile) (a : Arrangement) : Bool :=
 
 theorem slots_iff (p : Profile) (a : Arrangement) :
     checkSlots p a = true ↔ Spec.Slots p a := by
-  simp [checkSlots, Spec.Slots, List.all_eq_true, Bool.and_eq_true, and_assoc]
+  simp [checkSlots, Spec.Slots, Spec.Pulse, List.all_eq_true, Bool.and_eq_true, and_assoc]
 
 /-- KAR06: one distinct attack per declared slot; count is cardinality because
     the target slot list is duplicate-free. Cross-role sound may still overlap. -/
@@ -453,14 +454,14 @@ theorem kar12 {α : Type} (cost : α → Nat) (x : α) (xs : List α) :
   | cons y ys ih =>
     have hb := ih y
     by_cases hx : cost x ≤ cost (minimumWith cost y ys)
-    · simp only [minimumWith, if_pos hx]
+    · simp only [minimumWith, ite_eq_left hx]
       refine ⟨by simp, ?_⟩
       intro z hz
       rcases List.mem_cons.mp hz with he | ht
       · subst z
         exact Nat.le_refl _
       · exact Nat.le_trans hx (hb.2 z ht)
-    · simp only [minimumWith, if_neg hx]
+    · simp only [minimumWith, ite_eq_right hx]
       refine ⟨List.mem_cons_of_mem _ hb.1, ?_⟩
       intro z hz
       rcases List.mem_cons.mp hz with he | ht
