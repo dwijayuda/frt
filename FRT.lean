@@ -97,3 +97,11 @@ import FRT.Research.SR6Deliberation
 import FRT.Research.SR6Rectangle
 import FRT.Research.SR6Menus
 import FRT.Research.SR6PairBridge
+import FRT.Research.SR7Composition
+import FRT.Research.SR7Probability
+import FRT.Research.SR7Integrated
+import FRT.Research.SR7LawBridge
+import FRT.Research.SR7IntegratedBridge
+import FRT.Research.SR7AuthorizedPrefix
+import FRT.Research.SR7IntegratedLaw
+import FRT.Research.SR7CrossInvariant

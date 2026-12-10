@@ -132,11 +132,17 @@ def inventory():
     old_pins = M["protected_test_blobs"]
     extra_pins = M["sr6_test_blobs"]
     require(not set(old_pins) & set(extra_pins), "SR6 must not replace accepted test pins")
-    require(protected == {**old_pins, **extra_pins}, "Test discovery/blob inventory differs from accepted SR5 plus SR6")
+    sr7_pins = M["sr7_test_blobs"]
+    require(not (set(old_pins) | set(extra_pins)) & set(sr7_pins), "SR7 must not replace any accepted test pin")
+    require(protected == {**old_pins, **extra_pins, **sr7_pins}, "Test inventory differs from accepted SR5/SR6 plus SR7")
     extra = steps(job(new_science, "scientific"))[3+len(b):]
     require(extra[:len(M["sr6_scientific_steps"])] == M["sr6_scientific_steps"], "SR6 scientific steps absent or changed")
     require({"sr6-v1.csv", "sr6-bridges-v1.csv", "sr6-ports-v1.csv"} <= set(M["expected_csv"]), "Missing SR6 receipt contract")
+    sr7_start = len(M["sr6_scientific_steps"])
+    require(extra[sr7_start:sr7_start+len(M["sr7_scientific_steps"])] == M["sr7_scientific_steps"], "SR7 scientific steps absent or changed")
+    require("sr7-v1.csv" in M["expected_csv"], "Missing SR7 receipt contract")
     print("SR6 additive pins and exact oracle/archive steps verified")
+    print("SR7 additive pins and exact oracle/archive steps verified")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test"] == "node --experimental-strip-types --test tests/*.test.mjs", "Worlds test discovery changed")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test:e2e"] == "playwright test", "Worlds browser discovery changed")
     require(json.loads((ROOT/"playground/package.json").read_text())["scripts"]["test:browser"] == "node --test browser.test.mjs", "Lab discovery changed")
