@@ -109,16 +109,16 @@ Normal visible game controls and navigation should be drawn as part of one canva
 
 Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), [ten-reference register](FRT-WORLDS-STAGE36-REFERENCES.md), and [Work/Codex goal and stage prompts](FRT-WORLDS-STAGE36-PROMPTS.md). Each stage requires explicit preceding acceptance, exact-head evidence, separate reviewable PR and no automatic merge or advancement.
 
-| Stage | Scope | Initial status |
+| Stage | Scope | Status |
 |---|---|---|
-| 3.6a | Native Canvas2D vs PixiJS functional renderer feasibility, matched baseline | Proposed; awaiting planning approval and implementation authorization |
-| 3.6b | Approved renderer, session/projection contract, illustrated UI kit | Locked |
-| 3.6c | Riverside/Campus living scenes, motion, occlusion, lighting, HUD | Locked |
-| 3.6d | Resident directory, perspective and illustrated journal | Locked |
-| 3.6e | Directional relationship histories and network | Locked |
-| 3.6f | Calendar, historical replay, comparison and research navigation | Locked |
-| 3.6g | Full responsive, performance, accessibility and visual qualification | Locked |
-| 3.6h | Independent release review and separately authorized publication | Locked |
+| 3.6a | Native Canvas2D vs PixiJS functional renderer feasibility, matched baseline | Accepted at `3be7d82` |
+| 3.6b | Approved renderer, session/projection contract, illustrated UI kit | Accepted at `716bc2a` |
+| 3.6c | Riverside/Campus living scenes, motion, occlusion, lighting, HUD | Accepted at `3b8d930` |
+| 3.6d | Resident directory, perspective and illustrated journal | Accepted at `c85303a` |
+| 3.6e | Directional relationship histories and network | Accepted at `59b39c2` |
+| 3.6f | Calendar, historical replay, comparison and research navigation | Accepted at `f014900` |
+| 3.6g | Full responsive, performance, accessibility and visual qualification | Accepted at `0bd0ad4` with [open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) |
+| 3.6h | Independent release review and separately authorized publication | [Canvas default release authorized](FRT-WORLDS-STAGE36H-REPORT.md) |
 
 ## Stage 4 — realistic observation, autonomous goals and social behavior
 
