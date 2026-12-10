@@ -66,6 +66,8 @@ structure Config where
   keyPermit : Network → Key → Nat → Bool
   offered : Network → Key → Bool
   access : Network → Key → Bool
+  /-- Separate current institutional/controller supply authority; defaults to denial. -/
+  flowPermit : Old → Nat → Nat → Bool → Nat → Bool := fun _ _ _ _ _ => false
 
 def template (c : Config) (k : Key) : Template :=
   (c.lookup k.1).getD default
@@ -316,12 +318,99 @@ theorem legacy_new_frame (c : Config) (p : Permit) (s : State) (e : Lifecycle.Ma
     (legacy c p s e).receipts = s.receipts ∧
     (legacy c p s e).commitments = s.commitments := ⟨rfl,rfl,rfl⟩
 
+/-- Independent external supply changes. The trusted config supplies current
+    authority, not the requesting event, recipient or a reason account.
+    Resource flow is a ledger event, not consent withdrawal or help delivery. -/
+def flowReady (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) : Bool :=
+  match actor with
+  | none => false
+  | some i =>
+    c.knownResource k && c.knownAgent i && s.old.life.auth.active i &&
+      decide (i = c.old.resources.controller k) &&
+      c.flowPermit s.old i k incoming n &&
+      (incoming || decide (n ≤ s.old.life.core.book.remaining k))
+
+def resourceFlow (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) : State :=
+  if flowReady c s actor k incoming n then
+    let book := ResourceAllocation.flow c.old.resources (c.flowPermit s.old)
+      s.old.life.core.book actor k incoming n
+    let core := {s.old.life.core with book := book}
+    {s with old := {s.old with life := {s.old.life with core := core}}}
+  else s
+
+theorem resourceFlow_denied (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) (denied : flowReady c s actor k incoming n = false) :
+    resourceFlow c s actor k incoming n = s := by
+  simp [resourceFlow,denied]
+
+theorem resourceFlow_unknown (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) (bad : c.knownResource k = false) :
+    resourceFlow c s actor k incoming n = s := by
+  cases actor <;> simp [resourceFlow,flowReady,bad]
+
+theorem resourceFlow_wrong_controller (c : Config) (s : State) (i k : Nat)
+    (incoming : Bool) (n : Nat) (bad : i ≠ c.old.resources.controller k) :
+    resourceFlow c s (some i) k incoming n = s := by
+  simp [resourceFlow,flowReady,bad]
+
+theorem resourceFlow_inactive (c : Config) (s : State) (i k : Nat)
+    (incoming : Bool) (n : Nat) (bad : s.old.life.auth.active i = false) :
+    resourceFlow c s (some i) k incoming n = s := by
+  simp [resourceFlow,flowReady,bad]
+
+theorem resourceFlow_unpermitted (c : Config) (s : State) (i k : Nat)
+    (incoming : Bool) (n : Nat) (bad : c.flowPermit s.old i k incoming n = false) :
+    resourceFlow c s (some i) k incoming n = s := by
+  simp [resourceFlow,flowReady,bad]
+
+theorem resourceFlow_excess (c : Config) (s : State) (i k n : Nat)
+    (bad : s.old.life.core.book.remaining k < n) :
+    resourceFlow c s (some i) k false n = s := by
+  have no : ¬ n ≤ s.old.life.core.book.remaining k := Nat.not_le_of_lt bad
+  simp [resourceFlow,flowReady,no]
+
+theorem resourceFlow_book (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) (yes : flowReady c s actor k incoming n = true) :
+    (resourceFlow c s actor k incoming n).old.life.core.book =
+      ResourceAllocation.flow c.old.resources (c.flowPermit s.old)
+        s.old.life.core.book actor k incoming n := by
+  simp [resourceFlow,yes]
+
+theorem resourceFlow_balanced (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) (supply : Nat → Nat)
+    (good : s.old.life.core.book.Balanced supply) :
+    (resourceFlow c s actor k incoming n).old.life.core.book.Balanced supply := by
+  by_cases yes : flowReady c s actor k incoming n = true
+  · rw [resourceFlow_book c s actor k incoming n yes]
+    exact ResourceAllocation.flow_balanced c.old.resources (c.flowPermit s.old)
+      s.old.life.core.book actor k incoming n supply good
+  · simpa [resourceFlow,yes] using good
+
+theorem resourceFlow_episode_frame (c : Config) (s : State) (actor : Option Nat)
+    (k : Nat) (incoming : Bool) (n : Nat) :
+    (resourceFlow c s actor k incoming n).old.life.core.episodes = s.old.life.core.episodes := by
+  by_cases h : flowReady c s actor k incoming n = true <;> simp [resourceFlow,h]
+
+/-- No permission, relation, commitment, achievement or receipt effect. -/
+theorem resourceFlow_frame (c : Config) (s : State) (actor : Option Nat) (k : Nat)
+    (incoming : Bool) (n : Nat) :
+    let t := resourceFlow c s actor k incoming n
+    t.old.life.auth = s.old.life.auth ∧ t.old.independent = s.old.independent ∧
+      t.old.life.core.network = s.old.life.core.network ∧ t.old.life.core.duties = s.old.life.core.duties ∧
+      t.old.life.core.projects = s.old.life.core.projects ∧ t.old.delivered = s.old.delivered ∧
+      t.old.receipts = s.old.receipts ∧ t.receipts = s.receipts ∧
+      t.grants = s.grants ∧ t.commitments = s.commitments := by
+  by_cases h : flowReady c s actor k incoming n = true <;> simp [resourceFlow,h]
+
 set_option genCtorIdx false in
 inductive Event where
   | old (e : Lifecycle.Material.BatchEvent)
   | bundle (request : Request)
   | revoke (actor : Option Nat) (k : Key)
   | offer (request : Request)
+  | flow (actor : Option Nat) (k : Nat) (incoming : Bool) (amount : Nat)
   | abstain
 
 def withdrawal : Event → Bool
@@ -334,6 +423,7 @@ def execute (c : Config) (p : Permit) (s : State) : Event → State
   | .bundle q => attempt c s q
   | .revoke i k => control c s i k false
   | .offer _ => s
+  | .flow actor k incoming n => resourceFlow c s actor k incoming n
   | .abstain => s
 
 def batch (c : Config) (p : Permit) (s : State) (es : List Event) : State :=
@@ -358,6 +448,7 @@ theorem execute_balanced (c : Config) (p : Permit) (s : State) (e : Event)
     rw [control_old_frame]
     exact good
   | offer _ => exact good
+  | flow actor k incoming n => exact resourceFlow_balanced c s actor k incoming n supply good
   | abstain => exact good
 
 theorem list_balanced (c : Config) (p : Permit) (s : State) (es : List Event)
@@ -385,6 +476,9 @@ theorem execute_exclusive (c : Config) (p : Permit) (s : State) (e : Event)
     rw [control_old_frame]
     exact good
   | offer _ => exact good
+  | flow actor k incoming n =>
+    change Lifecycle.ExclusiveOK c.old.catalog (resourceFlow c s actor k incoming n).old.life.core
+    simpa only [Lifecycle.ExclusiveOK,resourceFlow_episode_frame] using good
   | abstain => exact good
 
 theorem list_exclusive (c : Config) (p : Permit) (s : State) (es : List Event)
@@ -476,9 +570,12 @@ def guardChecks (c : Config) (s : State) (q : Request) : List (String × Bool) :
 
 theorem guard_checks_exact (c : Config) (s : State) (q : Request) :
     (guardChecks c s q).all Prod.snd = allowed c s q := by
-  simp [guardChecks,allowed,ResourceAllocation.Rules.allowed,
-    ResourceAllocation.Rules.actual,RelationalKernel.allowed,SocialRoles.Contract.kernel,
-    SocialRoles.Contract.gate,SocialRoles.Contract.validate,view,rules,Bool.and_assoc] <;> rfl
+  have equiv : (guardChecks c s q).all Prod.snd = true ↔ allowed c s q = true := by
+    cases h : q.actor <;>
+      simp [guardChecks,allowed,ResourceAllocation.Rules.allowed,
+        ResourceAllocation.Rules.actual,RelationalKernel.allowed,SocialRoles.Contract.kernel,
+        SocialRoles.Contract.gate,SocialRoles.Contract.validate,view,rules,h,and_assoc]
+  cases a : (guardChecks c s q).all Prod.snd <;> cases b : allowed c s q <;> simp_all
 
 def failures (c : Config) (s : State) (q : Request) : List String :=
   ((guardChecks c s q).filter (fun p => !p.2)).map Prod.fst

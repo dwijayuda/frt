@@ -134,6 +134,23 @@ def actorEligible (c : Material.Config) (s : Material.State) (i : Nat)
     (lookup : Nat → Option Choice) (a : Nat) : Bool :=
   (lookup a).any (fun q => decide (choiceActor q = some i) && actualEligible c s q)
 
+/-- Normalized action identity, with disjoint old and bundle namespaces.
+    Distinct display/menu identifiers alone cannot establish distinct actions.
+    Semantic equivalence between different typed actions remains a declared
+    modeling condition, not decidable from arbitrary trusted callbacks. -/
+def choiceKey : Choice → Nat × Nat × Nat
+  | .inl q => match q.action with
+    | .contact slot id => (0,slot,id)
+    | .duty slot => (1,slot,0)
+    | .support slot => (2,slot,0)
+    | .project i => (3,i,0)
+  | .inr q => (4,q.action.1,q.action.2)
+
+def distinctChoices (lookup : Nat → Option Choice) (a b : Nat) : Bool :=
+  match lookup a, lookup b with
+  | some x, some y => decide (choiceKey x ≠ choiceKey y)
+  | _, _ => false
+
 /-- A restricted binary comparison: trusted record owner i and complete
     offered menu are explicit, both choices must be current, actually
     authorized and belong to the same actor. A missing or foreign label
@@ -145,9 +162,20 @@ def binaryObservation (c : Material.Config) (s : Material.State) (i : Nat)
   ⟨delta,cost,
     (if selected = some help then some true else if selected = some other then some false else none),
     decide (help ∈ offered ∧ other ∈ offered),
-    complete && SocialRoles.sameMembers offered [help,other] && decide (help ≠ other),
+    complete && SocialRoles.sameMembers offered [help,other] && decide (help ≠ other) &&
+      distinctChoices lookup help other,
     actorEligible c s i lookup help && actorEligible c s i lookup other,
     voluntary⟩
+
+theorem aliased_comparison_not_label (c : Material.Config) (s : Material.State)
+    (i : Nat) (offered : List Nat) (lookup : Nat → Option Choice) (help other : Nat)
+    (selected : Option Nat) (complete voluntary : Bool) (delta : List Int) (cost : Int)
+    (x y : Choice) (hx : lookup help = some x) (hy : lookup other = some y)
+    (same : choiceKey x = choiceKey y) :
+    (binaryObservation c s i offered lookup help other selected complete voluntary delta cost).validated = none := by
+  have bad : distinctChoices lookup help other = false := by
+    simp [distinctChoices,hx,hy,same]
+  simp [binaryObservation,Motive.Observation.validated,bad]
 
 theorem blocked_comparison_not_label (c : Material.Config) (s : Material.State)
     (i : Nat) (offered : List Nat) (lookup : Nat → Option Choice) (help other : Nat)
