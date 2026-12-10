@@ -1024,8 +1024,15 @@ theorem rtSource (x : Source) (h : goodSource x) :
     rw [lookup4]
     exact rtString v4 h4
   rw [obj]
-  simp [decSource, count, field0, field1, field2, field3, field4] <;>
-    simpa using hgrammar
+  simp [decSource, count, field0, field1, field2, field3, field4]
+  simp at hgrammar
+  rcases hgrammar with ⟨⟨⟨⟨hc, hs⟩, hl⟩, hp⟩, hk⟩
+  refine ⟨hc, hs, hl, hp, ?_⟩
+  intro hsynt hdecl
+  rcases hk with he | he | he
+  · exact (hsynt he).elim
+  · exact (hdecl he).elim
+  · exact he
 
 def goodEnvelope (x : Envelope) : Prop :=
   goodString x.format ∧
