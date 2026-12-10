@@ -251,9 +251,12 @@ def bridge(value, mode):
             raise TransportError("ToolFailure", str(e)) from e
         if proc.returncode != 0:
             # A nonzero tool result is never a rejected certificate.
+            diagnostic = (f"mode={mode} exit={proc.returncode} "
+                          f"stderr={proc.stderr.decode('utf-8','replace')[:2000]!r} "
+                          f"stdout={proc.stdout.decode('utf-8','replace')[:500]!r}")
             if proc.returncode < 0:
-                fail("ExecutionLimit", "bridge terminated")
-            fail("ToolFailure", proc.stderr.decode("utf-8","replace")[:1000])
+                fail("ExecutionLimit", diagnostic)
+            fail("ToolFailure", diagnostic)
         if len(proc.stdout) > MAX_BYTES + 1024:
             fail("ExecutionLimit", "bridge output")
         # Internal Lean AST serialization is not the public canonical byte form.

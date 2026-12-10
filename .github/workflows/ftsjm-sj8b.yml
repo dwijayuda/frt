@@ -38,6 +38,10 @@ jobs:
           lake build FTSJM.SJ8.Interchange
           lake env lean tests/FTSJMSJ8Audit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-axioms.log"
           lake env lean --run tests/FTSJMSJ8Bridge.lean fixtures > "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl"
+      - name: Diagnose bounded bridge launch on exact typed fixture
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_bridge_diagnostic.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/bridge-launch-diagnostic.log"
       - name: Strict byte transport and independent correspondence controls
         run: |
           set -euo pipefail
