@@ -117,10 +117,10 @@ def attempt (c : Config) (s : State) (q : Request) : State :=
   if allowed c s q then
     let next := (rules c s).attempt (view s) q
     let core := {s.old.life.core with book := next.book}
-    {s with old := {s.old with
-        life := {s.old.life with core := core}
-        delivered := fun i => decide (i ∈ (template c q.action).recipients) || s.old.delivered i}
-      receipts := next.session.world.receipts}
+    let nextOld : Old := {s.old with
+      life := {s.old.life with core := core}
+      delivered := fun i => decide (i ∈ (template c q.action).recipients) || s.old.delivered i}
+    {s with old := nextOld, receipts := next.session.world.receipts}
   else s
 
 theorem denied_stutters (c : Config) (s : State) (q : Request)
@@ -223,7 +223,7 @@ theorem attempt_balanced (c : Config) (s : State) (q : Request)
     (attempt c s q).old.life.core.book.Balanced supply := by
   by_cases yes : allowed c s q = true
   · simpa [attempt,yes] using (rules c s).attempt_balanced (view s) q supply h
-  · simp [attempt,yes,h]
+  · simpa [attempt,yes] using h
 
 theorem support_not_achievement (c : Config) (s : State) (q : Request) :
     (attempt c s q).old.life.core.projects = s.old.life.core.projects := by
@@ -252,7 +252,9 @@ theorem delivers_all (c : Config) (s : State) (q : Request) (i : Nat)
 theorem delivery_other (c : Config) (s : State) (q : Request) (i : Nat)
     (other : i ∉ (template c q.action).recipients) :
     (attempt c s q).old.delivered i = s.old.delivered i := by
-  by_cases h : allowed c s q = true <;> simp [attempt,h,other]
+  by_cases h : allowed c s q = true
+  · simp [attempt,h,other]
+  · simp [attempt,h]
 
 def observe (s : State) (i : Nat) : List Key :=
   s.receipts.filterMap (fun r => r.visible i)
@@ -448,7 +450,6 @@ theorem admitted_receipt (c : Config) (s : State) (q : Request)
   have kernel := allowed_kernel c s q yes
   have a : (rules c s).allowed (view s) q = true := yes
   simp only [attempt,yes,ite_true,ResourceAllocation.Rules.attempt,a]
-  rw [RelationalKernel.attempt_permitted_world _ _ _ kernel]
-  rfl
+  rw [RelationalKernel.attempt_permitted_world _ _ _ kernel] <;> rfl
 
 end FRT.Continuation.SR6.Material
