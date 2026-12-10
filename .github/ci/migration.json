@@ -422,11 +422,12 @@
   "sr6_schema": "sr6-v1",
   "sr7_baseline": "b054514333e90b1ed60e5ce1a0850a16828d1f38",
   "sr7_test_blobs": {
-    "tests/SR7.lean": "cc3f467625ce216e38039af5505c3bb4e436dcfd",
-    "tests/sr7_oracle.py": "7b1dbf9232f6ade39aad74d6d1178d192a3fdafe"
+    "tests/SR7.lean": "2f7a8c8cc441c758cea9ab595a5b18428ced3b75",
+    "tests/sr7_oracle.py": "7bae831df65c73ef00bf9367fa06a2d43fe6d278",
+    "tests/sr7_mutations.py": "ad509a460579723948d84e974dcbad861d35a460"
   },
   "sr7_scientific_steps": [
-    "      - name: Compare SR7 exact composition and joint transcript fixtures\n        run: |\n          lake env lean --run tests/SR7.lean > \"$RUNNER_TEMP/sr7-v1.csv\" || { cat \"$RUNNER_TEMP/sr7-v1.csv\"; exit 1; }\n          python3.12 tests/sr7_oracle.py \"$RUNNER_TEMP/sr7-v1.csv\"\n          sha256sum \"$RUNNER_TEMP/sr7-v1.csv\"\n",
+    "      - name: Compare SR7 exact composition and joint transcript fixtures\n        run: |\n          lake env lean --run tests/SR7.lean > \"$RUNNER_TEMP/sr7-v1.csv\" || { cat \"$RUNNER_TEMP/sr7-v1.csv\"; exit 1; }\n          python3.12 tests/sr7_oracle.py \"$RUNNER_TEMP/sr7-v1.csv\"\n          python3.12 tests/sr7_mutations.py \"$RUNNER_TEMP/sr7-v1.csv\"\n          sha256sum \"$RUNNER_TEMP/sr7-v1.csv\"\n",
     "      - name: Archive SR7 raw finite correspondence evidence\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: frt-sr7-v1\n          path: ${{ runner.temp }}/sr7-v1.csv\n          if-no-files-found: error\n"
   ],
   "sr7_schema": "sr7-v1"

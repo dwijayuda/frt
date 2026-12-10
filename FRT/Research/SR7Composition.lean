@@ -203,6 +203,26 @@ theorem joint_refines_conflict_A {H OA OB AA AB RA RB : Type}
   rw [← same] at b
   exact conflict _ _ _ ⟨a.1,b.1⟩
 
+
+/-- Exact decoder transfer on the declared (e.g. admissible subtype)
+domain. Both the observation and target must factor through the same
+onto projection. This does not add an inaccessible observation. -/
+theorem decoder_project {H K O V : Type} (p : H → K)
+    (onto : ∀ k, ∃ h, p h = k) (record : K → O) (target : K → V) :
+    (∃ d : Image (fun h => record (p h)) → V,
+      ∀ h, d (toImage (fun z => record (p z)) h) = target (p h)) ↔
+    (∃ d : Image record → V, ∀ k, d (toImage record k) = target k) := by
+  rw [identifiable_iff_fiberConstant,identifiable_iff_fiberConstant]
+  constructor
+  · intro constant x y same
+    obtain ⟨h,hx⟩ := onto x
+    obtain ⟨k,ky⟩ := onto y
+    have eq : record (p h) = record (p k) := by rw [hx,ky]; exact same
+    have result := constant h k eq
+    rwa [hx,ky] at result
+  · intro constant h k same
+    exact constant (p h) (p k) same
+
 namespace Witness
 
 def full : System (Bool × Bool) Unit where
@@ -272,6 +292,34 @@ theorem joint_positive :
     JointRefines (fun _ : Bool => True) id id id id id id
       (fun h (a b : Bool) => a = h ∧ b = h) :=
   ⟨⟨false,trivial⟩,id,id,fun _ _ => ⟨⟨rfl,rfl⟩,rfl,rfl⟩⟩
+
+
+def blocked : System Unit Unit where
+  admitted := fun _ => True
+  initial := fun _ => True
+  initial_admitted := fun _ _ => trivial
+  step := fun _ _ _ => False
+  step_admitted := fun _ _ _ no => False.elim no
+
+def loose : System Unit Unit where
+  admitted := fun _ => True
+  initial := fun _ => True
+  initial_admitted := fun _ _ => trivial
+  step := fun _ _ _ => True
+  step_admitted := fun _ _ _ _ => ⟨trivial,trivial⟩
+
+/-- Forward preservation alone can manufacture a spurious abstract act. -/
+theorem forward_only_insufficient :
+    (∀ x l y, blocked.step x l y → loose.step x l y) ∧
+      ¬ Trace blocked [()] ∧ Trace loose [()] := by
+  refine ⟨fun _ _ _ no => False.elim no,?_,⟨(),(),trivial,(),trivial,rfl⟩⟩
+  rintro ⟨x,y,_,z,bad,_⟩
+  exact bad
+
+theorem missing_initial_image : ¬ (∀ k : Bool, ∃ h : Unit, (fun _ : Unit => false) h = k) := by
+  intro onto
+  obtain ⟨_,bad⟩ := onto true
+  exact Bool.noConfusion bad
 
 end Witness
 end FRT.Continuation.SR7

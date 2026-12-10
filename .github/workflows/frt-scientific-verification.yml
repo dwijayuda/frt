@@ -191,6 +191,7 @@ jobs:
         run: |
           lake env lean --run tests/SR7.lean > "$RUNNER_TEMP/sr7-v1.csv" || { cat "$RUNNER_TEMP/sr7-v1.csv"; exit 1; }
           python3.12 tests/sr7_oracle.py "$RUNNER_TEMP/sr7-v1.csv"
+          python3.12 tests/sr7_mutations.py "$RUNNER_TEMP/sr7-v1.csv"
           sha256sum "$RUNNER_TEMP/sr7-v1.csv"
       - name: Archive SR7 raw finite correspondence evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

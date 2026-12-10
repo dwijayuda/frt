@@ -165,7 +165,60 @@ def mixed():
         ][v]
         yield row("ports",stock,flags,v,*ledger(stock,7,7,flags,events))
 
-KEYLEN={"trace":3,"knowledge":6,"law":5,"kernel":3,"mixed":7,"ports":4}
+
+def bridge_rows():
+    for a,b in itertools.product(range(1,4),repeat=2):
+        yield row("policy",a,b,1,bool(a&b))
+    # Both initial records aligned and two equiprobable correlated
+    # device/environment draws; adaptive actors keep their own records.
+    for n in range(4):
+        for target in range(4):
+            v=(2*2**n) if target in (0,3) else 0
+            yield row("scaled",n,target,v,v,v*2**(n+1),4*2**n,8*4**n)
+    # Persistent device: initial bit plus two chronological action bits.
+    for n,target in itertools.product(range(3),range(8)):
+        reachable={4*c+2*c*(n>=1)+c*(n>=2) for c in range(2)}
+        v=2*2**n if target in reachable else 0
+        yield row("persistent",n,target,v,v,4*2**n)
+
+def lifecycle_rows():
+    # Actual initial live AB episode, independent duty, private endorsement.
+    # Close runs first. Only current authenticated member may close.
+    for stock,variant,roleOK in itertools.product(range(4),range(4),range(2)):
+        closed=variant==0
+        remaining=stock; used=0; old_receipts=0
+        audit=[0]
+        # contact, bundle, report, project, role, duty, endorsement
+        contact=not closed and remaining>0
+        if contact:
+            remaining-=1; used+=1; old_receipts+=1
+        audit.append(2 if contact else 1)
+        bundle=remaining>0
+        if bundle:
+            remaining-=1; used+=1
+        audit += [2 if bundle else 1,0]
+        project=remaining>0
+        if project:
+            remaining-=1; used+=1; old_receipts+=1
+        audit += [2 if project else 1,0]
+        duty=remaining>0
+        if duty:
+            remaining-=1; used+=1; old_receipts+=1
+        audit += [2 if duty else 1,0]
+        code=0
+        for a in audit:code=3*code+a
+        assert remaining+used==stock
+        fields=(remaining,used,0,0,1,1,bundle,0,bundle,1,0,0,bundle,bundle,0,project,old_receipts)
+        yield row("lifecycle",stock,variant,roleOK,*fields,closed,not closed,1,roleOK,1,roleOK,code)
+    for stock,variant in itertools.product(range(3),range(4)):
+        grant=variant==1
+        bundle=grant and stock>0
+        # report, optional explicit grant, bundle
+        code=2 if bundle else 1
+        fields=(stock-int(bundle),bundle,0,0,grant,0,bundle,0,bundle,1,0,0,bundle,bundle,0,0,0)
+        yield row("grant",stock,variant,*fields,code)
+
+KEYLEN={"trace":3,"knowledge":6,"law":5,"kernel":3,"mixed":7,"ports":4,"policy":3,"scaled":3,"persistent":3,"lifecycle":4,"grant":3}
 
 def indexed(rows):
     out={}
@@ -178,7 +231,7 @@ def indexed(rows):
 
 def main():
     path=Path(sys.argv[1])
-    expected=indexed(itertools.chain(deterministic(),knowledge(),laws(),mixed()))
+    expected=indexed(itertools.chain(deterministic(),knowledge(),laws(),mixed(),bridge_rows(),lifecycle_rows()))
     with path.open(newline="",encoding="utf-8") as f:
         actual=indexed(csv.reader(f))
     missing=expected.keys()-actual.keys()

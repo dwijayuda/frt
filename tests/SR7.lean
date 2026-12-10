@@ -207,6 +207,84 @@ def integrated : IO Unit := do
         let s := Integrated.batch c (initial stock 7) es
         IO.println s!"ports,{stock},{flags},{variant},{stateFields s}"
 
+
+def policyChecks : IO Unit := do
+  for a in [1,2,3] do
+    for b in [1,2,3] do
+      let worldwise := reducedWorlds.any (fun k => bit a (yn k)) &&
+        reducedWorlds.any (fun k => bit b (yn k))
+      let uniform := reducedWorlds.any fun k => bit a (yn k) && bit b (yn k)
+      IO.println s!"policy,{a},{b},{yn worldwise},{yn uniform}"
+
+def bridgeLaws : IO Unit := do
+  for n in List.range 4 do
+    for target in fullWorlds do
+      let f := CorrelatedWitness.H.weight (fun x => yn (x.1 == target)) n
+      let r := CorrelatedWitness.K.weight (fun x => yn (x == target)) n
+      let scaled := CorrelatedWitness.Kscaled.weight (fun x => yn (x == target)) n
+      IO.println s!"scaled,{n},{bval target.1 target.2},{f},{r},{scaled},{4*2^n},{8*4^n}"
+  for n in List.range 3 do
+    for target in CorrelatedWitness.eight.entries do
+      let f := PersistentWitness.H.weight (fun x => yn (x.1 == target)) n
+      let r := PersistentWitness.K.weight (fun x => yn (x == target)) n
+      IO.println s!"persistent,{n},{4*yn target.1.1+2*yn target.1.2+yn target.2},{f},{r},{4*2^n}"
+
+def auditCode (xs : List (Option Bool)) : Nat :=
+  xs.foldl (fun n s => n*3 + match s with | none => 0 | some false => 1 | some true => 2) 0
+
+def lifecycle : IO Unit := do
+  for stock in List.range 4 do
+    for variant in List.range 4 do
+      for roleOK in [false,true] do
+        let c : Integrated.Config := {config 7 3 with rolePermit := fun i _ => i == 0}
+        let s0 := initial stock 7
+        let contact : Integrated.Event := .material (.old (.material ⟨some 0,.contact 0 1,.inl (0,1),[0,1]⟩))
+        let closeActor : Option Nat := if variant == 0 || variant == 2 then some 1
+          else if variant == 1 then some 4 else none
+        let close : Integrated.Event := .material (.old (.episode 0
+          ⟨closeActor,[],.close (if variant == 2 then 0 else 1)⟩))
+        let duty : Integrated.Event := .material (.old (.material ⟨some 0,.duty 0,.inr (0,0),[0,1]⟩))
+        let project : Integrated.Event := .material (.old (.material ⟨some 2,.project 2,.inr (2,2),[2]⟩))
+        let role : Integrated.Event := .material (.old (.role (some (if roleOK then 0 else 4)) (.tie 1 0 2 true)))
+        let es : List Integrated.Event := [contact,.material (.bundle (request 0)),
+          .report (some 2) (delivery (some 7) [0]),close,project,role,duty,
+          .endorse (some (if roleOK then 2 else 4)) 2 (0,0,0,⟨0,by decide⟩) (some true)]
+        let s := Integrated.batch c s0 es
+        let ep := s.material.old.life.core.episodes 0
+        IO.println s!"lifecycle,{stock},{variant},{yn roleOK},{stateFields s},{ep.closedThrough},{yn (ep.phase == some true)},{yn (s.material.old.life.core.duties 0)},{yn (s.material.old.life.core.network.ties 1 0 2)},{yn (s.material.old.independent 0 (0,0))},{yn (s.endorsement 2 (0,0,0,⟨0,by decide⟩) == some true)},{auditCode (Integrated.batchAudit c s0.material es)}"
+  for stock in List.range 3 do
+    for variant in List.range 4 do
+      let c := config 7 3
+      let s0 := initial stock 1
+      let es : List Integrated.Event := [.report (some 2) (delivery (some 7) [0])] ++
+        (match variant with
+          | 1 => [.grant (some 1) (0,1)]
+          | 2 => [.grant (some 4) (0,1)]
+          | 3 => [.grant (some 1) (0,0)]
+          | _ => []) ++ [.material (.bundle (request 0))]
+      let s := Integrated.batch c s0 es
+      IO.println s!"grant,{stock},{variant},{stateFields s},{auditCode (Integrated.batchAudit c s0.material es)}"
+
+-- A concrete initialized material projection is nonvacuous; initial ledger
+-- is balanced and the single slot makes exclusivity nonconflicting.
+theorem witness_initial (stock : Nat) :
+    Integrated.Invariant (config 7 3) (initial stock 7)
+      (fun k => if k == 0 then stock else 0) := by
+  constructor
+  · exact ResourceAllocation.initial_balanced _
+  · intro i j hi hj diff _ _
+    have hi0 : i = 0 := by simpa [config,oldConfig] using hi
+    have hj0 : j = 0 := by simpa [config,oldConfig] using hj
+    exact False.elim (diff (hi0.trans hj0.symm))
+
+theorem actual_mixed_trace (stock : Nat) :
+    SR7.Trace (Integrated.fullSystem (config 7 3) (initial stock 7)
+      (fun k => if k == 0 then stock else 0) 0 (witness_initial stock))
+      [Integrated.materialLabel (config 7 3) (initial stock 7).material 0
+        [.material (.bundle (request 0)),.report (some 2) (delivery (some 7) [0]),
+         .material (.revoke (some 1) (0,1))]] :=
+  Integrated.concrete_batch_trace_exists (config 7 3) (initial stock 7) _ 0 (witness_initial stock) _
+
 end SR7Fixture
 
 def main : IO Unit := do
@@ -214,3 +292,6 @@ def main : IO Unit := do
   SR7Fixture.epistemic
   SR7Fixture.laws
   SR7Fixture.integrated
+  SR7Fixture.policyChecks
+  SR7Fixture.bridgeLaws
+  SR7Fixture.lifecycle
