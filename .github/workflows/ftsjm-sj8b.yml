@@ -51,6 +51,48 @@ jobs:
           set -euo pipefail
           python3 tests/ftsjm_sj8b_transport.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/transport.log"
           find "$RUNNER_TEMP/sj8b-evidence" -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/sj8b-evidence/SHA256SUMS"
+      - name: Acquire and verify exact MusicXML 4.0 schema closure and tool provenance
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys,os
+          sys.path.insert(0,"tools/ftsjm_sj8b")
+          import schema
+          schema.acquire(os.environ["RUNNER_TEMP"]+"/sj8b-schemas")
+          PY
+          if ! command -v xmllint >/dev/null; then
+            sudo apt-get update
+            version="$(apt-cache policy libxml2-utils | awk '/Candidate:/ {print $2; exit}')"
+            test -n "$version" && test "$version" != '(none)'
+            sudo apt-get install --no-install-recommends -y "libxml2-utils=$version"
+          fi
+          {
+            python3 --version
+            uname -a
+            xmllint --version 2>&1
+            dpkg-query -W libxml2-utils libxml2
+            sha256sum "$(command -v xmllint)"
+            sha256sum "$RUNNER_TEMP"/sj8b-schemas/*.xsd
+          } > "$RUNNER_TEMP/sj8b-evidence/notation-tool-provenance.txt"
+      - name: Pristine MusicXML, independent reader and exact loss manifest
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_notation.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" | tee "$RUNNER_TEMP/sj8b-evidence/notation.log"
+      - name: Actual pinned MuseScore Studio import and re-export
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage"
+          curl --fail --location --silent --show-error --proto '=https' --max-time 300 --max-filesize 600000000 'https://github.com/musescore/MuseScore/releases/download/v4.6.5/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage' -o "$app"
+          echo "193daa0ea18bcfa90a47145a842275b8069b7b2b8d153e562b15fab5fe50fcaf  $app" | sha256sum --check -
+          chmod 700 "$app"
+          python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
+      - name: Bind complete diagnostic artifact digests
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/sj8b-evidence/muse-config-temp"
+          cd "$RUNNER_TEMP/sj8b-evidence"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - name: Archive actual verification evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
