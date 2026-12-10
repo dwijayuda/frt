@@ -28,14 +28,14 @@ const names: Readonly<Record<string, string>> = {
 const label = (kind: string) => names[kind] ?? kind.replaceAll('-', ' ');
 const tones = ['sage', 'apricot', 'lilac', 'ivory'] as const;
 
-export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false, ownRoom = false, family = false) {
+export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false, ownRoom = false, family = false, life = false) {
   const compact = width <= 850;
   const w = Math.min(1490, width - (compact ? 18 : 36));
   const columns = width >= 1100 ? 4 : width > 660 ? 3 : 2;
   const row = compact ? 146 : 128;
   const entries = Math.ceil(residents / columns);
   const height = screen === 'residents' ? 114 + entries * row :
-    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) + (compact && ownRoom ? 170 : 0) + (family ? (compact ? 420 : 327) : 0) :
+    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) + (compact && ownRoom ? 170 : 0) + (family ? (compact ? 420 : 327) : 0) + (life ? 234 : 0) :
       (compact ? 653 + Math.max(371, bodyHeight + 258) + 16 : 773);
   const page = rect((width - w) / 2, compact ? 69 : 82, w, height);
   return { page, compact, columns, row, height: page.y + height + 12 };
@@ -164,9 +164,19 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
     }
   }
   const extra = goals ? detailHeight + 13 : 0;
+  const lifeHeight = profile.life ? 234 : 0;
+  if (profile.life) {
+    const life = at(b, 16, detailY + extra, w, lifeHeight - 12);
+    panel(ink, life, 'lilac', 'page');
+    lettering(ink, profile.life.title, at(life, 15, 6, w - 30, 44), compact ? 25 : 32, 'serif');
+    const portrait = profile.life.portrait;
+    if (portrait) picture(ink, image(portrait), at(life, 16, 55, 63, 63), true, 8);
+    const left = portrait ? 91 : 16;
+    profile.life.lines.forEach((line, i) => lettering(ink, line, at(life, left, 53 + i * 32, w - left - 10, 33), compact ? 12 : 15));
+  }
   const familyHeight = profile.family ? (compact ? 390 : 298) : 0;
-  if (profile.family) drawFamily(ink, at(b, 16, detailY + extra, w, familyHeight), compact, profile.family, image);
-  const memories = at(b, 16, detailY + extra + (familyHeight ? familyHeight + 13 : 0), w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
+  if (profile.family) drawFamily(ink, at(b, 16, detailY + extra + lifeHeight, w, familyHeight), compact, profile.family, image);
+  const memories = at(b, 16, detailY + extra + lifeHeight + (familyHeight ? familyHeight + 13 : 0), w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
   panel(ink, memories, 'ivory', 'page');
   emblem(ink, 'heart', memories.x + 13, memories.y + 13, 24);
   lettering(ink, 'Remembered impressions', at(memories, 46, 7, w - 56, 44), compact ? 27 : 34, 'serif');
@@ -271,7 +281,8 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
   notebookHeader(ink, b, compact, view, add);
   const rows = view.journal?.rows ?? [];
   const selected = rows.find(row => row.id === state.journalEntry) ?? rows[0];
-  const filters = view.families ? [...standardFilters, { key: 'family' as const, title: 'Family' }] :
+  const filters = view.generations ? [...standardFilters, { key: 'family' as const, title: 'Family' }, { key: 'life' as const, title: 'Life' }] :
+    view.families ? [...standardFilters, { key: 'family' as const, title: 'Family' }] :
     view.commitments ? [...standardFilters, { key: 'agreements' as const, title: 'Agreements' }] : standardFilters;
   const available = b.w - 32 - (filters.length - 1) * 2;
   const firstW = compact ? 44 : Math.min(158, available / filters.length);
@@ -326,7 +337,7 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
 export function drawNotebook(ink: Ink, width: number, screen: ResidentPage, view: GuideView, state: GuideState,
   image: Illustrations, add: Add, bodyHeight: number) {
   const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight,
-    view.advanced, Boolean(view.perspective?.room), Boolean(view.perspective?.family));
+    view.advanced, Boolean(view.perspective?.room), Boolean(view.perspective?.family), Boolean(view.perspective?.life));
   panel(ink, page, 'ivory', 'page');
   if (screen === 'residents') directory(ink, page, compact, columns, row, view, state, image, add);
   else if (screen === 'perspective') perspective(ink, page, compact, view, image, add);

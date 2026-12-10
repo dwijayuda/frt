@@ -7,18 +7,18 @@ import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewa
 import type {SocialLife} from './town-social-life.ts';
 
 import {residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
-import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL,
-  hasAffect, hasAgreements, hasAutonomy, hasCalendar, hasEpisodes, hasGeography, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
+import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL, GENERATIONS_MODEL,
+  hasAffect, hasAgreements, hasAutonomy, hasCalendar, hasEpisodes, hasFamilies, hasGeography, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
 import type {TownModel} from './town-model-registry.ts';
-export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL,
+export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL, GENERATIONS_MODEL,
   EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, townLimit} from './town-model-registry.ts';
 export type {TownModel} from './town-model-registry.ts';
-import {CALENDAR_LIMIT,CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
+import {CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
 import {agendaDecision,createAgenda,currentAges} from './town-agenda.ts';
 import type {Agenda} from './town-agenda.ts';
 import {reviseSchedule} from './town-schedule.ts';
 import type {ScheduleChange} from './town-schedule.ts';
-import {GEOGRAPHY_VERSION,FAMILY_GEOGRAPHY,INSTITUTION_GEOGRAPHY,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance,tallyAttendance} from './town-geography.ts';
+import {GEOGRAPHY_VERSION,FAMILY_GEOGRAPHY,REGIONAL_GEOGRAPHY,INSTITUTION_GEOGRAPHY,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance,tallyAttendance} from './town-geography.ts';
 import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 import {AUTONOMY_VERSION, finishPlan, makePlan, planActivities, plannedActivity, seekAppointment} from './town-autonomy.ts';
@@ -27,6 +27,8 @@ import {AGREEMENT_VERSION, agreementLedger, agreementPolicy, civicAppointment, c
 import type {AgreementLedger, Loyalty} from './town-agreements.ts';
 import {FAMILY_VERSION, createFamilies, familyIntent, familyPlans, familyResidence, finishFamilyCare, moveOut, planFamilyCare} from './town-families.ts';
 import type {Families, FamilyPlan} from './town-families.ts';
+import {GENERATIONS_VERSION, createLifeCourse, finishLife, lifeIntent, prepareLife, recordBoarding} from './town-generations.ts';
+import type {LifeCourse} from './town-generations.ts';
 import {cueText, estimate, evidenceTraits, rememberReport} from './town-evidence.ts';
 
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
@@ -92,6 +94,7 @@ export type Town = {
   plans?: ResidentPlan[];
   agreements?: AgreementLedger;
   families?: Families;
+  life?: LifeCourse;
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -110,7 +113,7 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
   return (value >>> 0) / 4294967296;
 }
 
-const geographyVersion = (model: TownModel) => model === FAMILY_MODEL ? FAMILY_GEOGRAPHY :
+const geographyVersion = (model: TownModel) => model === GENERATIONS_MODEL ? REGIONAL_GEOGRAPHY : model === FAMILY_MODEL ? FAMILY_GEOGRAPHY :
   hasAutonomy(model) ? INSTITUTION_GEOGRAPHY : GEOGRAPHY_VERSION;
 
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
@@ -121,7 +124,7 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
        (config.evidenceRetention !== undefined && ![4, 16, 64].includes(config.evidenceRetention)) ||
        (config.goalBias !== undefined && ![.65, 1, 1.35].includes(config.goalBias)))) throw Error('Invalid autonomy settings');
   if (hasAgreements(model) && config.loyalty !== undefined && !['chosen', 'enforced'].includes(config.loyalty)) throw Error('Invalid loyalty policy');
-  if (model === FAMILY_MODEL && !familyPlans.includes(config.familyPlan ?? 'independent')) throw Error('Invalid family plan');
+  if (hasFamilies(model) && !familyPlans.includes(config.familyPlan ?? 'independent')) throw Error('Invalid family plan');
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
@@ -143,7 +146,7 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
   });
   const geography=hasGeography(model)?createGeography(geographyVersion(model)):undefined;
-  const families=model===FAMILY_MODEL?createFamilies(geography!):undefined;
+  const families=hasFamilies(model)?createFamilies(geography!):undefined;
   return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {},
     ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
@@ -153,7 +156,7 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
     ...(hasCalendar(model)?{agenda:createAgenda(people.map(p=>p.age))}:{}),
     ...(hasAutonomy(model)?{plans:people.map(p=>makePlan(channel=>draw(config.seed,0,p.id,0,channel)))}:{}),
     ...(hasAgreements(model)?{agreements:agreementLedger()}:{}),
-    ...(families?{families}:{})};
+    ...(families?{families}:{}),...(model===GENERATIONS_MODEL?{life:createLifeCourse()}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -319,7 +322,12 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  const careIntent=w.families&&familyIntent(w.families,p.id);
  if(careIntent&&!scheduled&&![planActivities.clinic,civicAppointment].includes(intent.activity))intent=careIntent;
  if(w.families&&intent.destination===homePlace(p.id)&&(intent.venue===6||intent.venue===5)&&home!==intent.destination)intent={...intent,destination:home};
+ const travellingCareer=w.life?.careers.some(c=>c.id===p.id&&c.stage!=='local');
+ const lifeTask=w.life&&!careIntent&&(travellingCareer||!scheduled&&![planActivities.clinic,civicAppointment].includes(intent.activity))?
+   lifeIntent(w.life,g,p,w.tick):undefined;
+ if(lifeTask)intent=lifeTask;
  const result=move(g,p.id,intent,w.tick);
+ if(w.life&&previousSite)recordBoarding(w.life,p.id,previousSite,g,p,lifeEvent(w));
  if(w.agenda){
   const position=g.positions[p.id];
   if(result.travel>0&&previousSite)note(w,'departure',[p.id],p.name+' left for another place.',[p.id],undefined,previousSite);
@@ -340,7 +348,7 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  const privateActivity=plan&&(p.activity===planActivities.clinic||p.activity===planActivities.spiritual||p.activity===planActivities.secular);
  if(w.agenda&&p.activity!==previousActivity&&p.venue<5){
   note(w,'activity',[p.id],p.name+' · '+p.activity+'.',
-    scheduled||privateActivity||careIntent===actual||g.version===FAMILY_GEOGRAPHY&&place(actual.destination).exposure==='private'?[p.id]:'public');
+    scheduled||privateActivity||careIntent===actual||w.families&&place(actual.destination).exposure==='private'?[p.id]:'public');
  }
  recordGroupAttendance(g,p.id,actual,w.tick);
  if(actual.activity==='Studying'||actual.activity==='Working')reserveSeat(g,p.id,actual.activity==='Studying'?'study':'work',w.tick);
@@ -349,7 +357,7 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
   if(sample(w,p.id,0,42)<.7&&p.quality[trait]<10){p.quality[trait]=clamp(p.quality[trait]+.5);note(w,'growth',[p.id],p.name+' developed '+trait+'.',[p.id]);}
  }
  else if(p.venue===6){p.energy=clamp(p.energy+(slot===3?5:3));if(slot===3)p.recovery=Math.max(0,p.recovery-1);}
- else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1)p.money+=3;}
+ else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1&&(!w.life||!place(actual.destination).region))p.money+=3;}
  else p.energy=Math.max(0,p.energy-1);
  if(plan&&w.config.decision!=='baseline'){
   if(p.activity===planActivities.clinic&&plan.bookedFor!==w.tick)throw Error('Clinic service outside reserved slot');
@@ -646,6 +654,11 @@ function agreementEvent(w: Town) {
   };
 }
 
+function lifeEvent(w: Town) {
+  return (kind:string, id:number, text:string, site?:string, shared=false) =>
+    note(w,kind,[id],w.people[id].name+' · '+text,shared?'public':[id],undefined,site??null);
+}
+
 function advanceSlot(w:Town):Town {
   w.tick++;
   if(w.plans&&w.config.decision!=='baseline'&&calendarAt(w.tick).slot===0){
@@ -670,7 +683,8 @@ function advanceSlot(w:Town):Town {
     if(w.agenda)g.attendance=[];
     beginGroupAttendance(g,w.tick);
     const familyNote = (kind:string, ids:number[], text:string, site?:string) => note(w,kind,ids,text,ids,undefined,site??null);
-    if(w.families)planFamilyCare(w.families,w.people,g,w.tick,w.config.familyPlan??'independent',familyNote);
+    if(w.life&&w.families)prepareLife(w.life,w.families,w.people,g,w.tick,(a,c)=>sample(w,a,0,c),lifeEvent(w));
+    if(w.families)planFamilyCare(w.families,w.people,g,w.tick,w.config.familyPlan??'independent',familyNote,Boolean(w.life));
     for(const p of w.people)connectedActivity(w,p,connectedGroups);
     if(w.agreements){
       const attended=new Set(w.people.filter(p=>p.activity===civicAppointment).map(p=>p.id));
@@ -679,7 +693,8 @@ function advanceSlot(w:Town):Town {
         if(w.families&&kind==='agreement-divorce')moveOut(w.families,ids[0],familyNote);
       });
     }
-    if(w.families)finishFamilyCare(w.families,w.people,g,w.tick,familyNote);
+    if(w.families)finishFamilyCare(w.families,w.people,g,w.tick,familyNote,Boolean(w.life));
+    if(w.life)finishLife(w.life,w.people,g,w.tick,lifeEvent(w));
     if(w.agenda){
       tallyAttendance(g);
       for(const session of g.attendance){
@@ -763,12 +778,12 @@ export function intervene(previous: Town, move: Intervention, capture?:EventCapt
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:w.geography.version}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{}),...(w.plans?{autonomyVersion:AUTONOMY_VERSION}:{}),...(w.agreements?{agreementVersion:AGREEMENT_VERSION}:{}),...(w.families?{familyVersion:FAMILY_VERSION}:{})});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:w.geography.version}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{}),...(w.plans?{autonomyVersion:AUTONOMY_VERSION}:{}),...(w.agreements?{agreementVersion:AGREEMENT_VERSION}:{}),...(w.families?{familyVersion:FAMILY_VERSION}:{}),...(w.life?{lifeVersion:GENERATIONS_VERSION}:{})});
 }
 
 export function changeTownSchedule(w:Town,change:ScheduleChange,capture?:EventCapture):Town {
   if(!w.agenda||change.at!==w.tick||!Number.isInteger(change.resident)||!w.people[change.resident]||
-    typeof change.id!=='string'||(change.start!==null&&(!Number.isSafeInteger(change.start)||change.start>CALENDAR_LIMIT))||
+    typeof change.id!=='string'||(change.start!==null&&(!Number.isSafeInteger(change.start)||change.start>townLimit(w.model)))||
     w.agenda.active[change.resident]?.plan.id===change.id||w.agenda.changes.length>=200)throw Error('Invalid calendar change');
   const next=structuredClone(w);
   const agenda=next.agenda!;
@@ -794,7 +809,8 @@ export function replayTown(source: string,capture?:EventCapture,checkpoint?:(wor
   if(hasGeography(record.model)&&record.geographyVersion!==geographyVersion(record.model))throw Error('Unsupported geography version');
   if(hasAutonomy(record.model)&&record.autonomyVersion!==AUTONOMY_VERSION)throw Error('Unsupported autonomy version');
   if(hasAgreements(record.model)&&record.agreementVersion!==AGREEMENT_VERSION)throw Error('Unsupported agreement version');
-  if(record.model===FAMILY_MODEL&&record.familyVersion!==FAMILY_VERSION)throw Error('Unsupported family version');
+  if(hasFamilies(record.model)&&record.familyVersion!==FAMILY_VERSION)throw Error('Unsupported family version');
+  if(record.model===GENERATIONS_MODEL&&record.lifeVersion!==GENERATIONS_VERSION)throw Error('Unsupported life-course version');
   const changes:ScheduleChange[]=hasCalendar(record.model)?record.scheduleChanges:[];
   if(hasCalendar(record.model)&&(record.calendarVersion!==CALENDAR_VERSION||!Array.isArray(changes)||changes.length>200||
     !changes.every((move,j)=>move&&Number.isInteger(move.at)&&move.at>=(j?changes[j-1].at:0)&&move.at<=record.tick)))throw Error('Unsupported calendar record');

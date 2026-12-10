@@ -10,12 +10,21 @@ import quarter from '../../art/maps/family/residential-quarter-v1.webp?url';
 import sol from '../../art/characters/family/sol.webp?url';
 import bea from '../../art/characters/family/bea.webp?url';
 import ari from '../../art/characters/family/ari.webp?url';
+import station from '../../art/maps/regional/regional-station-v1.webp?url';
+import train from '../../art/maps/regional/regional-train-v1.webp?url';
+import market from '../../art/maps/regional/regional-market-v1.webp?url';
+import workshop from '../../art/maps/regional/regional-workshop-v1.webp?url';
+import merrow from '../../art/characters/generations/merrow.webp?url';
+import grownSol from '../../art/characters/generations/grown-sol.webp?url';
+import grownBea from '../../art/characters/generations/grown-bea.webp?url';
+import grownAri from '../../art/characters/generations/grown-ari.webp?url';
+import { courseTrace } from '../../src/town-life-trace.ts';
 import { childAge } from '../../src/town-families.ts';
 import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
 import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
 import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
-import { familyPlaces, institutionPlaces, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
+import { familyPlaces, institutionPlaces, regionalPlaces, onRegionalRail, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
 import { townFollowScene, townObserverScene, townOwnInstitution } from '../../src/town-scene-registry.ts';
 import type { PublicInstitution } from '../../src/town-scene-registry.ts';
@@ -33,11 +42,12 @@ import type { JournalRequest, RelationshipRequest, ReplayPanel, Screen } from '.
 import { ownGoals, planActivities } from '../../src/town-autonomy.ts';
 import { cueText, estimate } from '../../src/town-evidence.ts';
 
-const roomPictures = { clinic, civic, commons, quarter };
-const publicRooms = { ...institutionPlaces, quarter: familyPlaces.quarter };
+const roomPictures = { clinic, civic, commons, quarter, station, train, market, workshop, bay: station, care: clinic };
+const publicRooms = { ...institutionPlaces, ...regionalPlaces, quarter: familyPlaces.quarter };
+const grownArt: Readonly<Record<string, string>> = { sol: grownSol, bea: grownBea, ari: grownAri };
 const childArt: Readonly<Record<string, string>> = { sol, bea, ari };
 const roomFor = new Map<string, string>([
-  ...Object.entries(publicRooms).map(([id, site]) => [site.id, roomPictures[id as keyof typeof roomPictures]] as const),
+  ...Object.entries(publicRooms).filter(([id]) => id !== 'lodging').map(([id, site]) => [site.id, roomPictures[id as keyof typeof roomPictures]] as const),
   [familyPlaces.school.id, school], [familyPlaces.childcare.id, childcare],
   [familyPlaces.junHome.id, familyHome], [familyPlaces.singleHome.id, familyHome],
 ]);
@@ -54,10 +64,12 @@ type ViewState = Readonly<{
 function visibleStages(world: Town, district: District, institution?: PublicInstitution) {
   const geography = world.geography;
   if (institution) {
-    const placeId = publicRooms[institution].id;
+    const placeId = institution === 'train' ? undefined : publicRooms[institution].id;
     const residents = world.people.filter(person => {
       const position = geography?.positions[person.id];
-      return position?.at === placeId && !position.trip && !position.online;
+      if (!geography || !position) return false;
+      if (institution === 'train') return onRegionalRail(geography, person.id) && !privateInstitutionTravel(geography, person.id);
+      return position.at === placeId && !position.trip && !position.online;
     });
     return new Map<number, Staging>(residents.map((person, i) => [person.id, {
       point: [665 + (i % 3) * 117, 760 + Math.floor(i / 3) * 100], pose: 'idle', facing: 'right',
@@ -110,8 +122,8 @@ function relationshipPage(world: Town, history: Chronicle, owner: number, reques
 function journalPage(history: Chronicle, owner: number, cutoff: number, request: JournalRequest) {
   // The session supplies the owner and cutoff. The reader supplies a page cursor and a filter.
   const found = queryChronicle(history, { view: 'resident', resident: owner, until: cutoff,
-    kind: request.kind === 'all' || request.kind === 'agreements' || request.kind === 'family' ? undefined : request.kind,
-    kindPrefix: request.kind === 'agreements' ? 'agreement-' : request.kind === 'family' ? 'family-' : undefined,
+    kind: request.kind === 'all' || request.kind === 'agreements' || request.kind === 'family' || request.kind === 'life' ? undefined : request.kind,
+    kindPrefix: request.kind === 'agreements' ? 'agreement-' : request.kind === 'family' ? 'family-' : request.kind === 'life' ? 'life-' : undefined,
     before: request.cutoff === cutoff ? request.before : undefined, limit: journalPageSize + 1 });
   const rows = found.slice(0, journalPageSize).map(({ id, event, placeId }) => {
     const knownPlace = placeId ? place(placeId) : undefined;
@@ -160,15 +172,35 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const protectedContext = plan && (location?.kind === 'private' || geography && privateInstitutionTravel(geography, selected));
   const privateReflection = person.activity === planActivities.spiritual || person.activity === planActivities.secular;
   const ownRoom = geography && screen === 'perspective' ? townOwnInstitution(geography, selected) : undefined;
+  const career = world.life?.careers.find(row => row.id === selected);
+  const elder = world.life?.elder.host === selected ? world.life.elder : undefined;
+  const life = screen === 'perspective' && (career || elder) ? {
+    title: career ? 'Work, study and travel' : 'Family life record',
+    portrait: elder ? merrow : undefined,
+    lines: career ? [
+      career.relocated === undefined ? 'Original residence · ' + (career.id % 2 ? 'Hill Campus' : 'Riverside') : 'Resident of Willow Bay',
+      career.retired !== undefined ? 'Retired · independent activities available' :
+        ({ outbound: 'Regional journey', learning: 'Workshop training', employed: 'Employment', visit: 'Visiting Willow Bay', return: 'Returning to Riverside', local: 'Local activities' })[career.stage],
+      career.skills.length ? 'Portable skills · ' + career.skills.join(' and ') : 'Portable skills · none recorded',
+      career.scope ? 'Shared lesson scope open' : 'Shared lesson scope closed',
+      career.rides + ' train journeys · ' + career.paidShifts + ' paid shifts · ' + career.localProjects + ' independent projects',
+    ] : [
+      elder!.name + ' · Age ' + elder!.age,
+      elder!.died === undefined ? elder!.retired === undefined ? 'Independent support arrangement' : 'Retired · supported living' : 'Archived · ' + calendarClock(elder!.died),
+      elder!.visits + ' consented visits · ' + elder!.serviceSlots + ' support windows · ' + elder!.unmet + ' unmet visits',
+    ],
+  } : undefined;
   const perspective = screen === 'perspective' ? {
+    life,
     family: world.families ? (() => {
       const household = world.families.households.find(row => row.residents.includes(selected));
       const pending = world.families.pending?.adult === selected ? world.families.pending : undefined;
       const child = world.families.children.find(row => row.guardians.includes(selected));
+      const grown = child && world.life?.descendants[child.id];
       const ownPosition = geography!.positions[selected];
       const at = ownPosition.at;
       const home = household?.home;
-      const shareScene = child && child.at === at && child.coverage === 'covered' &&
+      const shareScene = child && !grown && child.at === at && child.coverage === 'covered' &&
         (home === at || child.caregiver === selected);
       const scene = shareScene && at ? { title: place(at).label, plate: roomFor.get(at) ?? (home === at ? familyHome : undefined) } :
         at && at === home ? { title: place(at).label, plate: familyHome } : undefined;
@@ -177,9 +209,9 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
         dwelling: household ? place(household.home).label : 'Individual home', funds: household?.funds,
         pending: pending ? (pending.mode === 'birth' ? 'Birth planned' : 'Adoption planned') + ' · ' + calendarClock(pending.due) : undefined,
         child: child ? {
-          name: child.name, age: childAge(child, world.tick), portrait: childArt[child.id],
+          name: child.name, age: childAge(child, world.tick), portrait: grown ? grownArt[child.id] : childArt[child.id],
           parents: child.parents.map(id => world.people[id].name),
-          coverage: child.coverage === 'covered' ? 'Care covered' : 'Care unmet this slot',
+          coverage: grown ? 'Adult · ' + grown.role + ' · child care ended' : child.coverage === 'covered' ? 'Care covered' : 'Care unmet this slot',
           caregiver: child.coverage === 'covered' && child.caregiver !== undefined ? world.people[child.caregiver].name : undefined,
           learning: child.learning, play: child.play, visits: child.visits,
         } : undefined,
@@ -206,10 +238,15 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
         impression: undefined, context: undefined,
       })),
   } : undefined;
+  const trace = world.life ? courseTrace(world.life, selected) : undefined;
   const researcher = screen === 'research' && state.trace && plan ? {
     goal: ownGoals[plan.aspiration], activity: person.activity,
     budget: `Energy ${person.energy} / 10 · funds ${person.money} / 16 · ${plan.progress} goal sessions`,
-    choices: queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10,
+    choices: trace ? [
+      'Remembered proposal · ' + (trace.proposed ?? 'none'),
+      'Current shared action · ' + (trace.result ?? 'unavailable'),
+      trace.independent ? 'Editing and layout remain available for independent work.' : 'Independent editing and layout not yet recorded.',
+    ] : queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10,
       kindPrefix: world.agreements ? 'agreement-' : undefined })
       .filter(({ event }) => event.private).slice(0, 3).map(({ event }) => `Day ${calendarAt(event.tick).dayIndex + 1} · ${event.text}`),
     // Ground truth is exposed only in this explicitly selected synthetic research view.
@@ -234,11 +271,11 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, model: world.model, families: Boolean(world.families), commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
+    ...state, model: world.model, generations: Boolean(world.life), families: Boolean(world.families), commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
     plate: institution ? roomPictures[institution] : district === 'campus' ? campus : riverside,
-    placeTitle: institution ? publicRooms[institution].label : undefined,
+    placeTitle: institution === 'train' ? 'Regional Train' : institution ? publicRooms[institution].label : undefined,
     actors, roster, seed: world.config.seed,
     journal: journal && request ? journalPage(history, selected, world.tick, request) : undefined,
     relationships: screen === 'relationships' ? relationshipPage(world, history, selected,

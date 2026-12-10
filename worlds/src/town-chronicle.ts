@@ -1,6 +1,6 @@
 import {advanceTownOwned,changeTownSchedule,intervene,replayTown,townLimit} from './town.ts';
 import type {Event,EventAudience,EventCapture,Town,TownPerspective} from './town.ts';
-import {familyPlaces,institutionPlaces,places} from './town-geography.ts';
+import {familyPlaces,institutionPlaces,regionalPlaces,places} from './town-geography.ts';
 
 export const CHECKPOINT_INTERVAL=256;
 export type ChronicleEntry={id:string;event:Event;audience:EventAudience;placeId?:string};
@@ -12,7 +12,7 @@ export type ArchiveQuery={
 };
 
 const familyServicePlaces:ReadonlySet<string>=new Set([familyPlaces.school.id,familyPlaces.childcare.id]);
-const publicPlaces=new Set([...places,...Object.values(institutionPlaces),familyPlaces.quarter].filter(place=>place.exposure==='public').map(place=>place.id));
+const publicPlaces=new Set([...places,...Object.values(institutionPlaces),familyPlaces.quarter,...Object.values(regionalPlaces)].filter(place=>place.exposure==='public').map(place=>place.id));
 
 export function captureIn(history:Chronicle):EventCapture {
   let tick=-1,ordinal=0;
@@ -70,7 +70,7 @@ export function queryChronicle(history:Chronicle,query:ArchiveQuery) {
     if(row.event.tick<(query.from??0))break;
     if(!authorized(row,query.view,query.resident))continue;
     const placeId=row.placeId&&(publicPlaces.has(row.placeId)||
-      (row.placeId===institutionPlaces.clinic.id || row.event.kind.startsWith('family-') && familyServicePlaces.has(row.placeId)) &&
+      (row.placeId===institutionPlaces.clinic.id || row.placeId===regionalPlaces.care.id || row.event.kind.startsWith('family-') && familyServicePlaces.has(row.placeId)) &&
       query.view!=='observer'&&row.audience!=='public')?row.placeId:undefined;
     if(query.kind&&row.event.kind!==query.kind||query.kindPrefix&&!row.event.kind.startsWith(query.kindPrefix)||query.placeId&&placeId!==query.placeId||
       query.person!==undefined&&!row.event.people.includes(query.person)||

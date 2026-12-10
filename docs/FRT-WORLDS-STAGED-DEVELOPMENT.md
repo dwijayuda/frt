@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6` and Stage 5 at `718b111`, and authorized Stage 6 only. Life Journeys PR #20 remains a design source.
+As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6`, Stage 5 at `718b111` and Stage 6 at `53a08ed`, and authorized Stage 7 only. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -149,6 +149,8 @@ See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the playable household
 **Prompt:** Execute Stage 7 only. Extend career and education transitions, independent/shared projects, portable capabilities, moral priorities and learning, evolving preferences, migration, retirement, aging, bereavement and intergenerational histories. Integrate CF/PA/FC/LT/AG/PC via explicit trace adapters and finite verification where appropriate. Add age-stage visual variants, Night Market and other connected districts only when behaviorally justified, preserve canonical watercolor identity. Add transport hubs, transit/departure/arrival scenes, additional town topology and feasible migration/commuting/long-distance visits. Support employment and study relocation, elder care, retirement and bereavement without forcing romantic or family participation. Load scenes on demand and benchmark larger location graphs; do not substitute visual travel for persistent model itineraries. Benchmark longer 30-year and eventually 80-year scenarios; population caps, stable IDs, archival correctness, save/load and performance. No universal morality score or claims of real human prediction.
 
 **Gate:** multigenerational transitions and archived identities consistent, no reused IDs, no orphaned dependent responsibilities silently lost, portable skills survive episode closure without transferring permission, varied independent and partnered lives, benchmark evidence, research fixture correspondence limits, visual acceptance, actual autonomous journeys across new districts/towns and transport contexts, preserved resident histories through relocation and unobserved time, measured scene-loading/graph performance, and full CI. User approves expanded lifecycle.
+
+See the [Stage 7 report](FRT-WORLDS-STAGE7-REPORT.md) for the playable trajectories, model assumptions, and benchmark. Acceptance is pending.
 
 ## Stage 8 — release review and independent evaluation
 

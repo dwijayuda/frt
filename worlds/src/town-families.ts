@@ -12,7 +12,7 @@ type Household = {
 };
 export type Child = {
   id: string; name: string; initialAge: number; since: number; home: string; at: string;
-  parents: number[]; guardians: number[]; caregiver?: number; coverage: 'covered' | 'unmet';
+  parents: number[]; guardians: number[]; caregiver?: number; coverage: 'covered' | 'unmet' | 'ended';
   learning: number; play: number; visits: number; missed: number; arrived: number; lastClinic?: number;
 };
 type Parenthood = { adult: number; mode: 'adoption' | 'birth'; due: number };
@@ -119,7 +119,7 @@ function nextVisit(child: Child, tick: number): Visit {
 }
 
 export function planFamilyCare(families: Families, adults: Adult[], g: Geography, tick: number,
-  optedIn: FamilyPlan, emit: Note) {
+  optedIn: FamilyPlan, emit: Note, becomeAdults = false) {
   families.assignments = {};
   families.time = {};
   if (tick === 1 && optedIn !== 'independent' && scheduleParenthood(families, adults[26], optedIn, true, tick)) {
@@ -135,6 +135,7 @@ export function planFamilyCare(families: Families, adults: Adult[], g: Geography
   }
   const claimed = new Map<string, number>();
   for (const child of families.children) {
+    if (becomeAdults && childAge(child, tick) >= 18) continue;
     const household = families.households.find(house => house.home === child.home)!;
     const visit = nextVisit(child, tick);
     const target = visit === 'home' ? child.home : visits[visit];
@@ -184,8 +185,9 @@ export function familyIntent(families: Families, id: number): Intent | undefined
     stepFree: true, activity: task.visit === 'clinic' ? appointment : care } : undefined;
 }
 
-export function finishFamilyCare(families: Families, adults: Adult[], g: Geography, tick: number, emit: Note) {
+export function finishFamilyCare(families: Families, adults: Adult[], g: Geography, tick: number, emit: Note, becomeAdults = false) {
   for (const child of families.children) {
+    if (becomeAdults && childAge(child, tick) >= 18) continue;
     const id = child.guardians.find(adult => families.assignments[adult]?.child === child.id);
     const task = id === undefined ? undefined : families.assignments[id];
     const paid = task?.visit === 'clinic' || task?.visit === 'childcare';

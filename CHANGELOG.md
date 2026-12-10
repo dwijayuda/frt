@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 7 candidate
+
+- Added the opt-in Generations model with regional rail journeys, career transitions, portable skills, elder care, and long-horizon family history.
+
 ## Stage 6 candidate
 
 - Added the opt-in Families model with household budgets, authorized care, residential and school visits, and family records.
