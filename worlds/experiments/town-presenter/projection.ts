@@ -17,13 +17,14 @@ import { isRiversideVenue, length, riversideFacings, riversideKeyframes } from '
 import type { Facing, Point } from '../../src/riverside-paths.ts';
 import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
-import type { JournalRequest, RelationshipRequest, Screen } from './contract.ts';
+import type { JournalRequest, RelationshipRequest, ReplayPanel, Screen } from './contract.ts';
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };
 type ViewState = Readonly<{
   selected: number; district: District; following: boolean; playing: boolean;
   speed: 1 | 2 | 4; screen: Screen; message: string; loading: boolean; present?: number;
+  replay?: ReplayPanel;
 }>;
 
 function visibleStages(world: Town, district: District) {

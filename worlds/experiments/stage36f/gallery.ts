@@ -8,9 +8,13 @@ import { backdrop, button, controlPlate, dialogPanel, divider, emblem, lettering
 import type { Control, Illustrations, Interaction } from './kit.ts';
 import { drawNotebook } from './resident-pages.ts';
 import { drawRelationships } from './relationship-pages.ts';
+import { drawTimePage } from './time-pages.ts';
+import type { TimeSelection } from './time-pages.ts';
+import type { Study } from './study-links.ts';
+import type { PublicStop } from '../town-presenter/contract.ts';
 
 export type GuideView = Readonly<Pick<View,
-  'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' |
+  'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' | 'replay' | 'seed' |
   'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
@@ -23,21 +27,24 @@ export type GuideView = Readonly<Pick<View,
 
 export function guideView(snapshot: View): GuideView {
   const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, ribbon, recent,
-    following, followContext, light, resident, selected, screen, perspective, journal, roster, relationships } = snapshot;
+    following, followContext, light, resident, selected, screen, perspective, journal, roster, relationships, replay, seed } = snapshot;
   const { name, age, role, activity, location } = resident;
   const pose = snapshot.actors.find(actor => actor.id === snapshot.selected)?.pose;
   const url = resident.art.activities;
   const cell = pose ? ['study', 'work', 'greet', 'listen'].indexOf(pose) : -1;
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
-    rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships,
+    rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships, replay, seed,
     resident: { name, age, role, activity, location, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
 
 export type ResidentPage = 'residents' | 'perspective' | 'journal';
-export type Page = 'town' | 'events' | ResidentPage | 'relationships';
+export type TimePage = 'calendar' | 'what-if' | 'research';
+export type Page = 'town' | 'events' | ResidentPage | TimePage | 'relationships';
+export const isTimePage = (page: string): page is TimePage => page === 'calendar' || page === 'what-if' || page === 'research';
+export const timeTitles = { calendar: 'Town calendar', 'what-if': 'What-if replay', research: 'Research Desk' } as const;
 export const isNotebook = (page: Page): page is ResidentPage => page === 'residents' || page === 'perspective' || page === 'journal';
 export const hasOwnScope = (page: View['screen']) => page === 'perspective' || page === 'journal' || page === 'relationships';
 export type Action =
@@ -55,13 +62,21 @@ export type Action =
   | { type: 'relationship-page'; direction: 1 | -1 }
   | { type: 'relationship-network-page'; by: number }
   | { type: 'relationship-list' }
-  | { type: 'zoom' | 'replay' | 'close' | 'browse' };
+  | { type: 'calendar-mode'; mode: TimeSelection['mode'] }
+  | { type: 'calendar-month'; by: number }
+  | { type: 'calendar-day'; day: number }
+  | { type: 'calendar-phase'; phase: number }
+  | { type: 'calendar-stop'; stop?: PublicStop }
+  | { type: 'study'; id: Study }
+  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' };
 
 export type GuideState = Interaction & {
   page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
   journalFilter: JournalFilter; journalEntry: string; journalPage: number;
   relationshipScope: RelationshipScope; relationshipOther?: number; relationshipPage: number;
   networkOffset: number; networkList: boolean;
+  time: TimeSelection;
+  confirmRestart: boolean;
 };
 type Ink = CanvasRenderingContext2D;
 export type Add = (control: Control<Action>, paint?: boolean) => void;
@@ -96,7 +111,8 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
     { id: 'events', label: 'Events', icon: 'events', w: 78 },
     { id: 'replay', label: 'Replay', icon: 'replay', w: 78 },
   ] as const;
-  const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : sections;
+  const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : total >= 1090 ?
+    [...sections.slice(0, -1), { id: 'research', label: 'Research Desk', icon: 'journal', w: 146 } as const, sections.at(-1)!] : sections;
   let left = x + total - shown.reduce((w, item) => w + (compact ? 44 : item.w) + 5, -5);
   const shortBrand = compact || total < 900;
   picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
@@ -151,6 +167,16 @@ function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: 
     (dateW > 188 ? weekday.slice(0, 3) + ' · ' : '') + phase;
   lettering(ink, date, rect(dateX + (hasIcon ? 31 : 7), y + (dateW < 125 ? 5 : 12), dateW - (hasIcon ? 37 : 14), 33),
     dateW < 145 ? 12 : 13, 'bold');
+  const calendarControl: Control<Action> = { id: 'open-calendar', bounds: stamp, label: date + ' · Open Town calendar',
+    action: { type: 'route', page: 'calendar' } };
+  if (local.focus === calendarControl.id || local.hover === calendarControl.id) {
+    ink.strokeStyle = '#53623a';
+    ink.lineWidth = 2;
+    ink.beginPath();
+    ink.roundRect(stamp.x + 3, stamp.y + 3, stamp.w - 6, stamp.h - 6, 8);
+    ink.stroke();
+  }
+  add(calendarControl, false);
   add({ id: 'play', bounds: rect(left, y, controlW, 44), label: view.playing ? 'Pause' : 'Play',
     caption: '', icon: view.playing ? 'pause' : 'play', selected: view.playing,
     disabled: view.present !== undefined || view.loading, action: command({ type: 'play' }) });
@@ -290,13 +316,19 @@ function ledgerCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local:
   return at(b, 10, iTop, iWidth, compact ? 175 : 235);
 }
 
-function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, image: Illustrations, add: Add) {
-  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, 266);
+function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, state: GuideState, image: Illustrations, add: Add) {
+  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, state.confirmRestart ? 212 : 310);
   picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
   emblem(ink, 'replay', b.x + 13, b.y + 18, 25);
-  lettering(ink, 'Replay & history', at(b, 45, 10, b.w - 58, 45), 33, 'serif');
-  lettering(ink, modalText(view), at(b, 14, 59, b.w - 28, 48), 14);
+  lettering(ink, state.confirmRestart ? 'Restart Town' : 'Replay & history', at(b, 45, 10, b.w - 58, 45), 33, 'serif');
+  lettering(ink, modalText(view, state.confirmRestart), at(b, 14, 59, b.w - 28, 60), 14);
   const half = (b.w - 30) / 2;
+  if (state.confirmRestart) {
+    add({ id: 'restart-same-seed', label: 'Restart from same seed', bounds: at(b, 12, 112, b.w - 24, 44),
+      action: command({ type: 'restart' }), tone: 'apricot' });
+    add({ id: 'close', label: 'Keep current town', bounds: at(b, 12, 162, b.w - 24, 44), action: { type: 'close' } });
+    return b;
+  }
   add({ id: 'load', label: view.loading ? 'Importing replay' : 'Open replay',
     bounds: at(b, 12, 112, half, 44), icon: 'replay', disabled: view.loading || view.present !== undefined,
     action: { type: 'browse' } });
@@ -304,15 +336,22 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
     disabled: view.loading || view.present !== undefined, icon: 'journal', action: command({ type: 'export' }) });
   const history = view.present !== undefined;
   add({ id: 'history', label: history ? 'Return to present' : 'View yesterday',
-    bounds: at(b, 12, 162, b.w - 24, 44), icon: 'clock', tone: 'lilac', disabled: view.loading || (!history && view.day < 2),
+    bounds: at(b, 12, 160, half, 44), caption: history && b.w < 375 ? 'Present' : undefined,
+    icon: 'clock', tone: 'lilac', disabled: view.loading || (!history && view.day < 2),
     action: history ? command({ type: 'present' }) : command({ type: 'inspect', tick: Math.max(0, view.tick - SLOTS_PER_DAY) }) });
-  add({ id: 'close', label: view.loading ? 'Cancel import' : 'Close', bounds: at(b, 12, 212, b.w - 24, 44),
-    tone: 'sage', action: view.loading ? command({ type: 'cancel' }) : { type: 'close' } });
+  add({ id: 'go-calendar', label: 'Town calendar', bounds: at(b, 18 + half, 160, half, 44), action: { type: 'route', page: 'calendar' } });
+  add({ id: 'go-what-if', label: 'What-if replay', bounds: at(b, 12, 208, half, 44), action: { type: 'route', page: 'what-if' } });
+  add({ id: 'go-research', label: 'Research Desk', bounds: at(b, 18 + half, 208, half, 44), action: { type: 'route', page: 'research' } });
+  add({ id: 'ask-restart', label: 'Restart Town', bounds: at(b, 12, 256, half, 44), action: { type: 'confirm-restart' },
+    disabled: history || view.loading });
+  const canCancel = view.replay?.operation === 'import';
+  add({ id: 'close', label: canCancel ? 'Cancel import' : 'Close', bounds: at(b, 18 + half, 256, half, 44),
+    tone: 'sage', action: canCancel ? command({ type: 'cancel' }) : { type: 'close' } });
   return b;
 }
 
-export function modalText(view: GuideView) {
-  return view.message || (view.present === undefined ?
+export function modalText(view: GuideView, confirm = false) {
+  return confirm ? 'The current run and its alternate will be replaced. Export either replay first to keep it.' : view.message || (view.present === undefined ?
     'Open or save a Calendar replay, or read the town at an earlier moment.' :
     'Reading the historical record. Playback and replay files are paused here.');
 }
@@ -338,6 +377,8 @@ export function drawGuide(ink: Ink, w: number, height: number, viewport: number,
     const notebook = drawNotebook(ink, w, state.page, view, state, image, add, bodyHeight);
     list = notebook?.list;
     journalEntry = notebook?.journalEntry;
+  } else if (isTimePage(state.page)) {
+    drawTimePage(ink, w, state.page, view, state, image, add);
   } else {
     map = sceneCard(ink, scene, compact, view, state, add);
     residentCard(ink, resident, compact, view, image, add);
@@ -345,7 +386,7 @@ export function drawGuide(ink: Ink, w: number, height: number, viewport: number,
     list = ledgerCard(ink, ledger, compact, view, state, image, add);
   }
   const modalControls: Control<Action>[] = [];
-  const modal = state.modal ? replayDialog(ink, w, viewport, scroll, view, image, control => {
+  const modal = state.modal ? replayDialog(ink, w, viewport, scroll, view, state, image, control => {
     modalControls.push(control);
     button(ink, control, state);
   }) : undefined;
