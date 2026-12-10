@@ -163,7 +163,7 @@ theorem draw_step_project {X Y D E : Type} [DecidableEq X] [DecidableEq Y] [Deci
   have weights : pushWeight ds q w = v := funext drawLaw
   rw [weights]
 
-/-- Local choice functions for two observers: each sees only their own
+/- Local choice functions for two observers: each sees only their own
 last report and the shared coin; environment noise is not accessible. -/
 namespace CorrelatedWitness
 
@@ -262,7 +262,7 @@ theorem scaled_law (g : Visible → Nat) (n : Nat) :
 
 end CorrelatedWitness
 
-/-- Positive two-round complete-prefix witness. The first bit is the
+/- Positive two-round complete-prefix witness. The first bit is the
 initial shared report/device; the next two bits retain the two executed
 joint action records. Both actors may read the device; independent
 environment draws update only an unobserved color in the full state.
