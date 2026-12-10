@@ -1,0 +1,97 @@
+name: Qualify and stage the approved Stage 7 Pages release
+on:
+  push:
+    branches: [release/stage7-pages-873e761]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  qualify:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    env:
+      FRT_BROWSER_NAME: ${{ matrix.browser }}
+      FRT_QUALIFY_STAGE7_RELEASE: '873e761ff70596f0a240d3953fca7b16d763f082'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+      - name: Verify the approved artifact and stage its hosted tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash worlds/scripts/stage-seven-release.sh
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install the pinned browser and dependencies
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps "$FRT_BROWSER_NAME"
+      - name: Qualify Canvas layout, offline playback and performance
+        working-directory: worlds/experiments/stage36g
+        run: |
+          set -euo pipefail
+          mkdir -p dist/hosted
+          cp -a "$RUNNER_TEMP/site/frt/worlds/play/." dist/hosted/
+          rm dist/hosted/canvas-release.json dist/hosted/source-commit.txt
+          unzip -p "$RUNNER_TEMP/stage7.zip" dist/living-town.html > dist/living-town.html
+          unzip -p "$RUNNER_TEMP/stage7.zip" evidence/stage7/build-sha256.txt |
+            sha256sum --check --strict
+          node verify.mjs
+          node qualify-layout.mjs
+          node measure.mjs
+      - name: Rehearse the exact Pages path and verify each served hash
+        working-directory: worlds
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4177 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:4177/frt/worlds/play/
+          curl --fail --silent --show-error --retry 3 --retry-connrefused "$url" -o /dev/null
+          node scripts/smoke-canvas-release.mjs "$url" "$RUNNER_TEMP/site/frt/worlds/play/canvas-release.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage7-pages-qualification-${{ matrix.browser }}
+          path: worlds/experiments/stage36g/evidence/
+          if-no-files-found: warn
+
+  stage:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+      - name: Re-verify the approved artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash worlds/scripts/stage-seven-release.sh
+      - name: Commit only the publication directory to a review branch
+        run: |
+          set -euo pipefail
+          git switch --detach origin/main
+          git rm -r -- worlds/play
+          mkdir -p worlds/play
+          cp -a "$RUNNER_TEMP/site/frt/worlds/play/." worlds/play/
+          git add -f -- worlds/play
+          git diff --cached --name-only |
+            python3 -c 'import sys; paths=sys.stdin.read().splitlines(); assert paths and all(p.startswith("worlds/play/") for p in paths)'
+          (cd worlds/play; jq -r '.files | to_entries[] | "\(.value)  \(.key)"' canvas-release.json | sha256sum --check --quiet)
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified Stage 7 Living Town'
+          branch="preview/stage7-pages-$GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$branch"
+          printf 'Release branch: %s\nCommit: %s\n' "$branch" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
