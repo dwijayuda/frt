@@ -83,6 +83,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/ftsjm_sj8b_resources.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/resource.log"
+      - name: Independent material clause omission controls
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_omission.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" | tee "$RUNNER_TEMP/sj8b-evidence/omission.log"
       - name: Actual pinned MuseScore Studio import and re-export
         run: |
           set -euo pipefail
@@ -100,7 +104,20 @@ jobs:
             ldconfig -p | grep -E 'lib(EGL|OpenGL)\.so'
             sha256sum /usr/lib/x86_64-linux-gnu/libEGL.so.1 /usr/lib/x86_64-linux-gnu/libOpenGL.so.0
           } > "$RUNNER_TEMP/sj8b-evidence/musescore-host-libraries.txt"
-          python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
+          # Prior exact AppImage now launches Qt offscreen, but GTK still
+          # requires a display. Use an isolated X server with TCP disabled.
+          for pkg in xvfb xauth; do
+            if ! dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null | grep -qx installed; then
+              version="$(apt-cache policy "$pkg" | awk '/Candidate:/ {print $2; exit}')"
+              test -n "$version" && test "$version" != '(none)'
+              sudo apt-get install --no-install-recommends -y "$pkg=$version"
+            fi
+          done
+          {
+            dpkg-query -W xvfb xauth xserver-common
+            sha256sum "$(command -v Xvfb)" "$(command -v xvfb-run)" "$(command -v xauth)"
+          } > "$RUNNER_TEMP/sj8b-evidence/musescore-display-provenance.txt"
+          xvfb-run -a -s "-screen 0 1280x1024x24 -nolisten tcp" python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
       - name: Prove finite notation and compare actual XML token correspondence
         if: ${{ !cancelled() }}
         timeout-minutes: 10

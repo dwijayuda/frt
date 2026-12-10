@@ -42,7 +42,7 @@ def main(evidence,schemas,app):
         original=dest/"score.musicxml"
         native=dest/"musescore-import.mscz";derivative=dest/"musescore-derivative.musicxml"
         row={"fixture":name,"toolVersion":v.strip(),"appImageSha256":MUSE_DIGEST,
-             "settings":{"qt":"offscreen-explicit-argument-and-env","home":"isolated","appimage":"extract-and-run","command":"-o","noForce":True}}
+             "settings":{"qt":"offscreen-explicit-argument-and-env","display":"isolated-Xvfb-no-TCP","home":"isolated","appimage":"extract-and-run","command":"-o","noForce":True}}
         try:
             first=run(["-o",str(native),str(original)],name+"-import")
             row["importExit"]=first.returncode
