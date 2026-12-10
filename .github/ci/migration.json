@@ -426,7 +426,7 @@
     "tests/SR7.lean": "2f7a8c8cc441c758cea9ab595a5b18428ced3b75",
     "tests/sr7_oracle.py": "7bae831df65c73ef00bf9367fa06a2d43fe6d278",
     "tests/sr7_mutations.py": "ad509a460579723948d84e974dcbad861d35a460",
-    "tests/SR7IntegratedPrefix.lean": "1aacfccb557c0ac520e93613a65eb729be6b9fbd",
+    "tests/SR7IntegratedPrefix.lean": "35777efd9bb59eafa300b59f604a7c2159340a55",
     "tests/sr7_integrated_oracle.py": "f90d199010a9e03c8aa1f2c6646fd83d35965d60"
   },
   "sr7_scientific_steps": [

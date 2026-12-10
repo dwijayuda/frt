@@ -172,8 +172,8 @@ def roundCode (r : Round Reduced) : String :=
     stateCode r.after]
 
 def runCode (r : Run Reduced Bool) : String :=
-  String.intercalate "#" [nums (r.deviceHistory.map yn),stateCode r.prefix.initial,
-    String.intercalate "!" (r.prefix.rounds.map roundCode),stateCode r.prefix.current]
+  String.intercalate "#" [nums (r.deviceHistory.map yn),stateCode r.history.initial,
+    String.intercalate "!" (r.history.rounds.map roundCode),stateCode r.history.current]
 
 def paths {X : Type} (M : DrawModel X (Bool × Bool) (Bool × Bool) 4 2)
     (n t : Nat) (x : X) : List X :=
@@ -207,8 +207,8 @@ def cellRows : IO Unit := do
     for i in [0,1,2,3,4] do
       for t in [0,1] do
         for a in LawWitness.four.entries do
-          let recF := fun b => String.intercalate "|" ((full b).prefix.record observe i t |>.map recordCode)
-          let recK := fun b => String.intercalate "|" ((red b).prefix.record Reduced.observe i t |>.map recordCode)
+          let recF := fun b => String.intercalate "|" ((full b).history.record observe i t |>.map recordCode)
+          let recK := fun b => String.intercalate "|" ((red b).history.record Reduced.observe i t |>.map recordCode)
           let f := LawWitness.four.entries.filter (fun b => recF a == recF b)
           let k := LawWitness.four.entries.filter (fun b => recK a == recK b)
           let mask := fun xs : List (Bool × Bool) => (xs.map fun b => 2^(2*yn b.1+yn b.2)).sum

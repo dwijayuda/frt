@@ -22,7 +22,7 @@ def Command.event (i : Nat) : Command → Event
   | .abstain => .material .abstain
 
 structure Run (X D : Type) where
-  prefix : Prefix X
+  history : Prefix X
   device : D
   deviceHistory : List D
 
@@ -30,7 +30,7 @@ def Run.start {X D : Type} (s : X) (d : D) : Run X D :=
   ⟨Prefix.start s,d,[d]⟩
 
 def projectRun {D : Type} (r : Run State D) : Run Reduced D :=
-  ⟨projectPrefix r.prefix,r.device,r.deviceHistory⟩
+  ⟨projectPrefix r.history,r.device,r.deviceHistory⟩
 
 /-- Each local map has only the actor's own timestamped record and its
 explicitly accessible device history. The device may be persistent; the
@@ -51,18 +51,18 @@ structure DevicePolicy (D Z DA DB : Type) where
 
 def DevicePolicy.localA {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     (obs : X → Nat → Record) (r : Run X D) (z : Z) : Command :=
-  P.chooseA (r.prefix.record obs P.actorA r.prefix.rounds.length)
+  P.chooseA (r.history.record obs P.actorA r.history.rounds.length)
     (r.deviceHistory.map P.accessA) (P.freshA z)
 
 def DevicePolicy.localB {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     (obs : X → Nat → Record) (r : Run X D) (z : Z) : Command :=
-  P.chooseB (r.prefix.record obs P.actorB r.prefix.rounds.length)
+  P.chooseB (r.history.record obs P.actorB r.history.rounds.length)
     (r.deviceHistory.map P.accessB) (P.freshB z)
 
 theorem localA_uniform {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     (obs : X → Nat → Record) (r s : Run X D) (z w : Z)
-    (sameRecord : r.prefix.record obs P.actorA r.prefix.rounds.length =
-      s.prefix.record obs P.actorA s.prefix.rounds.length)
+    (sameRecord : r.history.record obs P.actorA r.history.rounds.length =
+      s.history.record obs P.actorA s.history.rounds.length)
     (sameDevice : r.deviceHistory.map P.accessA = s.deviceHistory.map P.accessA)
     (sameFresh : P.freshA z = P.freshA w) :
     P.localA obs r z = P.localA obs s w := by
@@ -70,8 +70,8 @@ theorem localA_uniform {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
 
 theorem localB_uniform {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     (obs : X → Nat → Record) (r s : Run X D) (z w : Z)
-    (sameRecord : r.prefix.record obs P.actorB r.prefix.rounds.length =
-      s.prefix.record obs P.actorB s.prefix.rounds.length)
+    (sameRecord : r.history.record obs P.actorB r.history.rounds.length =
+      s.history.record obs P.actorB s.history.rounds.length)
     (sameDevice : r.deviceHistory.map P.accessB = s.deviceHistory.map P.accessB)
     (sameFresh : P.freshB z = P.freshB w) :
     P.localB obs r z = P.localB obs s w := by
@@ -85,31 +85,31 @@ def DevicePolicy.requests {X D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
 theorem requests_project {D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     (r : Run State D) (t : Nat) (z : Z) :
     P.requests observe t r z = P.requests Reduced.observe t (projectRun r) z := by
-  have length : (projectRun r).prefix.rounds.length = r.prefix.rounds.length := by
+  have length : (projectRun r).history.rounds.length = r.history.rounds.length := by
     simp [projectRun,projectPrefix,Prefix.map]
   have a : P.localA observe r z = P.localA Reduced.observe (projectRun r) z := by
     unfold DevicePolicy.localA
     rw [length]
-    change P.chooseA (r.prefix.record observe P.actorA r.prefix.rounds.length) _ _ =
-      P.chooseA ((projectPrefix r.prefix).record Reduced.observe P.actorA r.prefix.rounds.length) _ _
+    change P.chooseA (r.history.record observe P.actorA r.history.rounds.length) _ _ =
+      P.chooseA ((projectPrefix r.history).record Reduced.observe P.actorA r.history.rounds.length) _ _
     rw [prefix_record_exact]
   have b : P.localB observe r z = P.localB Reduced.observe (projectRun r) z := by
     unfold DevicePolicy.localB
     rw [length]
-    change P.chooseB (r.prefix.record observe P.actorB r.prefix.rounds.length) _ _ =
-      P.chooseB ((projectPrefix r.prefix).record Reduced.observe P.actorB r.prefix.rounds.length) _ _
+    change P.chooseB (r.history.record observe P.actorB r.history.rounds.length) _ _ =
+      P.chooseB ((projectPrefix r.history).record Reduced.observe P.actorB r.history.rounds.length) _ _
     rw [prefix_record_exact]
   simp only [DevicePolicy.requests,a,b,projectRun]
 
 def fullAdvance {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA DB)
     (t : Nat) (r : Run State D) (z : Z) : Run State D :=
   let d := P.update t r.device z
-  ⟨fullNext c r.prefix (P.requests observe t r z),d,r.deviceHistory ++ [d]⟩
+  ⟨fullNext c r.history (P.requests observe t r z),d,r.deviceHistory ++ [d]⟩
 
 def reducedAdvance {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA DB)
     (t : Nat) (r : Run Reduced D) (z : Z) : Run Reduced D :=
   let d := P.update t r.device z
-  ⟨reducedNext c r.prefix (P.requests Reduced.observe t r z),d,r.deviceHistory ++ [d]⟩
+  ⟨reducedNext c r.history (P.requests Reduced.observe t r z),d,r.deviceHistory ++ [d]⟩
 
 theorem advance_project {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA DB)
     (t : Nat) (r : Run State D) (z : Z) :
@@ -147,16 +147,16 @@ theorem projected_bundleOK (h : Prefix State) :
 
 theorem policy_actual_compatibility {D Z DA DB : Type} (c : Config)
     (P : DevicePolicy D Z DA DB) (t : Nat) (r : Run State D) (z : Z) :
-    (fullAdvance c P t r z).prefix.bundlesOK =
-      (reducedAdvance c P t (projectRun r) z).prefix.bundlesOK := by
+    (fullAdvance c P t r z).history.bundlesOK =
+      (reducedAdvance c P t (projectRun r) z).history.bundlesOK := by
   rw [← advance_project]
   exact (projected_bundleOK _).symm
 
 theorem advance_invariant {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA DB)
     (t : Nat) (r : Run State D) (z : Z) (supply : Nat → Nat)
-    (good : Invariant c r.prefix.current supply) :
-    Invariant c (fullAdvance c P t r z).prefix.current supply :=
-  batch_invariant c r.prefix.current _ supply good
+    (good : Invariant c r.history.current supply) :
+    Invariant c (fullAdvance c P t r z).history.current supply :=
+  batch_invariant c r.history.current _ supply good
 
 /-- Finite joint draw expectation on complete prefixes, whose material
 component has functional fields and need not itself be a finite type.
