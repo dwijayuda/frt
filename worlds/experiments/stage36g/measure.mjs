@@ -35,7 +35,18 @@ async function run(page, url, duration, sustained) {
   await page.goto('about:blank');
   const warm = await visit(page, url);
   const before = await evidenceFrame(page);
-  await page.waitForTimeout(240);
+  const idleIntervals = await page.evaluate(duration => new Promise(resolve => {
+    const samples = [];
+    let first, previous;
+    const sample = now => {
+      first ??= now;
+      if (previous !== undefined) samples.push(now - previous);
+      previous = now;
+      if (now - first >= duration) resolve(samples);
+      else requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  }), sustained ? 650 : 240);
   const idle = (await evidenceFrame(page)).painting - before.painting;
   await activate(page, 'speed');
   await page.waitForFunction(() => document.querySelector('[data-control="speed"]').textContent.includes('2×'));
@@ -102,9 +113,10 @@ async function run(page, url, duration, sustained) {
     const captured = window.fieldGuideEvidence();
     return { ...work, lights: [...work.lights], backing: { width: document.querySelector('canvas').width,
       height: document.querySelector('canvas').height }, decodedImageBytes: captured.decodedImageBytes ?? null,
+      sceneCache: captured.sceneCache ?? null,
       finalTick: captured.tick, sampledPaints: captured.painting };
   });
-  return { cold, warm, idle, elapsed, actions, actionStats: stats(actions), frameStats: stats(timing.frames), ...timing,
+  return { cold, warm, idle, idleIntervals, idleFrameStats: stats(idleIntervals), elapsed, actions, actionStats: stats(actions), frameStats: stats(timing.frames), ...timing,
     peakHeap: timing.heap.length ? Math.max(...timing.heap) : null, steadyHeap: percentile(timing.heap.slice(-8), .5) };
 }
 

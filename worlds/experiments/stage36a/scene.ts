@@ -14,6 +14,8 @@ import campus from '../../art/maps/production/hill-campus-layout.json';
 
 type Part = { id: string; image: HTMLCanvasElement | HTMLImageElement; bounds: Rect; depth: number };
 const prepared = new Map<string, Part[]>();
+const preparedGlows = new Map<string, Part>();
+let scenePreparations = 0;
 const poses = { study: 0, work: 1, greet: 2, listen: 3 };
 const lightFilter = {
   morning: 'brightness(1.01) saturate(1.02)',
@@ -35,27 +37,17 @@ function lightUrl(view: View) {
   return url;
 }
 
-function scenery(view: View, images: Images) {
-  const source = images(view.plate);
-  if (!source) return [];
-  const url = lightUrl(view);
-  const light = url ? images(url) : undefined;
-  const key = view.plate + view.light + !!light;
+function sceneryBase(view: View, source: HTMLImageElement) {
+  const key = view.plate + view.light;
   const old = prepared.get(key);
   if (old) return old;
+  scenePreparations++;
   const plate = surface(1536, 1024);
   const ink = plate.getContext('2d')!;
   ink.filter = lightFilter[view.light];
   ink.drawImage(source, 0, 0, 1536, 1024);
   ink.filter = 'none';
   const parts: Part[] = [{ id: 'plate', image: plate, bounds: rect(0, 0, 1536, 1024), depth: -2 }];
-  if (light) {
-    const glow = surface(960, 640);
-    const ctx = glow.getContext('2d')!;
-    ctx.globalAlpha = view.light === 'evening' ? .42 : 1;
-    ctx.drawImage(light, 0, 0);
-    parts.push({ id: 'light', image: glow, bounds: rect(0, 0, 1536, 1024), depth: -1 });
-  }
   for (const slice of foregroundSlices[view.district]) {
     const xs = slice.polygon.map(point => point[0]);
     const ys = slice.polygon.map(point => point[1]);
@@ -70,9 +62,43 @@ function scenery(view: View, images: Images) {
     ctx.drawImage(plate, -x, -y);
     parts.push({ id: slice.id, image: clip, bounds, depth: slice.depth });
   }
-  if (prepared.size >= 4) prepared.delete(prepared.keys().next().value!);
+  // Two canonical districts with four calendar phases. Keep both sets so a
+  // return across the river does not rerasterize the same filtered painting.
+  if (prepared.size >= 8) prepared.delete(prepared.keys().next().value!);
   prepared.set(key, parts);
   return parts;
+}
+
+function scenery(view: View, images: Images) {
+  const source = images(view.plate);
+  if (!source) return [];
+  const base = sceneryBase(view, source);
+  const url = lightUrl(view);
+  const light = url ? images(url) : undefined;
+  if (!url || !light) return base;
+  let part = preparedGlows.get(url);
+  if (!part) {
+    const glow = surface(960, 640);
+    const ctx = glow.getContext('2d')!;
+    ctx.globalAlpha = view.light === 'evening' ? .42 : 1;
+    ctx.drawImage(light, 0, 0);
+    part = { id: 'light', image: glow, bounds: rect(0, 0, 1536, 1024), depth: -1 };
+    preparedGlows.set(url, part);
+  }
+  return [...base, part];
+}
+
+export function sceneCacheEvidence() {
+  const parts = [...prepared.values()].flat().concat([...preparedGlows.values()]);
+  return { plates: prepared.size, glows: preparedGlows.size, preparations: scenePreparations,
+    bytes: parts.reduce((sum, { image }) => sum + image.width * image.height * 4, 0) };
+}
+
+export function releaseSceneCache() {
+  prepared.clear();
+  preparedGlows.clear();
+  lights.clear();
+  labels.clear();
 }
 
 export type Camera = { zoom: number; pan: Point };

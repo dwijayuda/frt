@@ -8,7 +8,7 @@ export type Picture = {
   flip?: boolean;
 };
 
-export type Frame = { map?: Rect; pictures: Picture[]; chrome: HTMLCanvasElement };
+export type Frame = { map?: Rect; pictures: Picture[]; chrome: HTMLCanvasElement; chromeChanged?: boolean };
 export interface Renderer {
   resize(width: number, height: number, dpr: number): void;
   draw(frame: Frame): void;

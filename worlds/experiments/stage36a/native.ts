@@ -12,7 +12,7 @@ export const openRenderer: OpenRenderer = async canvas => {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     },
-    draw({ map, pictures, chrome }) {
+    draw({ map, pictures, chrome, chromeChanged }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (map) {
         ctx.fillStyle = '#dfd0ac';
@@ -33,7 +33,18 @@ export const openRenderer: OpenRenderer = async canvas => {
         }
         ctx.restore();
       }
-      ctx.drawImage(chrome, 0, 0, width, height);
+      if (chromeChanged === false && map && canvas.width === width * dpr && canvas.height === height * dpr) {
+        // The map is the only part overwritten by an animation frame. Copy its
+        // matching chrome pixels, including the rounded mask, at device scale.
+        const left = Math.max(0, Math.floor(map.x * dpr));
+        const top = Math.max(0, Math.floor(map.y * dpr));
+        const w = Math.min(canvas.width, Math.ceil((map.x + map.w) * dpr)) - left;
+        const h = Math.min(canvas.height, Math.ceil((map.y + map.h) * dpr)) - top;
+        ctx.resetTransform();
+        ctx.drawImage(chrome, left, top, w, h, left, top, w, h);
+      } else {
+        ctx.drawImage(chrome, 0, 0, width, height);
+      }
     },
     dispose() {},
   };

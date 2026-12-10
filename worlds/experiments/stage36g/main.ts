@@ -5,7 +5,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import './style.css';
 import { openRenderer } from '../stage36a/native.ts';
 import type { Renderer } from '../stage36a/render.ts';
-import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor } from '../stage36a/scene.ts';
+import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor, releaseSceneCache, sceneCacheEvidence } from '../stage36a/scene.ts';
 import type { Point } from '../../src/riverside-paths.ts';
 import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
@@ -557,6 +557,7 @@ function draw(now: number) {
   pending = 0;
   resize();
   if (!brush) return;
+  const chromeChanged = chromeDirty || !frame;
   if (chromeDirty || !frame) {
     const ink = brush.getContext('2d')!;
     ink.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -586,7 +587,7 @@ function draw(now: number) {
     visibleCamera = { zoom, pan };
     const focus = local.focus.startsWith('actor-') ? Number(local.focus.slice(6)) : undefined;
     scene = drawScene(snapshot, frame.map, visibleCamera, elapsed, image, focus);
-    driver.draw({ chrome: brush, map: frame.map, pictures: scene.pictures });
+    driver.draw({ chrome: brush, map: frame.map, pictures: scene.pictures, chromeChanged });
     paintedFrames++;
     if (scene.moving) queueFrame();
   }
@@ -794,6 +795,8 @@ window.addEventListener('pagehide', event => {
   cancelAnimationFrame(pending);
   for (const asset of images.values()) asset.onload = asset.onerror = null;
   images.clear();
+  releaseSceneCache();
+  scene = undefined;
   if (brush) brush.width = brush.height = 0;
   canvas.width = canvas.height = 0;
 });
@@ -822,6 +825,7 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   ribbon: frame?.ribbonRows.map(({ id, day, tick, text }) => ({ id, day, tick, text })),
   painting: paintedFrames, pressed: local.pressed, lost,
   decodedImageBytes: [...images.values()].reduce((sum, image) => sum + image.naturalWidth * image.naturalHeight * 4, 0),
+  sceneCache: sceneCacheEvidence(),
 }) });
 
 syncLocation();

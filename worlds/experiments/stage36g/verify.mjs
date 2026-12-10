@@ -96,6 +96,30 @@ async function monitorWorkers(page) {
     };
   });
 }
+
+async function verifyChromeCopy(page) {
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+      if (window.chromeCopyEvidence || args.length !== 8 || this.canvas !== document.querySelector('#guide > canvas') ||
+          !(image instanceof HTMLCanvasElement) || image.width !== this.canvas.width || image.height !== this.canvas.height) {
+        return original.call(this, image, ...args);
+      }
+      const { width, height } = this.canvas;
+      const expectedCanvas = document.createElement('canvas');
+      expectedCanvas.width = width;
+      expectedCanvas.height = height;
+      const expected = expectedCanvas.getContext('2d', { alpha: false });
+      expected.putImageData(this.getImageData(0, 0, width, height), 0, 0);
+      original.call(expected, image, 0, 0);
+      original.call(this, image, ...args);
+      const actualPixels = this.getImageData(0, 0, width, height).data;
+      const expectedPixels = expected.getImageData(0, 0, width, height).data;
+      window.chromeCopyEvidence = { exact: actualPixels.every((channel, index) => channel === expectedPixels[index]),
+        fullPixels: width * height, copiedPixels: args[2] * args[3] };
+    };
+  });
+}
 function residentHistory(owner, cutoff, kind, before) {
   const authorized = initial.history.events.filter(({ event, audience }) => event.tick <= cutoff &&
     (audience === 'public' ? event.people.includes(owner) : Array.isArray(audience) && audience.includes(owner)) &&
@@ -473,6 +497,7 @@ try {
       const page = await context.newPage();
       page.setDefaultTimeout(15_000);
       await monitorWorkers(page);
+      await verifyChromeCopy(page);
       const errors = [];
       page.on('pageerror', error => errors.push(String(error)));
       const lossUrl = [];
@@ -606,6 +631,8 @@ try {
         x: bridgeActor.bounds.x - 136, y: bridgeActor.bounds.y - 30, width: 310, height: 190,
       } });
       await page.evaluate(() => { window.requestAnimationFrame = window.testFrameScheduler; });
+      const chromeCopy = await page.evaluate(() => window.chromeCopyEvidence);
+      assert.ok(chromeCopy?.exact && chromeCopy.copiedPixels < chromeCopy.fullPixels, JSON.stringify(chromeCopy));
       assert.deepEqual(lossUrl, []);
 
       for (const width of widths) {
@@ -738,16 +765,17 @@ try {
       const cleaned = await phone.evaluate(() => {
         window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
         const canvas = document.querySelector('canvas');
-        return { textureBytes: window.fieldGuideEvidence().decodedImageBytes, width: canvas.width, height: canvas.height };
+        const entry = window.fieldGuideEvidence();
+        return { textureBytes: entry.decodedImageBytes, sceneryBytes: entry.sceneCache.bytes, width: canvas.width, height: canvas.height };
       });
-      assert.deepEqual(cleaned, { textureBytes: 0, width: 0, height: 0 });
+      assert.deepEqual(cleaned, { textureBytes: 0, sceneryBytes: 0, width: 0, height: 0 });
       assert.deepEqual(network, []);
       assert.deepEqual(errors, []);
       await offline.close();
       results.push({ browserName, version: browser.version(), viewports: widths, axe: browserName === 'chromium' ? axe : 'not run',
         status: 'passed', exactReplayTicks: [39, 42, 43], cutoff: 38,
         contextRecovery: 'synthetic loss and restoration with keyboard routing',
-        surfaceCleanup: 'simulated non-persisted pagehide', offline: 'phone DPR 2',
+        surfaceCleanup: 'simulated non-persisted pagehide', chromeCopy, offline: 'phone DPR 2',
         bridgeActor, publicFollow: 'Nadia, Riverside → private and in transit → Hill Campus',
         residents: 32, journal: 'Exact owner, filter, cursor and cutoff; old owner pixels and text cleared',
         relationships: { scopes: ['public', 'Jun → Teo', 'Teo → Jun'], cutoff: 38, exactGraphAndRows: true,
