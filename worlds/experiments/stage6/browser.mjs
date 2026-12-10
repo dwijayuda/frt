@@ -143,7 +143,8 @@ try {
       await hasFamilyText(page, /Ari · Age 0/);
       await go(page, 'perspective', 6);
       await hasFamilyText(page, /Parentage · Jun and Damar/);
-      await hasFamilyText(page, /Shared home · Damar · Shared funds/);
+      await hasFamilyText(page, 'Household and family · Shared home · Damar');
+      await hasFamilyText(page, /^Shared funds · [0-8]$/);
       await page.screenshot({ path: resolve(output, engine + '-offline-separated-household.png'), fullPage: true });
       assert.equal(await save(page, true), townRecord(at(30, 13, 'adoption')));
       assert.deepEqual(network, []);
