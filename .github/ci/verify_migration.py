@@ -129,7 +129,14 @@ def inventory():
         if stage == "0":
             tracked[path] = sha
     protected = {p:s for p,s in tracked.items() if p.startswith(("tests/","worlds/tests/")) or re.fullmatch(r"playground/.*test\.mjs",p)}
-    require(protected == M["protected_test_blobs"], "Test discovery/blob inventory differs from accepted SR5")
+    old_pins = M["protected_test_blobs"]
+    extra_pins = M["sr6_test_blobs"]
+    require(not set(old_pins) & set(extra_pins), "SR6 must not replace accepted test pins")
+    require(protected == {**old_pins, **extra_pins}, "Test discovery/blob inventory differs from accepted SR5 plus SR6")
+    extra = steps(job(new_science, "scientific"))[3+len(b):]
+    require(extra[:2] == M["sr6_scientific_steps"], "SR6 scientific steps absent or changed")
+    require("sr6-v1.csv" in M["expected_csv"], "Missing SR6 receipt contract")
+    print("SR6 additive pins and exact oracle/archive steps verified")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test"] == "node --experimental-strip-types --test tests/*.test.mjs", "Worlds test discovery changed")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test:e2e"] == "playwright test", "Worlds browser discovery changed")
     require(json.loads((ROOT/"playground/package.json").read_text())["scripts"]["test:browser"] == "node --test browser.test.mjs", "Lab discovery changed")
