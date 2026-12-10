@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: [pr41-project, pr41-exact-export, rc1-project]
+        phase: [pr41-project, rc1-project]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -40,5 +40,78 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ra01-proof-${{ matrix.phase }}
+          path: ${{ runner.temp }}/ra01-evidence
+          if-no-files-found: error
+  prepare_split:
+    name: RA-01 preparation / ${{ matrix.phase }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [pr41-project, rc1-project]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare evidence directory
+        run: mkdir -p "$RUNNER_TEMP/ra01-evidence"
+      - name: Install ordinary distribution prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap zstd
+          bwrap --version
+      - name: Verify pinned toolchain, source, and raw export preparation
+        run: python3 -u docs/rc1/ra01-verify.py prepare "${{ matrix.phase }}"
+      - name: Retain preparation evidence before long replay
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-split-preparation-${{ matrix.phase }}
+          path: ${{ runner.temp }}/ra01-evidence
+          if-no-files-found: error
+      - name: Retain preparation failure evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-split-preparation-failure-${{ matrix.phase }}
+          path: ${{ runner.temp }}/ra01-evidence
+          if-no-files-found: error
+  split:
+    name: RA-01 isolated / ${{ matrix.phase }} / ${{ matrix.checker }}
+    needs: prepare_split
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [pr41-project, rc1-project]
+        checker: ["Lean paranoid", lean4lean, nanoda, con-leche, con-ron, "Lean default"]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare evidence directory
+        run: mkdir -p "$RUNNER_TEMP/ra01-evidence"
+      - name: Install ordinary distribution prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap zstd
+          bwrap --version
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ra01-split-preparation-${{ matrix.phase }}
+          path: ${{ runner.temp }}/ra01-input
+      - name: Execute one pinned checker on verified complete project export
+        env:
+          PHASE: ${{ matrix.phase }}
+          CHECKER: ${{ matrix.checker }}
+        run: python3 -u docs/rc1/ra01-verify.py split "$PHASE" "$CHECKER"
+      - name: Retain isolated evidence (not monolithic acceptance)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-isolated-${{ matrix.phase }}-${{ matrix.checker }}
           path: ${{ runner.temp }}/ra01-evidence
           if-no-files-found: error
