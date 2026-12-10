@@ -1,0 +1,79 @@
+import FTSJM
+open FTSJM.SJ7
+
+def require (b : Bool) (msg : String) : IO Unit := do
+  unless b do throw (IO.userError msg)
+
+def optionNat (x : Option Nat) : String := x.map toString |>.getD "-1"
+def eventRow (i j : Nat) (e : Event) : String :=
+  s!"event,{i},{j},{e.key.role.code},{e.key.serial},{e.start},{e.stop},{optionNat (e.pitch.map Pitch.cents)},{e.attack},{optionNat (e.origin.map (·.serial))},{optionNat e.carrier}"
+
+def mutationCases : List (String × Profile × Arrangement × String) :=
+  let a := p6 0 0
+  let p := p6Profile
+  [("mixed01",p,p6 0 1,"joint"),("mixed10",p,p6 1 0,"joint"),
+   ("short-horizon",p,{a with horizon := 16},"reference"),
+   ("capacity-one",{p with resources := p.resources.map
+     (fun r => if r.id = 7 then {r with capacities := List.replicate 17 1} else r)},a,"resources"),
+   ("zero-grid",{p with grid := 0},{a with grid := 0},"reference"),
+   ("missing-plan",p,{a with plans := a.plans.drop 1},"reference"),
+   ("duplicated-plan",p,{a with plans := vocalPlan :: a.plans},"reference"),
+   ("closing-marker-lost",p,{a with markers := a.markers.take 3},"reference"),
+   ("wrong-cycle-owner",p,{a with markers := a.markers.map
+     (fun m => if m.closing then {m with ownerCycle := 16} else m)},"reference"),
+   ("unknown",{p with evidence := .unknown},a,"evidence"),
+   ("conflict",{p with evidence := .conflict},a,"evidence"),
+   ("refuted",{p with evidence := .refuted},a,"evidence"),
+   ("phonetic-loss",p,{a with vocal := {a.vocal with phones := []}},"vocal-projection"),
+   ("alignment-loss",p,{a with vocal := {a.vocal with alignment := [0,1,2,3]}},"vocal-projection"),
+   ("carrier-loss",p,{a with vocal := {a.vocal with carriers := []}},"vocal-projection"),
+   ("resource-history-loss",p,{a with vocal := {a.vocal with resourceTrace := [1]}},"vocal-projection"),
+   ("wrong-evidence-snapshot",p,{a with vocal := {a.vocal with evidenceVersion := "other"}},"vocal-projection"),
+   ("clock-change",p,{a with clock := a.clock.take 9},"clock"),
+   ("lag-too-tight",{p with lagLow := -100},a,"arrival"),
+   ("wrong-plateau",p,{a with vocal := {a.vocal with contour := a.vocal.contour.take 11}},"arrival"),
+   ("missing-slot",{p with slots := p.slots.drop 1},a,"slots"),
+   ("atomic-overload",{p with resources := p.resources.map
+     (fun r => if r.id = 7 then {r with batches := [(2,1)]} else r)},a,"resources"),
+   ("dangling-demand",{p with resources := p.resources.map
+     (fun r => if r.id = 7 then {r with demands := ⟨key .vocal 99,1⟩ :: r.demands} else r)},a,"resources"),
+   ("duplicate-demand",{p with resources := p.resources.map
+     (fun r => if r.id = 7 then {r with demands := r.demands ++ r.demands} else r)},a,"resources")]
+
+def main : IO Unit := do
+  for i in [0,1] do
+    for j in [0,1] do
+      let a := p6 i j
+      let ok := check p6Profile a
+      require (ok == (i == j)) "P6 variant acceptance"
+      require (decide (projection a = inheritedProjection)) "P6 inherited projection"
+      IO.println s!"variant,{i},{j},{ok},{a.plans.length},{a.events.length},{(a.events.filter (·.pitch.isSome)).length},{(attackProjection a.events).length}"
+      for e in a.events do IO.println (eventRow i j e)
+      for r in p6Profile.resources do
+        for t in List.range a.horizon do
+          IO.println s!"load,{i},{j},{r.id},{t},{load a r t},{capacityAt r t}"
+  let a := p6 0 0
+  for m in a.markers do
+    IO.println s!"marker,{m.key.role.code},{m.key.serial},{m.atTick},{m.ownerCycle},{m.closing}"
+  for k in a.clock do IO.println s!"clock,{k.1},{k.2}"
+  for ph in a.vocal.phones do
+    IO.println s!"phone,{ph.syllable},{ph.phase},{ph.startMs},{ph.stopMs},{ph.voiced}"
+  for c in a.vocal.contour do
+    IO.println s!"contour,{c.startMs},{c.stopMs},{c.fromCents},{c.toCents}"
+  for (group, i) in a.vocal.carriers.zipIdx do
+    for e in group do IO.println s!"carrier,{i},{e.role.code},{e.serial}"
+  for (s, i) in a.vocal.syllables.zipIdx do IO.println s!"syllable,{i},{s}"
+  for (s, i) in a.vocal.alignment.zipIdx do IO.println s!"alignment,{i},{s}"
+  IO.println s!"vocal-resource,{a.vocal.resourceCapacity},{a.vocal.resourceInitial},{String.intercalate "," (a.vocal.resourceDeltas.map toString)},{String.intercalate "," (a.vocal.resourceTrace.map toString)}"
+  IO.println s!"vocal-target,{a.vocal.horizon},{a.vocal.dynamics.1},{a.vocal.dynamics.2},{a.vocal.pitchAllowance.1},{a.vocal.pitchAllowance.2},{a.vocal.occupancyBand.1},{a.vocal.occupancyBand.2},{a.vocal.occupancyFraction.1},{a.vocal.occupancyFraction.2}"
+  for (name,p,a,clause) in mutationCases do
+    require (!check p a && (violations p a).any (fun x => decide (x = clause))) name
+    IO.println s!"mutation,{name},{clause}"
+  require (decide (certify {p6Profile with evidence := .unknown} a =
+    .unresolved .unknown)) "unknown must remain unresolved"
+  require (decide (certify {p6Profile with evidence := .conflict} a =
+    .unresolved .conflict)) "conflict must remain unresolved"
+  require (decide (choose (fun _ : Arrangement => 0) (feasible p6Profile p6Candidates) =
+    some (p6 0 0))) "deterministic tie order"
+  require (decide (choose (fun _ : Arrangement => 0) [] = none)) "empty optimum"
+  IO.println "selection,earliest-tie,empty-none"

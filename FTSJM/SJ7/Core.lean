@@ -1,0 +1,491 @@
+import Std
+
+/-! SJ7 finite symbolic certificate. All score coordinates are nonnegative
+    integers divided by the positive, declared common grid. Physical times
+    in this slice are integer milliseconds. No empirical validity is implied. -/
+namespace FTSJM.SJ7
+
+inductive Role where
+  | vocal | drone | reference | interlock0 | interlock1 | internal | closing
+  deriving DecidableEq, Repr
+
+inductive Pitch where
+  | a | b | c | d | e
+  deriving DecidableEq, Repr
+
+def Role.code : Role → Nat
+  | .vocal => 0 | .drone => 1 | .reference => 2 | .interlock0 => 3
+  | .interlock1 => 4 | .internal => 5 | .closing => 6
+
+def Pitch.cents : Pitch → Nat
+  | .a => 0 | .b => 170 | .c => 430 | .d => 690 | .e => 930
+
+inductive Evidence where
+  | supported | unknown | conflict | refuted
+  deriving DecidableEq, Repr
+
+structure EventId where
+  role : Role
+  serial : Nat
+  deriving DecidableEq, Repr
+
+structure Event where
+  key : EventId
+  start : Nat
+  stop : Nat
+  pitch : Option Pitch
+  attack : Bool
+  origin : Option EventId
+  carrier : Option Nat
+  deriving DecidableEq, Repr
+
+structure Plan where
+  role : Role
+  choice : Nat
+  events : List Event
+  deriving DecidableEq, Repr
+
+structure Marker where
+  key : EventId
+  atTick : Nat
+  ownerCycle : Nat
+  closing : Bool
+  deriving DecidableEq, Repr
+
+structure PhoneWindow where
+  syllable : Nat
+  phase : String
+  startMs : Nat
+  stopMs : Nat
+  voiced : Bool
+  deriving DecidableEq, Repr
+
+structure ContourPiece where
+  startMs : Nat
+  stopMs : Nat
+  fromCents : Int
+  toCents : Int
+  deriving DecidableEq, Repr
+
+structure VocalPayload where
+  horizon : Nat
+  sourceVersion : String
+  evidenceVersion : String
+  contextVersion : String
+  syllables : List String
+  carriers : List (List EventId)
+  alignment : List Nat
+  phones : List PhoneWindow
+  contour : List ContourPiece
+  dynamics : Nat × Nat
+  pitchAllowance : Int × Int
+  occupancyBand : Int × Int
+  occupancyFraction : Nat × Nat
+  resourceCapacity : Nat
+  resourceInitial : Nat
+  resourceDeltas : List Int
+  resourceTrace : List Nat
+  deriving DecidableEq, Repr
+
+structure VocalProjection where
+  events : List Event
+  clock : List (Nat × Nat)
+  payload : VocalPayload
+  deriving DecidableEq, Repr
+
+structure Demand where
+  key : EventId
+  amount : Nat
+  deriving DecidableEq, Repr
+
+structure Resource where
+  id : Nat
+  capacities : List Nat
+  demands : List Demand
+  -- Explicit simultaneous point demand, added to occupancy at the point.
+  batches : List (Nat × Nat)
+  deriving DecidableEq, Repr
+
+structure Arrangement where
+  grid : Nat
+  horizon : Nat
+  context : Nat
+  plans : List Plan
+  markers : List Marker
+  clock : List (Nat × Nat)
+  vocal : VocalPayload
+  deriving DecidableEq, Repr
+
+structure Profile where
+  grid : Nat
+  horizon : Nat
+  context : Nat
+  evidence : Evidence
+  roles : List Role
+  domains : List Plan
+  cycleStart : Nat
+  period : Nat
+  slots0 : List Nat
+  slots1 : List Nat
+  slots : List Nat
+  pulses : List (Nat × Nat)
+  resources : List Resource
+  allowedPairs : List (Nat × Nat)
+  markers : List Marker
+  clock : List (Nat × Nat)
+  vocal : VocalProjection
+  closeMs : Nat
+  arrivalPitch : Int
+  lagLow : Int
+  lagHigh : Int
+  deriving DecidableEq, Repr
+
+def Arrangement.events (a : Arrangement) : List Event :=
+  a.plans.flatMap (·.events)
+
+def vocalOnly (e : Event) : Bool :=
+  decide (e.key.role = .vocal ∨ e.key.role = .drone)
+
+def projectVocal (es : List Event) (clock : List (Nat × Nat))
+    (v : VocalPayload) : VocalProjection :=
+  ⟨es.filter vocalOnly, clock.filter (fun k => decide (k.1 ≤ v.horizon)), v⟩
+
+def projection (a : Arrangement) : VocalProjection :=
+  projectVocal a.events a.clock a.vocal
+
+def attackProjection (es : List Event) : List (EventId × Nat × Option Nat) :=
+  es.filterMap fun e => if e.attack then some (e.key, e.start, e.carrier) else none
+
+def attackOnsets (a : Arrangement) (role : Role) : List Nat :=
+  (a.events.filter fun e => e.attack && decide (e.key.role = role)).map (·.start)
+
+def selected (a : Arrangement) (role : Role) : Option Nat :=
+  (a.plans.find? (fun p => decide (p.role = role))).map (·.choice)
+
+def capacityAt (r : Resource) (t : Nat) : Nat :=
+  (r.capacities[t]?).getD 0
+
+def load (a : Arrangement) (r : Resource) (t : Nat) : Nat :=
+  (r.demands.map fun d =>
+    if a.events.any (fun e => decide (e.key = d.key ∧ e.pitch ≠ none ∧
+        e.start ≤ t ∧ t < e.stop)) then d.amount else 0).sum
+
+def pointLoad (a : Arrangement) (r : Resource) (t : Nat) : Nat :=
+  load a r t + ((r.batches.filter fun b => decide (b.1 = t)).map Prod.snd).sum
+
+def lastArrival (v : VocalPayload) : Option (Nat × Int) :=
+  match v.contour.getLast? with
+  | none => none
+  | some x => if x.fromCents = x.toCents then some (x.startMs, x.fromCents) else none
+
+-- Declarative predicates are stated over the supplied mathematical objects,
+-- not over the return value of the checker.
+namespace Spec
+
+abbrev LocalEvent (a : Arrangement) (plan : Plan) (e : Event) : Prop :=
+  e.key.role = plan.role ∧ e.start < e.stop ∧ e.stop ≤ a.horizon ∧
+  (e.pitch = none → e.attack = false ∧ e.origin = none ∧ e.carrier = none) ∧
+  (e.pitch ≠ none → e.origin ≠ none)
+
+abbrev OriginMatch (e q : Event) : Prop :=
+  e.origin = some q.key ∧ q.key.role = e.key.role ∧ q.pitch = e.pitch ∧
+  q.attack = true ∧ q.carrier = e.carrier ∧
+  ((e.attack = true ∧ e.key = q.key) ∨
+   (e.attack = false ∧ e.key ≠ q.key ∧ q.stop = e.start))
+
+def Origin (a : Arrangement) (e : Event) : Prop :=
+  if e.pitch.isSome then ∃ q ∈ a.events, OriginMatch e q else True
+
+abbrev MarkerMatch (p : Profile) (m : Marker) (e : Event) : Prop :=
+  m.key = e.key ∧ m.atTick = e.start ∧ e.attack = true ∧ e.pitch ≠ none ∧
+  m.ownerCycle = p.cycleStart ∧
+  (if m.closing then m.atTick = p.cycleStart + p.period
+   else p.cycleStart ≤ m.atTick ∧ m.atTick < p.cycleStart + p.period)
+
+def Reference (p : Profile) (a : Arrangement) : Prop :=
+  p.grid > 0 ∧ p.period > 0 ∧ a.grid = p.grid ∧ a.horizon = p.horizon ∧
+  a.plans.map (·.role) = p.roles ∧ p.roles.Nodup ∧
+  (a.events.map (·.key)).Nodup ∧
+  (∀ plan ∈ a.plans, plan ∈ p.domains ∧
+    ∀ e ∈ plan.events, LocalEvent a plan e ∧ Origin a e) ∧
+  a.markers = p.markers ∧
+  (∀ m ∈ a.markers, ∃ e ∈ a.events, MarkerMatch p m e)
+
+abbrev Pulse (a : Arrangement) (cell : Nat × Nat) : Prop :=
+  cell.1 < cell.2 ∧
+  ((attackOnsets a .interlock0).filter
+    (fun t => decide (cell.1 ≤ t ∧ t < cell.2))).length = 1 ∧
+  ((attackOnsets a .interlock1).filter
+    (fun t => decide (cell.1 ≤ t ∧ t < cell.2))).length = 1
+
+def Slots (p : Profile) (a : Arrangement) : Prop :=
+  attackOnsets a .interlock0 = p.slots0 ∧
+  attackOnsets a .interlock1 = p.slots1 ∧
+  p.slots = p.slots0 ++ p.slots1 ∧ p.slots.Nodup ∧
+  (∀ cell ∈ p.pulses, Pulse a cell)
+
+abbrev DemandMatch (d : Demand) (e : Event) : Prop :=
+  d.key = e.key ∧ e.pitch ≠ none
+
+def ResourceSafe (a : Arrangement) (r : Resource) : Prop :=
+  (∀ t : Nat, t < a.horizon → load a r t ≤ capacityAt r t) ∧
+  (∀ b ∈ r.batches, b.1 < a.horizon ∧ pointLoad a r b.1 ≤ capacityAt r b.1)
+
+def ResourceValid (a : Arrangement) (r : Resource) : Prop :=
+  r.capacities.length = a.horizon ∧ (r.demands.map (·.key)).Nodup ∧
+  (∀ d ∈ r.demands, ∃ e ∈ a.events, DemandMatch d e) ∧ ResourceSafe a r
+
+def Resources (p : Profile) (a : Arrangement) : Prop :=
+  (p.resources.map (·.id)).Nodup ∧ ∀ r ∈ p.resources, ResourceValid a r
+
+abbrev PairMatch (a : Arrangement) (pair : Nat × Nat) : Prop :=
+  selected a .interlock0 = some pair.1 ∧ selected a .interlock1 = some pair.2
+
+def Joint (p : Profile) (a : Arrangement) : Prop :=
+  a.context = p.context ∧ ∃ pair ∈ p.allowedPairs, PairMatch a pair
+
+abbrev Clock (p : Profile) (a : Arrangement) : Prop :=
+  a.clock = p.clock ∧ (p.cycleStart + p.period, p.closeMs) ∈ a.clock
+
+abbrev Arrival (p : Profile) (a : Arrangement) : Prop :=
+  match lastArrival a.vocal with
+  | none => False
+  | some (ms, pitch) =>
+    pitch = p.arrivalPitch ∧ p.lagLow ≤ (Int.ofNat ms - Int.ofNat p.closeMs) ∧
+    (Int.ofNat ms - Int.ofNat p.closeMs) ≤ p.lagHigh
+
+instance (p : Profile) (a : Arrangement) : Decidable (Arrival p a) := by
+  unfold Arrival
+  split <;> infer_instance
+
+def Valid (p : Profile) (a : Arrangement) : Prop :=
+  p.evidence = .supported ∧ Reference p a ∧ Slots p a ∧ Resources p a ∧
+  Joint p a ∧ projection a = p.vocal ∧ Clock p a ∧ Arrival p a
+
+end Spec
+
+def checkOrigin (a : Arrangement) (e : Event) : Bool :=
+  if e.pitch.isSome then a.events.any (fun q => decide (Spec.OriginMatch e q)) else true
+
+theorem origin_iff (a : Arrangement) (e : Event) :
+    checkOrigin a e = true ↔ Spec.Origin a e := by
+  cases h : e.pitch.isSome <;> simp [checkOrigin, Spec.Origin, h, List.any_eq_true]
+
+def checkPlan (p : Profile) (a : Arrangement) (plan : Plan) : Bool :=
+  decide (plan ∈ p.domains) &&
+  plan.events.all (fun e => decide (Spec.LocalEvent a plan e) && checkOrigin a e)
+
+def checkReference (p : Profile) (a : Arrangement) : Bool :=
+  decide (p.grid > 0) && decide (p.period > 0) &&
+  decide (a.grid = p.grid) && decide (a.horizon = p.horizon) &&
+  decide (a.plans.map (·.role) = p.roles) && decide p.roles.Nodup &&
+  decide (a.events.map (·.key)).Nodup &&
+  a.plans.all (checkPlan p a) && decide (a.markers = p.markers) &&
+  a.markers.all (fun m => a.events.any (fun e => decide (Spec.MarkerMatch p m e)))
+
+/-- KAR01: finite reference checks versus declarative membership/integrity. -/
+theorem kar01 (p : Profile) (a : Arrangement) :
+    checkReference p a = true ↔ Spec.Reference p a := by
+  simp [checkReference, checkPlan, Spec.Reference, origin_iff, List.all_eq_true,
+    List.any_eq_true, Bool.and_eq_true, and_assoc]
+
+/-- KAR02: exact nonnegative grid-coordinate phase decomposition. -/
+theorem kar02 (t period : Nat) (hp : 0 < period) :
+    t = period * (t / period) + t % period ∧ t % period < period ∧
+    ∀ q r : Nat, r < period → t = period * q + r →
+      q = t / period ∧ r = t % period := by
+  have hd : t = period * (t / period) + t % period := by
+    have h := Nat.mod_add_div t period
+    omega
+  have hr := Nat.mod_lt t hp
+  refine ⟨hd, hr, ?_⟩
+  intro q r hrl he
+  have hq : q = t / period := by
+    by_contra hn
+    rcases Nat.lt_or_gt_of_ne hn with hlt | hgt
+    · have hm := Nat.mul_le_mul_left period (show q + 1 ≤ t / period by omega)
+      rw [Nat.mul_add, Nat.mul_one] at hm
+      omega
+    · have hm := Nat.mul_le_mul_left period (show t / period + 1 ≤ q by omega)
+      rw [Nat.mul_add, Nat.mul_one] at hm
+      omega
+  subst q
+  exact ⟨rfl, by omega⟩
+
+/-- KAR05: attack identity is independent of the number of continuation segments. -/
+theorem kar05 (e first tail : Event) (rest : List Event)
+    (hkey : first.key = e.key) (hstart : first.start = e.start)
+    (hcarrier : first.carrier = e.carrier) (hattack : first.attack = e.attack)
+    (htail : tail.attack = false) :
+    attackProjection (first :: tail :: rest) = attackProjection (e :: rest) := by
+  simp [attackProjection, hkey, hstart, hcarrier, hattack, htail]
+
+def checkSlots (p : Profile) (a : Arrangement) : Bool :=
+  decide (attackOnsets a .interlock0 = p.slots0) &&
+  decide (attackOnsets a .interlock1 = p.slots1) &&
+  decide (p.slots = p.slots0 ++ p.slots1) && decide p.slots.Nodup &&
+  p.pulses.all (fun cell => decide (Spec.Pulse a cell))
+
+theorem slots_iff (p : Profile) (a : Arrangement) :
+    checkSlots p a = true ↔ Spec.Slots p a := by
+  simp [checkSlots, Spec.Slots, List.all_eq_true, Bool.and_eq_true, and_assoc]
+
+/-- KAR06: one distinct attack per declared slot; count is cardinality because
+    the target slot list is duplicate-free. Cross-role sound may still overlap. -/
+theorem kar06 (p : Profile) (a : Arrangement) (h : Spec.Slots p a) :
+    (attackOnsets a .interlock0 ++ attackOnsets a .interlock1) = p.slots ∧
+    (attackOnsets a .interlock0 ++ attackOnsets a .interlock1).Nodup ∧
+    (attackOnsets a .interlock0).length + (attackOnsets a .interlock1).length =
+      p.slots.length := by
+  obtain ⟨h0, h1, hs, hn, _⟩ := h
+  rw [h0, h1, ← hs]
+  refine ⟨rfl, hn, ?_⟩
+  rw [hs, List.length_append]
+
+def checkResource (a : Arrangement) (r : Resource) : Bool :=
+  decide (r.capacities.length = a.horizon) && decide (r.demands.map (·.key)).Nodup &&
+  r.demands.all (fun d => a.events.any (fun e => decide (Spec.DemandMatch d e))) &&
+  (List.range a.horizon).all (fun t => decide (load a r t ≤ capacityAt r t)) &&
+  r.batches.all (fun b =>
+    decide (b.1 < a.horizon ∧ pointLoad a r b.1 ≤ capacityAt r b.1))
+
+theorem resource_iff (a : Arrangement) (r : Resource) :
+    checkResource a r = true ↔ Spec.ResourceValid a r := by
+  simp [checkResource, Spec.ResourceValid, Spec.ResourceSafe, List.all_eq_true,
+    List.any_eq_true, Bool.and_eq_true, List.mem_range, and_assoc]
+
+def checkResources (p : Profile) (a : Arrangement) : Bool :=
+  decide (p.resources.map (·.id)).Nodup && p.resources.all (checkResource a)
+
+theorem resources_iff (p : Profile) (a : Arrangement) :
+    checkResources p a = true ↔ Spec.Resources p a := by
+  simp [checkResources, Spec.Resources, List.all_eq_true, resource_iff,
+    Bool.and_eq_true]
+
+/-- A rational query n/d in grid units belongs to the half-open cell n/d floor.
+    The equivalences explicitly connect the cell index to exact comparisons. -/
+theorem rational_cell (n d lo hi : Nat) (hd : 0 < d) :
+    (lo ≤ n / d ∧ n / d < hi) ↔ (lo * d ≤ n ∧ n < hi * d) := by
+  rw [Nat.le_div_iff_mul_le hd, Nat.div_lt_iff_lt_mul hd]
+
+/-- KAR07: occupancy on every rational time in the half-open grid horizon,
+    plus separately checked atomic batches. Capacities are constant per grid
+    cell and each event contributes once to a resource via its unique demand. -/
+theorem kar07 (a : Arrangement) (r : Resource) :
+    Spec.ResourceSafe a r ↔
+      ((∀ n d : Nat, 0 < d → n < a.horizon * d →
+          load a r (n / d) ≤ capacityAt r (n / d)) ∧
+       (∀ b ∈ r.batches, b.1 < a.horizon ∧ pointLoad a r b.1 ≤ capacityAt r b.1)) := by
+  constructor
+  · rintro ⟨h, hb⟩
+    refine ⟨?_, hb⟩
+    intro n d hd hn
+    exact h (n / d) ((Nat.div_lt_iff_lt_mul hd).2 hn)
+  · rintro ⟨h, hb⟩
+    refine ⟨?_, hb⟩
+    intro t ht
+    simpa using h t 1 (by decide) (by simpa using ht)
+
+def checkJoint (p : Profile) (a : Arrangement) : Bool :=
+  decide (a.context = p.context) && p.allowedPairs.any (fun pair => decide (Spec.PairMatch a pair))
+
+theorem joint_iff (p : Profile) (a : Arrangement) :
+    checkJoint p a = true ↔ Spec.Joint p a := by
+  simp [checkJoint, Spec.Joint, List.any_eq_true, Bool.and_eq_true]
+
+def check (p : Profile) (a : Arrangement) : Bool :=
+  decide (p.evidence = .supported) && checkReference p a && checkSlots p a &&
+  checkResources p a && checkJoint p a && decide (projection a = p.vocal) &&
+  decide (Spec.Clock p a) && decide (Spec.Arrival p a)
+
+def violations (p : Profile) (a : Arrangement) : List String :=
+  ([
+    ("evidence", decide (p.evidence = .supported)),
+    ("reference", checkReference p a),
+    ("slots", checkSlots p a),
+    ("resources", checkResources p a),
+    ("joint", checkJoint p a),
+    ("vocal-projection", decide (projection a = p.vocal)),
+    ("clock", decide (Spec.Clock p a)),
+    ("arrival", decide (Spec.Arrival p a))
+  ].filter (fun x => !x.2)).map Prod.fst
+
+inductive Result where
+  | accepted | rejected (clauses : List String) | unresolved (state : Evidence)
+  deriving DecidableEq, Repr
+
+def certify (p : Profile) (a : Arrangement) : Result :=
+  if p.evidence = .supported then
+    if check p a then .accepted else .rejected (violations p a)
+  else .unresolved p.evidence
+
+/-- KAR23: correspondence with independent declarative constraints. -/
+theorem kar23 (p : Profile) (a : Arrangement) :
+    check p a = true ↔ Spec.Valid p a := by
+  simp [check, Spec.Valid, kar01, slots_iff, resources_iff, joint_iff,
+    Bool.and_eq_true, and_assoc]
+
+/-- KAR11: conjoining a further constraint cannot add a feasible candidate. -/
+theorem kar11 (p : Profile) (extra : Arrangement → Prop) (a : Arrangement) :
+    (Spec.Valid p a ∧ extra a) → Spec.Valid p a := fun h => h.1
+
+def feasible (p : Profile) (xs : List Arrangement) : List Arrangement :=
+  xs.filter (check p)
+
+theorem feasible_iff (p : Profile) (xs : List Arrangement) (a : Arrangement) :
+    a ∈ feasible p xs ↔ a ∈ xs ∧ Spec.Valid p a := by
+  simp [feasible, List.mem_filter, kar23]
+
+/-- A finite exact natural-number objective (a rational integer subdomain).
+    Ties use the earliest member of the supplied candidate enumeration. -/
+def minimumWith {α : Type} (cost : α → Nat) (x : α) : List α → α
+  | [] => x
+  | y :: ys =>
+    let best := minimumWith cost y ys
+    if cost x ≤ cost best then x else best
+
+/-- KAR12: minimum attained in a nonempty finite enumeration. -/
+theorem kar12 {α : Type} (cost : α → Nat) (x : α) (xs : List α) :
+    minimumWith cost x xs ∈ x :: xs ∧
+    ∀ y ∈ x :: xs, cost (minimumWith cost x xs) ≤ cost y := by
+  induction xs generalizing x with
+  | nil => simp [minimumWith]
+  | cons y ys ih =>
+    have hb := ih y
+    by_cases hx : cost x ≤ cost (minimumWith cost y ys)
+    · simp only [minimumWith, if_pos hx]
+      refine ⟨by simp, ?_⟩
+      intro z hz
+      rcases List.mem_cons.mp hz with he | ht
+      · subst z
+        exact Nat.le_refl _
+      · exact Nat.le_trans hx (hb.2 z ht)
+    · simp only [minimumWith, if_neg hx]
+      refine ⟨List.mem_cons_of_mem _ hb.1, ?_⟩
+      intro z hz
+      rcases List.mem_cons.mp hz with he | ht
+      · subst z
+        omega
+      · exact hb.2 z ht
+
+def choose {α : Type} (cost : α → Nat) : List α → Option α
+  | [] => none
+  | x :: xs => some (minimumWith cost x xs)
+
+theorem filter_empty_of_false (xs : List Event)
+    (h : ∀ e ∈ xs, vocalOnly e = false) : xs.filter vocalOnly = [] := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    have hx := h x (by simp)
+    have hr := ih (fun e he => h e (List.mem_cons_of_mem _ he))
+    simp [List.filter, hx, hr]
+
+/-- KAR22: fresh nonvocal extension with unchanged scoped payload and clock
+    reconstructs the original vocal projection. Identity/order are retained. -/
+theorem kar22 (xs ys : List Event) (clock : List (Nat × Nat)) (v : VocalPayload)
+    (h : ∀ e ∈ ys, vocalOnly e = false) :
+    projectVocal (xs ++ ys) clock v = projectVocal xs clock v := by
+  simp [projectVocal, List.filter_append, filter_empty_of_false ys h]
+
+end FTSJM.SJ7

@@ -1,0 +1,41 @@
+name: FTSJM SJ7 finite certificate
+on:
+  push:
+    branches: ['impl/ftsjm-sj7-finite-certificate']
+  pull_request:
+    branches: ['docs/ftsjm-sj6-relational-karawitan-arrangement']
+    paths: ['FTSJM/**', 'FTSJM.lean', 'lakefile.toml', 'tests/FTSJMSJ7*', 'tests/ftsjm_sj7_oracle.py', '.github/workflows/ftsjm-sj7.yml']
+permissions:
+  contents: read
+jobs:
+  certificate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: false
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Build exact certificate and audit roots
+        run: |
+          set -eu
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          lake env lean --version
+          lake build FTSJM
+          lake env lean tests/FTSJMSJ7Audit.lean | tee "$RUNNER_TEMP/sj7-axioms.log"
+          lake env lean --run tests/FTSJMSJ7.lean > "$RUNNER_TEMP/sj7-actual.csv"
+          python3 tests/ftsjm_sj7_oracle.py "$RUNNER_TEMP/sj7-actual.csv"
+      - name: Archive certificate evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sj7-certificate-evidence
+          path: |
+            ${{ runner.temp }}/sj7-axioms.log
+            ${{ runner.temp }}/sj7-actual.csv
+          if-no-files-found: warn
