@@ -1,0 +1,25 @@
+name: FTVG verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ftvg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Validate project registry and routing controls
+        run: |
+          python3 --version
+          python3 -m unittest discover -s projects/ftvg/tests -v
+      - name: Record exact source and evidence scope
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          echo 'FTVG bootstrap checks only; no scientific proof or provider performance claim.'

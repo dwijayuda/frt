@@ -16,7 +16,23 @@ permissions:
   contents: read
 
 jobs:
+  ftvg-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.route.outputs.scope }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Determine exact development scope (fail closed)
+        id: route
+        run: python3 .github/scripts/ftvg_scope.py
+
   lean:
+    needs: ftvg-scope
+    if: ${{ always() && (needs.ftvg-scope.result != 'success' || needs.ftvg-scope.outputs.scope != 'ftvg-only') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -140,6 +156,8 @@ jobs:
         run: lake env lean --run tests/Heterogeneous.lean
 
   browser:
+    needs: ftvg-scope
+    if: ${{ always() && (needs.ftvg-scope.result != 'success' || needs.ftvg-scope.outputs.scope != 'ftvg-only') }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -165,6 +183,8 @@ jobs:
           npm run test:browser
 
   worlds:
+    needs: ftvg-scope
+    if: ${{ always() && (needs.ftvg-scope.result != 'success' || needs.ftvg-scope.outputs.scope != 'ftvg-only') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5

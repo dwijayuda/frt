@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "project": "FTVG",
+  "status": "VG0-candidate",
+  "stages": [
+    {
+      "id": "VG0",
+      "status": "candidate"
+    },
+    {
+      "id": "VG1",
+      "status": "pending"
+    },
+    {
+      "id": "VG2",
+      "status": "pending"
+    },
+    {
+      "id": "VG3",
+      "status": "pending"
+    },
+    {
+      "id": "VG4",
+      "status": "pending"
+    },
+    {
+      "id": "VG5",
+      "status": "pending"
+    },
+    {
+      "id": "VG6",
+      "status": "pending"
+    },
+    {
+      "id": "VG7",
+      "status": "pending"
+    },
+    {
+      "id": "VG8",
+      "status": "pending"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0",
+      "status": "pending"
+    },
+    {
+      "id": "G1",
+      "status": "pending"
+    },
+    {
+      "id": "G2",
+      "status": "pending"
+    },
+    {
+      "id": "G3",
+      "status": "pending"
+    },
+    {
+      "id": "G4",
+      "status": "pending"
+    }
+  ],
+  "claims": [
+    {
+      "id": "T01",
+      "status": "candidate"
+    },
+    {
+      "id": "T02",
+      "status": "candidate"
+    },
+    {
+      "id": "T03",
+      "status": "candidate"
+    },
+    {
+      "id": "T04",
+      "status": "candidate"
+    },
+    {
+      "id": "T05",
+      "status": "candidate"
+    },
+    {
+      "id": "T06",
+      "status": "candidate"
+    },
+    {
+      "id": "T07",
+      "status": "candidate"
+    },
+    {
+      "id": "T08",
+      "status": "candidate"
+    },
+    {
+      "id": "T09",
+      "status": "candidate"
+    },
+    {
+      "id": "T10",
+      "status": "candidate"
+    }
+  ],
+  "paid_generation_authorized": false,
+  "empirical_benefit_established": false
+}

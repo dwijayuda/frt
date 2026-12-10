@@ -1,0 +1,2 @@
+# Progress
+2026-12-11: VG0 initial candidate based on main 1d9a62018a0b593d133957f8cac8a8437ef10c87. Research abstract review and plan, executable scope router and bootstrap tests proposed. G0 pending actual CI and owner acceptance. All mathematical theorem candidates unproved. No provider tests, spending, deployment, merge or scientific acceptance. Historical records from other branches unchanged. Next: inspect exact-head full and scoped CI, prove isolation on actual isolated and mixed controls, review research gaps; proceed to VG1 only after owner acceptance.
