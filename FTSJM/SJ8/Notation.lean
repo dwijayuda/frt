@@ -318,9 +318,10 @@ theorem int04_partition_duration {lo hi : Nat} {fs : List Fragment}
     subst lo
     simp
   | cons f fs ih =>
-    have ht := covers_order h.2.2
-    have he := ih h.2.2
-    simp only [List.map_cons, List.sum_cons, he, h.1]
+    obtain ⟨hstart,hpos,htail⟩ := h
+    have ht := covers_order htail
+    have he := ih htail
+    simp only [List.map_cons, List.sum_cons, he, hstart]
     omega
 
 /-- Count actual token intervals covering an integer cell. -/
@@ -339,10 +340,14 @@ theorem int07_partition_cells {lo hi : Nat} {fs : List Fragment}
     subst lo
     simp [occupied]
   | cons f fs ih =>
-    have ht := covers_order h.2.2
-    have he := ih h.2.2
-    rw [occupied, he, h.1]
-    split <;> split <;> split <;> omega
+    obtain ⟨hstart,hpos,htail⟩ := h
+    have ht := covers_order htail
+    have he := ih htail
+    simp only [occupied, he, hstart]
+    by_cases h1 : lo ≤ k ∧ k < f.stop <;>
+      by_cases h2 : f.stop ≤ k ∧ k < hi <;>
+      by_cases h3 : lo ≤ k ∧ k < hi <;>
+      simp [h1,h2,h3] <;> omega
 
 theorem gapSize_bounds (n : Nat) (h : 0 < n) :
     0 < gapSize n ∧ gapSize n ≤ n := by
@@ -370,10 +375,10 @@ theorem int07_gap_partition (role : Role) (measure stop fuel cursor pad : Nat)
       have hnext : cursor + gapSize (stop-cursor) ≤ stop := by omega
       have hrem : stop-(cursor+gapSize (stop-cursor)) ≤ fuel := by omega
       have tail := ih (cursor := cursor+gapSize (stop-cursor)) (pad := pad+1) hnext hrem
-      simp only [gapTokens, if_pos h, Covers]
+      rw [gapTokens, ite_eq_left h]
       exact ⟨rfl, by omega, tail⟩
     · have he : cursor = stop := by omega
-      simpa [gapTokens, if_neg h, Covers] using he
+      simpa [gapTokens, h, Covers] using he
 
 /-- Independent chronological condition on clipped source intervals:
     each nonempty intersection starts at or after the current cursor. -/
@@ -409,10 +414,10 @@ theorem int07_measure_partition (a : Arrangement) (pl : Plan) (m left right : Na
             measureTokens a pl m left right es (min right e.stop)
               (pad+(gapTokens pl.role m (max left e.start) 17 cursor pad).length)) right :=
         ⟨rfl, hv, htail⟩
-      simpa only [measureTokens, if_pos hv, List.singleton_append] using covers_append hgap hsrc
+      simpa only [measureTokens, ite_eq_left hv, List.append_assoc, List.singleton_append] using covers_append hgap hsrc
     · have hc : clippedOrder left right es cursor = true := by
         simpa [clippedOrder, hv] using h
-      simpa only [measureTokens, if_neg hv] using ih (cursor := cursor) (pad := pad) hc
+      simpa only [measureTokens, ite_eq_right hv] using ih (cursor := cursor) (pad := pad) hc
 
 theorem int07_emit_partition (a : Arrangement) (pl : Plan)
     (h1 : clippedOrder 0 16 pl.events 0 = true)
@@ -436,20 +441,19 @@ theorem int07_step_cursor (role : Role) (s t : ReaderState) (f : Fragment)
   have hg : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
       !((f.measure == 1 && f.stop ≤ 16) ||
         (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) = false := by
-    by_contra hn
-    have hb : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
+    cases hb : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
         !((f.measure == 1 && f.stop ≤ 16) ||
-          (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) = true := by
-      cases he : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
-          !((f.measure == 1 && f.stop ≤ 16) ||
-            (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) <;> simp_all
-    simp [step, hb] at h
+          (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) with
+    | false => rfl
+    | true => simp [step, hb] at h
   have hstart : f.start = s.cursor := by
-    by_contra hn
-    simp [hn] at hg
+    by_cases hh : f.start = s.cursor
+    · exact hh
+    · simp [hh] at hg
   have hpos : f.start < f.stop := by
-    by_contra hn
-    simp [hn] at hg
+    by_cases hh : f.start < f.stop
+    · exact hh
+    · simp [hh] at hg
   cases hs : readSound s f with
   | none => simp [step, hg, hs] at h
   | some z =>
