@@ -25,9 +25,9 @@ def main(evidence,schemas,app):
     home.mkdir()
     env=os.environ.copy()
     env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/"config"),XDG_DATA_HOME=str(home/"data"),
-               XDG_CACHE_HOME=str(home/"cache"),QT_QPA_PLATFORM="offscreen",APPIMAGE_EXTRACT_AND_RUN="1")
+               XDG_CACHE_HOME=str(home/"cache"),QT_QPA_PLATFORM="xcb",APPIMAGE_EXTRACT_AND_RUN="1")
     def run(args,tag):
-        result=subprocess.run([str(app),"-platform","offscreen",*args],env=env,cwd=home,capture_output=True,timeout=180)
+        result=subprocess.run([str(app),*args],env=env,cwd=home,capture_output=True,timeout=180)
         (evidence/(tag+".stdout")).write_bytes(result.stdout)
         (evidence/(tag+".stderr")).write_bytes(result.stderr)
         return result
@@ -42,7 +42,7 @@ def main(evidence,schemas,app):
         original=dest/"score.musicxml"
         native=dest/"musescore-import.mscz";derivative=dest/"musescore-derivative.musicxml"
         row={"fixture":name,"toolVersion":v.strip(),"appImageSha256":MUSE_DIGEST,
-             "settings":{"qt":"offscreen-explicit-argument-and-env","display":"isolated-Xvfb-no-TCP","home":"isolated","appimage":"extract-and-run","command":"-o","noForce":True}}
+             "settings":{"qt":"xcb-env","display":"isolated-Xvfb-no-TCP","home":"isolated","appimage":"extract-and-run","command":"-o","noForce":True}}
         try:
             first=run(["-o",str(native),str(original)],name+"-import")
             row["importExit"]=first.returncode

@@ -106,16 +106,19 @@ jobs:
           } > "$RUNNER_TEMP/sj8b-evidence/musescore-host-libraries.txt"
           # Prior exact AppImage now launches Qt offscreen, but GTK still
           # requires a display. Use an isolated X server with TCP disabled.
-          for pkg in xvfb xauth; do
-            if ! dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null | grep -qx installed; then
-              version="$(apt-cache policy "$pkg" | awk '/Candidate:/ {print $2; exit}')"
-              test -n "$version" && test "$version" != '(none)'
-              sudo apt-get install --no-install-recommends -y "$pkg=$version"
-            fi
-          done
+          # Preserve observed versions and hashes from actual prior Xvfb runs.
+          sudo apt-get install --no-install-recommends -y xvfb=2:21.1.12-1ubuntu1.9 xserver-common=2:21.1.12-1ubuntu1.9 xauth=1:1.1.2-1build1
+          if ! dpkg-query -W -f='${db:Status-Status}' libxcb-cursor0 2>/dev/null | grep -qx installed; then
+            version="$(apt-cache policy libxcb-cursor0 | awk '/Candidate:/ {print $2; exit}')"
+            test -n "$version" && test "$version" != '(none)'
+            sudo apt-get install --no-install-recommends -y "libxcb-cursor0=$version"
+          fi
+          echo "0081b27338b510ec5e2068a93c6db31480872de9bb082f347f3747ef1648e794  $(command -v Xvfb)" | sha256sum --check -
+          echo "48ee444c30fdaaede4cc311644b30e554162e956f949b206858e37eb8ba1ae05  $(command -v xvfb-run)" | sha256sum --check -
+          echo "ffcb5f569bf9fce94cbf37f5d61790d463508c6122511a5f4c6e280d3633086e  $(command -v xauth)" | sha256sum --check -
           {
-            dpkg-query -W xvfb xauth xserver-common
-            sha256sum "$(command -v Xvfb)" "$(command -v xvfb-run)" "$(command -v xauth)"
+            dpkg-query -W xvfb xauth xserver-common libxcb-cursor0
+            sha256sum "$(command -v Xvfb)" "$(command -v xvfb-run)" "$(command -v xauth)" /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0
           } > "$RUNNER_TEMP/sj8b-evidence/musescore-display-provenance.txt"
           xvfb-run -a -s "-screen 0 1280x1024x24 -nolisten tcp" python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
       - name: Prove finite notation and compare actual XML token correspondence
