@@ -1,0 +1,157 @@
+name: Worlds keyboard skip-focus diagnosis
+on:
+  push:
+    branches: ['fix/worlds-keyboard-skip-focus']
+  pull_request:
+    branches: ['docs/ftsjm-ci1-independent-architecture']
+    paths: ['.github/workflows/worlds-keyboard-focus-diagnosis.yml', 'worlds/src/app.ts', 'worlds/tests/browser/worlds-keyboard-focus.spec.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  focus-diagnosis:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install existing locked browser test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+      - name: Verify and unpack exact successful CI1 static artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD:src/app.ts 2>/dev/null || git rev-parse HEAD:worlds/src/app.ts)" = 935a13123e148decec03a42d3f28f58e77e2669a
+          archive="$RUNNER_TEMP/ci1-worlds-static.zip"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16394045904/zip" \
+            --output "$archive"
+          echo "4b03692ccc369e126090b02ffd99f966cd0912c3e52b505b037b15b788b7e5b0  $archive" | sha256sum --check -
+          test "$(wc -c < "$archive")" = 11388145
+          test ! -e dist
+          unzip -q "$archive" -d dist
+          test -f dist/index.html
+          test -f dist/assets/routes-D5A_iGiC.js
+          grep -Fq 'routes-D5A_iGiC.js' dist/assets/index-BqBRmOtO.js
+      - name: Controlled full-product baseline focus probes (no production changes)
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          trap 'rm -f tests/browser/keyboard-focus-diagnostic.generated.spec.mjs' EXIT
+          cat > tests/browser/keyboard-focus-diagnostic.generated.spec.mjs <<'PROBE'
+          import {test,expect} from '@playwright/test';
+
+          // Interpose only delivery of the actual archived research module. Passive
+          // event/mount observations, no artificial application DOM or focus state.
+          const chunk='**/assets/routes-D5A_iGiC.js';
+          const workspace=page=>page.getByRole('main');
+          const skip=page=>page.getByRole('link',{name:'Skip to world',exact:true});
+          async function setup(page){
+            await page.addInitScript(()=>{
+              const events=[];
+              const snapshot=()=>({
+                t:performance.now(),hash:location.hash,
+                active:document.activeElement?.id||document.activeElement?.className||document.activeElement?.tagName||null,
+                workspace:!!document.querySelector('#workspace'),
+                status:document.querySelector('[data-route-status]')?.textContent??null,
+              });
+              const record=(kind,extra={})=>events.push({kind,...snapshot(),...extra});
+              document.addEventListener('focusin',()=>record('focusin'),true);
+              document.addEventListener('keydown',e=>record('keydown',{key:e.key}),true);
+              document.addEventListener('click',e=>{
+                if(e.target instanceof Element&&e.target.closest('.skip'))
+                  record('skip-click',{defaultPrevented:e.defaultPrevented});
+              });
+              let present=false;
+              new MutationObserver(()=>{
+                const next=!!document.querySelector('#workspace');
+                if(next!==present){present=next;record('workspace-change');}
+              }).observe(document,{childList:true,subtree:true});
+              window.__keyboardProbe={snapshot,events:()=>events.slice()};
+            });
+            await page.emulateMedia({reducedMotion:'reduce'});
+            let release,held=0;
+            const gate=new Promise(resolve=>{release=resolve;});
+            await page.route(chunk,async route=>{held++;await gate;await route.continue();});
+            await page.goto('./#journey/signal',{waitUntil:'commit'});
+            await expect(page.locator('[data-route-status]')).toHaveText('Loading research view…');
+            await expect.poll(()=>held,{timeout:10000}).toBeGreaterThan(0);
+            await expect(page.locator('#workspace')).toHaveCount(0);
+            return {release,held:()=>held};
+          }
+          async function activate(page){
+            await page.keyboard.press('Tab');
+            await expect(skip(page)).toBeFocused();
+            await page.keyboard.press('Enter');
+          }
+          async function report(page,info,control,extra={}){
+            const report={control,browser:info.project.use.browserName,...extra,
+              ...await page.evaluate(()=>({final:window.__keyboardProbe.snapshot(),events:window.__keyboardProbe.events()}))};
+            console.log('WORLD_KEYBOARD_PROBE '+JSON.stringify(report));
+            await info.attach(control+'.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+          }
+          test('KF01 original: activation before real workspace mount loses focus request',async({page},info)=>{
+            const gate=await setup(page);
+            try {
+              await activate(page);
+              await expect(skip(page)).toBeFocused();
+              await expect(page.locator('#workspace')).toHaveCount(0);
+              const before=await page.evaluate(()=>window.__keyboardProbe.snapshot());
+              const early=await page.evaluate(()=>window.__keyboardProbe.events().filter(e=>e.kind==='skip-click'));
+              expect(early).toHaveLength(1);
+              expect(early[0]).toMatchObject({workspace:false,defaultPrevented:true});
+              gate.release();
+              await expect(workspace(page)).toBeVisible();
+              let failure;
+              try{await expect(workspace(page)).toBeFocused();}catch(error){failure=String(error.message);}
+              expect(failure).toContain('toBeFocused');
+              await expect(skip(page)).toBeFocused();
+              await report(page,info,'KF01',{before,held:gate.held(),originalAssertion:'failed-as-expected',failure});
+            } finally {gate.release();}
+          });
+          test('KF02 original: activation after actual workspace mount succeeds',async({page},info)=>{
+            const gate=await setup(page);
+            try{
+              gate.release();
+              await expect(workspace(page)).toBeVisible();
+              await activate(page);
+              await expect(workspace(page)).toBeFocused();
+              await report(page,info,'KF02',{held:gate.held()});
+            } finally {gate.release();}
+          });
+          test('KF04 baseline: initial mount without skip does not steal focus',async({page},info)=>{
+            const gate=await setup(page);
+            try{
+              await page.keyboard.press('Tab');
+              await expect(skip(page)).toBeFocused();
+              gate.release();
+              await expect(workspace(page)).toBeVisible();
+              await expect(skip(page)).toBeFocused();
+              await report(page,info,'KF04-baseline',{held:gate.held()});
+            } finally {gate.release();}
+          });
+          PROBE
+          node --check tests/browser/keyboard-focus-diagnostic.generated.spec.mjs
+          result=0
+          npm run test:e2e -- tests/browser/keyboard-focus-diagnostic.generated.spec.mjs --output test-results/keyboard-baseline-chromium --reporter=line --trace=retain-on-failure || result=1
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- tests/browser/keyboard-focus-diagnostic.generated.spec.mjs --output test-results/keyboard-baseline-firefox --reporter=line --trace=retain-on-failure || result=1
+          exit "$result"
+      - name: Archive exact diagnostic event histories
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: worlds-keyboard-focus-baseline
+          path: worlds/test-results/
+          if-no-files-found: error
