@@ -2,6 +2,8 @@
 
 The declarations below are in the root import graph. Names without a prefix refer to the linked module. The [audit](../tests/Audit.lean) checks transitive dependencies. See [verification](VERIFICATION.md) for commands and the audited axiom classes.
 
+Separately, [SJ6 §8](ftsjm/SJ6-FORMAL-RELATIONAL-KARAWITAN-ARRANGEMENT.md#8-candidate-theorem-inventory) records KAR01–KAR24 as **proposed obligations, with no new proved declarations**. Its §11 records nine inspected existing FRT declarations and their source pins. None of the candidates is promoted to machine-verified status; source equality with accepted SR6 does not verify a musical adapter. Existing entries below retain their prior status.
+
 | ID | Type and declarations | Scope and proof | Precedent and interpretation |
 |---|---|---|---|
 | T01 | Theorems in [Knowledge](../FRT/Epistemic/Knowledge.lean). `sameRecord_equivalence`, `knows_factive`, `knows_mono`, `knows_distribution`, `knows_positive`, `knows_negative` | All agents, times and histories of the supplied model. Equality is an equivalence. Reflexivity and admissibility give factivity. Implication composes pointwise. Identical cells give both introspection results. | Standard equivalence-frame semantics of Halpern–Moses and Fagin et al. Ideal knowledge does not describe cognitive capacity. |

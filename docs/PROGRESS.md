@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-10 — FTSJM SJ6 documentation proposal
+
+The owner accepted SJ5 PR #59 at `85ca65e15ef01e195e8b8c946f4b8f3390d4dec3`, including its disclosed limitations; [acceptance #7578335560](https://github.com/dwijayuda/frt/pull/59#issuecomment-7578335560) freezes that baseline. The separate stacked [SJ6 proposal](ftsjm/SJ6-FORMAL-RELATIONAL-KARAWITAN-ARRANGEMENT.md) develops source-scoped karawitan concepts, finite joint arrangement semantics, 24 candidate obligations, a seven-role synthetic nonvacuity example, adversarial controls and optional FRT correspondence. Nine existing declarations were inspected; source identity does not constitute a new verified adapter. Documentation review and bounded arithmetic are distinct from machine proof, cultural validation and owner acceptance. No implementation, dependency/CI change, merge, deployment, voice cloning or Suno expenditure. All earlier accepted stages and other branches remain outside this change.
+
 ## Worlds product architecture
 
 Stage 3 was approved and merged. Stage 3.5a keeps the accepted simulation and visual baseline while separating entry routes, research lifecycle, model metadata and Town presentation. The hosted build defers optional research routes. The standalone build still runs from one file. See the [architecture audit](FRT-WORLDS-STAGE35A-REPORT.md) and the [maintainer gates](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release).

@@ -1,5 +1,11 @@
 # Assumptions and claim types
 
+## FTSJM SJ6 scoped design assumptions
+
+The [SJ6 proposal](ftsjm/SJ6-FORMAL-RELATIONAL-KARAWITAN-ARRANGEMENT.md) adds no FRT axiom or implementation. Its finite role domains, exact rational coordinates, evidence snapshots, resource laws, observation maps and synthetic context profiles are explicit model assumptions. Actual tuning, pathet/garap adequacy, lyric/phonetic correctness, singer capability and artistic response require separate evidence. P6 does not discharge those obligations. FRT reuse is conditional on the actual declaration hypotheses and future bridge proofs; B1–B3, R/F/S/E/V and accepted SR/FTSJM obligations are unchanged.
+
+## Existing assumption registry
+
 | ID | Type | Statement and scope | Check or limitation |
 |---|---|---|---|
 | D01 | Definition | Information records induce equivalence at a fixed agent and time. | Time synchrony is a modeling convention. |
