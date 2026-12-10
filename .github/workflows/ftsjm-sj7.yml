@@ -28,7 +28,10 @@ jobs:
           lake env lean --version
           lake build FTSJM
           lake env lean tests/FTSJMSJ7Audit.lean | tee "$RUNNER_TEMP/sj7-axioms.log"
-          lake env lean --run tests/FTSJMSJ7.lean > "$RUNNER_TEMP/sj7-actual.csv"
+          if ! lake env lean --run tests/FTSJMSJ7.lean > "$RUNNER_TEMP/sj7-actual.csv"; then
+            cat "$RUNNER_TEMP/sj7-actual.csv"
+            exit 1
+          fi
           python3 tests/ftsjm_sj7_oracle.py "$RUNNER_TEMP/sj7-actual.csv"
       - name: Archive certificate evidence
         if: always()

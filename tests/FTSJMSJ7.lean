@@ -11,27 +11,22 @@ def eventRow (i j : Nat) (e : Event) : String :=
 def mutationCases : List (String × Profile × Arrangement × String) :=
   let a := p6 0 0
   let p := p6Profile
-  let badOrigin : Plan := {vocalPlan with events := vocalPlan.events.map
-    (fun e => if e.key.serial = 2 then {e with origin := some (key Role.vocal 99)} else e)}
+  let badOrigin : Plan := {vocalPlan with events := vocalPlan.events.map (fun e => if e.key.serial = 2 then {e with origin := some (key Role.vocal 99)} else e)}
   let duplicate : Plan := {vocalPlan with events := vocalPlan.events ++ vocalPlan.events.take 1}
-  let zeroSpan : Plan := {vocalPlan with events := vocalPlan.events.map
-    (fun e => if e.key.serial = 0 then {e with stop := e.start} else e)}
-  let gapTie : Plan := {splitContinuationPlan with events := splitContinuationPlan.events.map
-    (fun e => if e.key.serial = 8 then {e with start := 6, stop := 7} else e)}
+  let zeroSpan : Plan := {vocalPlan with events := vocalPlan.events.map (fun e => if e.key.serial = 0 then {e with stop := e.start} else e)}
+  let gapTie : Plan := {splitContinuationPlan with events := splitContinuationPlan.events.map (fun e => if e.key.serial = 8 then {e with start := 6, stop := 7} else e)}
   [("bad-origin-admitted-domain",allowVocal p badOrigin,replaceVocal a badOrigin,"reference"),
    ("duplicate-id-admitted-domain",allowVocal p duplicate,replaceVocal a duplicate,"reference"),
    ("zero-span-admitted-domain",allowVocal p zeroSpan,replaceVocal a zeroSpan,"reference"),
    ("broken-tie-admitted-domain",allowVocal p gapTie,replaceVocal a gapTie,"reference"),
    ("mixed01",p,p6 0 1,"joint"),("mixed10",p,p6 1 0,"joint"),
    ("short-horizon",p,{a with horizon := 16},"reference"),
-   ("capacity-one",{p with resources := p.resources.map
-     (fun r => if r.id = 7 then {r with capacities := List.replicate 17 1} else r)},a,"resources"),
+   ("capacity-one",{p with resources := p.resources.map (fun r => if r.id = 7 then {r with capacities := List.replicate 17 1} else r)},a,"resources"),
    ("zero-grid",{p with grid := 0},{a with grid := 0},"reference"),
    ("missing-plan",p,{a with plans := a.plans.drop 1},"reference"),
    ("duplicated-plan",p,{a with plans := vocalPlan :: a.plans},"reference"),
    ("closing-marker-lost",p,{a with markers := a.markers.take 3},"reference"),
-   ("wrong-cycle-owner",p,{a with markers := a.markers.map
-     (fun m => if m.closing then {m with ownerCycle := 16} else m)},"reference"),
+   ("wrong-cycle-owner",p,{a with markers := a.markers.map (fun m => if m.closing then {m with ownerCycle := 16} else m)},"reference"),
    ("unknown",{p with evidence := Evidence.unknown},a,"evidence"),
    ("conflict",{p with evidence := Evidence.conflict},a,"evidence"),
    ("refuted",{p with evidence := Evidence.refuted},a,"evidence"),
@@ -44,12 +39,9 @@ def mutationCases : List (String × Profile × Arrangement × String) :=
    ("lag-too-tight",{p with lagLow := -100},a,"arrival"),
    ("wrong-plateau",p,{a with vocal := {a.vocal with contour := a.vocal.contour.take 11}},"arrival"),
    ("missing-slot",{p with slots := p.slots.drop 1},a,"slots"),
-   ("atomic-overload",{p with resources := p.resources.map
-     (fun r => if r.id = 7 then {r with batches := [(2,1)]} else r)},a,"resources"),
-   ("dangling-demand",{p with resources := p.resources.map
-     (fun r => if r.id = 7 then {r with demands := ⟨key Role.vocal 99,1⟩ :: r.demands} else r)},a,"resources"),
-   ("duplicate-demand",{p with resources := p.resources.map
-     (fun r => if r.id = 7 then {r with demands := r.demands ++ r.demands} else r)},a,"resources")]
+   ("atomic-overload",{p with resources := p.resources.map (fun r => if r.id = 7 then {r with batches := [(2,1)]} else r)},a,"resources"),
+   ("dangling-demand",{p with resources := p.resources.map (fun r => if r.id = 7 then {r with demands := ⟨key Role.vocal 99,1⟩ :: r.demands} else r)},a,"resources"),
+   ("duplicate-demand",{p with resources := p.resources.map (fun r => if r.id = 7 then {r with demands := r.demands ++ r.demands} else r)},a,"resources")]
 
 -- Logical clause-deletion mutants: deliberately omit exactly one atom.
 -- These use the actual checker primitives, rather than treating a rejection
