@@ -8,7 +8,7 @@ export type Checkpoint={tick:number;world:Town};
 export type Chronicle={events:ChronicleEntry[];checkpoints:Checkpoint[]};
 export type ArchiveQuery={
   view:TownPerspective; resident?:number; person?:number; counterpart?:number; placeId?:string;
-  from?:number; until:number; kind?:string; limit?:number; before?:string;
+  from?:number; until:number; kind?:string; kindPrefix?:string; limit?:number; before?:string;
 };
 
 const publicPlaces=new Set([...places,...Object.values(institutionPlaces)].filter(place=>place.exposure==='public').map(place=>place.id));
@@ -70,7 +70,7 @@ export function queryChronicle(history:Chronicle,query:ArchiveQuery) {
     if(!authorized(row,query.view,query.resident))continue;
     const placeId=row.placeId&&(publicPlaces.has(row.placeId)||
       row.placeId===institutionPlaces.clinic.id&&query.view!=='observer'&&row.audience!=='public')?row.placeId:undefined;
-    if(query.kind&&row.event.kind!==query.kind||query.placeId&&placeId!==query.placeId||
+    if(query.kind&&row.event.kind!==query.kind||query.kindPrefix&&!row.event.kind.startsWith(query.kindPrefix)||query.placeId&&placeId!==query.placeId||
       query.person!==undefined&&!row.event.people.includes(query.person)||
       query.counterpart!==undefined&&!row.event.people.includes(query.counterpart))continue;
     rows.push({id:row.id,event:row.event,...(placeId?{placeId}:{})});

@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 5 candidate
+
+- Added the opt-in Commitments model with versioned assent, civil registration and dissolution, and audience-scoped conflict records.
+
 ## Unreleased
 
 - Add the opt-in Autonomous Life review model with fallible resident evidence, bounded goals, public venue following and private clinic visits. [Stage 4 report](docs/FRT-WORLDS-STAGE4-REPORT.md)

@@ -7,10 +7,10 @@ import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewa
 import type {SocialLife} from './town-social-life.ts';
 
 import {residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
-import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL,
-  hasAffect, hasCalendar, hasEpisodes, hasGeography, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
+import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL,
+  hasAffect, hasAutonomy, hasCalendar, hasEpisodes, hasGeography, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
 import type {TownModel} from './town-model-registry.ts';
-export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, AUTONOMY_MODEL,
+export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL,
   EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, townLimit} from './town-model-registry.ts';
 export type {TownModel} from './town-model-registry.ts';
 import {CALENDAR_LIMIT,CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
@@ -23,6 +23,8 @@ import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
 import {AUTONOMY_VERSION, finishPlan, makePlan, planActivities, plannedActivity, seekAppointment} from './town-autonomy.ts';
 import type {ResidentPlan} from './town-autonomy.ts';
+import {AGREEMENT_VERSION, agreementLedger, agreementPolicy, civicAppointment, civicIntent, completeCivic} from './town-agreements.ts';
+import type {AgreementLedger, Loyalty} from './town-agreements.ts';
 import {cueText, estimate, evidenceTraits, rememberReport} from './town-evidence.ts';
 
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
@@ -43,6 +45,7 @@ export type Config = {
   decision?: 'goals' | 'baseline';
   evidenceRetention?: number;
   goalBias?: number;
+  loyalty?: Loyalty;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -84,6 +87,7 @@ export type Town = {
   geography?: Geography;
   agenda?:Agenda;
   plans?: ResidentPlan[];
+  agreements?: AgreementLedger;
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -105,10 +109,11 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!isTownModel(model)) throw Error('Invalid town model');
   if(hasGeography(model)&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
-  if (model === AUTONOMY_MODEL &&
+  if (hasAutonomy(model) &&
       (!['partial', 'perfect'].includes(config.observation ?? 'partial') || !['goals', 'baseline'].includes(config.decision ?? 'goals') ||
        (config.evidenceRetention !== undefined && ![4, 16, 64].includes(config.evidenceRetention)) ||
        (config.goalBias !== undefined && ![.65, 1, 1.35].includes(config.goalBias)))) throw Error('Invalid autonomy settings');
+  if (model === AGREEMENT_MODEL && config.loyalty !== undefined && !['chosen', 'enforced'].includes(config.loyalty)) throw Error('Invalid loyalty policy');
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
@@ -134,9 +139,10 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
     ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
     ...(hasAffect(model)?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{}),
     ...(model===SOCIAL_LIFE_MODEL?{socialLife:people.map(()=>createSocialLife())}:{}),
-    ...(hasGeography(model)?{geography:createGeography(model===AUTONOMY_MODEL?INSTITUTION_GEOGRAPHY:GEOGRAPHY_VERSION)}:{}),
+    ...(hasGeography(model)?{geography:createGeography(hasAutonomy(model)?INSTITUTION_GEOGRAPHY:GEOGRAPHY_VERSION)}:{}),
     ...(hasCalendar(model)?{agenda:createAgenda(people.map(p=>p.age))}:{}),
-    ...(model===AUTONOMY_MODEL?{plans:people.map(p=>makePlan(channel=>draw(config.seed,0,p.id,0,channel)))}:{})};
+    ...(hasAutonomy(model)?{plans:people.map(p=>makePlan(channel=>draw(config.seed,0,p.id,0,channel)))}:{}),
+    ...(model===AGREEMENT_MODEL?{agreements:agreementLedger()}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -146,7 +152,7 @@ function retain(feed: Event[], event: Event) {
 }
 
 function note(w: Town, kind: string, people: number[], text: string, audience: EventAudience = 'public',
-              episode?: number, location?:string) {
+              episode?: number, location?:string|null) {
   w.totals[kind] = (w.totals[kind] ?? 0) + 1;
   const event = {tick:w.tick, kind, people, text, private:audience !== 'public',
     ...(episode === undefined ? {} : {episode})};
@@ -156,7 +162,7 @@ function note(w: Town, kind: string, people: number[], text: string, audience: E
     const positions=w.geography?.positions;
     const site=positions?.[people[0]]?.at;
     const shared=site&&people.every(id=>positions?.[id]?.at===site&&!positions[id].online);
-    capture(event,audience,location??(shared?site:undefined));
+    capture(event,audience,location===null?undefined:location??(shared?site:undefined));
   }
   if(w.affect)eventAffect(w.affect,kind,people);
   const feeds = w.feeds;
@@ -296,6 +302,9 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
    if(!committed&&!arranged||discretionary.activity===planActivities.clinic||p.energy<2)intent=discretionary;
   }
  }
+ if(w.agreements&&!scheduled&&intent.activity!==planActivities.clinic){
+  intent=civicIntent(w.agreements,g,p.id,w.tick,p.energy)??intent;
+ }
  const result=move(g,p.id,intent,w.tick);
  if(w.agenda){
   const position=g.positions[p.id];
@@ -336,6 +345,7 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
   if(p.activity===planActivities.project||p.activity===planActivities.clinic||p.activity===planActivities.civic||
      p.activity===planActivities.spiritual||p.activity===planActivities.secular)g.positions[p.id].available=false;
  }
+ if(p.activity===civicAppointment)g.positions[p.id].available=false;
  if(scheduled&&w.tick>=scheduled.start&&p.activity==='Attending an appointment')g.positions[p.id].available=false;
  if(p.venue!==6&&g.positions[p.id].available){
   const k=p.venue===5?'online':g.positions[p.id].at!;
@@ -613,6 +623,13 @@ export function advanceTownOwned(w:Town,capture?:EventCapture):Town {
   try{return advanceSlot(w);}finally{if(capture)captureEvents.delete(w);}
 }
 
+function agreementEvent(w: Town) {
+  return (kind: string, ids: readonly [number, number], text: string, audience: EventAudience, site?: string) => {
+    const [actor, other] = ids.map(id => w.people[id].name);
+    note(w, kind, [...ids], `${actor} / ${other} · ${text}`, audience, undefined, site??null);
+  };
+}
+
 function advanceSlot(w:Town):Town {
   w.tick++;
   if(w.plans&&w.config.decision!=='baseline'&&calendarAt(w.tick).slot===0){
@@ -627,6 +644,8 @@ function advanceSlot(w:Town):Town {
   }
   if(w.affect)for(const state of w.affect)decayAffect(state);
   if(w.socialLife)for(const p of w.people)beginSocialSlot(w.socialLife[p.id],p.social,sample(w,p.id,0,84),w.affect![p.id].retention);
+  if(w.agreements)agreementPolicy(w.agreements,w.tick,w.people,(a,b,channel)=>sample(w,a,b,channel),
+    agreementEvent(w),w.config.loyalty??'chosen',w.config.observation??'partial');
   const places = venues.map((): Agent[] => []);
   const connectedGroups=new Map<string,Agent[]>();
   if(w.geography){
@@ -635,6 +654,10 @@ function advanceSlot(w:Town):Town {
     if(w.agenda)g.attendance=[];
     beginGroupAttendance(g,w.tick);
     for(const p of w.people)connectedActivity(w,p,connectedGroups);
+    if(w.agreements){
+      const attended=new Set(w.people.filter(p=>p.activity===civicAppointment).map(p=>p.id));
+      completeCivic(w.agreements,w.tick,attended,agreementEvent(w));
+    }
     if(w.agenda){
       tallyAttendance(g);
       for(const session of g.attendance){
@@ -718,7 +741,7 @@ export function intervene(previous: Town, move: Intervention, capture?:EventCapt
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:w.geography.version}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{}),...(w.plans?{autonomyVersion:AUTONOMY_VERSION}:{})});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:w.geography.version}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{}),...(w.plans?{autonomyVersion:AUTONOMY_VERSION}:{}),...(w.agreements?{agreementVersion:AGREEMENT_VERSION}:{})});
 }
 
 export function changeTownSchedule(w:Town,change:ScheduleChange,capture?:EventCapture):Town {
@@ -746,8 +769,9 @@ export function replayTown(source: string,capture?:EventCapture,checkpoint?:(wor
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
         move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
   validateCastRecord(record);
-  if(hasGeography(record.model)&&record.geographyVersion!==(record.model===AUTONOMY_MODEL?INSTITUTION_GEOGRAPHY:GEOGRAPHY_VERSION))throw Error('Unsupported geography version');
-  if(record.model===AUTONOMY_MODEL&&record.autonomyVersion!==AUTONOMY_VERSION)throw Error('Unsupported autonomy version');
+  if(hasGeography(record.model)&&record.geographyVersion!==(hasAutonomy(record.model)?INSTITUTION_GEOGRAPHY:GEOGRAPHY_VERSION))throw Error('Unsupported geography version');
+  if(hasAutonomy(record.model)&&record.autonomyVersion!==AUTONOMY_VERSION)throw Error('Unsupported autonomy version');
+  if(record.model===AGREEMENT_MODEL&&record.agreementVersion!==AGREEMENT_VERSION)throw Error('Unsupported agreement version');
   const changes:ScheduleChange[]=hasCalendar(record.model)?record.scheduleChanges:[];
   if(hasCalendar(record.model)&&(record.calendarVersion!==CALENDAR_VERSION||!Array.isArray(changes)||changes.length>200||
     !changes.every((move,j)=>move&&Number.isInteger(move.at)&&move.at>=(j?changes[j-1].at:0)&&move.at<=record.tick)))throw Error('Unsupported calendar record');

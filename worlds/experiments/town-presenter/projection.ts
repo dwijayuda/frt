@@ -96,7 +96,8 @@ function relationshipPage(world: Town, history: Chronicle, owner: number, reques
 function journalPage(history: Chronicle, owner: number, cutoff: number, request: JournalRequest) {
   // The session supplies the owner and cutoff. The reader supplies a page cursor and a filter.
   const found = queryChronicle(history, { view: 'resident', resident: owner, until: cutoff,
-    kind: request.kind === 'all' ? undefined : request.kind,
+    kind: request.kind === 'all' || request.kind === 'agreements' ? undefined : request.kind,
+    kindPrefix: request.kind === 'agreements' ? 'agreement-' : undefined,
     before: request.cutoff === cutoff ? request.before : undefined, limit: journalPageSize + 1 });
   const rows = found.slice(0, journalPageSize).map(({ id, event, placeId }) => {
     const knownPlace = placeId ? place(placeId) : undefined;
@@ -169,7 +170,8 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const researcher = screen === 'research' && state.trace && plan ? {
     goal: ownGoals[plan.aspiration], activity: person.activity,
     budget: `Energy ${person.energy} / 10 · funds ${person.money} / 16 · ${plan.progress} goal sessions`,
-    choices: queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10 })
+    choices: queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10,
+      kindPrefix: world.agreements ? 'agreement-' : undefined })
       .filter(({ event }) => event.private).slice(0, 3).map(({ event }) => `Day ${calendarAt(event.tick).dayIndex + 1} · ${event.text}`),
     // Ground truth is exposed only in this explicitly selected synthetic research view.
     truth: `Communication ${person.quality.communication} · reliability ${person.quality.reliability} · preference code ${person.value}`,
@@ -177,6 +179,9 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, age: p.age,
     role: profileFor(world.model, p.id)?.occupation ?? '', portrait: art(p.id).portrait })) : [];
   const recent = screen === 'town' ? queryChronicle(history, { view: 'observer', person: selected, limit: 3, until: world.tick }) : [];
+  const ceremony = world.agreements && screen === 'town' && institution === 'civic' &&
+    queryChronicle(history, { view: 'observer', kind: 'agreement-ceremony', person: selected,
+      from: world.tick, until: world.tick, limit: 1 }).length > 0;
   const shared = recent.find(row => row.event.people.some(id => id !== selected));
   const contact = shared?.event.people.find(id => id !== selected);
   const ribbon = [];
@@ -190,7 +195,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, model: world.model, advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
+    ...state, model: world.model, commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
     plate: institution ? roomPictures[institution] : district === 'campus' ? campus : riverside,
@@ -209,7 +214,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     resident: {
       name: person.name, age: person.age, role: profile?.occupation ?? '',
       art: art(selected), pose,
-      activity: !own && protectedContext ? 'Spending personal time' : !own && privateReflection ? 'Spending time at the commons' : displayedActivity(person, own),
+      activity: ceremony ? 'Public ceremony · participants chose to share the milestone' : !own && protectedContext ? 'Spending personal time' : !own && privateReflection ? 'Spending time at the commons' : displayedActivity(person, own),
       location: geography ? publicLocation(geography, selected, own) : venues[person.venue],
     },
     followContext: !own && following && location && location.kind !== 'scene' ? {

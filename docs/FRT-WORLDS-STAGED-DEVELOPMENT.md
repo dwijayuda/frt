@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release and authorized Stage 4 only. Life Journeys PR #20 remains a design source.
+As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6`, and authorized Stage 5 only. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -133,6 +133,8 @@ See the [Stage 4 report](FRT-WORLDS-STAGE4-REPORT.md) and [continuation prompt](
 **Prompt:** Execute Stage 5 only. Add versioned agreement ledger, mutual proposals and marriage institution distinct from attraction, satisfaction, relationship, residence and authorization. Allow independent commitment, refusal, ending, divorce, renegotiation. Model voluntary loyalty and actual breaches of agreements separately from private attraction, suspicion, evidence, disclosure, apology, forgiveness, restored trust and reconciliation. Add issue histories and competing response policies, nonromantic trust breaches, resource/time conflicts, safe unilateral exit and fresh consent. No incentives for coercion/manipulation or surveillance. Render directional participant histories and authorized milestone illustrations, not omniscient public cues. Extend the Stage 4 civic/institutional scene to support synthetic marriage registration, optional ceremonies and appropriate separation procedures. Provide legitimate civil/nonceremonial alternatives and distinct authorized institutional milestones; voluntary care during hardship must not automatically imply romantic consent or restored trust. Use matched-seed comparison of enforced vs chosen loyalty and uncertainty. Study formal guards and finite countermodels; do not claim general Lean correspondence without explicit fixtures.
 
 **Gate:** mutual current-version assent, stale proposal/refusal tests, no incompatible union, ability to exit without partner approval, attraction alone not breach, mistaken suspicion possible, private event no public leak, conflict recurrence and repair/exit distinct, multiple legitimate outcomes, institution/ceremony and independent choice fixtures, authorized scene-following and milestone presentation, real gameplay screenshots and CI. User approves marriage/commitment and conflict presentation.
+
+See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for playable trajectories, assumptions and evidence. Acceptance is pending.
 
 ## Stage 6 — family, households and children
 

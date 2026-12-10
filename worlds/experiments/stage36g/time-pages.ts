@@ -40,7 +40,7 @@ export function timePageBounds(width: number, page: 'calendar' | 'what-if' | 're
   const compact = width <= 850;
   const w = Math.min(1110, width - (compact ? 18 : 36));
   const h = page === 'calendar' ? compact ? 1082 : 641 : page === 'what-if' ? compact ? 1020 : 662 :
-    (compact ? 718 : 548) + (advanced ? 63 : 0) + (trace ? (compact ? 324 : 255) : 0);
+    (compact ? 718 : 548) + (advanced ? 63 : 0) + 54 + (trace ? (compact ? 324 : 255) : 0);
   const sheet = rect((width - w) / 2, compact ? 69 : 82, w, h);
   return { compact, sheet, height: sheet.y + sheet.h + 12 };
 }
@@ -62,7 +62,7 @@ const tickFor = (time: TimeSelection) => { try { return calendarTick(time, time.
 
 export function timeReading(page: 'calendar' | 'what-if' | 'research', view: GuideView, time: TimeSelection) {
   if (page === 'research') return view.researcher ? 'Researcher trace for ' + view.resident.name :
-    view.advanced ? 'Autonomous Life · synthetic research model' : 'Explore the Autonomous Life model and other research exercises.';
+    view.commitments ? 'Commitments · synthetic research model' : view.advanced ? 'Autonomous Life · synthetic research model' : 'Explore the Autonomous Life model and other research exercises.';
   if (page === 'calendar') {
     const tick = tickFor(time);
     return [time.mode === 'inspect' ? 'Recorded history' : 'Advance Town',
@@ -214,16 +214,21 @@ function whatIf(ink: Ink, b: Rect, view: GuideView, compact: boolean, image: Ill
 }
 
 function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: GuideState, add: Add) {
-  lettering(ink, view.advanced ? 'Autonomous Life · synthetic model' : 'Autonomous Life · goals and partial knowledge', at(b, 13, 63, b.w - 26, 36), 15, 'bold');
+  lettering(ink, view.commitments ? 'Commitments · agreements and civil choices' : view.advanced ? 'Autonomous Life · synthetic model' : 'Autonomous Life · goals and partial knowledge', at(b, 13, 63, b.w - 26, 36), 15, 'bold');
   entry(add, at(b, 10, 106, b.w - 20, 44), 'model-start',
     view.advanced ? 'Start a new Calendar & Life History playthrough' : 'Start a new Autonomous Life playthrough',
-    command({ type: 'model', advanced: !view.advanced }), false, view.loading || view.present !== undefined,
+    command({ type: 'model', variant: view.advanced ? 'calendar' : 'autonomy' }), false, view.loading || view.present !== undefined,
     view.advanced ? 'Start new Calendar town' : 'Start new Autonomous Life town');
   if (view.advanced) entry(add, at(b, 10, 160, b.w - 20, 44), 'research-trace',
     view.researcher ? 'Close researcher trace' : 'Open researcher trace for ' + view.resident.name,
     command({ type: 'trace' }), Boolean(view.researcher), false, view.researcher ? 'Close researcher trace' : 'Researcher trace · ' + view.resident.name);
+  const commitmentsTop = view.advanced ? 214 : 160;
+  entry(add, at(b, 10, commitmentsTop, b.w - 20, 44), 'commitments-start',
+    view.commitments ? 'Start new Autonomous Life town' : 'Start new Commitments town',
+    command({ type: 'model', variant: view.commitments ? 'autonomy' : 'agreements' }),
+    false, view.loading || view.present !== undefined);
   const traceHeight = view.researcher ? (compact ? 324 : 255) : 0;
-  const linkTop = view.advanced ? 220 + traceHeight : 166;
+  const linkTop = view.advanced ? 274 + traceHeight : 220;
   const cols = compact ? 1 : 2;
   const w = (b.w - 20) / cols;
   studyDestinations.forEach(({ id, title, icon }, i) => {
@@ -241,7 +246,7 @@ function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: G
   entry(add, at(b, 10, footer, Math.min(b.w - 20, 200), 44), 'desk-compare', 'What-if replay',
     { type: 'route', page: 'what-if' });
   if (view.researcher) {
-    const card = at(b, 10, 220, b.w - 20, compact ? 310 : 245);
+    const card = at(b, 10, 274, b.w - 20, compact ? 310 : 245);
     panel(ink, card, 'lilac', 'page');
     lettering(ink, view.resident.name + ' · Researcher trace', at(card, 12, 8, card.w - 24, 41), 26, 'serif');
     const lines = [view.researcher.goal, view.researcher.activity, view.researcher.budget,

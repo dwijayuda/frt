@@ -1,4 +1,4 @@
-import {advanceTown, changeTownSchedule, createTown, defaults, MODEL, DAYS, direction, intervene, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL,
+import {advanceTown, changeTownSchedule, createTown, defaults, MODEL, DAYS, direction, intervene, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL,
   townFeed, townRecord, townLimit, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
@@ -857,7 +857,7 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         const source=await file.text();
         if(latestImport!==file||!target.isConnected||world!==start||historyWorker||historicalPresent)return;
         const model=JSON.parse(source)?.model;
-        if(model===AUTONOMY_MODEL)throw Error('Open this Autonomous Life replay in the Canvas game.');
+        if(model===AUTONOMY_MODEL||model===AGREEMENT_MODEL)throw Error('Open this replay in the Canvas game.');
         if(model===CALENDAR_MODEL){
           const worker=new HistoryWorker(),pending:Chronicle={events:[],checkpoints:[]};
           historyWorker=worker;historyOperation='load';
