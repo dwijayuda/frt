@@ -16,7 +16,76 @@ permissions:
   contents: read
 
 jobs:
+  worlds-dev-scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.route.outputs.scope }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Classify explicit Worlds presentation development push
+        id: route
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          FORCED: ${{ github.event.forced }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+          result = "full"
+          try:
+              before, after = os.environ["BEFORE"], os.environ["AFTER"]
+              if (os.environ["GITHUB_EVENT_NAME"] == "push"
+                  and os.environ["GITHUB_REF"].startswith("refs/heads/worlds/dev/")
+                  and os.environ["FORCED"] == "false"
+                  and all(re.fullmatch("[0-9a-f]{40}", v) and v != "0"*40 for v in (before, after))
+                  and after == os.environ["GITHUB_SHA"] == git("rev-parse", "HEAD").decode().strip()
+                  and subprocess.run(["git","merge-base","--is-ancestor",before,after]).returncode == 0):
+                  # Only modifications to existing CSS files in the existing source tree.
+                  entries = git("diff","--no-renames","--name-status","-z",before,after,"--").split(b"\0")[:-1]
+                  if entries and len(entries)%2 == 0 and all(
+                      entries[i] == b"M" and re.fullmatch(rb"worlds/src/[a-z0-9-]+\.css", entries[i+1])
+                      for i in range(0,len(entries),2)):
+                      # Reject mode changes, including symlink substitutions.
+                      if not git("diff","--summary","--no-renames",before,after,"--"):
+                          result = "worlds-presentation-dev"
+          except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+              pass
+          print("WORLDS_DEV_SCOPE="+result)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              out.write("scope="+result+"\n")
+          PY
+
+  worlds-dev:
+    needs: worlds-dev-scope
+    if: ${{ needs.worlds-dev-scope.outputs.scope == 'worlds-presentation-dev' }}
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Existing presentation and navigation checks
+        run: npm run test:e2e -- town-shell.spec.mjs town-product-navigation.spec.mjs research-loading.spec.mjs
+      - name: Record advisory scope
+        run: echo 'Presentation development only; full PR and release qualification still required.'
+
   lean:
+    needs: worlds-dev-scope
+    if: ${{ always() && (needs.worlds-dev-scope.result != 'success' || needs.worlds-dev-scope.outputs.scope != 'worlds-presentation-dev') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -140,6 +209,8 @@ jobs:
         run: lake env lean --run tests/Heterogeneous.lean
 
   browser:
+    needs: worlds-dev-scope
+    if: ${{ always() && (needs.worlds-dev-scope.result != 'success' || needs.worlds-dev-scope.outputs.scope != 'worlds-presentation-dev') }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -165,6 +236,8 @@ jobs:
           npm run test:browser
 
   worlds:
+    needs: worlds-dev-scope
+    if: ${{ always() && (needs.worlds-dev-scope.result != 'success' || needs.worlds-dev-scope.outputs.scope != 'worlds-presentation-dev') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
