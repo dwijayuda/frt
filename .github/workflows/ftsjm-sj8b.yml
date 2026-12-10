@@ -62,10 +62,11 @@ jobs:
           PY
           if ! command -v xmllint >/dev/null; then
             sudo apt-get update
-            version="$(apt-cache policy libxml2-utils | awk '/Candidate:/ {print $2; exit}')"
-            test -n "$version" && test "$version" != '(none)'
-            sudo apt-get install --no-install-recommends -y "libxml2-utils=$version"
+            sudo apt-get install --no-install-recommends -y libxml2-utils=2.9.14+dfsg-1.3ubuntu3.10
           fi
+          test "$(dpkg-query -W -f='${Version}' libxml2-utils)" = '2.9.14+dfsg-1.3ubuntu3.10'
+          test "$(dpkg-query -W -f='${Version}' libxml2)" = '2.9.14+dfsg-1.3ubuntu3.10'
+          echo "3120cfdcbacf6e5f5f003c861a1c98f2db48f7feccfee044c3124c87a0ede39d  $(command -v xmllint)" | sha256sum --check -
           {
             python3 --version
             uname -a
@@ -85,7 +86,23 @@ jobs:
           curl --fail --location --silent --show-error --proto '=https' --max-time 300 --max-filesize 600000000 'https://github.com/musescore/MuseScore/releases/download/v4.6.5/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage' -o "$app"
           echo "193daa0ea18bcfa90a47145a842275b8069b7b2b8d153e562b15fab5fe50fcaf  $app" | sha256sum --check -
           chmod 700 "$app"
+          # Actual previous loader errors: missing libEGL.so.1 and libOpenGL.so.0.
+          # Stage-local OS packages only, exact Noble versions. Do not install
+          # unused JACK/PipeWire fallback libraries merely to silence warnings.
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libegl1=1.7.0-1build1 libopengl0=1.7.0-1build1
+          {
+            dpkg-query -W libegl1 libopengl0 libglvnd0 libegl-mesa0
+            ldconfig -p | grep -E 'lib(EGL|OpenGL)\.so'
+            sha256sum /usr/lib/x86_64-linux-gnu/libEGL.so.1 /usr/lib/x86_64-linux-gnu/libOpenGL.so.0
+          } > "$RUNNER_TEMP/sj8b-evidence/musescore-host-libraries.txt"
           python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
+      - name: Prove general typed structural roundtrip and audit mathematical roots
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          lake build FTSJM.SJ8.Structural
+          lake env lean tests/FTSJMSJ8StructuralAudit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-structural-axioms.log"
       - name: Bind complete diagnostic artifact digests
         if: always()
         run: |

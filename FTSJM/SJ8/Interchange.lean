@@ -42,15 +42,17 @@ def decString (j : Json) : Except String String := do
   return s
 
 def encNat (n : Nat) : Json := .str (toString n)
+-- Numeric leaves are already character-domain checked at the byte boundary.
+-- Exact decimal re-encoding itself excludes every non-decimal character.
 def decNat (j : Json) : Except String Nat := do
-  let s ← decString j
+  let s ← j.getStr?
   let some n := s.toNat? | throw "nat lexical"
   unless toString n == s do throw "nat canonical"
   return n
 
 def encInt (n : Int) : Json := .str (toString n)
 def decInt (j : Json) : Except String Int := do
-  let s ← decString j
+  let s ← j.getStr?
   let some n := s.toInt? | throw "int lexical"
   unless toString n == s do throw "int canonical"
   return n
