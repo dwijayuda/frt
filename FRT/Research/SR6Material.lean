@@ -27,11 +27,10 @@ structure Template where
 def Template.principals (t : Template) : List Nat :=
   t.actor :: (t.recipients ++ t.rights)
 
-/-- Commitments are declared inputs to deliberation, not authority. -/
 set_option genCtorIdx false in
+/-- Commitments are declared inputs to deliberation, not authority. -/
 inductive CommitmentStatus where
   | openClaim | performed | released | contested | unknown
-  deriving DecidableEq, Repr
 
 structure Commitment where
   holder : Nat
@@ -45,7 +44,7 @@ structure Commitment where
 
 def Commitment.liveAt (c : Commitment) (time : Nat) : Bool :=
   c.condition && decide (c.fromTime ≤ time ∧ time ≤ c.untilTime) &&
-    decide (c.status = .openClaim)
+    (match c.status with | .openClaim => true | _ => false)
 
 structure State where
   old : Old
