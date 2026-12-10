@@ -102,3 +102,5 @@ import FRT.Research.SR7Probability
 import FRT.Research.SR7Integrated
 import FRT.Research.SR7LawBridge
 import FRT.Research.SR7IntegratedBridge
+import FRT.Research.SR7AuthorizedPrefix
+import FRT.Research.SR7IntegratedLaw
