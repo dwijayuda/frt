@@ -1,0 +1,232 @@
+diff --git a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp b/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp
+--- a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp
++++ b/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp
+@@ -43,1 +43,4 @@
+-#include <set>
++#include <set>
++#include <cstdlib>
++#include <cstring>
++#include <map>
+@@ -372,2 +375,2 @@
+-    ExportMusicXml(Score* s)
+-        : muse::Injectable(s->iocContext())
++    ExportMusicXml(Score* s, bool sj8b = false)
++        : muse::Injectable(s->iocContext()), m_sj8b(sj8b)
+@@ -382,1 +385,3 @@
+-    void write(muse::io::IODevice* dev);
++    void write(muse::io::IODevice* dev);
++    bool prepareSj8bLyrics();
++    bool sj8bComplete() const { return !m_sj8bFailed && m_sj8bWritten.size() == m_sj8bMarkers.size(); }
+@@ -426,1 +431,1 @@
+-    void lyrics(const std::vector<Lyrics*>& ll, const track_idx_t trk);
++    void lyrics(const std::vector<Lyrics*>& ll, const track_idx_t trk, const ChordRest* cr);
+@@ -476,1 +481,6 @@
+-    PlayingTechniqueType m_currPlayTechnique;
++    PlayingTechniqueType m_currPlayTechnique;
++    enum class Sj8bMarker { Single, Start, Continue, Stop };
++    bool m_sj8b = false;
++    bool m_sj8bFailed = false;
++    std::map<const ChordRest*, Sj8bMarker> m_sj8bMarkers;
++    std::set<const ChordRest*> m_sj8bWritten;
+@@ -4565,1 +4575,1 @@
+-            lyrics(ll, chord->track());
++            lyrics(ll, chord->track(), chord);
+@@ -4719,1 +4729,1 @@
+-    lyrics(ll, rest->track());
++    lyrics(ll, rest->track(), rest);
+@@ -5954,2 +5964,150 @@
+-void ExportMusicXml::lyrics(const std::vector<Lyrics*>& ll, const track_idx_t trk)
+-{
++// FTSJM SJ8b G6: restricted opt-in export only. This computes markers from
++// the actual native score, without the importing XML, source JSON or manifest.
++// The existing independent reader separately checks the entire projection.
++bool ExportMusicXml::prepareSj8bLyrics()
++{
++    if (!m_sj8b) {
++        return true;
++    }
++    using CR = const ChordRest*;
++    const Fraction zero(0, 1);
++    std::map<track_idx_t, std::vector<CR>> tracks;
++    size_t count = 0;
++    // The admitted reader has one voice per staff. Reject unsupported native
++    // tracks, chords, grace notes and invalid durations rather than guessing.
++    for (const Segment* s = m_score->firstSegment(SegmentType::ChordRest);
++         s; s = s->next1(SegmentType::ChordRest)) {
++        if (!s->enabled()) {
++            continue;
++        }
++        for (const EngravingItem* item : s->elist()) {
++            if (!item) {
++                continue;
++            }
++            if (!item->isChordRest() || ++count > 16384) {
++                return false;
++            }
++            CR cr = static_cast<CR>(item);
++            if (cr->isRest() && static_cast<const Rest*>(cr)->isGap()) {
++                if (!cr->lyrics().empty()) {
++                    return false;
++                }
++                continue;
++            }
++            if (cr->track() >= m_score->ntracks() || cr->track() % VOICES != 0
++                || !cr->tick().isValid() || !cr->actualTicks().isValid()
++                || cr->tick() < zero || !(zero < cr->actualTicks())) {
++                return false;
++            }
++            if (cr->isChord()) {
++                const Chord* c = static_cast<const Chord*>(cr);
++                if (c->isGrace() || c->notes().size() != 1
++                    || !c->graceNotesBefore().empty() || !c->graceNotesAfter().empty()) {
++                    return false;
++                }
++            } else if (!cr->isRest()) {
++                return false;
++            }
++            tracks[cr->track()].push_back(cr);
++        }
++    }
++
++    bool haveLyricTrack = false;
++    track_idx_t lyricTrack = 0;
++    for (const auto& entry : tracks) {
++        const auto& notes = entry.second;
++        for (size_t i = 0; i < notes.size(); ++i) {
++            CR cr = notes[i];
++            if (i && cr->tick() < notes[i-1]->endTick()) {
++                return false;
++            }
++            const auto& ll = cr->lyrics();
++            if (ll.empty()) {
++                continue;
++            }
++            if (!cr->isChord() || ll.size() != 1 || !ll.front()
++                || m_sj8bMarkers.count(cr) || static_cast<const Chord*>(cr)->notes().front()->tieBack()) {
++                return false;
++            }
++            const Lyrics* l = ll.front();
++            if (l->track() != entry.first || l->no() != 0
++                || l->syllabic() != LyricsSyllabic::SINGLE
++                || l->plainText().isEmpty() || l->xmlText() != l->plainText()
++                || !l->ticks().isValid() || l->ticks() < zero) {
++                return false;
++            }
++            if (haveLyricTrack && lyricTrack != entry.first) {
++                return false;
++            }
++            haveLyricTrack = true;
++            lyricTrack = entry.first;
++            if (l->ticks().isZero()) {
++                m_sj8bMarkers.emplace(cr, Sj8bMarker::Single);
++                continue;
++            }
++            // MuseScore 4.6.5 stores duration up to the last chord's ONSET,
++            // not its end. Walk all actual consecutive chords up to that onset.
++            const Fraction last = l->endTick();
++            if (!last.isValid() || !(cr->tick() < last)) {
++                return false;
++            }
++            m_sj8bMarkers.emplace(cr, Sj8bMarker::Start);
++            Fraction cursor = cr->endTick();
++            bool closed = false;
++            for (size_t j = i + 1; j < notes.size(); ++j) {
++                CR next = notes[j];
++                if (!next->isChord() || next->tick() != cursor
++                    || last < next->tick() || !next->lyrics().empty()
++                    || m_sj8bMarkers.count(next)) {
++                    return false;
++                }
++                if (next->tick() == last) {
++                    m_sj8bMarkers.emplace(next, Sj8bMarker::Stop);
++                    closed = true;
++                    break;
++                }
++                m_sj8bMarkers.emplace(next, Sj8bMarker::Continue);
++                cursor = next->endTick();
++            }
++            if (!closed) {
++                return false;
++            }
++        }
++    }
++    return true;
++}
++
++void ExportMusicXml::lyrics(const std::vector<Lyrics*>& ll, const track_idx_t trk, const ChordRest* cr)
++{
++    if (m_sj8b) {
++        auto it = m_sj8bMarkers.find(cr);
++        if (it == m_sj8bMarkers.end()) {
++            if (!ll.empty()) {
++                m_sj8bFailed = true;
++            }
++            return;
++        }
++        const auto kind = it->second;
++        const bool anchor = kind == Sj8bMarker::Single || kind == Sj8bMarker::Start;
++        if (!m_sj8bWritten.insert(cr).second || cr->track() != trk
++            || (anchor && (ll.size() != 1 || !ll.front()))
++            || (!anchor && !ll.empty())) {
++            m_sj8bFailed = true;
++            return;
++        }
++        m_xml.startElement("lyric", { { "number", 1 } });
++        if (anchor) {
++            // Rich text and non-single syllabic classifications were rejected
++            // in preflight. The approved lyric grammar contains only text/extend.
++            m_xml.tag("text", ll.front()->plainText());
++        }
++        if (kind == Sj8bMarker::Start) {
++            m_xml.tag("extend", { { "type", "start" } });
++        } else if (kind == Sj8bMarker::Continue) {
++            m_xml.tag("extend", { { "type", "continue" } });
++        } else if (kind == Sj8bMarker::Stop) {
++            m_xml.tag("extend", { { "type", "stop" } });
++        }
++        m_xml.endElement();
++        return;
++    }
+@@ -8604,2 +8762,4 @@
+-    m_xml.writeDoctype(
+-        u"score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"");
++    if (!m_sj8b) {
++        m_xml.writeDoctype(
++            u"score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"");
++    }
+@@ -8638,9 +8798,26 @@
+-bool saveXml(Score* score, IODevice* device)
+-{
+-    muse::io::Buffer buf;
+-    buf.open(muse::io::IODevice::WriteOnly);
+-    ExportMusicXml em(score);
+-    em.write(&buf);
+-    device->write(buf.data());
+-    return true;
+-}
++bool saveXml(Score* score, IODevice* device)
++{
++    const char* mode = std::getenv("FTSJM_SJ8B_RESTRICTED_XML");
++    const bool sj8b = mode && std::strcmp(mode, "1") == 0;
++    muse::io::Buffer buf;
++    if (!buf.open(muse::io::IODevice::WriteOnly)) {
++        return false;
++    }
++    ExportMusicXml em(score, sj8b);
++    if (!em.prepareSj8bLyrics()) {
++        LOGE("FTSJM_SJ8B_UNSUPPORTED: native lyric/score preflight");
++        return false;
++    }
++    em.write(&buf);
++    if (sj8b) {
++        // All precomputed markers must have been emitted exactly once, before
++        // publishing any bytes. The caller's independent parser is unchanged.
++        if (!em.sj8bComplete() || buf.data().size() > 262144) {
++            LOGE("FTSJM_SJ8B_UNSUPPORTED: incomplete or excessive XML");
++            return false;
++        }
++        return device->write(buf.data()) == buf.data().size() && !device->hasError();
++    }
++    device->write(buf.data());
++    return true;
++}
