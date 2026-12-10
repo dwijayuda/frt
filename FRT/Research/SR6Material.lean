@@ -453,4 +453,116 @@ theorem admitted_receipt (c : Config) (s : State) (q : Request)
   simp only [attempt,yes,ite_true,ResourceAllocation.Rules.attempt,a]
   rw [RelationalKernel.attempt_permitted_world _ _ _ kernel] <;> rfl
 
+/-- All checks are computed on the actual current state. The diagnostic
+    port is deliberately not an observation/receipt field. -/
+def guardChecks (c : Config) (s : State) (q : Request) : List (String × Bool) :=
+  let t := template c q.action
+  let n := s.old.life.core.network
+  let f := footprint c q.action
+  [("offered",c.offered n q.action),
+   ("access",c.access n q.action),
+   ("stock",ResourceAllocation.fits s.old.life.core.book t.demand),
+   ("controller-set",(rules c s).controllerSet (view s) q.action),
+   ("key-permit",t.demand.all (c.keyPermit n q.action)),
+   ("personal",authorized (auth s) q.claimed q.scope),
+   ("footprint",SocialRoles.sameMembers q.claimed f.required),
+   ("scope",decide (q.scope = q.action)),
+   ("initiator",match q.actor with | none => false | some i => decide (i ∈ f.initiators)),
+   ("known",known c q.action),
+   ("structural",c.structural s.old q.action),
+   ("controller",f.controllers.all (c.controllerPermit n q.action)),
+   ("institution",f.institutions.all (c.institutionPermit n q.action)),
+   ("willing",q.claimed.all (fun i => c.willing n i q.action))]
+
+theorem guard_checks_exact (c : Config) (s : State) (q : Request) :
+    (guardChecks c s q).all Prod.snd = allowed c s q := by
+  simp [guardChecks,allowed,ResourceAllocation.Rules.allowed,
+    ResourceAllocation.Rules.actual,RelationalKernel.allowed,SocialRoles.Contract.kernel,
+    SocialRoles.Contract.gate,SocialRoles.Contract.validate,view,rules,Bool.and_assoc]
+
+def failures (c : Config) (s : State) (q : Request) : List String :=
+  ((guardChecks c s q).filter (fun p => !p.2)).map Prod.fst
+
+private theorem no_failed_checks (xs : List (String × Bool)) :
+    (((xs.filter (fun p => !p.2)).map Prod.fst).isEmpty) = xs.all Prod.snd := by
+  induction xs with
+  | nil => rfl
+  | cons p ps ih =>
+    obtain ⟨name,b⟩ := p
+    cases b <;> simp [ih]
+
+theorem failures_exact (c : Config) (s : State) (q : Request) :
+    (failures c s q).isEmpty = allowed c s q := by
+  unfold failures
+  rw [no_failed_checks,guard_checks_exact]
+
+theorem controller_blocks (c : Config) (s : State) (q : Request) (i : Nat)
+    (member : i ∈ (footprint c q.action).controllers)
+    (no : c.controllerPermit s.old.life.core.network q.action i = false) :
+    attempt c s q = s := by
+  cases h : allowed c s q with
+  | false => exact denied_stutters c s q h
+  | true =>
+    have denied := (rules c s).contract.controller_denial_blocks (view s).session q i member no
+    exact False.elim (Bool.noConfusion (denied.symm.trans (allowed_kernel c s q h)))
+
+theorem institution_blocks (c : Config) (s : State) (q : Request) (i : Nat)
+    (member : i ∈ (footprint c q.action).institutions)
+    (no : c.institutionPermit s.old.life.core.network q.action i = false) :
+    attempt c s q = s := by
+  cases h : allowed c s q with
+  | false => exact denied_stutters c s q h
+  | true =>
+    have denied := (rules c s).contract.institution_denial_blocks (view s).session q i member no
+    exact False.elim (Bool.noConfusion (denied.symm.trans (allowed_kernel c s q h)))
+
+/-- A personal grant outside the validated principal list is not an extra
+    veto. Current structural/stock/controller/institution guards are held
+    fixed. No claim about which rights ought to belong in the trusted list. -/
+theorem outside_grants_irrelevant (c : Config) (s : State) (q : Request)
+    (g : Nat → Key → Bool) (same : ∀ i ∈ q.claimed, g i q.scope = s.grants i q.scope) :
+    allowed c {s with grants := g} q = allowed c s q := by
+  let r := rules c s
+  let w := (view s).session.world
+  let a := auth {s with grants := g}
+  let b := auth s
+  have equivalent := r.contract.grant_irrelevant_outside_list w a b q
+    (fun i hi => ⟨rfl,same i hi⟩)
+  have eq : r.contract.kernel.allowed ⟨w,a⟩ q =
+      r.contract.kernel.allowed ⟨w,b⟩ q := by
+    cases h : r.contract.kernel.allowed ⟨w,a⟩ q <;>
+      cases j : r.contract.kernel.allowed ⟨w,b⟩ q <;> simp_all
+  exact congrArg (fun v =>
+    r.actual (view s) q.action &&
+      (r.controllerSet (view s) q.action &&
+        ((r.demand q.action).all (r.keyPermit w.network q.action) && v))) eq
+
+theorem admitted_debit (c : Config) (s : State) (q : Request)
+    (yes : allowed c s q = true) :
+    (attempt c s q).old.life.core.book =
+      ResourceAllocation.debit s.old.life.core.book (template c q.action).demand := by
+  have h : (rules c s).allowed (view s) q = true := yes
+  simp only [attempt,yes,ite_true,ResourceAllocation.Rules.attempt,h]
+  rfl
+
+theorem offer_inert (c : Config) (p : Permit) (s : State) (q : Request) :
+    execute c p s (.offer q) = s := rfl
+
+theorem abstention_inert (c : Config) (p : Permit) (s : State) :
+    execute c p s .abstain = s := rfl
+
+theorem grant_other_scope (c : Config) (s : State) (i j : Nat) (k l : Key)
+    (different : l ≠ k) :
+    (control c s (some i) k true).grants j l = s.grants j l := by
+  by_cases h : known c k = true ∧ i ∈ (footprint c k).required
+  · simp [control,h,auth,Authorization.grant,different]
+  · simp [control,h]
+
+theorem control_other_principal (c : Config) (s : State) (i j : Nat) (k l : Key)
+    (grant : Bool) (different : j ≠ i) :
+    (control c s (some i) k grant).grants j l = s.grants j l := by
+  by_cases h : known c k = true ∧ i ∈ (footprint c k).required
+  · cases grant <;> simp [control,h,auth,Authorization.grant,Authorization.revoke,different]
+  · simp [control,h]
+
 end FRT.Continuation.SR6.Material

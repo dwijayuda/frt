@@ -1,4 +1,5 @@
 import FRT.Research.SR6Deliberation
+import FRT.Research.SR6Motive
 
 namespace FRT.Continuation.SR6.Deliberation
 
@@ -124,5 +125,77 @@ theorem recheck_denied (c : Material.Config) (p : Material.Permit)
     simp [executeChoice,Material.legacy,Lifecycle.Material.execute,
       Lifecycle.Material.denied_stutters c.old s.old q h]
   | inr q => exact Material.denied_stutters c s q h
+
+def choiceActor : Choice → Option Nat
+  | .inl q => q.actor
+  | .inr q => q.actor
+
+def actorEligible (c : Material.Config) (s : Material.State) (i : Nat)
+    (lookup : Nat → Option Choice) (a : Nat) : Bool :=
+  (lookup a).any (fun q => decide (choiceActor q = some i) && actualEligible c s q)
+
+/-- A restricted binary comparison: trusted record owner i and complete
+    offered menu are explicit, both choices must be current, actually
+    authorized and belong to the same actor. A missing or foreign label
+    is not a decline. The recorded voluntary flag remains an assumption. -/
+def binaryObservation (c : Material.Config) (s : Material.State) (i : Nat)
+    (offered : List Nat) (lookup : Nat → Option Choice) (help other : Nat)
+    (selected : Option Nat) (complete voluntary : Bool) (delta : List Int) (cost : Int) :
+    Motive.Observation :=
+  ⟨delta,cost,
+    (if selected = some help then some true else if selected = some other then some false else none),
+    decide (help ∈ offered ∧ other ∈ offered),
+    complete && SocialRoles.sameMembers offered [help,other] && decide (help ≠ other),
+    actorEligible c s i lookup help && actorEligible c s i lookup other,
+    voluntary⟩
+
+theorem blocked_comparison_not_label (c : Material.Config) (s : Material.State)
+    (i : Nat) (offered : List Nat) (lookup : Nat → Option Choice) (help other : Nat)
+    (selected : Option Nat) (complete voluntary : Bool) (delta : List Int) (cost : Int)
+    (blocked : actorEligible c s i lookup help = false ∨
+      actorEligible c s i lookup other = false) :
+    (binaryObservation c s i offered lookup help other selected complete voluntary delta cost).validated = none := by
+  apply Motive.unavailable_not_label
+  rcases blocked with h | h <;> simp [binaryObservation,h]
+
+theorem validated_comparison_actual (c : Material.Config) (s : Material.State)
+    (i : Nat) (offered : List Nat) (lookup : Nat → Option Choice) (help other : Nat)
+    (selected : Option Nat) (complete voluntary : Bool) (delta : List Int) (cost : Int)
+    (h : (binaryObservation c s i offered lookup help other selected complete voluntary delta cost).validated.isSome = true) :
+    actorEligible c s i lookup help = true ∧ actorEligible c s i lookup other = true := by
+  cases a : actorEligible c s i lookup help with
+  | false =>
+    rw [blocked_comparison_not_label c s i offered lookup help other selected complete voluntary delta cost (Or.inl a)] at h
+    contradiction
+  | true =>
+    cases b : actorEligible c s i lookup other with
+    | false =>
+      rw [blocked_comparison_not_label c s i offered lookup help other selected complete voluntary delta cost (Or.inr b)] at h
+      contradiction
+    | true => exact ⟨rfl,rfl⟩
+
+/-- The finite product case of the admitted-pair interpretation model.
+    Factorization is allowed only for a declared independent live-view set. -/
+def viewProduct {H V : Type} (hs : List H) (vs : List V) : List (H × V) :=
+  hs.flatMap (fun h => vs.map (fun v => (h,v)))
+
+theorem view_product_member {H V : Type} (hs : List H) (vs : List V) (p : H × V) :
+    p ∈ viewProduct hs vs ↔ p.1 ∈ hs ∧ p.2 ∈ vs := by
+  obtain ⟨h,v⟩ := p
+  simp [viewProduct,List.mem_flatMap,List.mem_map]
+
+theorem warranted_product {H V : Type} [DecidableEq H] [DecidableEq V]
+    (hs : List H) (vs : List V) (actual : H × V) (claim : H → V → Bool) :
+    warranted (viewProduct hs vs) actual claim = true ↔
+      actual.1 ∈ hs ∧ actual.2 ∈ vs ∧ ∀ h ∈ hs, ∀ v ∈ vs, claim h v = true := by
+  rw [warranted_exact,view_product_member]
+  constructor
+  · rintro ⟨⟨ha,va⟩,all⟩
+    exact ⟨ha,va,fun h hm v vm => all (h,v) ((view_product_member hs vs (h,v)).mpr ⟨hm,vm⟩)⟩
+  · rintro ⟨ha,va,all⟩
+    refine ⟨⟨ha,va⟩,?_⟩
+    intro p hp
+    obtain ⟨hm,vm⟩ := (view_product_member hs vs p).mp hp
+    exact all p.1 hm p.2 vm
 
 end FRT.Continuation.SR6.Deliberation

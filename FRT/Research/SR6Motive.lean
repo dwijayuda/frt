@@ -246,4 +246,17 @@ theorem scalar_zero_budget (prior : Concern.Interval) (before after : List Conce
   simp only [scalar_flips]
   exact Concern.feasibleWithErrors_zero_iff prior before after drift response
 
+/-- Preserve the reasons a comparison was not validated in a private
+    analyst record. These are not inferred motives or public receipts. -/
+def Observation.exclusionTags (o : Observation) : List String :=
+  (([("unexposed",o.exposed),("incomplete",o.complete),("ineligible",o.eligible),
+      ("involuntary",o.voluntary),("missing-label",o.recorded.isSome)] :
+      List (String × Bool)).filter (fun p => !p.2)).map Prod.fst
+
+theorem Observation.exclusions_exact (o : Observation) :
+    o.exclusionTags.isEmpty = o.validated.isSome := by
+  obtain ⟨d,c,label,exposed,complete,eligible,voluntary⟩ := o
+  cases exposed <;> cases complete <;> cases eligible <;> cases voluntary <;>
+    cases label <;> rfl
+
 end FRT.Continuation.SR6.Motive

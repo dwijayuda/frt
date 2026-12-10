@@ -61,7 +61,7 @@ theorem pair_allowed (c : Lifecycle.Material.Config) (s : Old) (slot : Nat)
   cases claimed with
   | nil => rfl
   | cons a rest =>
-    simp [authorized,Lifecycle.Material.auth,pairConfig,kn]
+    simp [authorized,Lifecycle.Material.auth,pairConfig]
 
 /-- Only the receipt namespace needs an explicit projection. It is valid
     for the named pair-support lift (fresh bundle receipt port), not arbitrary
