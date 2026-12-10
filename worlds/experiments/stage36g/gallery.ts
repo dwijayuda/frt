@@ -16,7 +16,7 @@ import type { PublicStop } from '../town-presenter/contract.ts';
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' | 'replay' | 'seed' |
   'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships' |
-  'model' | 'commitments' | 'advanced' | 'placeTitle' | 'researcher'>> & {
+  'model' | 'families' | 'commitments' | 'advanced' | 'placeTitle' | 'researcher'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
@@ -36,7 +36,7 @@ export function guideView(snapshot: View): GuideView {
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
     rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships, replay, seed,
-    model: snapshot.model, commitments: snapshot.commitments, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle, researcher: snapshot.researcher,
+    model: snapshot.model, families: snapshot.families, commitments: snapshot.commitments, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle, researcher: snapshot.researcher,
     resident: { name, age, role, activity, location, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };

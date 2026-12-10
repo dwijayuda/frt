@@ -3,11 +3,19 @@ import campus from '../../art/maps/production/hill-campus-circulation.webp?url';
 import clinic from '../../art/maps/institutions/clinic-reception-v1.webp?url';
 import civic from '../../art/maps/institutions/civic-room-v1.webp?url';
 import commons from '../../art/maps/institutions/commons-room-v1.webp?url';
+import familyHome from '../../art/maps/family/family-home-v1.webp?url';
+import school from '../../art/maps/family/family-school-v1.webp?url';
+import childcare from '../../art/maps/family/family-childcare-v1.webp?url';
+import quarter from '../../art/maps/family/residential-quarter-v1.webp?url';
+import sol from '../../art/characters/family/sol.webp?url';
+import bea from '../../art/characters/family/bea.webp?url';
+import ari from '../../art/characters/family/ari.webp?url';
+import { childAge } from '../../src/town-families.ts';
 import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
 import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
 import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
-import { institutionPlaces, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
+import { familyPlaces, institutionPlaces, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
 import { townFollowScene, townObserverScene, townOwnInstitution } from '../../src/town-scene-registry.ts';
 import type { PublicInstitution } from '../../src/town-scene-registry.ts';
@@ -25,8 +33,14 @@ import type { JournalRequest, RelationshipRequest, ReplayPanel, Screen } from '.
 import { ownGoals, planActivities } from '../../src/town-autonomy.ts';
 import { cueText, estimate } from '../../src/town-evidence.ts';
 
-const roomPictures = { clinic, civic, commons };
-const roomFor = new Map<string, string>(Object.entries(institutionPlaces).map(([id, site]) => [site.id, roomPictures[id as keyof typeof roomPictures]]));
+const roomPictures = { clinic, civic, commons, quarter };
+const publicRooms = { ...institutionPlaces, quarter: familyPlaces.quarter };
+const childArt: Readonly<Record<string, string>> = { sol, bea, ari };
+const roomFor = new Map<string, string>([
+  ...Object.entries(publicRooms).map(([id, site]) => [site.id, roomPictures[id as keyof typeof roomPictures]] as const),
+  [familyPlaces.school.id, school], [familyPlaces.childcare.id, childcare],
+  [familyPlaces.junHome.id, familyHome], [familyPlaces.singleHome.id, familyHome],
+]);
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };
@@ -40,7 +54,7 @@ type ViewState = Readonly<{
 function visibleStages(world: Town, district: District, institution?: PublicInstitution) {
   const geography = world.geography;
   if (institution) {
-    const placeId = institutionPlaces[institution].id;
+    const placeId = publicRooms[institution].id;
     const residents = world.people.filter(person => {
       const position = geography?.positions[person.id];
       return position?.at === placeId && !position.trip && !position.online;
@@ -96,8 +110,8 @@ function relationshipPage(world: Town, history: Chronicle, owner: number, reques
 function journalPage(history: Chronicle, owner: number, cutoff: number, request: JournalRequest) {
   // The session supplies the owner and cutoff. The reader supplies a page cursor and a filter.
   const found = queryChronicle(history, { view: 'resident', resident: owner, until: cutoff,
-    kind: request.kind === 'all' || request.kind === 'agreements' ? undefined : request.kind,
-    kindPrefix: request.kind === 'agreements' ? 'agreement-' : undefined,
+    kind: request.kind === 'all' || request.kind === 'agreements' || request.kind === 'family' ? undefined : request.kind,
+    kindPrefix: request.kind === 'agreements' ? 'agreement-' : request.kind === 'family' ? 'family-' : undefined,
     before: request.cutoff === cutoff ? request.before : undefined, limit: journalPageSize + 1 });
   const rows = found.slice(0, journalPageSize).map(({ id, event, placeId }) => {
     const knownPlace = placeId ? place(placeId) : undefined;
@@ -147,6 +161,31 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const privateReflection = person.activity === planActivities.spiritual || person.activity === planActivities.secular;
   const ownRoom = geography && screen === 'perspective' ? townOwnInstitution(geography, selected) : undefined;
   const perspective = screen === 'perspective' ? {
+    family: world.families ? (() => {
+      const household = world.families.households.find(row => row.residents.includes(selected));
+      const pending = world.families.pending?.adult === selected ? world.families.pending : undefined;
+      const child = world.families.children.find(row => row.guardians.includes(selected));
+      const ownPosition = geography!.positions[selected];
+      const at = ownPosition.at;
+      const home = household?.home;
+      const shareScene = child && child.at === at && child.coverage === 'covered' &&
+        (home === at || child.caregiver === selected);
+      const scene = shareScene && at ? { title: place(at).label, plate: roomFor.get(at) ?? (home === at ? familyHome : undefined) } :
+        at && at === home ? { title: place(at).label, plate: familyHome } : undefined;
+      return {
+        members: household?.residents.map(id => world.people[id].name) ?? [person.name],
+        dwelling: household ? place(household.home).label : 'Individual home', funds: household?.funds,
+        pending: pending ? (pending.mode === 'birth' ? 'Birth planned' : 'Adoption planned') + ' · ' + calendarClock(pending.due) : undefined,
+        child: child ? {
+          name: child.name, age: childAge(child, world.tick), portrait: childArt[child.id],
+          parents: child.parents.map(id => world.people[id].name),
+          coverage: child.coverage === 'covered' ? 'Care covered' : 'Care unmet this slot',
+          caregiver: child.coverage === 'covered' && child.caregiver !== undefined ? world.people[child.caregiver].name : undefined,
+          learning: child.learning, play: child.play, visits: child.visits,
+        } : undefined,
+        scene,
+      };
+    })() : undefined,
     aspiration: plan ? ownGoals[plan.aspiration] : profile?.goal ?? '',
     pronouns: profile?.pronouns ?? '',
     room: ownRoom ? { plate: roomPictures[ownRoom.id], atlas: art(selected).atlas } : undefined,
@@ -195,11 +234,11 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, model: world.model, commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
+    ...state, model: world.model, families: Boolean(world.families), commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
     plate: institution ? roomPictures[institution] : district === 'campus' ? campus : riverside,
-    placeTitle: institution ? institutionPlaces[institution].label : undefined,
+    placeTitle: institution ? publicRooms[institution].label : undefined,
     actors, roster, seed: world.config.seed,
     journal: journal && request ? journalPage(history, selected, world.tick, request) : undefined,
     relationships: screen === 'relationships' ? relationshipPage(world, history, selected,

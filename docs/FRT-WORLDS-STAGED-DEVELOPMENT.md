@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6`, and authorized Stage 5 only. Life Journeys PR #20 remains a design source.
+As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6` and Stage 5 at `718b111`, and authorized Stage 6 only. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -141,6 +141,8 @@ See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for playable trajectories,
 **Prompt:** Execute Stage 6 only. Implement household membership, kinship/guardianship, shared and individual resources, care/time allocation, initialized family scenarios and opt-in parenthood/adoption/birth scheduling in a synthetic institution. Add child-safe school/play/development, child-specific assets, age and relationship eligibility, parenthood continuing after separation without forcing contact. Support childless and single-parent households, accessible travel and care. Add Residential Quarter, individual/shared home contexts and reusable interiors, school and childcare scenes, and family tree and family journal projected to authorized audiences. Extend the adult healthcare/care context to family appointments, child/elder care where applicable and competing household responsibilities; separate private home/health information from public scene following. No sexualized minors or adult-minor romance. No gender-coded care assignments; no mandatory children. Model resource conservation, competing transitions, safe caregiver reassignment.
 
 **Gate:** no invalid kin cycles/age eligibility, no adult/minor matching, valid caregiver coverage or explicit unmet-care state, resource and time conservation, separation does not erase parenthood, privacy of family details, alternative no-child trajectories, age-appropriate visuals, actual feasible household/school/care trips and visits, authorized home/interior following with privacy fallbacks, tested transitions and CI. User approves family experience.
+
+See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the playable households, rules and review evidence. Acceptance is pending.
 
 ## Stage 7 — transformation and generations
 
