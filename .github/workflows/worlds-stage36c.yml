@@ -1,0 +1,58 @@
+name: Worlds living scenes
+on:
+  pull_request:
+    branches: [experiment/worlds-stage36b-illustrated-kit]
+
+permissions:
+  contents: read
+
+jobs:
+  scene-artifact:
+    if: github.head_ref == 'experiment/worlds-stage36c-living-scenes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install pinned tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+      - name: Build the isolated Living Town
+        working-directory: worlds/experiments/stage36c
+        env:
+          FRT_CHARACTER_PNG: '1'
+        run: |
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+      - name: Verify hosted and offline scenes in Chromium and Firefox
+        working-directory: worlds/experiments/stage36c
+        run: node verify.mjs
+      - name: Record source and artifact hashes
+        if: always()
+        working-directory: worlds/experiments/stage36c
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/build-source.txt
+          if [ -d dist ]; then
+            find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/build-sha256.txt
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-stage36c-living-scenes
+          path: |
+            worlds/experiments/stage36c/dist
+            worlds/experiments/stage36c/evidence
+          if-no-files-found: error

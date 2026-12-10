@@ -1,0 +1,11 @@
+:root { font-family: 'DM Sans', sans-serif; color: #36271e; background: #faf4e7; }
+body { margin: 0; }
+canvas { display: block; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
+.semantics {
+  position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.graphics-status {
+  position: fixed; inset: 12px 12px auto; width: fit-content; max-width: calc(100% - 42px);
+  margin: auto; padding: .75rem; background: #fff9ec; border: 1px solid #957d61; border-radius: .75rem;
+}

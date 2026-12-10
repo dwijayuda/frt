@@ -65,9 +65,19 @@ test('compact calendar chrome and public timeline preserve the matched seed 73 s
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   const disclosure=page.locator('[data-town-time-disclosure]');
   await expect(disclosure).toBeVisible();
+  // setViewportSize resolves before the application's ResizeObserver necessarily
+  // commits the responsive mode. Reading open before that commit can make the
+  // conditional toggle reopen a panel the observer just closed (or refocus it
+  // before the focus-preservation rule runs). Wait for the real mode marker;
+  // retain the actual hidden/visible assertions, not a retrying corrective toggle.
+  await expect(disclosure).toHaveAttribute('data-town-compact',width<=850?'compact':'wide');
   const summary=disclosure.locator(':scope > summary');
   if(width<=850){
+   // At the initial wide -> compact transition focus is outside the panel:
+   // require the product's default closed behavior, not a test-made closure.
+   if(width===320)await expect(disclosure).toHaveJSProperty('open',false);
    if(await disclosure.evaluate(el=>el.open))await summary.click();
+   await expect(disclosure).toHaveJSProperty('open',false);
    await expect(advance.getByRole('button',{name:'Advance to date',exact:true})).toBeHidden();
   }else if(!await disclosure.evaluate(el=>el.open))await summary.click();
   await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});
@@ -209,10 +219,18 @@ test('mobile time disclosure preserves focus and keeps active history actions re
  const date=page.locator('[data-town-target-date]');
  await date.fill('2028-03-02');
  await date.focus();
+ // Check both actual mode transitions, rather than letting two viewport
+ // changes coalesce into one observer delivery and skip the wide-mode check.
  await page.setViewportSize({width:1024,height:900});
- await page.setViewportSize({width:390,height:900});
+ await expect(panel).toHaveAttribute('data-town-compact','wide');
  await expect(date).toBeFocused();
  await expect(panel).toHaveJSProperty('open',true);
+ await expect(date).toHaveValue('2028-03-02');
+ await page.setViewportSize({width:390,height:900});
+ await expect(panel).toHaveAttribute('data-town-compact','compact');
+ await expect(date).toBeFocused();
+ await expect(panel).toHaveJSProperty('open',true);
+ await expect(date).toHaveValue('2028-03-02');
  await page.getByRole('button',{name:'Next moment',exact:true}).click();
  await expect(panel).toHaveJSProperty('open',true);
  await page.getByRole('button',{name:'Advance to date',exact:true}).click();

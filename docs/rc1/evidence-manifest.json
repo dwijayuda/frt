@@ -1,0 +1,994 @@
+{
+  "schema": "frt-rc1-source-evidence-v1",
+  "status": "initial consolidation; not accepted; no new CI or replay",
+  "source_refs": {
+    "common": "9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92",
+    "sr7": "f4bbee19baca44b61c8f555ec480810c78d2b6d1",
+    "main": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+    "reg": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+    "sr4": "acfabe12870058e8914c284a50d1da6953d6300e",
+    "repair": "fb8ac42ddfd0029695de0e5097c82435d210f08d",
+    "sj7": "bd60ff777f7da3525cf5405d03c7b4bbb0e05825"
+  },
+  "source_tree_shas": {
+    "common": "cb8ea214574c3dbc20fe859f66aa71ba2c7deb92",
+    "sr7": "3e56d59186872bb112c96462e4debce54d424b57",
+    "main": "33b2dea48ae6706281b7b82ada8829be1881afe5",
+    "reg": "0d955e7a529c671f2cba99f264e378117b8a97d8",
+    "sr4": "ce2c1136527d6306867cb9ca58e31c294f601cb8",
+    "repair": "ee46a9f8332d3820ebd8ab350c252029c8634a47",
+    "sj7": "f14282af7669fada21f804be533565f0163eb029"
+  },
+  "authority": {
+    "sr7": "https://github.com/dwijayuda/frt/pull/61#issuecomment-7583573751",
+    "pr41": "https://github.com/dwijayuda/frt/pull/41#issuecomment-7569042428",
+    "worlds": "https://github.com/dwijayuda/frt/pull/64#issuecomment-7581122645",
+    "worlds_verification": "https://github.com/dwijayuda/frt/pull/64#issuecomment-7580825317"
+  },
+  "source_delta_counts": {
+    "main": 109,
+    "pr41": 36,
+    "repair": 2
+  },
+  "source_delta": {
+    ".github/workflows/pages-live-smoke.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "831af5de827517d5b7ffb823a40cdebd331e4e68",
+      "after": "5ab84dd9d997ce78656c7d310d6507d0f858e168",
+      "mode": "100644"
+    },
+    ".github/workflows/pages-stage-canvas.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "1dceb537f310838381857e98234460ccf30c085d",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36a.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "5f1cd3d65d0c5053f28950ba3596be25974e2024",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36b.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "04c1714f1b184ec8f3b155a8f0c38ecc42210dc5",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36c.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b54324ad916d56153eb4294e68c9ab31a6c3688c",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36d.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "82f3a62944ee3b0a003e97dc67773215a9bd57df",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36e.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "11e278d5fa6fa7bbfaa551075f9c75b4ccc92a7f",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36f.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6e9e472a2a12b83044ba6b6855e4307157e59b0c",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-stage36g.yml": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "ce100bb947911065fcfe23d07f89a48b59738afe",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36-DESIGN.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "3698af187f73915367b841800c559f0bbb618ae4",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36-PROMPTS.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "ec6713c7dc9b24959f4c49d13d038a782031c504",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36-REFERENCES.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "be410c051b5d4395de580f5b26dbc739885ac614",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36A-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "77ebce780a4fbe6f22bb2453677eb7466325bac2",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36B-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "9caebe92788af551612890712caa180eeddddf6b",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36C-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "dd8b3f3ce2d3d11f8b7a592ab7bd66e457314590",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36D-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "d49dc0bfeb9d4833e176ca296f722ed97953ff37",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36E-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b5625376f267d109bd5abaf6f995552ca324ae00",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36F-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "e6fc00dce69013bba5d6f3308867822a3ae040d1",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36G-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "62ae2a19e886f4c8dab21275dc58fa5ca3361ffa",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGE36H-REPORT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "bdf0ed4c0c06e7cdea651b0dea59fdaffa6a4d11",
+      "mode": "100644"
+    },
+    "docs/FRT-WORLDS-STAGED-DEVELOPMENT.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "ad5608d0a04cdc594f0c7db3b2f256230c156476",
+      "after": "55e6448fed0268afe184c5dfbdd8b4502dcc8d9b",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/.gitignore": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "0e76a5eb3c749b8d24e08ccf811691d4d38171b1",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/benchmark.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "16a8fd5bd0f9f87ca7481065175476ae96810011",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/board-brand.webp": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "778d8d9bad4fe40e7224c2669f1458d17b6dc394",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/board-flowers.webp": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6b61d2063a88711889f9908669d2964d034d4ef6",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/build.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "91f989b8e54f8f42e31aee845175f4e8b7bdd616",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/evidence.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b445bbc0dd9d48770a41713e9a88663bd7fdca7d",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/index.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "a4d54f2d686416bb3012b9f8d2ab6c0a9ba7b885",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/layout.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "4cdf04c19bd980bf58ee18041f4102d9108f7c59",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/main.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "3fc87c2a0cca843c9005e1456b9e21a2b1d14f6f",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/native.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "adb37f066fdf5402c89bead435c7339f02919186",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/package-lock.json": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "da15ae959bf27591a7a846049c9d05f5503a7fae",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/package.json": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "ff71be827322318dd9cb413caa53dfa1cc561a66",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/paper.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "519fc2000c3271a18a2cdb2bfc0922996fc6cfbd",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/pixi.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b28739a07dd9d21d0104314c7253de765b27f29a",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/protocol.md": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "23059ec2cd1e49ce3aa82977e989f45cc538c6e3",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/render.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "faade5e42564dff60170b2e7fd45ef28516d002a",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/renderer-entry.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "05a46220d84efb6f88f9fcae2ce1defcb3624387",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/scene.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "a35f2a3c3acca4ababd9ce1099d34e826a110d45",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/style.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "255a07c61518fea004e3c340b5be70bbd60a392b",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/town-board.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "2ad6d98ca98f1496a3a858037c0f732b28d63905",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/tsconfig.json": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "676013506f47cbae93d085abb82a400b7110edbc",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/verify-long.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "305dd60f04f1b20d1a41e321653469182176ed1b",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/verify.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "f7ea3bd7a51f93436f68ac6ca01b148aae9f57da",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36a/vite.config.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "c5e926e0057a3ce0120f6783aa8fd626d157d01f",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/.gitignore": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b7712e14451184f1626c6208694e02cabb7e2fd8",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/build.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "a9bb65edab713a38e1040a12b4e40df23735d20f",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/evidence.config.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "a9a52a2e612be69fd37ced3ebbbe43737fe7110d",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/gallery.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "0d302f264d1c0d0a9b8bc7a938eda06dedd6559f",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/index.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "8090ff3d6bcbd0924ffb701b9dcc3ea47c327fd4",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/kit.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "f9f3327057f22aefbfa7c155e95b10f143ca0b37",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/main.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "7dcb822573fc521759f2d355f711d2250429c0a0",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/measure.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "80cd5e9b8659319c237d36b52346dfb146dcd45c",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/qualification-tools.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "e4f20825365d1baf6a54ee4c0d331bf0455e6b62",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/qualify-layout.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "dfe6ea6e80be9d2484ad9e633698dc99901e5c12",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/relationship-pages.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "f91ee44c4ef665324144287f91e3197195027d19",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/research.config.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "1a85cf88de27b114396aeb7a5ccd1f7a2bcd6312",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/research/index.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "4a5ebb24121138a2f573247629788df2e068739c",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/research/main.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6b38b5c1198d50c043ee258f884640a2af93f9bc",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/resident-pages.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "b347523bc93b2bac7c9e7cac994d49eb0df00d37",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/review-boards.py": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "715d9973f001944d247a4492203f50fdaaa61c6b",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/study-links.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "0990e873a0c785aa1518c29a7d7e25cd46852af2",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/style.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "362afc7484ad1989155b35a63ff9b22756b99a19",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/time-pages.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "236abefcafc81fd8c0d6a00fd8eb2f41903ad9f0",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/tsconfig.json": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "acbaff1e8021261ac0276772784e573f3ab047ff",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/verify.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "96f41b94b3e0126088cad6e33762415a2954cf9c",
+      "mode": "100644"
+    },
+    "worlds/experiments/stage36g/vite.config.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "ad2c5b9e3a740db9d11182bce320b812b6071774",
+      "mode": "100644"
+    },
+    "worlds/experiments/town-presenter/bundle.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "f04af70a1466bba53b917b53899c2051d7b9403b",
+      "mode": "100644"
+    },
+    "worlds/experiments/town-presenter/contract.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "06e93e8c57a6897cd1bc873871631369fe3dbb92",
+      "mode": "100644"
+    },
+    "worlds/experiments/town-presenter/projection.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "19a8ef58a82109ad5c29226029465e16fe2bc5ac",
+      "mode": "100644"
+    },
+    "worlds/experiments/town-presenter/session.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "20e093b93d4c20202e58fbe3203b46a2a766cd0a",
+      "mode": "100644"
+    },
+    "worlds/play/assets/board-brand-CFPtd1BI.webp": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "778d8d9bad4fe40e7224c2669f1458d17b6dc394",
+      "mode": "100644"
+    },
+    "worlds/play/assets/board-flowers-CYE1jj_A.webp": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6b61d2063a88711889f9908669d2964d034d4ef6",
+      "mode": "100644"
+    },
+    "worlds/play/assets/dm-sans-latin-500-normal-B9HHJjqV.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "48e161289603aa2d4c9b83f294dc73af969b339a",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/dm-sans-latin-500-normal-Dr3UlScf.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "d34469f2e6ee2282a2afb7b758a8471f845b3c50",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/dm-sans-latin-600-normal-Aqo67rzb.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "5e39dbc959ff4cb85134d5666d5251aa54b430ad",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/dm-sans-latin-600-normal-BmdmIIQ2.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "4a8bb66121cec0835bc077cb683f1d97b67c1a98",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/index-B3C4ublA.js": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6f44e50ba667a2704022c695c14118639adc82c0",
+      "mode": "100644"
+    },
+    "worlds/play/assets/index-BqBRmOtO.js": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "fa5cdff2f76352a8161958c1720c07c1ac4de6c8",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/index-DAlTUCoS.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6242e371f496c5862fc0cb40dcf7e4834d86019a",
+      "mode": "100644"
+    },
+    "worlds/play/assets/index-dtPk1Ih4.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "bc9167720fbe9ffecb787d380b4fbdc50156339d",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/instrument-serif-latin-400-italic-DKMiL14s.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "197abca2553c84829217223cdbc6efbe2493d645",
+      "mode": "100644"
+    },
+    "worlds/play/assets/instrument-serif-latin-400-italic-u__WvvIK.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "a3a5aa5a6321ef34fb03e087156b6732da7407ed",
+      "mode": "100644"
+    },
+    "worlds/play/assets/routes-CsYuTFGt.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "87697a466ba1e99e4a33e56d88f7e1f0eaa79554",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/assets/routes-D5A_iGiC.js": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "da6e3b05372068e49e001545879ea4a55922adb6",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/canvas-release.json": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "641da30e5581c48364d186d82cb67882c77dac45",
+      "mode": "100644"
+    },
+    "worlds/play/fieldwork.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "7c57d69f03be37d68eabdefcd35aa31637d3a90b",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/index.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "7d8689753704f2d661605f3700b29807b36bd789",
+      "after": "9e7fe869c4cf5f06e42ad53961cb37714b797e51",
+      "mode": "100644"
+    },
+    "worlds/play/mark.svg": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "5e17a596628acba7ee1f1f6ffc23fd760400f342",
+      "after": null,
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-400-normal-BwCSEQnW.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "e9a3b306ccda71d80293dcad2c4b070420601244",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-400-normal-CW0RaeGs.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "0b8bc556cf4b4cbd5c82418947a159f9aaa3c6cc",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-500-normal-B9HHJjqV.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "48e161289603aa2d4c9b83f294dc73af969b339a",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-500-normal-Dr3UlScf.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "d34469f2e6ee2282a2afb7b758a8471f845b3c50",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-600-normal-Aqo67rzb.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "5e39dbc959ff4cb85134d5666d5251aa54b430ad",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-600-normal-BmdmIIQ2.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "4a8bb66121cec0835bc077cb683f1d97b67c1a98",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-700-normal-CUSSCpQX.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "5c43e6490f991913c0752e98be1b8e1ef7d48e59",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/dm-sans-latin-700-normal-DvUfVpUG.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "26edc56c122261f14290330af50bbff92e0a17b4",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/index-BmXOGfcl.js": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "e522037a34cd54f097ffd8a801beda5d5b3f1691",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/index-d8sbuPPK.css": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "f2d14585b4014a9783a321370bd243718aac3b02",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/instrument-serif-latin-400-normal-BVbkICAY.woff": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "6a94af960298de2fcd40944abb4e1f2f071615fe",
+      "mode": "100644"
+    },
+    "worlds/play/research/assets/instrument-serif-latin-400-normal-DnYpCC2O.woff2": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "0ad69719cac6f45ed3057825095b0cdffa7d3c99",
+      "mode": "100644"
+    },
+    "worlds/play/research/index.html": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "747b63581610f10769bf4704b521f9cf4d8d3398",
+      "mode": "100644"
+    },
+    "worlds/play/research/mark.svg": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "5e17a596628acba7ee1f1f6ffc23fd760400f342",
+      "mode": "100644"
+    },
+    "worlds/play/source-commit.txt": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "c5fde61453cf05c0ca45eb1222608dfff2fba7e2",
+      "after": "dba6900de2b7ea798de0390d6b0a93ba74ca19ba",
+      "mode": "100644"
+    },
+    "worlds/scripts/smoke-canvas-release.mjs": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "5f8c156a4b5bb8b4d96d72f0a59eec436ed72dd2",
+      "mode": "100644"
+    },
+    "worlds/scripts/stage-canvas-release.py": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": null,
+      "after": "050d4f8afea3a926b4f90047489b1d9636014216",
+      "mode": "100644"
+    },
+    "worlds/src/features/research/routes.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "b1be76deccb8a513da509a725f8dcc8a708e8cc6",
+      "after": "8cdd318fbe6b68c61f06125c94f80da437894eb2",
+      "mode": "100644"
+    },
+    "worlds/tests/browser/town-product-navigation.spec.mjs": {
+      "source": "fb8ac42ddfd0029695de0e5097c82435d210f08d",
+      "before": "e8b66d5260ebb4322407a1dfaf59b26d1f420185",
+      "after": "6810c262ecc853c77a3d8e302627b0b8eab41748",
+      "mode": "100644"
+    },
+    "worlds/vite.config.ts": {
+      "source": "c145a5c36b0daf2fee3d65dea0ba73d33abd7310",
+      "before": "609435612769034e8acbaaac7ac165f4fc33e861",
+      "after": "be61230b104d8538fee18d8bfefda0da96b932ab",
+      "mode": "100644"
+    },
+    "CHANGELOG.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": "dbddeb71f7f33dade107ff8d2c06749058363812",
+      "after": "ff59a8c1b9e0fa09ee55cfd919e5d505f2b864ab",
+      "mode": "100644"
+    },
+    "README.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": "472179127d0b8f7aa97afd10e1ef6d132f1ab5ea",
+      "after": "18f4bc87bebc2de7168680b84052650194f6789c",
+      "mode": "100644"
+    },
+    "docs/ASSUMPTIONS.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": "7627685b6faa64327240e2dcfb8e0310e8e768df",
+      "after": "e1e038cf82b53a08882d19cf8f81a069692f0f9c",
+      "mode": "100644"
+    },
+    "docs/PROGRESS.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": "3aa4d71fd1888520cf318131c32d9595092439a7",
+      "after": "2fe7e9ed56ea595526f642b84b0e9aa6e2895f29",
+      "mode": "100644"
+    },
+    "docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "1b7e9ef50260504f024afbee0af273c662c50925",
+      "mode": "100644"
+    },
+    "docs/RESEARCH-QUESTION-REGISTRY-EXTENSION.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "b7ce324a33a0d1753d2025b72d771f963759424c",
+      "mode": "100644"
+    },
+    "docs/RESEARCH-QUESTION-REGISTRY.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "d4ca906d37210753059c804f4712a3c435c504cc",
+      "mode": "100644"
+    },
+    "docs/THEOREMS.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": "ff6d7af328842deb8bcf12a7e8245eccad9dd1f4",
+      "after": "1a8f773fc362f9f01602b67c1858827eac3ecdbb",
+      "mode": "100644"
+    },
+    "docs/registry-audit/A.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "fa6ae48267c78f0bbfc6caf76295df201c61e256",
+      "mode": "100644"
+    },
+    "docs/registry-audit/B.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "29d29bc3621bd08fb960e5098ab31006dd1c8ece",
+      "mode": "100644"
+    },
+    "docs/registry-audit/C.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "d9548adc1a3ad5fce65a01557b09a968cf7b0f59",
+      "mode": "100644"
+    },
+    "docs/registry-audit/CROSSWALK-A-H.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "417694201846b5f812c9fb492f0bb8c01030023a",
+      "mode": "100644"
+    },
+    "docs/registry-audit/CROSSWALK-I-J.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "fff25cc9b7427ac64a38862dcbe0b5a74cfb5f50",
+      "mode": "100644"
+    },
+    "docs/registry-audit/D.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "12e80a52944c18b043ce7d4d2bc757a15ed77978",
+      "mode": "100644"
+    },
+    "docs/registry-audit/E.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "845c0556df6946706c411cfa7beeafe8051ec028",
+      "mode": "100644"
+    },
+    "docs/registry-audit/EXTRACTION-INDEX.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "da17ab99c70ac57b5a888f5310121f6f2e4ce590",
+      "mode": "100644"
+    },
+    "docs/registry-audit/F.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "00ed283fb9b59323187a22c247f430a9907b1bf7",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-01.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "220fd13904e93652f56194a955644afbab6ea6c1",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-02.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "700fea0198044e1a0b00334ba44c62428567b230",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-03.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "e3a4105fa2a013ca0b92077fcfb1941cab9867da",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-04.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "36b35cfafe3976046785af3373812dbdeb6adbae",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-05.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "47fe98363fa670810f1f82f6cfce7c007b1b9174",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-06.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "91a053959088649f4247b30927bec1a0e4f3d4c8",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-07.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "fd325c590758efc9238afa0d4e86c1fb7310970f",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-08.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "f898baf62311d5f1be53e26d06a6ae25f71f293f",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-09.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "fe6c7443c3d110714dbd4684c183e7c5fdcd87c8",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-10.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "06af493fe1f113bb0a5a2705e1c89c75835eca27",
+      "mode": "100644"
+    },
+    "docs/registry-audit/FULL-11.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "ccb6c9af262b873941b386ce35ead81033cfcaf2",
+      "mode": "100644"
+    },
+    "docs/registry-audit/G.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "9a41a215de5ba6ce298825f3fbd86b1e2c636b58",
+      "mode": "100644"
+    },
+    "docs/registry-audit/H.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "765c67be6797cdca598746a3a6be661dff422cc6",
+      "mode": "100644"
+    },
+    "docs/registry-audit/I.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "a58584025c364ce3ddba1d5a486e90fa2e63b49d",
+      "mode": "100644"
+    },
+    "docs/registry-audit/J.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "60dd18498ca911bdadcc68783f4c3a2818a5fad5",
+      "mode": "100644"
+    },
+    "docs/registry-audit/QUALIFIED-AXIOMS.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "f90b119468cfb7410d961d05439ac407e9b39117",
+      "mode": "100644"
+    },
+    "docs/registry-audit/SEMANTIC-D-L.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "addb462cf0f82d0ef257a5f88b7036a62d5c0b8b",
+      "mode": "100644"
+    },
+    "docs/registry-audit/SEMANTIC-K-P.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "225cb76ec7b9e8f176a76541a8423411cea56e6e",
+      "mode": "100644"
+    },
+    "docs/registry-audit/SEMANTIC-V-X.md": {
+      "source": "fb997a619d006b0065d5dabd9f22839e78e931ed",
+      "before": null,
+      "after": "bcabf65d0b2a5fc3832c870dbfe80fd406056238",
+      "mode": "100644"
+    },
+    ".github/workflows/worlds-disclosure-diagnosis.yml": {
+      "source": "fb8ac42ddfd0029695de0e5097c82435d210f08d",
+      "before": null,
+      "after": "8e83bea831854edfb9632bdbca7b2b3ae8b9c42b",
+      "mode": "100644"
+    }
+  },
+  "external_overlay": [
+    {
+      "path": "docs/rc1/pr41-overlay/POLICY-AND-HANDOFF.md",
+      "blob": "26d1b6077b7d548a76d2ca9715d8d2373f2017e7",
+      "sha256": "ba399d9469a320255836e1aaf502ec2478d6705d4a9717d5edd287e0bddfe9a4"
+    },
+    {
+      "path": "docs/rc1/pr41-overlay/risk-based-123-claims.md",
+      "blob": "e51e29860b2c28cf4c0fac19f7ada009b6eefe47",
+      "sha256": "ebdd7786d164b0ed0e43ad68407c25138cc79c57081cdfcbfa04481907880332"
+    },
+    {
+      "path": "docs/rc1/pr41-overlay/risk-based-123-claims.json",
+      "blob": "54e6b94cb435a87be7cc6c43b09d10c6afa11eaa",
+      "sha256": "4284b1afaabb32127a7258b12334f5e224cff4af5d3bc4d63ae827b30df94b2f"
+    }
+  ],
+  "pin": {
+    "path": "worlds/tests/browser/town-product-navigation.spec.mjs",
+    "old": "e8b66d5260ebb4322407a1dfaf59b26d1f420185",
+    "new": "6810c262ecc853c77a3d8e302627b0b8eab41748",
+    "manifest": ".github/ci/migration.json",
+    "prior_manifest_blob": "1783ec3e9166bc1330c72cc6f81fe54348ead3c6",
+    "count": 169,
+    "unchanged": 168,
+    "assertion_lines": {
+      "original": 79,
+      "main": 80,
+      "repair": 88
+    }
+  },
+  "historical": {
+    "sr7": {
+      "runs": [
+        48503774292,
+        48503782476,
+        48503774339,
+        48503782363
+      ],
+      "successful_jobs": 21,
+      "total_jobs": 24,
+      "failed_jobs": [
+        149004371736,
+        149008532767,
+        149008594561
+      ],
+      "audited_declarations": 2427,
+      "correspondence_rows": 13652,
+      "fixture_receipts": 33,
+      "acceptance_scope": "formal and computational only"
+    },
+    "pr41": {
+      "runs": [
+        48399768438,
+        48399789419
+      ],
+      "question_ids": 123,
+      "accepted_roots": 302,
+      "excluded_candidates": 11,
+      "export_sha256": "436c57398392a7db4f998243f001c480b8988b1d230b96dd4989aab0c9f99191",
+      "ra01_independent_successes": 0
+    },
+    "worlds": {
+      "runs": [
+        48504389152,
+        48504400032,
+        48504389126,
+        48504399814
+      ],
+      "full_test_executions": 680,
+      "targeted_executions": 24,
+      "acceptance_scope": "separate repair only"
+    }
+  },
+  "pending": [
+    "123 row SR5–SR7 semantic reassessment",
+    "theorem/claim/assumption/manuscript/reproducibility consolidation",
+    "RC exact-head CI and actual logs/artifacts",
+    "RA-01 supported-host execution and coverage",
+    "explicit owner RC1 consolidation acceptance"
+  ],
+  "human_research": "inactive",
+  "release_accepted": false
+}

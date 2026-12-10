@@ -30,6 +30,8 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 
 ## Read the project
 
+- [Research question registry](docs/RESEARCH-QUESTION-REGISTRY.md), [additional families](docs/RESEARCH-QUESTION-REGISTRY-EXTENSION.md) and [source audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md): documentation-only question-level index; not new scientific validation.
+
 - [Product vision and definition of completion](docs/product-vision.md)
 
 - [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
