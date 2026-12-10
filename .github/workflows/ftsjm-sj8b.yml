@@ -1,0 +1,162 @@
+name: FTSJM SJ8b interchange
+on:
+  push:
+    branches: ['impl/ftsjm-sj8b-interchange']
+  pull_request:
+    branches: ['fix/worlds-keyboard-skip-focus']
+    paths: ['lakefile.toml', 'FTSJM/SJ8/**', 'tools/ftsjm_sj8b/**', 'tests/FTSJMSJ8*', 'tests/ftsjm_sj8b*', 'docs/ftsjm/SJ8B*', '.github/workflows/ftsjm-sj8b.yml']
+permissions:
+  contents: read
+jobs:
+  interchange:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: false
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Re-execute unchanged SJ7 certificate and independent oracle
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sj8b-evidence"
+          git rev-parse HEAD > "$RUNNER_TEMP/sj8b-evidence/tested-commit.txt"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          lake env lean --version
+          lake build FTSJM
+          lake env lean tests/FTSJMSJ7Audit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj7-axioms.log"
+          lake env lean --run tests/FTSJMSJ7.lean > "$RUNNER_TEMP/sj8b-evidence/sj7-actual.csv"
+          python3 tests/ftsjm_sj7_oracle.py "$RUNNER_TEMP/sj8b-evidence/sj7-actual.csv" | tee "$RUNNER_TEMP/sj8b-evidence/sj7-oracle.log"
+      - name: Build typed AST bridge and audit initial mathematical roots
+        run: |
+          set -euo pipefail
+          lake build FTSJM.SJ8.Interchange
+          lake env lean tests/FTSJMSJ8Audit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-axioms.log"
+          lake env lean --run FTSJM/SJ8/Bridge.lean fixtures > "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl"
+          lake build ftsjm_sj8b_bridge
+          sha256sum .lake/build/bin/ftsjm_sj8b_bridge > "$RUNNER_TEMP/sj8b-evidence/bridge-executable.sha256"
+          .lake/build/bin/ftsjm_sj8b_bridge fixtures > "$RUNNER_TEMP/sj8b-evidence/native-fixtures.jsonl"
+          cmp "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl" "$RUNNER_TEMP/sj8b-evidence/native-fixtures.jsonl"
+      - name: Diagnose bounded bridge launch on exact typed fixture
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_bridge_diagnostic.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/bridge-launch-diagnostic.log"
+      - name: Strict byte transport and independent correspondence controls
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_transport.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/transport.log"
+          find "$RUNNER_TEMP/sj8b-evidence" -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/sj8b-evidence/SHA256SUMS"
+      - name: Acquire and verify exact MusicXML 4.0 schema closure and tool provenance
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys,os
+          sys.path.insert(0,"tools/ftsjm_sj8b")
+          import schema
+          schema.acquire(os.environ["RUNNER_TEMP"]+"/sj8b-schemas")
+          PY
+          if ! command -v xmllint >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y libxml2-utils=2.9.14+dfsg-1.3ubuntu3.10
+          fi
+          test "$(dpkg-query -W -f='${Version}' libxml2-utils)" = '2.9.14+dfsg-1.3ubuntu3.10'
+          test "$(dpkg-query -W -f='${Version}' libxml2)" = '2.9.14+dfsg-1.3ubuntu3.10'
+          echo "3120cfdcbacf6e5f5f003c861a1c98f2db48f7feccfee044c3124c87a0ede39d  $(command -v xmllint)" | sha256sum --check -
+          {
+            python3 --version
+            uname -a
+            xmllint --version 2>&1
+            dpkg-query -W libxml2-utils libxml2
+            sha256sum "$(command -v xmllint)"
+            sha256sum "$RUNNER_TEMP"/sj8b-schemas/*.xsd
+          } > "$RUNNER_TEMP/sj8b-evidence/notation-tool-provenance.txt"
+      - name: Pristine MusicXML, independent reader and exact loss manifest
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_notation.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" | tee "$RUNNER_TEMP/sj8b-evidence/notation.log"
+      - name: Node, work and actual controlled exhaustion boundaries
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_resources.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/resource.log"
+      - name: Independent material clause omission controls
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_omission.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" | tee "$RUNNER_TEMP/sj8b-evidence/omission.log"
+      - name: Actual pinned MuseScore Studio import and re-export
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage"
+          curl --fail --location --silent --show-error --proto '=https' --max-time 300 --max-filesize 600000000 'https://github.com/musescore/MuseScore/releases/download/v4.6.5/MuseScore-Studio-4.6.5.253511702-x86_64.AppImage' -o "$app"
+          echo "193daa0ea18bcfa90a47145a842275b8069b7b2b8d153e562b15fab5fe50fcaf  $app" | sha256sum --check -
+          chmod 700 "$app"
+          # Actual previous loader errors: missing libEGL.so.1 and libOpenGL.so.0.
+          # Stage-local OS packages only, exact Noble versions. Do not install
+          # unused JACK/PipeWire fallback libraries merely to silence warnings.
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libegl1=1.7.0-1build1 libopengl0=1.7.0-1build1
+          {
+            dpkg-query -W libegl1 libopengl0 libglvnd0 libegl-mesa0
+            ldconfig -p | grep -E 'lib(EGL|OpenGL)\.so'
+            sha256sum /usr/lib/x86_64-linux-gnu/libEGL.so.1 /usr/lib/x86_64-linux-gnu/libOpenGL.so.0
+          } > "$RUNNER_TEMP/sj8b-evidence/musescore-host-libraries.txt"
+          # Prior exact AppImage now launches Qt offscreen, but GTK still
+          # requires a display. Use an isolated X server with TCP disabled.
+          # Preserve observed versions and hashes from actual prior Xvfb runs.
+          sudo apt-get install --no-install-recommends -y xvfb=2:21.1.12-1ubuntu1.9 xserver-common=2:21.1.12-1ubuntu1.9 xauth=1:1.1.2-1build1
+          if ! dpkg-query -W -f='${db:Status-Status}' libxcb-cursor0 2>/dev/null | grep -qx installed; then
+            version="$(apt-cache policy libxcb-cursor0 | awk '/Candidate:/ {print $2; exit}')"
+            test -n "$version" && test "$version" != '(none)'
+            sudo apt-get install --no-install-recommends -y "libxcb-cursor0=$version"
+          fi
+          echo "0081b27338b510ec5e2068a93c6db31480872de9bb082f347f3747ef1648e794  $(command -v Xvfb)" | sha256sum --check -
+          echo "48ee444c30fdaaede4cc311644b30e554162e956f949b206858e37eb8ba1ae05  $(command -v xvfb-run)" | sha256sum --check -
+          echo "ffcb5f569bf9fce94cbf37f5d61790d463508c6122511a5f4c6e280d3633086e  $(command -v xauth)" | sha256sum --check -
+          {
+            dpkg-query -W xvfb xauth xserver-common libxcb-cursor0
+            sha256sum "$(command -v Xvfb)" "$(command -v xvfb-run)" "$(command -v xauth)" /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0
+          } > "$RUNNER_TEMP/sj8b-evidence/musescore-display-provenance.txt"
+          xvfb-run -a -s "-screen 0 1280x1024x24 -nolisten tcp" python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
+      - name: Prove finite notation and compare actual XML token correspondence
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          lake build FTSJM.SJ8.Notation 2>&1 | tee "$RUNNER_TEMP/sj8b-evidence/notation-build.log"
+          lake env lean tests/FTSJMSJ8NotationAudit.lean | tee "$RUNNER_TEMP/sj8b-evidence/notation-axioms.log"
+          lake env lean --run tests/FTSJMSJ8Notation.lean > "$RUNNER_TEMP/sj8b-evidence/lean-notation.jsonl"
+          python3 tests/ftsjm_sj8b_token_correspondence.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/token-correspondence.log"
+      - name: Archive runtime and notation evidence before structural proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ftsjm-sj8b-runtime-evidence
+          path: |
+            ${{ runner.temp }}/sj8b-evidence/
+            !${{ runner.temp }}/sj8b-evidence/muse-config-temp/**
+          if-no-files-found: error
+      - name: Prove general typed structural roundtrip and audit mathematical roots
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          lake build FTSJM.SJ8.Structural 2>&1 | tee "$RUNNER_TEMP/sj8b-evidence/structural-build.log"
+          lake env lean tests/FTSJMSJ8StructuralAudit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-structural-axioms.log"
+      - name: Bind complete diagnostic artifact digests
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/sj8b-evidence/muse-config-temp"
+          cd "$RUNNER_TEMP/sj8b-evidence"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - name: Archive actual verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ftsjm-sj8b-evidence
+          path: ${{ runner.temp }}/sj8b-evidence/
+          if-no-files-found: error
