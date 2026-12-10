@@ -79,6 +79,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/ftsjm_sj8b_notation.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" | tee "$RUNNER_TEMP/sj8b-evidence/notation.log"
+      - name: Node, work and actual controlled exhaustion boundaries
+        run: |
+          set -euo pipefail
+          python3 tests/ftsjm_sj8b_resources.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/resource.log"
       - name: Actual pinned MuseScore Studio import and re-export
         run: |
           set -euo pipefail
@@ -97,11 +101,30 @@ jobs:
             sha256sum /usr/lib/x86_64-linux-gnu/libEGL.so.1 /usr/lib/x86_64-linux-gnu/libOpenGL.so.0
           } > "$RUNNER_TEMP/sj8b-evidence/musescore-host-libraries.txt"
           python3 tests/ftsjm_sj8b_musescore.py "$RUNNER_TEMP/sj8b-evidence" "$RUNNER_TEMP/sj8b-schemas" "$app" | tee "$RUNNER_TEMP/sj8b-evidence/musescore.log"
-      - name: Prove general typed structural roundtrip and audit mathematical roots
+      - name: Prove finite notation and compare actual XML token correspondence
         if: ${{ !cancelled() }}
+        timeout-minutes: 10
         run: |
           set -euo pipefail
-          lake build FTSJM.SJ8.Structural
+          lake build FTSJM.SJ8.Notation 2>&1 | tee "$RUNNER_TEMP/sj8b-evidence/notation-build.log"
+          lake env lean tests/FTSJMSJ8NotationAudit.lean | tee "$RUNNER_TEMP/sj8b-evidence/notation-axioms.log"
+          lake env lean --run tests/FTSJMSJ8Notation.lean > "$RUNNER_TEMP/sj8b-evidence/lean-notation.jsonl"
+          python3 tests/ftsjm_sj8b_token_correspondence.py "$RUNNER_TEMP/sj8b-evidence" | tee "$RUNNER_TEMP/sj8b-evidence/token-correspondence.log"
+      - name: Archive runtime and notation evidence before structural proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ftsjm-sj8b-runtime-evidence
+          path: |
+            ${{ runner.temp }}/sj8b-evidence/
+            !${{ runner.temp }}/sj8b-evidence/muse-config-temp/**
+          if-no-files-found: error
+      - name: Prove general typed structural roundtrip and audit mathematical roots
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          lake build FTSJM.SJ8.Structural 2>&1 | tee "$RUNNER_TEMP/sj8b-evidence/structural-build.log"
           lake env lean tests/FTSJMSJ8StructuralAudit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-structural-axioms.log"
       - name: Bind complete diagnostic artifact digests
         if: always()
