@@ -62,9 +62,13 @@ def main(directory):
         rows.append(probe("original",["lake","env","lean",*run],os.environ.copy(),data))
         rows.append(probe("lake-single-thread",["lake","env","lean","-j","1",*run],one_thread,data))
         rows.append(probe("direct-single-thread",[direct,"-j","1",*run],one_thread,data))
+        fixed=t.bridge_environment()
+        rows.append(probe("bounded-stack-lake",["lake","env","lean","-j","1","-s","65536",*run],fixed,data))
+        # No substitute or fallback: require the actual proposed invocation.
+        assert rows[-1].get("returncode")==0 and rows[-1].get("exact_correspondence") is True, rows[-1]
     (directory/"bridge-launch-diagnostic.json").write_text(json.dumps(rows,indent=2)+"\n")
     # Diagnostic evidence alone cannot make the actual required bridge pass.
-    # The unchanged transport test still executes next under its current policy.
+    # The required transport test executes the same repaired invocation next.
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]))

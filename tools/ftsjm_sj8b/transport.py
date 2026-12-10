@@ -6,6 +6,7 @@ No JSON numbers are admitted. Decimal Nat/Int strings are exact.
 from __future__ import annotations
 
 import json
+import os
 import re
 import resource
 import subprocess
@@ -229,6 +230,15 @@ def _child_limits():
     resource.setrlimit(resource.RLIMIT_AS, (3*1024**3, 3*1024**3))
     resource.setrlimit(resource.RLIMIT_FSIZE, (4*1024**2, 4*1024**2))
 
+def bridge_environment():
+    # Lean v4.36 defaults to 1 GiB of virtual stack per runtime thread.
+    # Configure both the Lake wrapper and Lean child before runtime startup.
+    # This reduces reservations without enlarging any hard resource limit.
+    env = os.environ.copy()
+    env["LEAN_NUM_THREADS"] = "1"
+    env["LEAN_STACK_SIZE_KB"] = "65536"
+    return env
+
 def bridge(value, mode):
     """Internal Linux command boundary. No arbitrary path/executable from input."""
     if mode not in ("roundtrip","certify"):
@@ -240,11 +250,19 @@ def bridge(value, mode):
         path = Path(directory) / "canonical.json"
         path.write_bytes(data)
         try:
-            proc = subprocess.run(
-                ["lake","env","lean","--run","tests/FTSJMSJ8Bridge.lean",mode,str(path)],
-                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                timeout=45, preexec_fn=_child_limits, check=False,
-            )
+            # File-backed bounded output, so a child cannot grow the parent
+            # through unbounded PIPE buffering. RLIMIT_FSIZE applies to both.
+            with (Path(directory)/"stdout").open("w+b") as out, (Path(directory)/"stderr").open("w+b") as err:
+                proc = subprocess.run(
+                    ["lake","env","lean","-j","1","-s","65536","--run",
+                     "tests/FTSJMSJ8Bridge.lean",mode,str(path)],
+                    cwd=ROOT, env=bridge_environment(), stdout=out, stderr=err,
+                    timeout=45, preexec_fn=_child_limits, check=False,
+                )
+                out.seek(0)
+                err.seek(0)
+                stdout = out.read(MAX_BYTES+1025)
+                stderr = err.read(3000)
         except subprocess.TimeoutExpired as e:
             raise TransportError("ExecutionLimit", "bridge wall time") from e
         except OSError as e:
@@ -252,16 +270,16 @@ def bridge(value, mode):
         if proc.returncode != 0:
             # A nonzero tool result is never a rejected certificate.
             diagnostic = (f"mode={mode} exit={proc.returncode} "
-                          f"stderr={proc.stderr.decode('utf-8','replace')[:2000]!r} "
-                          f"stdout={proc.stdout.decode('utf-8','replace')[:500]!r}")
+                          f"stderr={stderr.decode('utf-8','replace')[:2000]!r} "
+                          f"stdout={stdout.decode('utf-8','replace')[:500]!r}")
             if proc.returncode < 0:
                 fail("ExecutionLimit", diagnostic)
             fail("ToolFailure", diagnostic)
-        if len(proc.stdout) > MAX_BYTES + 1024:
+        if len(stdout) > MAX_BYTES + 1024:
             fail("ExecutionLimit", "bridge output")
         # Internal Lean AST serialization is not the public canonical byte form.
         try:
-            output = json.loads(proc.stdout.decode("utf-8","strict"),
+            output = json.loads(stdout.decode("utf-8","strict"),
                                 object_pairs_hook=unique_members, parse_int=no_number,
                                 parse_float=no_number, parse_constant=no_number)
         except (UnicodeError, json.JSONDecodeError) as e:
