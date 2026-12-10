@@ -134,8 +134,8 @@ def inventory():
     require(not set(old_pins) & set(extra_pins), "SR6 must not replace accepted test pins")
     require(protected == {**old_pins, **extra_pins}, "Test discovery/blob inventory differs from accepted SR5 plus SR6")
     extra = steps(job(new_science, "scientific"))[3+len(b):]
-    require(extra[:2] == M["sr6_scientific_steps"], "SR6 scientific steps absent or changed")
-    require("sr6-v1.csv" in M["expected_csv"], "Missing SR6 receipt contract")
+    require(extra[:len(M["sr6_scientific_steps"])] == M["sr6_scientific_steps"], "SR6 scientific steps absent or changed")
+    require({"sr6-v1.csv", "sr6-bridges-v1.csv"} <= set(M["expected_csv"]), "Missing SR6 receipt contract")
     print("SR6 additive pins and exact oracle/archive steps verified")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test"] == "node --experimental-strip-types --test tests/*.test.mjs", "Worlds test discovery changed")
     require(json.loads((ROOT/"worlds/package.json").read_text())["scripts"]["test:e2e"] == "playwright test", "Worlds browser discovery changed")

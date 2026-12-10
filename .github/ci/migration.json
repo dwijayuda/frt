@@ -363,7 +363,8 @@
   "fixture_hashes": {
     "sr5-history.csv": "91f73428edd98398d18f7a326a747e4f57e60487263f7403ad2f0f3ad5900d87",
     "sr5-audit.csv": "570b05506caf2cf61019ff93a1f89e6931e8cadb7950697bf1b8824e707ccb80",
-    "sr5-episodes.csv": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+    "sr5-episodes.csv": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+    "sr6-v1.csv": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19"
   },
   "expected_csv": [
     "agency-lean.csv",
@@ -394,15 +395,20 @@
     "sr5.csv",
     "transfer-lean.csv",
     "transfer-worlds.csv",
-    "sr6-v1.csv"
+    "sr6-v1.csv",
+    "sr6-bridges-v1.csv"
   ],
   "sr6_test_blobs": {
     "tests/SR6.lean": "dc90020bae645a041e4f552b4dcb58f4352c4096",
-    "tests/sr6_oracle.py": "ba97446d3c8d6f3b53a3234161d1073589321cb9"
+    "tests/sr6_oracle.py": "ba97446d3c8d6f3b53a3234161d1073589321cb9",
+    "tests/SR6Bridges.lean": "9f31b8223996f9ceadb6332da803025f614625ed",
+    "tests/sr6_bridges_oracle.py": "1774a8d2e813d69b54476acb463269939fae1556"
   },
   "sr6_scientific_steps": [
     "      - name: Compare SR6 motive, plural agency and scoped bundle fixtures\n        run: |\n          lake env lean --run tests/SR6.lean > \"$RUNNER_TEMP/sr6-v1.csv\" || { cat \"$RUNNER_TEMP/sr6-v1.csv\"; exit 1; }\n          python3.12 tests/sr6_oracle.py \"$RUNNER_TEMP/sr6-v1.csv\"\n          sha256sum \"$RUNNER_TEMP/sr6-v1.csv\"\n",
-    "      - name: Archive SR6 raw finite correspondence evidence\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: frt-sr6-v1\n          path: ${{ runner.temp }}/sr6-v1.csv\n          if-no-files-found: error\n"
+    "      - name: Archive SR6 raw finite correspondence evidence\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: frt-sr6-v1\n          path: ${{ runner.temp }}/sr6-v1.csv\n          if-no-files-found: error\n",
+    "      - name: Compare SR6 rectangle, guarded menu and pair bridge fixtures\n        run: |\n          lake env lean --run tests/SR6Bridges.lean > \"$RUNNER_TEMP/sr6-bridges-v1.csv\" || { cat \"$RUNNER_TEMP/sr6-bridges-v1.csv\"; exit 1; }\n          python3.12 tests/sr6_bridges_oracle.py \"$RUNNER_TEMP/sr6-bridges-v1.csv\"\n          sha256sum \"$RUNNER_TEMP/sr6-bridges-v1.csv\"\n",
+    "      - name: Archive SR6 bridge correspondence evidence\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02\n        with:\n          name: frt-sr6-bridges-v1\n          path: ${{ runner.temp }}/sr6-bridges-v1.csv\n          if-no-files-found: error\n"
   ],
   "sr6_baseline": "a4ae36e3fe4f1d2446b2335f5a91a25ba6978f50",
   "sr6_schema": "sr6-v1"
