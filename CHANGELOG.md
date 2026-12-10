@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — FTSJM SJ6 documentation only
+
+- Record the owner's exact-commit SJ5 acceptance by [PR comment](https://github.com/dwijayuda/frt/pull/59#issuecomment-7578335560) and preserve its frozen branch.
+- Add the separate stacked [relational karawitan and arrangement proposal](docs/ftsjm/SJ6-FORMAL-RELATIONAL-KARAWITAN-ARRANGEMENT.md): primary-source scope, explicit joint semantics, 24 candidate obligations, nonvacuity/counterexamples, bounded mathematical diagnostics, and nine possible FRT reuse declarations with unproved bridge obligations.
+- Recommend a small SJ7 finite-certificate implementation only after explicit SJ6 owner acceptance and separate authorization. No code, proofs, dependency, CI, product, deployment, merge, voice clone or paid music generation is included.
+
 ## Unreleased
 
 - Separate Living Town presentation, model metadata, and deferred web research routes while preserving the single-file offline edition and historical replays. [Stage 3.5a report](docs/FRT-WORLDS-STAGE35A-REPORT.md)
