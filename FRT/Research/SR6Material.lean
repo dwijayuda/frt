@@ -28,6 +28,7 @@ def Template.principals (t : Template) : List Nat :=
   t.actor :: (t.recipients ++ t.rights)
 
 /-- Commitments are declared inputs to deliberation, not authority. -/
+set_option genCtorIdx false in
 inductive CommitmentStatus where
   | openClaim | performed | released | contested | unknown
   deriving DecidableEq, Repr
@@ -316,6 +317,7 @@ theorem legacy_new_frame (c : Config) (p : Permit) (s : State) (e : Lifecycle.Ma
     (legacy c p s e).receipts = s.receipts ∧
     (legacy c p s e).commitments = s.commitments := ⟨rfl,rfl,rfl⟩
 
+set_option genCtorIdx false in
 inductive Event where
   | old (e : Lifecycle.Material.BatchEvent)
   | bundle (request : Request)
