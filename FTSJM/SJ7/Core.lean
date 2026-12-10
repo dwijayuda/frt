@@ -283,11 +283,16 @@ def checkReference (p : Profile) (a : Arrangement) : Bool :=
   a.plans.all (checkPlan p a) && decide (a.markers = p.markers) &&
   a.markers.all (fun m => a.events.any (fun e => decide (Spec.MarkerMatch p m e)))
 
+theorem checkPlan_iff (p : Profile) (a : Arrangement) (plan : Plan) :
+    checkPlan p a plan = true ↔
+      plan ∈ p.domains ∧ ∀ e ∈ plan.events, Spec.LocalEvent a plan e ∧ Spec.Origin a e := by
+  simp only [checkPlan, Bool.and_eq_true_iff, List.all_eq_true, decide_eq_true_eq, origin_iff]
+
 /-- KAR01: finite reference checks versus declarative membership/integrity. -/
 theorem kar01 (p : Profile) (a : Arrangement) :
     checkReference p a = true ↔ Spec.Reference p a := by
-  simp [checkReference, checkPlan, Spec.Reference, Spec.LocalEvent, origin_iff,
-    List.all_eq_true, List.any_eq_true, Bool.and_eq_true, and_assoc]
+  simp only [checkReference, Spec.Reference, Bool.and_eq_true_iff, decide_eq_true_eq,
+    List.all_eq_true, List.any_eq_true, checkPlan_iff, and_assoc]
 
 /-- KAR02: exact nonnegative grid-coordinate phase decomposition. -/
 theorem kar02 (t period : Nat) (hp : 0 < period) :
