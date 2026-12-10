@@ -674,9 +674,11 @@ try {
       await click(phone, 'replay');
       assert.equal(await download(phone, () => click(phone, 'save')), townRecord(initial.world));
       await phone.keyboard.press('Escape');
+      await phone.getByRole('dialog').waitFor({ state: 'hidden' });
       await phone.locator('canvas').dispatchEvent('contextlost');
       assert.equal((await probe(phone)).lost, true);
       await domButton(phone, 'open-calendar').focus();
+      assert.equal(await phone.evaluate(() => document.activeElement.dataset.control), 'open-calendar');
       await phone.keyboard.press('Enter');
       await waitPage(phone, 'calendar');
       await domButton(phone, 'return-town').focus();
