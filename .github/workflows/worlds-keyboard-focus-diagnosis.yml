@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -31,7 +32,11 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          test "$(git rev-parse HEAD:worlds/src/app.ts)" = 935a13123e148decec03a42d3f28f58e77e2669a
+          baseline=fd309d53bd3fa17f3aca055c08b15ce11474e8c1
+          git merge-base --is-ancestor "$baseline" HEAD
+          test "$(git rev-parse "$baseline:worlds/src/app.ts")" = 935a13123e148decec03a42d3f28f58e77e2669a
+          mkdir -p "$RUNNER_TEMP/worlds-keyboard-focus-evidence/baseline" "$RUNNER_TEMP/worlds-keyboard-focus-evidence/repair"
+          git rev-parse HEAD > "$RUNNER_TEMP/worlds-keyboard-focus-evidence/tested-commit.txt"
           archive="$RUNNER_TEMP/ci1-worlds-static.zip"
           curl --fail --location --silent --show-error \
             --header "Authorization: Bearer $GH_TOKEN" \
@@ -39,6 +44,7 @@ jobs:
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16394045904/zip" \
             --output "$archive"
           echo "4b03692ccc369e126090b02ffd99f966cd0912c3e52b505b037b15b788b7e5b0  $archive" | sha256sum --check -
+          sha256sum "$archive" > "$RUNNER_TEMP/worlds-keyboard-focus-evidence/baseline-archive.sha256"
           test "$(wc -c < "$archive")" = 11388145
           test ! -e dist
           unzip -q "$archive" -d dist
@@ -52,6 +58,8 @@ jobs:
           trap 'rm -f tests/browser/keyboard-focus-diagnostic.generated.spec.mjs' EXIT
           cat > tests/browser/keyboard-focus-diagnostic.generated.spec.mjs <<'PROBE'
           import {test,expect} from '@playwright/test';
+          import {writeFile} from 'node:fs/promises';
+          import {join} from 'node:path';
 
           // Interpose only delivery of the actual archived research module. Passive
           // event/mount observations, no artificial application DOM or focus state.
@@ -100,7 +108,9 @@ jobs:
             const report={control,browser:info.project.use.browserName,...extra,
               ...await page.evaluate(()=>({final:window.__keyboardProbe.snapshot(),events:window.__keyboardProbe.events()}))};
             console.log('WORLD_KEYBOARD_PROBE '+JSON.stringify(report));
-            await info.attach(control+'.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+            const body=JSON.stringify(report,null,2);
+            await writeFile(join(process.env.FRT_KEYBOARD_EVIDENCE_DIR,control+'-'+report.browser+'.json'),body);
+            await info.attach(control+'.json',{body,contentType:'application/json'});
           }
           test('KF01 original: activation before real workspace mount loses focus request',async({page},info)=>{
             const gate=await setup(page);
@@ -144,14 +154,49 @@ jobs:
           });
           PROBE
           node --check tests/browser/keyboard-focus-diagnostic.generated.spec.mjs
+          export FRT_KEYBOARD_EVIDENCE_DIR="$RUNNER_TEMP/worlds-keyboard-focus-evidence/baseline"
           result=0
           npm run test:e2e -- tests/browser/keyboard-focus-diagnostic.generated.spec.mjs --output test-results/keyboard-baseline-chromium --reporter=line --trace=retain-on-failure || result=1
           FRT_BROWSER_NAME=firefox npm run test:e2e -- tests/browser/keyboard-focus-diagnostic.generated.spec.mjs --output test-results/keyboard-baseline-firefox --reporter=line --trace=retain-on-failure || result=1
+          for browser in chromium firefox; do
+            for control in KF01 KF02 KF04-baseline; do
+              test -s "$FRT_KEYBOARD_EVIDENCE_DIR/$control-$browser.json" || result=1
+            done
+          done
+          exit "$result"
+      - name: Build the repaired full product with existing dependencies
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          node scripts/verify-riverside-art.mjs
+          npm run build
+          node --check tests/browser/worlds-keyboard-focus.spec.mjs
+      - name: Controlled repaired full-product probes and unchanged mixed test
+        run: |
+          set -euo pipefail
+          export FRT_KEYBOARD_EVIDENCE_DIR="$RUNNER_TEMP/worlds-keyboard-focus-evidence/repair"
+          result=0
+          for browser in chromium firefox; do
+            FRT_BROWSER_NAME="$browser" npm run test:e2e -- tests/browser/worlds-keyboard-focus.spec.mjs --output "test-results/keyboard-repair-$browser" --reporter=line --trace=retain-on-failure || result=1
+            FRT_BROWSER_NAME="$browser" PLAYWRIGHT_JSON_OUTPUT_FILE="$FRT_KEYBOARD_EVIDENCE_DIR/KF10-$browser.json" npm run test:e2e -- tests/browser/worlds.spec.mjs --grep 'keyboard and responsive navigation, preserved laboratory and axe checks' --output "test-results/keyboard-original-$browser" --reporter=line,json --trace=retain-on-failure || result=1
+            for control in KF03 KF03b KF04 KF05 KF06 KF06b KF07 KF08 KF09 KF10; do
+              test -s "$FRT_KEYBOARD_EVIDENCE_DIR/$control-$browser.json" || result=1
+            done
+          done
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ['FRT_KEYBOARD_EVIDENCE_DIR'])
+          for browser in ('chromium', 'firefox'):
+              stats = json.loads((root / f'KF10-{browser}.json').read_text())['stats']
+              assert stats['expected'] == 1 and stats['unexpected'] == 0 and stats['flaky'] == 0 and stats['skipped'] == 0, stats
+          PY
           exit "$result"
       - name: Archive exact diagnostic event histories
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: worlds-keyboard-focus-baseline
-          path: worlds/test-results/
+          name: worlds-keyboard-focus-evidence
+          path: |
+            ${{ runner.temp }}/worlds-keyboard-focus-evidence/
+            worlds/test-results/keyboard-*/
           if-no-files-found: error
