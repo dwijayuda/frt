@@ -404,7 +404,7 @@
   "sr6_test_blobs": {
     "tests/SR6.lean": "dc90020bae645a041e4f552b4dcb58f4352c4096",
     "tests/sr6_oracle.py": "ba97446d3c8d6f3b53a3234161d1073589321cb9",
-    "tests/SR6Bridges.lean": "af54904c944b7327a8e4cf99e7538d6b71b2e3f1",
+    "tests/SR6Bridges.lean": "84423034d05868e569808237ee479c0ee955daa5",
     "tests/sr6_bridges_oracle.py": "46fd5918c33cef36a88602fcd69b25c0a8d67367",
     "tests/SR6Ports.lean": "abd05bd1c6cbbab8d84f64dff0c2f391918ab32f",
     "tests/sr6_ports_oracle.py": "6c3ec21cc8bb368762a5c972f7f34a7ed164d415"

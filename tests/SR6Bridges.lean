@@ -41,8 +41,8 @@ def scalars : IO Unit := do
         let y := Concern.scoreBounds (-2,2) after
         let b := Concern.responseBounds x y drift
         let vals : List Int := [-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6]
-        let m := vals.zipIdx.foldl (fun n p =>
-          n + if b.any (fun z => decide (Concern.Within z p.1)) then 2^p.2 else 0) 0
+        let m := vals.zipIdx.foldl (fun n (p : Int × Nat) =>
+          n + if b.any (fun (z : Concern.Interval) => decide (z.1 ≤ p.1 ∧ p.1 ≤ z.2)) then 2^p.2 else 0) 0
         IO.println s!"scalar,{i},{j},{drift},{m}"
 
 def cfg (willing flags : Nat) : Lifecycle.Material.Config where
