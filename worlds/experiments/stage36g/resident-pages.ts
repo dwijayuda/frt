@@ -22,14 +22,14 @@ const names: Readonly<Record<string, string>> = {
 const label = (kind: string) => names[kind] ?? kind.replaceAll('-', ' ');
 const tones = ['sage', 'apricot', 'lilac', 'ivory'] as const;
 
-export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false) {
+export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false, ownRoom = false) {
   const compact = width <= 850;
   const w = Math.min(1490, width - (compact ? 18 : 36));
   const columns = width >= 1100 ? 4 : width > 660 ? 3 : 2;
   const row = compact ? 146 : 128;
   const entries = Math.ceil(residents / columns);
   const height = screen === 'residents' ? 114 + entries * row :
-    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) :
+    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) + (compact && ownRoom ? 170 : 0) :
       (compact ? 653 + Math.max(371, bodyHeight + 258) + 16 : 773);
   const page = rect((width - w) / 2, compact ? 69 : 82, w, height);
   return { page, compact, columns, row, height: page.y + height + 12 };
@@ -132,19 +132,32 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
 
   const detailY = notes.y + notes.h - b.y + 13;
   const goals = profile.goals;
+  const room = profile.room;
+  const detailHeight = compact ? room ? 340 : 170 : 163;
   if (goals) {
-    const detail = at(b, 16, detailY, w, compact ? 170 : 163);
+    const detail = at(b, 16, detailY, w, detailHeight);
     panel(ink, detail, 'apricot', 'page');
-    const imageW = profile.room ? (compact ? Math.round(w * .36) : 242) : 0;
-    const textW = detail.w - 25 - (imageW ? imageW + 11 : 0);
-    lettering(ink, 'Life in motion', at(detail, 12, 9, textW, 37), compact ? 26 : 31, 'serif');
+    const imageW = room ? (compact ? detail.w - 16 : 342) : 0;
+    const textW = detail.w - 25 - (!compact && imageW ? imageW + 11 : 0);
+    lettering(ink, 'Goals and resources', at(detail, 12, 9, textW, 37), compact ? 26 : 31, 'serif');
     lettering(ink, goals.progress + ' goal sessions · Energy ' + goals.energy + '/10 · Funds ' + goals.money + '/16',
       at(detail, 12, 49, textW, 46), compact ? 13 : 16, 'bold');
     lettering(ink, goals.scope + (goals.booking ? ' · Clinic booking ' + goals.booking : ''),
       at(detail, 12, 98, textW, 56), compact ? 13 : 16);
-    if (profile.room) picture(ink, image(profile.room), at(detail, detail.w - imageW - 8, 8, imageW, detail.h - 16), true, 5);
+    if (room) {
+      const scene = at(detail, detail.w - imageW - 8, compact ? 158 : 8, imageW, compact ? 174 : detail.h - 16);
+      picture(ink, image(room.plate), scene, true, 5);
+      const actor = room.atlas ? image(room.atlas) : undefined;
+      if (actor) {
+        const cell = actor.naturalWidth / 4;
+        const height = scene.h * .32;
+        const width = height * cell / actor.naturalHeight;
+        picture(ink, actor, at(scene, scene.w * .59 - width / 2, scene.h * .83 - height, width, height), false, 0,
+          rect(0, 0, cell, actor.naturalHeight));
+      }
+    }
   }
-  const extra = goals ? compact ? 183 : 176 : 0;
+  const extra = goals ? detailHeight + 13 : 0;
   const memories = at(b, 16, detailY + extra, w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
   panel(ink, memories, 'ivory', 'page');
   emblem(ink, 'heart', memories.x + 13, memories.y + 13, 24);
@@ -271,7 +284,8 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
 
 export function drawNotebook(ink: Ink, width: number, screen: ResidentPage, view: GuideView, state: GuideState,
   image: Illustrations, add: Add, bodyHeight: number) {
-  const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight, view.advanced);
+  const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight,
+    view.advanced, Boolean(view.perspective?.room));
   panel(ink, page, 'ivory', 'page');
   if (screen === 'residents') directory(ink, page, compact, columns, row, view, state, image, add);
   else if (screen === 'perspective') perspective(ink, page, compact, view, image, add);

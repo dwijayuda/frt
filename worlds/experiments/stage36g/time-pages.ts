@@ -222,7 +222,8 @@ function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: G
   if (view.advanced) entry(add, at(b, 10, 160, b.w - 20, 44), 'research-trace',
     view.researcher ? 'Close researcher trace' : 'Open researcher trace for ' + view.resident.name,
     command({ type: 'trace' }), Boolean(view.researcher), false, view.researcher ? 'Close researcher trace' : 'Researcher trace · ' + view.resident.name);
-  const linkTop = view.advanced ? 220 : 166;
+  const traceHeight = view.researcher ? (compact ? 324 : 255) : 0;
+  const linkTop = view.advanced ? 220 + traceHeight : 166;
   const cols = compact ? 1 : 2;
   const w = (b.w - 20) / cols;
   studyDestinations.forEach(({ id, title, icon }, i) => {
@@ -240,7 +241,7 @@ function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: G
   entry(add, at(b, 10, footer, Math.min(b.w - 20, 200), 44), 'desk-compare', 'What-if replay',
     { type: 'route', page: 'what-if' });
   if (view.researcher) {
-    const card = at(b, 10, footer + 56, b.w - 20, compact ? 310 : 245);
+    const card = at(b, 10, 220, b.w - 20, compact ? 310 : 245);
     panel(ink, card, 'lilac', 'page');
     lettering(ink, view.resident.name + ' · Researcher trace', at(card, 12, 8, card.w - 24, 41), 26, 'serif');
     const lines = [view.researcher.goal, view.researcher.activity, view.researcher.budget,

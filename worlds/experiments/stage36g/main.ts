@@ -614,7 +614,7 @@ function resize() {
       letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
-    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced) :
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, Boolean(view.perspective?.room)) :
       isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);

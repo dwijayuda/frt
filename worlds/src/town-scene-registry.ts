@@ -1,5 +1,5 @@
 import {districts,institutionPlaces,INSTITUTION_GEOGRAPHY,places,privateInstitutionTravel} from './town-geography.ts';
-import type {District,Geography,PlaceExposure} from './town-geography.ts';
+import type {District,Geography,Institution,PlaceExposure} from './town-geography.ts';
 
 export type SceneEntry<Id extends string> = Readonly<{
   id:Id;
@@ -51,17 +51,25 @@ export function townObserverScene(geography:Geography,resident:number):SceneReso
   return resolveObserverScene(geography,resident,registry,id=>exposure.get(id));
 }
 
-const civicScenes = sceneRegistry([
+const institutionScenes = sceneRegistry([
   {id:'civic',artworkVersion:'civic-room-v1',placeIds:[institutionPlaces.civic.id]},
   {id:'commons',artworkVersion:'commons-room-v1',placeIds:[institutionPlaces.commons.id]},
+  {id:'clinic',artworkVersion:'clinic-reception-v1',placeIds:[institutionPlaces.clinic.id]},
 ] as const);
-export type PublicInstitution = 'civic' | 'commons';
+export type PublicInstitution = Exclude<Institution,'clinic'>;
 
 export function townFollowScene(geography:Geography,resident:number):SceneResolution<District|PublicInstitution> {
   if(geography.version!==INSTITUTION_GEOGRAPHY)return townObserverScene(geography,resident);
   if(privateInstitutionTravel(geography,resident))return {kind:'private'};
   const position=geography.positions[resident];
   if(position?.at===institutionPlaces.clinic.id)return {kind:'private'};
-  const scene=position?.at&&!position.trip&&!position.online?civicScenes.get(position.at):undefined;
-  return scene?{kind:'scene',scene}:townObserverScene(geography,resident);
+  const scene=position?.at&&!position.trip&&!position.online?institutionScenes.get(position.at):undefined;
+  return scene&&scene.id!=='clinic'?{kind:'scene',scene:{...scene,id:scene.id}}:townObserverScene(geography,resident);
+}
+
+/** Call only inside the explicitly selected resident's perspective. Includes no other occupants. */
+export function townOwnInstitution(geography:Geography,resident:number):SceneEntry<Institution>|undefined {
+  if(geography.version!==INSTITUTION_GEOGRAPHY)return;
+  const position=geography.positions[resident];
+  if(position?.at&&!position.trip&&!position.online)return institutionScenes.get(position.at);
 }

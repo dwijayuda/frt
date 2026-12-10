@@ -9,7 +9,7 @@ import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
 import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
 import { institutionPlaces, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
-import { townFollowScene, townObserverScene } from '../../src/town-scene-registry.ts';
+import { townFollowScene, townObserverScene, townOwnInstitution } from '../../src/town-scene-registry.ts';
 import type { PublicInstitution } from '../../src/town-scene-registry.ts';
 import { chronicleConnections, queryChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
@@ -142,13 +142,13 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const journal = screen === 'journal';
   const own = journal || screen === 'perspective';
   const plan = world.plans?.[selected];
-  const posePlace = geography?.positions[selected].at;
   const protectedContext = plan && (location?.kind === 'private' || geography && privateInstitutionTravel(geography, selected));
   const privateReflection = person.activity === planActivities.spiritual || person.activity === planActivities.secular;
+  const ownRoom = geography && screen === 'perspective' ? townOwnInstitution(geography, selected) : undefined;
   const perspective = screen === 'perspective' ? {
     aspiration: plan ? ownGoals[plan.aspiration] : profile?.goal ?? '',
     pronouns: profile?.pronouns ?? '',
-    room: plan && posePlace ? roomFor.get(posePlace) : undefined,
+    room: ownRoom ? { plate: roomPictures[ownRoom.id], atlas: art(selected).atlas } : undefined,
     goals: plan ? { progress: plan.progress, energy: person.energy, money: person.money,
       scope: plan.welcomesRomance ? 'Open to a mutual invitation' : 'Prefers an independent path',
       booking: plan.bookedFor === undefined ? undefined : calendarClock(plan.bookedFor) } : undefined,
