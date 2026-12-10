@@ -154,6 +154,39 @@ jobs:
         run: python3.12 -m simulations.communication_release --check paper/results/communication-release.json
       - name: Reproduce the concern identification archive
         run: python3.12 -m simulations.concern --check paper/results/concern-synthetic.json
+      - name: Compare SR6 motive, plural agency and scoped bundle fixtures
+        run: |
+          lake env lean --run tests/SR6.lean > "$RUNNER_TEMP/sr6-v1.csv" || { cat "$RUNNER_TEMP/sr6-v1.csv"; exit 1; }
+          python3.12 tests/sr6_oracle.py "$RUNNER_TEMP/sr6-v1.csv"
+          sha256sum "$RUNNER_TEMP/sr6-v1.csv"
+      - name: Archive SR6 raw finite correspondence evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-sr6-v1
+          path: ${{ runner.temp }}/sr6-v1.csv
+          if-no-files-found: error
+      - name: Compare SR6 rectangle, guarded menu and pair bridge fixtures
+        run: |
+          lake env lean --run tests/SR6Bridges.lean > "$RUNNER_TEMP/sr6-bridges-v1.csv" || { cat "$RUNNER_TEMP/sr6-bridges-v1.csv"; exit 1; }
+          python3.12 tests/sr6_bridges_oracle.py "$RUNNER_TEMP/sr6-bridges-v1.csv"
+          sha256sum "$RUNNER_TEMP/sr6-bridges-v1.csv"
+      - name: Archive SR6 bridge correspondence evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-sr6-bridges-v1
+          path: ${{ runner.temp }}/sr6-bridges-v1.csv
+          if-no-files-found: error
+      - name: Compare SR6 external supply and action identity fixtures
+        run: |
+          lake env lean --run tests/SR6Ports.lean > "$RUNNER_TEMP/sr6-ports-v1.csv" || { cat "$RUNNER_TEMP/sr6-ports-v1.csv"; exit 1; }
+          python3.12 tests/sr6_ports_oracle.py "$RUNNER_TEMP/sr6-ports-v1.csv"
+          sha256sum "$RUNNER_TEMP/sr6-ports-v1.csv"
+      - name: Archive SR6 supply and record boundary evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frt-sr6-ports-v1
+          path: ${{ runner.temp }}/sr6-ports-v1.csv
+          if-no-files-found: error
       - name: Verify and record migration fixture hashes
         run: python3.12 .github/ci/verify_migration.py fixtures "$RUNNER_TEMP"
       - name: Archive frt-science-fixture-digests

@@ -91,3 +91,9 @@ import FRT.Research.SocialNorms
 import FRT.Research.Coevolution
 import FRT.Research.Lifecycle
 import FRT.Research.LifecycleMaterial
+import FRT.Research.SR6Motive
+import FRT.Research.SR6Material
+import FRT.Research.SR6Deliberation
+import FRT.Research.SR6Rectangle
+import FRT.Research.SR6Menus
+import FRT.Research.SR6PairBridge
