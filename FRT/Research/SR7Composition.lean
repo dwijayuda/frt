@@ -152,7 +152,7 @@ theorem reachable_back {A H K O R : Type}
   induction path with
   | refl _ => exact ⟨h,.refl valid,valid,start⟩
   | step _ member nextValid same ih =>
-    obtain ⟨z,chain,hz,eq⟩ := ih start
+    obtain ⟨z,chain,hz,eq⟩ := ih
     obtain ⟨w,hw,edge,finish⟩ := cells.back _ z _ hz nextValid (by rwa [eq])
     exact ⟨w,.step chain member hw edge,hw,finish⟩
 

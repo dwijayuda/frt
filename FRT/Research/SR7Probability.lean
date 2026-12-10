@@ -161,6 +161,7 @@ theorem initial_projection (y : Bool) :
 
 theorem step_projection (t : Nat) (x : Bool × Bool) (y : Bool) :
     pushWeight full.states Prod.fst (full.step t x) y = reduced.step t x.1 y := by
+  change pushWeight full.states Prod.fst (full.step 0 x) y = reduced.step 0 x.1 y
   rcases x with ⟨a,b⟩
   cases a <;> cases b <;> cases y <;> decide
 
