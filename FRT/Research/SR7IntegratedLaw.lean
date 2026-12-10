@@ -92,13 +92,13 @@ theorem requests_project {D Z DA DB : Type} (P : DevicePolicy D Z DA DB)
     rw [length]
     change P.chooseA (r.history.record observe P.actorA r.history.rounds.length) _ _ =
       P.chooseA ((projectPrefix r.history).record Reduced.observe P.actorA r.history.rounds.length) _ _
-    rw [prefix_record_exact]
+    rw [prefix_record_exact] <;> rfl
   have b : P.localB observe r z = P.localB Reduced.observe (projectRun r) z := by
     unfold DevicePolicy.localB
     rw [length]
     change P.chooseB (r.history.record observe P.actorB r.history.rounds.length) _ _ =
       P.chooseB ((projectPrefix r.history).record Reduced.observe P.actorB r.history.rounds.length) _ _
-    rw [prefix_record_exact]
+    rw [prefix_record_exact] <;> rfl
   simp only [DevicePolicy.requests,a,b,projectRun]
 
 def fullAdvance {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA DB)
@@ -116,7 +116,7 @@ theorem advance_project {D Z DA DB : Type} (c : Config) (P : DevicePolicy D Z DA
     projectRun (fullAdvance c P t r z) = reducedAdvance c P t (projectRun r) z := by
   have eq := requests_project P r t z
   unfold fullAdvance reducedAdvance projectRun
-  rw [prefix_next_exact,eq]
+  rw [prefix_next_exact,eq] <;> rfl
 
 /-- Robust feasibility of submitted bundle commands is a separate
 predicate, checked on actual serial admissions, not marginal choices.
