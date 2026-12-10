@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-08 WIB, Stages 0–3 and 3.5a are approved and merged. The maintainer authorized Stage 3.5b only; 3.5c–d remain planning. Life Journeys PR #20 remains a design source.
+As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release and authorized Stage 4 only. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -118,13 +118,15 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 | 3.6e | Directional relationship histories and network | Accepted at `59b39c2` |
 | 3.6f | Calendar, historical replay, comparison and research navigation | Accepted at `f014900` |
 | 3.6g | Full responsive, performance, accessibility and visual qualification | Accepted at `0bd0ad4` with [open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) |
-| 3.6h | Independent release review and separately authorized publication | [Canvas default release authorized](FRT-WORLDS-STAGE36H-REPORT.md) |
+| 3.6h | Independent release review and separately authorized publication | Accepted at `c145a5c` in [PR #62](https://github.com/dwijayuda/frt/pull/62). [Open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) carry forward. |
 
 ## Stage 4 — realistic observation, autonomous goals and social behavior
 
 **Prompt:** Execute Stage 4 only. Replace perfect encounter knowledge in new model with evidence records, uncertainty, selective disclosure, memory aging and belief updates. Implement bounded goal/plan-based decision policies with feasibility, resource costs, recurring social ties, independent aspirations, work and rest. Compare current random mixing/perfect observation and advanced policy across matched seeds; document assumptions and sensitivity. Integrate v5 affect explicitly as experimental baseline or justify changes; avoid diagnostic labels. Distinguish directed preferences, actual qualities, beliefs, trust and observable behavior. Make existing refusal and unilateral exit independent of accumulated strain in new model; fresh approval for new relationship scopes. Provide resident-perspective UI and separate researcher trace. No LLM-dependent authoritative transitions. Add bounded autonomous destination policies for meaningful adult healthcare, civic/public services, optional worship/spiritual reflection or secular alternatives, volunteering, work/business, libraries and leisure. Implement a small functioning clinic/hospital, civic service and optional worship/community scene vertical slice using the shared scene registry; research need/appointment/visiting rules, voluntary care, resources, availability and privacy. Beliefs and clothing do not determine personality, moral rank or relationship outcomes; no compulsory religion or illness as a romantic reward. Preserve independent goals, abstention and nonparticipation. No family transitions yet.
 
 **Gate:** imperfect/contradictory evidence fixtures, no omniscient decisions, stale knowledge persists until updated, no unauthorized disclosure, withdrawal at any eligible time, choices responsive to goals and constraints, no forced romantic path, matched-seed reproducibility and sensitivity results, actual feasible autonomous visits to healthcare, civic and worship/community contexts (including appropriate secular/nonparticipation alternatives), follow/entry/exit and audience-aware privacy regression, full CI and UI review. User reviews several distinct life trajectories.
+
+See the [Stage 4 report](FRT-WORLDS-STAGE4-REPORT.md) and [continuation prompt](FRT-WORLDS-STAGE4-HANDOFF.md). Work remains on the Stage 4 review branch through the acceptance gate.
 
 ## Stage 5 — commitments, marriage, betrayal and conflict
 
@@ -162,8 +164,9 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 | 3.5b | ACCEPTED | Maintainer approved `8f93cc8d9b95c8a9e9fe9f64d8c26ecd85c4157d` on 2026-12-08 WIB; [PR #26](https://github.com/dwijayuda/frt/pull/26) merged as `c51342cd74055f642b52c588583df29cac9aceca` with identical approved tree. [CI](https://github.com/dwijayuda/frt/actions/runs/48057870698). |
 | 3.5c | ACCEPTED | Maintainer approved `e1aa14c2b8171af44fb8b821c302c29c7594f998`; [PR #27](https://github.com/dwijayuda/frt/pull/27) merged at `0528a0b275d49bf548006879de92c09b0a8a53ea` with identical approved tree. [Independent review](https://github.com/dwijayuda/frt/pull/27#issuecomment-7523447327). |
 | 3.5d | AUTHORIZED | Maintainer authorized public release only; `feature/worlds-pages-release`; [Stage 3.5d report](FRT-WORLDS-STAGE35D-REPORT.md). |
-| 3.6a–h | PROPOSED | See Stage 3.6 design and staged prompts. No implementation in planning PR. |
-| 4–8 | LOCKED | Await 3.6h accepted gate (if revision approved) and separate explicit authorization. |
+| 3.6a–h | ACCEPTED | Stage-by-stage records above. The maintainer approved Stage 3.6h at `c145a5c36b0daf2fee3d65dea0ba73d33abd7310` in PR #62 on 2026-12-10 WIB. |
+| 4 | AUTHORIZED | Implementation and verification on `feature/worlds-autonomous-life`. Maintainer acceptance is pending. |
+| 5–8 | LOCKED | Separate explicit authorization after the preceding stage gate. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
 

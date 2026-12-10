@@ -1,6 +1,6 @@
 import {advanceTownOwned,changeTownSchedule,intervene,replayTown,townLimit} from './town.ts';
 import type {Event,EventAudience,EventCapture,Town,TownPerspective} from './town.ts';
-import {places} from './town-geography.ts';
+import {institutionPlaces,places} from './town-geography.ts';
 
 export const CHECKPOINT_INTERVAL=256;
 export type ChronicleEntry={id:string;event:Event;audience:EventAudience;placeId?:string};
@@ -11,7 +11,7 @@ export type ArchiveQuery={
   from?:number; until:number; kind?:string; limit?:number; before?:string;
 };
 
-const publicPlaces=new Set(places.filter(place=>place.exposure==='public').map(place=>place.id));
+const publicPlaces=new Set([...places,...Object.values(institutionPlaces)].filter(place=>place.exposure==='public').map(place=>place.id));
 
 export function captureIn(history:Chronicle):EventCapture {
   let tick=-1,ordinal=0;
@@ -68,7 +68,8 @@ export function queryChronicle(history:Chronicle,query:ArchiveQuery) {
     const row=history.events[i];
     if(row.event.tick<(query.from??0))break;
     if(!authorized(row,query.view,query.resident))continue;
-    const placeId=row.placeId&&publicPlaces.has(row.placeId)?row.placeId:undefined;
+    const placeId=row.placeId&&(publicPlaces.has(row.placeId)||
+      row.placeId===institutionPlaces.clinic.id&&query.view!=='observer'&&row.audience!=='public')?row.placeId:undefined;
     if(query.kind&&row.event.kind!==query.kind||query.placeId&&placeId!==query.placeId||
       query.person!==undefined&&!row.event.people.includes(query.person)||
       query.counterpart!==undefined&&!row.event.people.includes(query.counterpart))continue;

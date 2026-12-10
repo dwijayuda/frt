@@ -1,4 +1,4 @@
-import {districts,places} from './town-geography.ts';
+import {districts,institutionPlaces,INSTITUTION_GEOGRAPHY,places,privateInstitutionTravel} from './town-geography.ts';
 import type {District,Geography,PlaceExposure} from './town-geography.ts';
 
 export type SceneEntry<Id extends string> = Readonly<{
@@ -49,4 +49,19 @@ const registry=sceneRegistry(districts.map(id=>({
 
 export function townObserverScene(geography:Geography,resident:number):SceneResolution<District> {
   return resolveObserverScene(geography,resident,registry,id=>exposure.get(id));
+}
+
+const civicScenes = sceneRegistry([
+  {id:'civic',artworkVersion:'civic-room-v1',placeIds:[institutionPlaces.civic.id]},
+  {id:'commons',artworkVersion:'commons-room-v1',placeIds:[institutionPlaces.commons.id]},
+] as const);
+export type PublicInstitution = 'civic' | 'commons';
+
+export function townFollowScene(geography:Geography,resident:number):SceneResolution<District|PublicInstitution> {
+  if(geography.version!==INSTITUTION_GEOGRAPHY)return townObserverScene(geography,resident);
+  if(privateInstitutionTravel(geography,resident))return {kind:'private'};
+  const position=geography.positions[resident];
+  if(position?.at===institutionPlaces.clinic.id)return {kind:'private'};
+  const scene=position?.at&&!position.trip&&!position.online?civicScenes.get(position.at):undefined;
+  return scene?{kind:'scene',scene}:townObserverScene(geography,resident);
 }

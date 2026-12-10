@@ -15,7 +15,8 @@ import type { PublicStop } from '../town-presenter/contract.ts';
 
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' | 'replay' | 'seed' |
-  'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships'>> & {
+  'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships' |
+  'model' | 'advanced' | 'placeTitle' | 'researcher'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
@@ -35,6 +36,7 @@ export function guideView(snapshot: View): GuideView {
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
     rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships, replay, seed,
+    model: snapshot.model, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle, researcher: snapshot.researcher,
     resident: { name, age, role, activity, location, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
@@ -81,7 +83,7 @@ export type GuideState = Interaction & {
 type Ink = CanvasRenderingContext2D;
 export type Add = (control: Control<Action>, paint?: boolean) => void;
 const at = (b: Rect, x: number, y: number, w: number, h: number) => rect(b.x + x, b.y + y, w, h);
-const townName = (view: GuideView) => view.district === 'campus' ? 'Hill Campus' : 'Riverside District';
+const townName = (view: GuideView) => view.placeTitle ?? (view.district === 'campus' ? 'Hill Campus' : 'Riverside District');
 const command = (value: Command): Action => ({ type: 'command', command: value });
 const pageSize = (compact: boolean) => compact ? 3 : 4;
 export const ribbonPage = (width: number) => width <= 850 ? 2 : width < 1024 ? 3 : 5;

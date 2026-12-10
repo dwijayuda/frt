@@ -28,7 +28,8 @@ export type Command =
   | { type: 'advance'; tick: number; stop?: PublicStop }
   | { type: 'opportunity'; venue: number | null }
   | { type: 'import'; file: File }
-  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' };
+  | { type: 'model'; advanced: boolean }
+  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
 
 export interface TownSession {
   dispatch(command: Command): void;

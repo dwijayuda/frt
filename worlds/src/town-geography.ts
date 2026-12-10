@@ -3,6 +3,7 @@
  * Neither the camera nor artwork is an input to this module. */
 import {residentCast} from './town-cast.ts';
 export const GEOGRAPHY_VERSION = 'riverside-campus-network-v1';
+export const INSTITUTION_GEOGRAPHY = 'riverside-campus-institutions-v1';
 export const districts = ['riverside','campus'] as const;
 export type District = typeof districts[number];
 export const districtLabels:Readonly<Record<District,string>>={riverside:'Riverside',campus:'Hill Campus'};
@@ -16,6 +17,13 @@ const publicLabels = {
 } as const;
 export function homeDistrict(id:number):District {return id%2===0?'riverside':'campus';}
 export function homePlace(id:number):string {return homeDistrict(id)+':home:'+id;}
+export const institutionPlaces = {
+ clinic: {id:'riverside:clinic',district:'riverside',venue:4,label:'Riverside Clinic',capacity:2,open:[0,1],exposure:'private'},
+ civic: {id:'riverside:civic',district:'riverside',venue:4,label:'Civic Service Room',capacity:4,open:[0,1],exposure:'public'},
+ commons: {id:'campus:commons',district:'campus',venue:3,label:'Hill Campus Commons',capacity:6,open:[1,2],exposure:'public'},
+} as const satisfies Readonly<Record<string,Place>>;
+export type Institution = keyof typeof institutionPlaces;
+const institutions = Object.values(institutionPlaces);
 export const places:readonly Place[]=Object.freeze([
  ...districts.flatMap(d=>publicLabels[d].map((label,venue)=>Object.freeze({
   id:d+':'+venue,district:d,venue,label,capacity:venue<2?12:8,open:venue<2?[0,1]:[0,1,2],exposure:'public' as const
@@ -23,7 +31,7 @@ export const places:readonly Place[]=Object.freeze([
  ...districts.map(d=>Object.freeze({id:d+':hub',district:d,venue:6,label:'District arrival area',capacity:32,open:allSlots,exposure:'off-map' as const})),
  ...Array.from({length:32},(_,id)=>Object.freeze({id:homePlace(id),district:homeDistrict(id),venue:6,label:'Home',capacity:1,open:allSlots,exposure:'private' as const})),
 ]);
-const placesById=new Map(places.map(p=>[p.id,p]));
+const placesById=new Map([...places,...institutions].map(p=>[p.id,p]));
 export function place(id:string):Place {const p=placesById.get(id);if(!p)throw Error('Unknown place '+id);return p;}
 type Link=Readonly<{a:string;b:string;duration:number;accessible:boolean;circulation:'off-map'|'stair-shortcut'}>;
 export const links:readonly Link[]=Object.freeze([
@@ -33,17 +41,21 @@ export const links:readonly Link[]=Object.freeze([
 ]);
 export type Route={nodes:string[];duration:number};
 const routes=new Map<string,Route>();
+const institutionLinks:readonly Link[]=institutions.map(p=>({a:p.id,b:p.district+':hub',duration:1,accessible:true,circulation:'off-map'}));
 export function route(from:string,to:string,accessible:boolean):Route {
  place(from);place(to);
  const key=JSON.stringify([from,to,accessible]);
  const cached=routes.get(key);
  if(cached)return {nodes:[...cached.nodes],duration:cached.duration};
- const pending=new Set(places.map(p=>p.id)),dist=new Map([[from,0]]),prev=new Map<string,string>();
+ const expanded=institutions.some(p=>p.id===from||p.id===to);
+ const network=expanded?[...links,...institutionLinks]:links;
+ const pending=new Set((expanded?[...places,...institutions]:places).map(p=>p.id));
+ const dist=new Map([[from,0]]),prev=new Map<string,string>();
  while(pending.size){
   const current=[...pending].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity)||(a<b?-1:a>b?1:0))[0];
   const distance=dist.get(current);if(distance===undefined)break;
   pending.delete(current);if(current===to)break;
-  for(const e of links){if(accessible&&!e.accessible)continue;const next=e.a===current?e.b:e.b===current?e.a:null;
+  for(const e of network){if(accessible&&!e.accessible)continue;const next=e.a===current?e.b:e.b===current?e.a:null;
    if(!next||!pending.has(next))continue;const cost=distance+e.duration;
    if(cost<(dist.get(next)??Infinity)){dist.set(next,cost);prev.set(next,current);}
   }
@@ -65,7 +77,7 @@ export type SeatReservation={resident:number;site:string;index:number;task:SeatT
  * scheduled absences as well as attendance. */
 export type GroupAttendance={group:string;site:string;tick:number;present:number[]};
 type AttendanceTotal={sessions:number;byResident:Record<number,{attended:number;lastAttended:number}>};
-export type Geography={version:typeof GEOGRAPHY_VERSION;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[];attendance:GroupAttendance[];attendanceTotals?:Record<string,AttendanceTotal>};
+export type Geography={version:typeof GEOGRAPHY_VERSION|typeof INSTITUTION_GEOGRAPHY;positions:Position[];contacts:Contact[];socialGroups:SocialGroup[];invitations:Invitation[];seats:SeatReservation[];attendance:GroupAttendance[];attendanceTotals?:Record<string,AttendanceTotal>};
 /** Synthetic portable chairs, separate from building occupancy. No claim of
  * an accessible desk or extra mobility equipment. Task completion can occur
  * standing; seating does not change utility, encounters or random draws. */
@@ -87,7 +99,7 @@ export function reserveSeat(g:Geography,id:number,task:SeatTask,tick:number):Sea
  const seat={resident:id,site,index,task,tick};
  g.seats.push(seat);return seat;
 }
-export function createGeography():Geography {
+export function createGeography(version:Geography['version']=GEOGRAPHY_VERSION):Geography {
  const socialGroups:SocialGroup[]=[
   {id:'campus-study',site:'campus:0',kind:'study',members:residentCast.filter(p=>p.routine===0).map(p=>p.id)},
   ...districts.flatMap(d=>[
@@ -95,7 +107,7 @@ export function createGeography():Geography {
    {id:d+'-community',site:d+':2',kind:'community' as const,members:residentCast.filter(p=>homeDistrict(p.id)===d).map(p=>p.id)}
   ])
  ];
- return {version:GEOGRAPHY_VERSION,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[],seats:[],attendance:[]};
+ return {version,positions:Array.from({length:32},(_,id)=>({at:homePlace(id),available:false,online:false})),contacts:[],socialGroups,invitations:[],seats:[],attendance:[]};
 }
 export function scheduledGroup(g:Geography,id:number,tick:number):SocialGroup|undefined {
  const day=Math.floor((tick-1)/4)%7,slot=(tick-1)%4;
@@ -164,6 +176,7 @@ export function destination(g:Geography,id:number,intent:Intent,tick:number):Int
  const current=g.positions[id].at;
  if(!current)throw Error('Resident already travelling');
  const acceptable=(v:Intent)=>{
+  if(g.version===GEOGRAPHY_VERSION&&institutions.some(p=>p.id===v.destination))return false;
   const path=route(current,v.destination,id===6);
   const arrival=tick+Math.max(0,Math.floor((path.duration-1)/SLOT_BUDGET));
   return openAt(v.destination,arrival)&&(current===v.destination||occupancy(g,v.destination)<place(v.destination).capacity);
@@ -198,7 +211,7 @@ export function contactChannel(g:Geography,a:number,b:number):Contact['channel']
  const p=g.positions[a],q=g.positions[b];
  if(!p?.available||!q?.available||!p.at||!q.at)return null;
  if(p.online&&q.online)return 'online';
- if(!p.online&&!q.online&&p.at===q.at&&place(p.at).venue<5)return 'in-person';
+ if(!p.online&&!q.online&&p.at===q.at&&place(p.at).venue<5&&place(p.at).exposure==='public')return 'in-person';
  return null;
 }
 export function reserveContact(g:Geography,a:number,b:number,kind:Contact['kind'],tick:number,onlineAccepted:boolean):boolean {
@@ -210,11 +223,15 @@ export function reserveContact(g:Geography,a:number,b:number,kind:Contact['kind'
 export function residentDistrict(g:Geography,id:number):District|null {
  const at=g.positions[id]?.at;return at?place(at).district:null;
 }
+export function privateInstitutionTravel(g:Geography,id:number):boolean {
+ const trip=g.positions[id]?.trip;
+ return !!trip&&(trip.from===institutionPlaces.clinic.id||trip.to===institutionPlaces.clinic.id);
+}
 export function publicLocation(g:Geography,id:number,ownOrResearch=false):string {
- const p=g.positions[id];if(!p.at)return 'Travelling between places';
+ const p=g.positions[id];if(!p.at)return !ownOrResearch&&privateInstitutionTravel(g,id)?'Private context':'Travelling between places';
  if(p.online)return 'Online App';
  const site=place(p.at);
- if(site.exposure==='private'&&!ownOrResearch)return 'Home (private context)';
+ if(site.exposure==='private'&&!ownOrResearch)return g.version===INSTITUTION_GEOGRAPHY?'Private context':'Home (private context)';
  if(site.exposure==='off-map'&&!ownOrResearch)return 'Off-map location';
  return site.label+' · '+districtLabels[site.district];
 }
@@ -228,7 +245,8 @@ export function travelView(g:Geography,id:number,ownOrResearch=false):TravelView
  if(!trip)return;
  const segments=trip.route.nodes.slice(1).map((to,i)=>{
   const from=trip.route.nodes[i];
-  const edge=links.find(e=>(e.a===from&&e.b===to)||(e.b===from&&e.a===to));
+  const matches=(e:Link)=>(e.a===from&&e.b===to)||(e.b===from&&e.a===to);
+  const edge=links.find(matches)??institutionLinks.find(matches);
   if(!edge)throw Error('Invalid itinerary link');
   return edge;
  });

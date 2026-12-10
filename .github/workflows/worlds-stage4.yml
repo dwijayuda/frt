@@ -1,0 +1,53 @@
+name: Worlds Stage 4 evidence
+on:
+  push:
+    branches: [feature/worlds-autonomous-life]
+
+permissions:
+  contents: read
+
+jobs:
+  stage4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install pinned browser and art tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+      - name: Build the exact Canvas review edition
+        working-directory: worlds/experiments/stage36g
+        env:
+          FRT_CHARACTER_PNG: '1'
+        run: |
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+          mkdir -p evidence/stage4
+          git rev-parse HEAD HEAD^{tree} > evidence/stage4/source.txt
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/stage4/build-sha256.txt
+      - name: Test actual journeys and scope boundaries in both browsers and offline
+        working-directory: worlds/experiments/stage4
+        run: node browser.mjs
+      - name: Record matched seeds, sensitivity, and exact five-year replay
+        working-directory: worlds/experiments/stage4
+        run: node compare.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-worlds-stage4-review
+          path: |
+            worlds/experiments/stage36g/dist
+            worlds/experiments/stage36g/evidence/stage4
+          if-no-files-found: error

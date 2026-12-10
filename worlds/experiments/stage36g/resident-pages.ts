@@ -22,14 +22,15 @@ const names: Readonly<Record<string, string>> = {
 const label = (kind: string) => names[kind] ?? kind.replaceAll('-', ' ');
 const tones = ['sage', 'apricot', 'lilac', 'ivory'] as const;
 
-export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0) {
+export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false) {
   const compact = width <= 850;
   const w = Math.min(1490, width - (compact ? 18 : 36));
   const columns = width >= 1100 ? 4 : width > 660 ? 3 : 2;
   const row = compact ? 146 : 128;
   const entries = Math.ceil(residents / columns);
   const height = screen === 'residents' ? 114 + entries * row :
-    screen === 'perspective' ? (compact ? 1035 : 703) : (compact ? 653 + Math.max(371, bodyHeight + 258) + 16 : 773);
+    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) :
+      (compact ? 653 + Math.max(371, bodyHeight + 258) + 16 : 773);
   const page = rect((width - w) / 2, compact ? 69 : 82, w, height);
   return { page, compact, columns, row, height: page.y + height + 12 };
 }
@@ -129,7 +130,22 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
     lettering(ink, profile.aspiration, at(notes, 15, ruleY + 43, notes.w - 30, 54), compact ? 20 : 24, 'hand');
   }
 
-  const memories = at(b, 16, notes.y + notes.h - b.y + 13, w, compact ? 366 : 232);
+  const detailY = notes.y + notes.h - b.y + 13;
+  const goals = profile.goals;
+  if (goals) {
+    const detail = at(b, 16, detailY, w, compact ? 170 : 163);
+    panel(ink, detail, 'apricot', 'page');
+    const imageW = profile.room ? (compact ? Math.round(w * .36) : 242) : 0;
+    const textW = detail.w - 25 - (imageW ? imageW + 11 : 0);
+    lettering(ink, 'Life in motion', at(detail, 12, 9, textW, 37), compact ? 26 : 31, 'serif');
+    lettering(ink, goals.progress + ' goal sessions · Energy ' + goals.energy + '/10 · Funds ' + goals.money + '/16',
+      at(detail, 12, 49, textW, 46), compact ? 13 : 16, 'bold');
+    lettering(ink, goals.scope + (goals.booking ? ' · Clinic booking ' + goals.booking : ''),
+      at(detail, 12, 98, textW, 56), compact ? 13 : 16);
+    if (profile.room) picture(ink, image(profile.room), at(detail, detail.w - imageW - 8, 8, imageW, detail.h - 16), true, 5);
+  }
+  const extra = goals ? compact ? 183 : 176 : 0;
+  const memories = at(b, 16, detailY + extra, w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
   panel(ink, memories, 'ivory', 'page');
   emblem(ink, 'heart', memories.x + 13, memories.y + 13, 24);
   lettering(ink, 'Remembered impressions', at(memories, 46, 7, w - 56, 44), compact ? 27 : 34, 'serif');
@@ -139,11 +155,13 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
   const cols = compact ? 1 : 2;
   const colW = (w - 26) / cols;
   profile.memories.forEach((memory, i) => {
-    const cell = at(memories, 13 + (i % cols) * colW, 52 + Math.floor(i / cols) * 65, colW - 6, 59);
+    const stride = goals ? 82 : 65;
+    const cell = at(memories, 13 + (i % cols) * colW, 52 + Math.floor(i / cols) * stride, colW - 6, stride - 6);
     panel(ink, cell);
     picture(ink, image(memory.portrait), at(cell, 4, 4, 50, 50), true, 7);
     lettering(ink, memory.name, at(cell, 63, 5, cell.w - 72, 28), compact ? 22 : 26, 'serif');
-    lettering(ink, 'Last observed · ' + memory.date, at(cell, 63, 33, cell.w - 72, 23), compact ? 10 : 12);
+    lettering(ink, memory.impression ?? 'Last observed · ' + memory.date, at(cell, 63, 30, cell.w - 72, 26), compact ? 10 : 12);
+    if (memory.context) lettering(ink, memory.context, at(cell, 63, 56, cell.w - 72, 16), 10, 'bold');
   });
   const actionW = Math.min(173, (memories.w - 35) / 2);
   add({ id: 'perspective-town', bounds: at(memories, 14, memories.h - 52, actionW, 44),
@@ -162,7 +180,9 @@ function journalPhoto(ink: Ink, b: Rect, row: JournalRow, view: GuideView, image
     const plate = image(location.plate);
     const regions = location.district === 'campus' ? campus.regions : riverside.regions;
     const region = regions.find(region => region.venue === location.venue);
-    if (plate && region) {
+    if (plate && location.room) {
+      picture(ink, plate, at(b, 6, 6, b.w - 12, b.h - 33), true, 4);
+    } else if (plate && region) {
       const left = Math.max(0, region.x - .045);
       const top = Math.max(0, region.y - .065);
       const right = Math.min(1, region.x + region.width + .055);
@@ -251,7 +271,7 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
 
 export function drawNotebook(ink: Ink, width: number, screen: ResidentPage, view: GuideView, state: GuideState,
   image: Illustrations, add: Add, bodyHeight: number) {
-  const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight);
+  const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight, view.advanced);
   panel(ink, page, 'ivory', 'page');
   if (screen === 'residents') directory(ink, page, compact, columns, row, view, state, image, add);
   else if (screen === 'perspective') perspective(ink, page, compact, view, image, add);

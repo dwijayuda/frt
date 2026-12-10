@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the opt-in Autonomous Life review model with fallible resident evidence, bounded goals, public venue following and private clinic visits. [Stage 4 report](docs/FRT-WORLDS-STAGE4-REPORT.md)
 - Separate Living Town presentation, model metadata, and deferred web research routes while preserving the single-file offline edition and historical replays. [Stage 3.5a report](docs/FRT-WORLDS-STAGE35A-REPORT.md)
 - Add the opt-in Calendar and Life History preview with civil dates, feasible appointments, authorized journals, read-only historical inspection, alternate branches and cancellable five-year replay. [Stage 3 report](docs/FRT-WORLDS-STAGE3-REPORT.md)
 - Characterize which independent project options a learner can prepare to retain after closing joint scopes, including shared skills across changing goals.

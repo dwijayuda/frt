@@ -36,10 +36,11 @@ export function shiftCalendar(selection: TimeSelection, by: number, limit: numbe
   return { ...selection, year, month, day: Math.min(selection.day, daysInMonth(year, month)) };
 }
 
-export function timePageBounds(width: number, page: 'calendar' | 'what-if' | 'research') {
+export function timePageBounds(width: number, page: 'calendar' | 'what-if' | 'research', advanced = false, trace = false) {
   const compact = width <= 850;
   const w = Math.min(1110, width - (compact ? 18 : 36));
-  const h = page === 'calendar' ? compact ? 1082 : 641 : page === 'what-if' ? compact ? 1020 : 662 : compact ? 655 : 494;
+  const h = page === 'calendar' ? compact ? 1082 : 641 : page === 'what-if' ? compact ? 1020 : 662 :
+    (compact ? 718 : 548) + (advanced ? 63 : 0) + (trace ? (compact ? 324 : 255) : 0);
   const sheet = rect((width - w) / 2, compact ? 69 : 82, w, h);
   return { compact, sheet, height: sheet.y + sheet.h + 12 };
 }
@@ -60,7 +61,8 @@ function headline(ink: Ink, b: Rect, compact: boolean, title: string, glyph: 'ev
 const tickFor = (time: TimeSelection) => { try { return calendarTick(time, time.phase); } catch { return undefined; } };
 
 export function timeReading(page: 'calendar' | 'what-if' | 'research', view: GuideView, time: TimeSelection) {
-  if (page === 'research') return 'Choose a separate research world or evidence exercise.';
+  if (page === 'research') return view.researcher ? 'Researcher trace for ' + view.resident.name :
+    view.advanced ? 'Autonomous Life · synthetic research model' : 'Explore the Autonomous Life model and other research exercises.';
   if (page === 'calendar') {
     const tick = tickFor(time);
     return [time.mode === 'inspect' ? 'Recorded history' : 'Advance Town',
@@ -211,12 +213,20 @@ function whatIf(ink: Ink, b: Rect, view: GuideView, compact: boolean, image: Ill
   }
 }
 
-function research(ink: Ink, b: Rect, compact: boolean, state: GuideState, add: Add) {
-  lettering(ink, 'Explore the models and their evidence.', at(b, 13, 63, b.w - 26, 36), 15);
+function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: GuideState, add: Add) {
+  lettering(ink, view.advanced ? 'Autonomous Life · synthetic model' : 'Autonomous Life · goals and partial knowledge', at(b, 13, 63, b.w - 26, 36), 15, 'bold');
+  entry(add, at(b, 10, 106, b.w - 20, 44), 'model-start',
+    view.advanced ? 'Start a new Calendar & Life History playthrough' : 'Start a new Autonomous Life playthrough',
+    command({ type: 'model', advanced: !view.advanced }), false, view.loading || view.present !== undefined,
+    view.advanced ? 'Start new Calendar town' : 'Start new Autonomous Life town');
+  if (view.advanced) entry(add, at(b, 10, 160, b.w - 20, 44), 'research-trace',
+    view.researcher ? 'Close researcher trace' : 'Open researcher trace for ' + view.resident.name,
+    command({ type: 'trace' }), Boolean(view.researcher), false, view.researcher ? 'Close researcher trace' : 'Researcher trace · ' + view.resident.name);
+  const linkTop = view.advanced ? 220 : 166;
   const cols = compact ? 1 : 2;
   const w = (b.w - 20) / cols;
   studyDestinations.forEach(({ id, title, icon }, i) => {
-    const bounds = at(b, 10 + (i % cols) * w, 114 + Math.floor(i / cols) * 54, w - 6, 47);
+    const bounds = at(b, 10 + (i % cols) * w, linkTop + Math.floor(i / cols) * 54, w - 6, 47);
     const item = { id: 'study-' + id, bounds, label: title + ' · opens in a new tab', action: { type: 'study', id } } as const;
     const lift = controlPlate(ink, item, state, 'panel');
     const emblemPlate = at(bounds, 8, 6 + lift, 35, 35);
@@ -226,13 +236,23 @@ function research(ink: Ink, b: Rect, compact: boolean, state: GuideState, add: A
     lettering(ink, '↗', at(bounds, bounds.w - 33, 12 + lift, 24, 24), 16, 'bold', undefined, true);
     add(item, false);
   });
-  entry(add, at(b, 10, compact ? 603 : 407, Math.min(b.w - 20, 200), 44), 'desk-compare', 'What-if replay',
+  const footer = linkTop + Math.ceil(studyDestinations.length / cols) * 54;
+  entry(add, at(b, 10, footer, Math.min(b.w - 20, 200), 44), 'desk-compare', 'What-if replay',
     { type: 'route', page: 'what-if' });
+  if (view.researcher) {
+    const card = at(b, 10, footer + 56, b.w - 20, compact ? 310 : 245);
+    panel(ink, card, 'lilac', 'page');
+    lettering(ink, view.resident.name + ' · Researcher trace', at(card, 12, 8, card.w - 24, 41), 26, 'serif');
+    const lines = [view.researcher.goal, view.researcher.activity, view.researcher.budget,
+      'Model quantities · ' + view.researcher.truth, ...view.researcher.choices];
+    for (const [i, line] of lines.entries()) lettering(ink, line,
+      at(card, 12, 51 + i * (compact ? 35 : 26), card.w - 24, compact ? 33 : 25), 13, i === 0 ? 'bold' : 'body');
+  }
 }
 
 export function drawTimePage(ink: Ink, width: number, page: 'calendar' | 'what-if' | 'research', view: GuideView,
   state: GuideState, image: Illustrations, add: Add) {
-  const { sheet, compact } = timePageBounds(width, page);
+  const { sheet, compact } = timePageBounds(width, page, view.advanced, Boolean(view.researcher));
   if (page === 'calendar') {
     headline(ink, sheet, compact, 'Town calendar', 'events', image, add);
     calendar(ink, sheet, view, state.time, compact, add);
@@ -241,6 +261,6 @@ export function drawTimePage(ink: Ink, width: number, page: 'calendar' | 'what-i
     whatIf(ink, sheet, view, compact, image, add);
   } else {
     headline(ink, sheet, compact, 'Research Desk', 'journal', image, add);
-    research(ink, sheet, compact, state, add);
+    research(ink, sheet, compact, view, state, add);
   }
 }

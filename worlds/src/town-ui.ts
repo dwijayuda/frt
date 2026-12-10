@@ -1,4 +1,4 @@
-import {advanceTown, changeTownSchedule, createTown, defaults, MODEL, DAYS, direction, intervene, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL,
+import {advanceTown, changeTownSchedule, createTown, defaults, MODEL, DAYS, direction, intervene, replayTown, EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL,
   townFeed, townRecord, townLimit, traits, venues} from './town.ts';
 import type {Agent, experiment, Policy, Town, Trait} from './town.ts';
 import {CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, isAuthoredModel, profileFor, CAST_ART_VERSION} from './town-cast.ts';
@@ -856,7 +856,9 @@ export function mountTown(root: HTMLElement, navigate: (hash: string) => void) {
         if(file.size>65_536)throw Error('Town record too large');
         const source=await file.text();
         if(latestImport!==file||!target.isConnected||world!==start||historyWorker||historicalPresent)return;
-        if(JSON.parse(source)?.model===CALENDAR_MODEL){
+        const model=JSON.parse(source)?.model;
+        if(model===AUTONOMY_MODEL)throw Error('Open this Autonomous Life replay in the Canvas game.');
+        if(model===CALENDAR_MODEL){
           const worker=new HistoryWorker(),pending:Chronicle={events:[],checkpoints:[]};
           historyWorker=worker;historyOperation='load';
           status('Reconstructing calendar and archive…');

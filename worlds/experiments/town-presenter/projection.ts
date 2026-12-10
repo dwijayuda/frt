@@ -1,12 +1,16 @@
 import riverside from '../../art/maps/production/riverside-circulation.webp?url';
 import campus from '../../art/maps/production/hill-campus-circulation.webp?url';
+import clinic from '../../art/maps/institutions/clinic-reception-v1.webp?url';
+import civic from '../../art/maps/institutions/civic-room-v1.webp?url';
+import commons from '../../art/maps/institutions/commons-room-v1.webp?url';
 import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
 import { calendarClock, daylightAt } from '../../src/town-lighting.ts';
 import { calendarAt, SLOTS_PER_DAY } from '../../src/town-calendar.ts';
-import { place, publicLocation, seatFor } from '../../src/town-geography.ts';
+import { institutionPlaces, place, privateInstitutionTravel, publicLocation, seatFor } from '../../src/town-geography.ts';
 import type { District } from '../../src/town-geography.ts';
-import { townObserverScene } from '../../src/town-scene-registry.ts';
+import { townFollowScene, townObserverScene } from '../../src/town-scene-registry.ts';
+import type { PublicInstitution } from '../../src/town-scene-registry.ts';
 import { chronicleConnections, queryChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
 import { displayedActivity } from '../../src/features/town/actors.ts';
@@ -18,6 +22,11 @@ import type { Facing, Point } from '../../src/riverside-paths.ts';
 import { venues } from '../../src/town.ts';
 import type { Event, Town } from '../../src/town.ts';
 import type { JournalRequest, RelationshipRequest, ReplayPanel, Screen } from './contract.ts';
+import { ownGoals, planActivities } from '../../src/town-autonomy.ts';
+import { cueText, estimate } from '../../src/town-evidence.ts';
+
+const roomPictures = { clinic, civic, commons };
+const roomFor = new Map<string, string>(Object.entries(institutionPlaces).map(([id, site]) => [site.id, roomPictures[id as keyof typeof roomPictures]]));
 
 type Pose = 'idle' | 'study' | 'work' | 'greet' | 'listen';
 type Staging = { point: Point; pose: Pose; facing: Facing };
@@ -25,10 +34,21 @@ type ViewState = Readonly<{
   selected: number; district: District; following: boolean; playing: boolean;
   speed: 1 | 2 | 4; screen: Screen; message: string; loading: boolean; present?: number;
   replay?: ReplayPanel;
+  institution?: PublicInstitution; trace?: boolean;
 }>;
 
-function visibleStages(world: Town, district: District) {
+function visibleStages(world: Town, district: District, institution?: PublicInstitution) {
   const geography = world.geography;
+  if (institution) {
+    const placeId = institutionPlaces[institution].id;
+    const residents = world.people.filter(person => {
+      const position = geography?.positions[person.id];
+      return position?.at === placeId && !position.trip && !position.online;
+    });
+    return new Map<number, Staging>(residents.map((person, i) => [person.id, {
+      point: [665 + (i % 3) * 117, 760 + Math.floor(i / 3) * 100], pose: 'idle', facing: 'right',
+    }]));
+  }
   const staged = district === 'campus' ? campusStaging(world) : riversideStaging(world);
   const result = new Map<number, Staging>();
   const visible = world.people.filter(p => {
@@ -82,7 +102,8 @@ function journalPage(history: Chronicle, owner: number, cutoff: number, request:
     const knownPlace = placeId ? place(placeId) : undefined;
     return { ...describe(event, id), location: knownPlace ? {
       district: knownPlace.district, label: knownPlace.label, venue: knownPlace.venue,
-      plate: knownPlace.district === 'campus' ? campus : riverside,
+      plate: roomFor.get(knownPlace.id) ?? (knownPlace.district === 'campus' ? campus : riverside),
+      room: roomFor.has(knownPlace.id),
     } : undefined };
   });
   return { rows, next: found.length > journalPageSize ? rows.at(-1)?.id : undefined };
@@ -96,18 +117,19 @@ function eventRows(world: Town, history: Chronicle, owner: number | undefined, l
 
 export function project(world: Town, previous: Town | undefined, history: Chronicle, state: ViewState,
   request?: JournalRequest, relationship?: RelationshipRequest) {
-  const { district, selected, screen, following } = state;
+  const { district, selected, screen, following, institution } = state;
   const person = world.people[selected];
   const profile = profileFor(world.model, selected);
   const geography = world.geography;
-  const location = geography ? townObserverScene(geography, selected) : undefined;
+  const location = geography ? townFollowScene(geography, selected) : undefined;
   const clock = calendarAt(world.tick);
   const art = (id: number) => actorArt(id, world.model, world.config.castArtVersion);
-  const stages = screen === 'town' ? visibleStages(world, district) : new Map<number, Staging>();
-  const prior = previous && screen === 'town' ? visibleStages(previous, district) : undefined;
+  const stages = screen === 'town' ? visibleStages(world, district, institution) : new Map<number, Staging>();
+  const prior = previous && screen === 'town' ? visibleStages(previous, district, institution) : undefined;
   const actors = Array.from(stages, ([id, stage]) => {
     const start = prior?.get(id);
-    const points = start ? paintedRoute(district, start.point, stage.point, id === 6) : [];
+    const points: readonly Point[] = institution ? (previous && !start ? [[1040, 890], stage.point] : []) :
+      start ? paintedRoute(district, start.point, stage.point, id === 6) : [];
     const frames = riversideKeyframes(points);
     const distance = points.slice(1).reduce((sum, point, i) => sum + length(points[i], point), 0);
     const motion = frames.length > 1 ? {
@@ -119,6 +141,39 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   const pose = geography ? seatFor(geography, selected)?.task : undefined;
   const journal = screen === 'journal';
   const own = journal || screen === 'perspective';
+  const plan = world.plans?.[selected];
+  const posePlace = geography?.positions[selected].at;
+  const protectedContext = plan && (location?.kind === 'private' || geography && privateInstitutionTravel(geography, selected));
+  const privateReflection = person.activity === planActivities.spiritual || person.activity === planActivities.secular;
+  const perspective = screen === 'perspective' ? {
+    aspiration: plan ? ownGoals[plan.aspiration] : profile?.goal ?? '',
+    pronouns: profile?.pronouns ?? '',
+    room: plan && posePlace ? roomFor.get(posePlace) : undefined,
+    goals: plan ? { progress: plan.progress, energy: person.energy, money: person.money,
+      scope: plan.welcomesRomance ? 'Open to a mutual invitation' : 'Prefers an independent path',
+      booking: plan.bookedFor === undefined ? undefined : calendarClock(plan.bookedFor) } : undefined,
+    memories: plan && world.config.observation !== 'perfect' ? Object.entries(plan.evidence)
+      .map(([id, belief]) => ({ id: Number(id), row: belief.reports.at(-1)!, belief }))
+      .filter(({ row }) => row !== undefined).sort((a, b) => b.row.tick - a.row.tick || a.id - b.id).slice(0, 4)
+      .map(({id, row, belief}) => {
+        const reading=estimate(belief,row.cue,world.tick,world.config.evidenceRetention??16);
+        return { name: world.people[id].name, portrait: art(id).portrait, date: calendarClock(row.tick),
+          impression: cueText(row), context: (reading?.contradicted ? 'Mixed evidence' : 'One-sided evidence') +
+            ' · ' + (world.tick - row.tick > 16 ? 'Older report' : row.source === 'online' ? 'Online' : 'In person') };
+      }) : Object.entries(person.observations).sort((a, b) => b[1].seen - a[1].seen || Number(a[0]) - Number(b[0]))
+      .slice(0, 4).map(([id, observation]) => ({
+        name: world.people[Number(id)].name, portrait: art(Number(id)).portrait, date: calendarClock(observation.seen),
+        impression: undefined, context: undefined,
+      })),
+  } : undefined;
+  const researcher = screen === 'research' && state.trace && plan ? {
+    goal: ownGoals[plan.aspiration], activity: person.activity,
+    budget: `Energy ${person.energy} / 10 · funds ${person.money} / 16 · ${plan.progress} goal sessions`,
+    choices: queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10 })
+      .filter(({ event }) => event.private).slice(0, 3).map(({ event }) => `Day ${calendarAt(event.tick).dayIndex + 1} · ${event.text}`),
+    // Ground truth is exposed only in this explicitly selected synthetic research view.
+    truth: `Communication ${person.quality.communication} · reliability ${person.quality.reliability} · preference code ${person.value}`,
+  } : undefined;
   const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, age: p.age,
     role: profileFor(world.model, p.id)?.occupation ?? '', portrait: art(p.id).portrait })) : [];
   const recent = screen === 'town' ? queryChronicle(history, { view: 'observer', person: selected, limit: 3, until: world.tick }) : [];
@@ -135,22 +190,16 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, tick: world.tick, population: world.people.length, connected: Boolean(geography),
+    ...state, model: world.model, advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
-    plate: district === 'campus' ? campus : riverside,
+    plate: institution ? roomPictures[institution] : district === 'campus' ? campus : riverside,
+    placeTitle: institution ? institutionPlaces[institution].label : undefined,
     actors, roster, seed: world.config.seed,
     journal: journal && request ? journalPage(history, selected, world.tick, request) : undefined,
     relationships: screen === 'relationships' ? relationshipPage(world, history, selected,
       relationship ?? { scope: 'public', cutoff: world.tick }, id => art(id).portrait) : undefined,
-    perspective: screen === 'perspective' ? {
-      aspiration: profile?.goal ?? '',
-      pronouns: profile?.pronouns ?? '',
-      memories: Object.entries(person.observations).sort((a, b) => b[1].seen - a[1].seen || Number(a[0]) - Number(b[0]))
-        .slice(0, 4).map(([id, observation]) => ({
-          name: world.people[Number(id)].name, portrait: art(Number(id)).portrait, date: calendarClock(observation.seen),
-        })),
-    } : undefined,
+    perspective,
     recent: recent.map(row => describe(row.event, row.id)), ribbon,
     shared: shared && contact !== undefined ? {
       contact: world.people[contact].name, portrait: art(contact).portrait,
@@ -160,10 +209,10 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     resident: {
       name: person.name, age: person.age, role: profile?.occupation ?? '',
       art: art(selected), pose,
-      activity: displayedActivity(person, own),
+      activity: !own && protectedContext ? 'Spending personal time' : !own && privateReflection ? 'Spending time at the commons' : displayedActivity(person, own),
       location: geography ? publicLocation(geography, selected, own) : venues[person.venue],
     },
-    followContext: following && location && location.kind !== 'scene' ? {
+    followContext: !own && following && location && location.kind !== 'scene' ? {
       travel: 'In transit · waiting for public arrival',
       private: 'Private context',
       online: 'Online App',
