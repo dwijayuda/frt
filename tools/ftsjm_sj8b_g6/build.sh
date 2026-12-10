@@ -11,14 +11,19 @@ nix --version > "$out/nix-version.txt"
 uname -a > "$out/host.txt"
 df -h "$PWD" /nix > "$out/disk-before.txt"
 nix flake prefetch --json "github:NixOS/nixpkgs/$rev" > "$out/nixpkgs-fetch.json"
-pkgs="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["storePath"])' "$out/nixpkgs-fetch.json")"
+pkgs="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["hash"]=="sha256-NwtrXhYcW8tvZLBgF/XxAB++G4CPI5LwkUGpGRIJoDk=", "nixpkgs NAR hash"; print(d["storePath"])' "$out/nixpkgs-fetch.json")"
 test "$(git hash-object "$pkgs/pkgs/by-name/mu/musescore/package.nix")" = 225878b43feaf0d3007edb015cacf3685f887822
 cp "$pkgs/pkgs/by-name/mu/musescore/package.nix" "$out/nixpkgs-musescore.nix"
 sha256sum "$here/consumer.nix" "$here/restricted-export.patch" > "$out/recipe-sha256.txt"
 cp "$here/consumer.nix" "$here/restricted-export.patch" "$out/"
-# A fixed revision is the initial input pin. Archive the resolved NAR hash
-# and compare it between clean lanes before final acceptance.
+# First actual source build recorded this immutable content hash; enforce
+# it now, before evaluating any package. Compare fresh clean lane closures.
 nix path-info --json "$pkgs" > "$out/nixpkgs-nar.json"
+python3 - "$out/nixpkgs-nar.json" "$pkgs" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))[sys.argv[2]]
+assert d["narHash"]=="sha256-NwtrXhYcW8tvZLBgF/XxAB++G4CPI5LwkUGpGRIJoDk=", "nixpkgs realized NAR hash"
+PY
 drv="$(nix-instantiate "$here/consumer.nix" --argstr nixpkgsPath "$pkgs")"
 printf '%s\n' "$drv" > "$out/derivation.txt"
 nix derivation show -r "$drv" > "$out/derivation-closure.json"

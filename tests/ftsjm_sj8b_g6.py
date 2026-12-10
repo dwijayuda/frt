@@ -120,34 +120,44 @@ def main(evidence,schemas):
     controls.append({"control":"default-stock-failure","status":"expected","sha256":digest(stock)})
     for name,extent,valid in [("shorten","1/8",True),("off-endpoint","3/32",False),("past-rest","5/8",False)]:
         changed=tests/name/native.name
-        old=native_mutation(native,changed,extent)
-        output=changed.parent/"out.musicxml"
-        result=run(["-o",output,changed],"g6-native-"+name)
-        record={"control":name,"oldExtent":old,"newExtent":extent,
-                "nativeSha256":digest(changed),"exit":result.returncode}
-        if valid:
-            require(result.returncode==0 and output.is_file(),"valid shorter native extent")
-            expected=copy.deepcopy(original)
-            vocal=dict(expected["roles"])["vocal"]
-            spans=[span for span in vocal["lyrics"] if span[0]=="tri"]
-            require(len(spans)==1 and spans[0]==["tri",2,8],"original lyric control")
-            # New duration 1/8 whole = two grid ticks, last chord onset 4,
-            # actual final chord duration two ticks. This is an independent
-            # fixture expectation, not an exporter input.
-            spans[0][2]=6
-            actual=reader.read(output.read_bytes(),pristine=False)["projection"]
-            schema.validate_xml(output.read_bytes(),schemas)
-            require(actual==expected and actual!=original,"duration discrimination")
-            record["derivativeSha256"]=digest(output)
-        else:
-            require(result.returncode!=0 and (not output.exists() or output.stat().st_size==0),
-                    "unsupported native extent must fail closed")
-            require(b"FTSJM_SJ8B_UNSUPPORTED" in result.stdout+result.stderr,
-                    "native preflight diagnosis, not unrelated tool failure")
-        record["status"]="expected"
+        record={"control":name,"newExtent":extent,"status":"failed"}
+        try:
+            old=native_mutation(native,changed,extent)
+            output=changed.parent/"out.musicxml"
+            result=run(["-o",output,changed],"g6-native-"+name)
+            diag=result.stdout+result.stderr
+            record.update(oldExtent=old,nativeSha256=digest(changed),exit=result.returncode,
+                          outputExists=output.exists(),outputBytes=output.stat().st_size if output.exists() else 0,
+                          nativeReceiptDiagnostic=b"native lyric extent changed or missing read receipt" in diag)
+            if output.exists():
+                record["derivativeSha256"]=digest(output)
+            if valid:
+                require(result.returncode==0 and output.is_file(),"valid shorter native extent")
+                expected=copy.deepcopy(original)
+                vocal=dict(expected["roles"])["vocal"]
+                spans=[span for span in vocal["lyrics"] if span[0]=="tri"]
+                require(len(spans)==1 and spans[0]==["tri",2,8],"original lyric control")
+                # New duration 1/8 whole = two grid ticks, last chord onset 4,
+                # actual final chord duration two ticks. Independent expectation.
+                spans[0][2]=6
+                actual=reader.read(output.read_bytes(),pristine=False)["projection"]
+                schema.validate_xml(output.read_bytes(),schemas)
+                require(actual==expected and actual!=original,"duration discrimination")
+            else:
+                require(result.returncode!=0 and (not output.exists() or output.stat().st_size==0),
+                        "unsupported native extent must fail closed")
+                require(b"FTSJM_SJ8B_UNSUPPORTED" in diag,
+                        "native preflight diagnosis, not unrelated tool failure")
+                if name=="off-endpoint":
+                    require(record["nativeReceiptDiagnostic"],"demonstrated layout normalization must be detected")
+            record["status"]="expected"
+        except (AssertionError,OSError,ValueError,subprocess.TimeoutExpired) as exc:
+            record["diagnostic"]=str(exc)
         controls.append(record)
         print("G6_NATIVE_CONTROL",json.dumps(record),flush=True)
-    (evidence/"g6-native-controls.json").write_text(json.dumps(controls,indent=2)+"\n")
+        # Retain failing rows and execute the other independent controls.
+        (evidence/"g6-native-controls.json").write_text(json.dumps(controls,indent=2)+"\n")
+    require(all(r["status"]=="expected" for r in controls),"all native controls")
     for v in info.values():require(digest(Path(v["path"]))==v["sha256"],"consumer identity after execution")
 
 if __name__=="__main__":

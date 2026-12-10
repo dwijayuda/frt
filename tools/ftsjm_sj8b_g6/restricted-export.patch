@@ -34,7 +34,7 @@ diff --git a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.c
 @@ -4719,1 +4729,1 @@
 -    lyrics(ll, rest->track());
 +    lyrics(ll, rest->track(), rest);
-@@ -5954,2 +5964,150 @@
+@@ -5954,2 +5964,157 @@
 -void ExportMusicXml::lyrics(const std::vector<Lyrics*>& ll, const track_idx_t trk)
 -{
 +// FTSJM SJ8b G6: restricted opt-in export only. This computes markers from
@@ -106,6 +106,13 @@ diff --git a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.c
 +                return false;
 +            }
 +            const Lyrics* l = ll.front();
++            // Native score layout may silently repair an invalid melisma
++            // before export. Check the original loaded rational extent;
++            // never serialize a normalized replacement as the original.
++            if (!l->sj8bNativeExtentUnchanged()) {
++                LOGE("FTSJM_SJ8B_UNSUPPORTED: native lyric extent changed or missing read receipt");
++                return false;
++            }
 +            if (l->track() != entry.first || l->no() != 0
 +                || l->syllabic() != LyricsSyllabic::SINGLE
 +                || l->plainText().isEmpty() || l->xmlText() != l->plainText()
@@ -187,14 +194,14 @@ diff --git a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.c
 +        m_xml.endElement();
 +        return;
 +    }
-@@ -8604,2 +8762,4 @@
+@@ -8604,2 +8769,4 @@
 -    m_xml.writeDoctype(
 -        u"score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"");
 +    if (!m_sj8b) {
 +        m_xml.writeDoctype(
 +            u"score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"");
 +    }
-@@ -8638,9 +8798,26 @@
+@@ -8638,9 +8805,26 @@
 -bool saveXml(Score* score, IODevice* device)
 -{
 -    muse::io::Buffer buf;
@@ -229,4 +236,65 @@ diff --git a/src/importexport/musicxml/internal/musicxml/export/exportmusicxml.c
 +    }
 +    device->write(buf.data());
 +    return true;
++}
+diff --git a/src/engraving/dom/lyrics.h b/src/engraving/dom/lyrics.h
+--- a/src/engraving/dom/lyrics.h
++++ b/src/engraving/dom/lyrics.h
+@@ -76,1 +76,12 @@
+-    void setTicks(const Fraction& tick) { m_ticks = tick; }
++    void setTicks(const Fraction& tick) { m_ticks = tick; }
++    // Nonserialized receipt, used only by opt-in restricted native export.
++    void recordSj8bNativeExtent()
++    {
++        m_sj8bNativeExtent = m_ticks;
++        m_sj8bNativeExtentRecorded = true;
++    }
++    bool sj8bNativeExtentUnchanged() const
++    {
++        return m_sj8bNativeExtentRecorded && m_sj8bNativeExtent.isValid()
++               && m_ticks.isValid() && m_sj8bNativeExtent == m_ticks;
++    }
+@@ -118,1 +129,3 @@
+-    Fraction m_ticks;          // if > 0 then draw an underline to tick() + _ticks (melisma)
++    Fraction m_ticks;          // if > 0 then draw an underline to tick() + _ticks (melisma)
++    Fraction m_sj8bNativeExtent = Fraction(0, 1);
++    bool m_sj8bNativeExtentRecorded = false;
+diff --git a/src/engraving/dom/lyrics.cpp b/src/engraving/dom/lyrics.cpp
+--- a/src/engraving/dom/lyrics.cpp
++++ b/src/engraving/dom/lyrics.cpp
+@@ -71,1 +71,3 @@
+-    m_ticks     = l.m_ticks;
++    m_ticks     = l.m_ticks;
++    m_sj8bNativeExtent = l.m_sj8bNativeExtent;
++    m_sj8bNativeExtentRecorded = l.m_sj8bNativeExtentRecorded;
+diff --git a/src/engraving/rw/read460/tread.cpp b/src/engraving/rw/read460/tread.cpp
+--- a/src/engraving/rw/read460/tread.cpp
++++ b/src/engraving/rw/read460/tread.cpp
+@@ -22,1 +22,3 @@
+-#include "tread.h"
++#include "tread.h"
++#include <cstdlib>
++#include <cstring>
+@@ -3156,8 +3158,14 @@
+-void TRead::read(Lyrics* l, XmlReader& e, ReadContext& ctx)
+-{
+-    while (e.readNextStartElement()) {
+-        if (!TRead::readProperties(l, e, ctx)) {
+-            e.unknown();
+-        }
+-    }
+-}
++void TRead::read(Lyrics* l, XmlReader& e, ReadContext& ctx)
++{
++    while (e.readNextStartElement()) {
++        if (!TRead::readProperties(l, e, ctx)) {
++            e.unknown();
++        }
++    }
++    // Current native v4.60 format, before score layout can repair ticks_f.
++    // No change to layout, native file content or default conversion.
++    const char* mode = std::getenv("FTSJM_SJ8B_RESTRICTED_XML");
++    if (mode && std::strcmp(mode, "1") == 0) {
++        l->recordSj8bNativeExtent();
++    }
 +}

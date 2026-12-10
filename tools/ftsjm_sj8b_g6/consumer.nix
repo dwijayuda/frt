@@ -18,9 +18,15 @@ upstream.overrideAttrs (old: {
     python3 - <<'PY'
 import hashlib
 from pathlib import Path
-p = Path("src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp")
-b = p.read_bytes()
-assert hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest() == "92c5e7e5b69d1e99e3374fa502819e30162eb6e5", "wrong upstream blob"
+pins = {
+    "src/importexport/musicxml/internal/musicxml/export/exportmusicxml.cpp": "92c5e7e5b69d1e99e3374fa502819e30162eb6e5",
+    "src/engraving/dom/lyrics.h": "7134a2963fce8589ab4cf242a9e2eb15cc521a4e",
+    "src/engraving/dom/lyrics.cpp": "6d34d7235ecb94ee78bab1d54f15ddbb5af7b5ae",
+    "src/engraving/rw/read460/tread.cpp": "69193daaf801cf565448386fc4e8ae3d8b92764d",
+}
+for path, expected in pins.items():
+    b = Path(path).read_bytes()
+    assert hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest() == expected, "wrong upstream blob: " + path
 PY
   '';
   patches = (old.patches or []) ++ [ ./restricted-export.patch ];
