@@ -1,0 +1,18 @@
+# RC1 reproducibility and initial exact-tree verification
+
+Initial tested head: `50f5bbf296a62d4fc68b0e35052a95754df71884`; tree `6518a65cfa402207d945bf4d8545ba961daf19f6`. Synthetic PR checkout `a7381d2723440922d9628a7e333df50cf02cdb34` has identical tree. All four initial workflows have terminal successful jobs, 24/24. Actual logs inspected. This is evidence for the initial head, not the documentation successor.
+
+| Lane | Push | PR |
+|---|---|---|
+| Legacy | [48537625726](https://github.com/dwijayuda/frt/actions/runs/48537625726) (3/3) | [48537633982](https://github.com/dwijayuda/frt/actions/runs/48537633982) (3/3) |
+| Separated | [48537625885](https://github.com/dwijayuda/frt/actions/runs/48537625885) (9/9) | [48537633977](https://github.com/dwijayuda/frt/actions/runs/48537633977) (9/9) |
+
+Routing checked 35 original Lean steps, 5 lab steps, 16 Worlds steps and 169 exact test blobs. Both scientific and full-scope semantic/integration gates passed; no SR7 product deferral. Four Worlds jobs each ran 182/182 unit, 79/79 Chromium and 79/79 Firefox tests (1,360 executions), all seven geometry widths in each browser. Accepted #64 stronger synchronization repair passed the full product suite; historical failures remain in prior records. No claim that every possible timing race is absent.
+
+## Reproduce
+Use a clean exact checkout, Lean v4.36.0 (official distribution), CPython 3.12 and repository-pinned Node/Playwright lockfiles. Existing full CI workflow commands and ordered environment variables are normative; no replacement test suite or synthetic success. Run `lake build` and `lake env lean tests/Audit.lean` from the root. Run scientific exporters/oracles in `.github/workflows/frt-scientific-verification.yml` and `.github/workflows/ci.yml`, including all inherited fixtures, SR5 lifecycle/material/history/episode/denial checks, three SR6 fixtures and both SR7 fixtures, exact receipt digest checks, and existing Worlds and lab workflows with locked dependencies and actual browsers. Preserve test discovery and all integration checks. RA-01 is separate.
+
+## Verified evidence
+Twenty ZIPs downloaded, CRC checked and archive SHA-256 recomputed against GitHub metadata. Five raw SR6–SR7 CSV push/PR pairs byte-identical and receipt-matched (SR6 physical line counts include headers; SR7 as recorded). Both raw receipt JSONs contain 33 matching fixture entries and correct different checkout IDs. Browser discovery files byte-identical across engines and separated push/PR; both headless TAPs have same 182 ordered passed test names (not identical timing). Town and social diagnostic JSONs match both runs and accepted SR6 hashes. [Machine-readable evidence](review-evidence.json) gives job IDs, every fixture receipt, all downloaded archive digests, raw content digests and artifact IDs. Other listed artifacts observed in logs/API; not all visual, packaging, timing or inherited CSV bytes separately downloaded. Preserve raw artifacts externally before March 2027 expiry. Metadata is not permanent availability.
+
+All 142 Lean paths and three toolchain/build/dependency paths match accepted SR7 byte-for-byte. Its full 2,427 audit name/axiom map matches initial RC1; all 302 prior PR41 roots and 332 associations match; 339 explicitly named later-stage theorems match actual audit sets. Source excerpts in inventory are lexical locators, potentially incomplete as theorem types; consult full pinned source and original PR41 elaborated evidence. No fresh independent replay, new proof, external peer review or universal coverage. Documentation successor must receive exact-head CI and preservation verification; [RA-01](RA-01.md) stays open.

@@ -1,5 +1,10 @@
 # Assumptions and claim types
 
+## RC1 scope and assumptions
+
+All historical assumption IDs and B1–B3 remain binding; see the [consolidated scope ledger](rc1/CLAIM-SCOPE.md) and [question-by-question review](rc1/QUESTION-REVIEW.md). In particular, typed authorization, fixed trusted authorities, admissible states, valid initial conditions, complete finite domains where required, factorized targets, compatible coupling and positive denominators cannot be dropped from the applicable results. The human protocol and its independent review obligations remain inactive and incomplete; R/F/S/E/V classifications are preserved.
+
+
 The [research question registry](RESEARCH-QUESTION-REGISTRY.md) maps assumptions to motivating questions; its [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md) states verification limits and unresolved premise checks. Existing assumption IDs remain authoritative.
 
 | ID | Type | Statement and scope | Check or limitation |

@@ -1,0 +1,954 @@
+{
+  "schema": "frt-rc1-review-evidence-v1",
+  "tested_head": "50f5bbf296a62d4fc68b0e35052a95754df71884",
+  "tested_tree": "6518a65cfa402207d945bf4d8545ba961daf19f6",
+  "synthetic_pr_checkout": "a7381d2723440922d9628a7e333df50cf02cdb34",
+  "identical_push_pr_trees": true,
+  "accepted_sr7": "f4bbee19baca44b61c8f555ec480810c78d2b6d1",
+  "scientific_preservation": {
+    "lean_source_and_test_paths": 142,
+    "other_toolchain_build_dependency_paths": 3,
+    "total_compared": 145,
+    "changed": 0,
+    "audit_entries": 2427,
+    "exact_name_axiom_map_equal_to_accepted_sr7": true,
+    "accepted_pr41_roots": 302,
+    "root_associations": 332,
+    "root_axiom_mismatches": 0,
+    "named_source_theorems": {
+      "SR5": 78,
+      "SR6": 128,
+      "SR7": 133
+    }
+  },
+  "jobs": [
+    {
+      "run": 48537625726,
+      "event": "push",
+      "lane": "legacy",
+      "success": [
+        149121069704,
+        149121069862,
+        149121069934
+      ]
+    },
+    {
+      "run": 48537625885,
+      "event": "push",
+      "lane": "separated",
+      "success": [
+        149121070100,
+        149121070622,
+        149121070657,
+        149121070675,
+        149121070750,
+        149121071226,
+        149122727472,
+        149125697285,
+        149125784778
+      ]
+    },
+    {
+      "run": 48537633982,
+      "event": "pull_request",
+      "lane": "legacy",
+      "success": [
+        149121097903,
+        149121098371,
+        149121098515
+      ]
+    },
+    {
+      "run": 48537633977,
+      "event": "pull_request",
+      "lane": "separated",
+      "success": [
+        149121098168,
+        149121098639,
+        149121098694,
+        149121098735,
+        149121098989,
+        149121099106,
+        149123574528,
+        149125844647,
+        149125909959
+      ]
+    }
+  ],
+  "terminal_success_jobs": 24,
+  "worlds": {
+    "jobs": [
+      149121069704,
+      149121070657,
+      149121098515,
+      149121099106
+    ],
+    "unit_per_job": 182,
+    "chromium_per_job": 79,
+    "firefox_per_job": 79,
+    "total_executions": 1360,
+    "protected_test_pins": 169,
+    "all_seven_geometry_widths_each_engine": true
+  },
+  "fixture_receipts": {
+    "push": {
+      "checkout": "50f5bbf296a62d4fc68b0e35052a95754df71884",
+      "baseline": "da163396f73c2e258f148bef5400f6c9df801708",
+      "fixtures": {
+        "agency-lean.csv": {
+          "rows": 9,
+          "sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781",
+          "canonical_sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781"
+        },
+        "agency-worlds.csv": {
+          "rows": 9,
+          "sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781",
+          "canonical_sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781"
+        },
+        "episodes-lean.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "episodes-worlds.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "portable-lean.csv": {
+          "rows": 15,
+          "sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09",
+          "canonical_sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09"
+        },
+        "portable-worlds.csv": {
+          "rows": 15,
+          "sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09",
+          "canonical_sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09"
+        },
+        "projects-lean.csv": {
+          "rows": 4,
+          "sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4",
+          "canonical_sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4"
+        },
+        "projects-worlds.csv": {
+          "rows": 4,
+          "sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4",
+          "canonical_sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4"
+        },
+        "sr1-adversarial.csv": {
+          "rows": 45057,
+          "sha256": "c910ebf1ea95ee89d9747c59f71cbe6da0c4a3ac4b2bf72300f6dd0e2e4636da",
+          "canonical_sha256": "c910ebf1ea95ee89d9747c59f71cbe6da0c4a3ac4b2bf72300f6dd0e2e4636da"
+        },
+        "sr1-lean.csv": {
+          "rows": 57345,
+          "sha256": "14fdcbf4a3ab698771fdc365de9f89bda64f51c33f987a431fb380dbc05b36a1",
+          "canonical_sha256": "14fdcbf4a3ab698771fdc365de9f89bda64f51c33f987a431fb380dbc05b36a1"
+        },
+        "sr1-separation.csv": {
+          "rows": 65537,
+          "sha256": "0a0512078078cc1f97b01cc0ef7946a60dc3b8cad07706e12edf5b9d26c6353a",
+          "canonical_sha256": "0a0512078078cc1f97b01cc0ef7946a60dc3b8cad07706e12edf5b9d26c6353a"
+        },
+        "sr2-records.csv": {
+          "rows": 17281,
+          "sha256": "fcf6d4b6cd300106a4cef4eda6d7f863be576115b27a9fce025235308753c6d4",
+          "canonical_sha256": "fcf6d4b6cd300106a4cef4eda6d7f863be576115b27a9fce025235308753c6d4"
+        },
+        "sr2-traces.csv": {
+          "rows": 27649,
+          "sha256": "b9f15cacc5d4149ae8c0c9ce3b1047e8f3a0473665993a300f34e59205ffd31a",
+          "canonical_sha256": "b9f15cacc5d4149ae8c0c9ce3b1047e8f3a0473665993a300f34e59205ffd31a"
+        },
+        "sr2.csv": {
+          "rows": 24577,
+          "sha256": "150ded373da93fcf9cc754e1b02831a243d043051c16122250be0a2487508f8f",
+          "canonical_sha256": "150ded373da93fcf9cc754e1b02831a243d043051c16122250be0a2487508f8f"
+        },
+        "sr3-table.csv": {
+          "rows": 24577,
+          "sha256": "3e386c8cda4b17a07217169237903c2cc5d3ce84f46961e6f6f3cb07b2f7de44",
+          "canonical_sha256": "3e386c8cda4b17a07217169237903c2cc5d3ce84f46961e6f6f3cb07b2f7de44"
+        },
+        "sr3-traces.csv": {
+          "rows": 14209,
+          "sha256": "4f626e90f5aaff8f901ccb0e93bc648830313d9b097f33fc7541f54e073e657a",
+          "canonical_sha256": "4f626e90f5aaff8f901ccb0e93bc648830313d9b097f33fc7541f54e073e657a"
+        },
+        "sr3.csv": {
+          "rows": 4097,
+          "sha256": "26f68918a84c4124dcc5b781e42370c781f050e0e3b625b084c69bd9362ddeb7",
+          "canonical_sha256": "26f68918a84c4124dcc5b781e42370c781f050e0e3b625b084c69bd9362ddeb7"
+        },
+        "sr4-guard.csv": {
+          "rows": 36865,
+          "sha256": "d77f930a86144c76c40fe86091b7e014a768906a9d9f20bebc33e78aafab4473",
+          "canonical_sha256": "d77f930a86144c76c40fe86091b7e014a768906a9d9f20bebc33e78aafab4473"
+        },
+        "sr4-identify.csv": {
+          "rows": 21526,
+          "sha256": "316e83d8edae6e7a30b6f3ef6fb9485daeed8f9b47627851e534afce677287e5",
+          "canonical_sha256": "316e83d8edae6e7a30b6f3ef6fb9485daeed8f9b47627851e534afce677287e5"
+        },
+        "sr4-law.csv": {
+          "rows": 4225,
+          "sha256": "6b59a294f07173bba05de397f922264808db0bdd280f3f12531cf29bd9da3fb3",
+          "canonical_sha256": "6b59a294f07173bba05de397f922264808db0bdd280f3f12531cf29bd9da3fb3"
+        },
+        "sr4.csv": {
+          "rows": 30721,
+          "sha256": "38fd0aa3e9c5daa53d8d5a173062da704009e2b0a0115d6efd64eeb38e86a82b",
+          "canonical_sha256": "38fd0aa3e9c5daa53d8d5a173062da704009e2b0a0115d6efd64eeb38e86a82b"
+        },
+        "sr5-audit.csv": {
+          "rows": 196608,
+          "sha256": "570b05506caf2cf61019ff93a1f89e6931e8cadb7950697bf1b8824e707ccb80",
+          "canonical_sha256": "570b05506caf2cf61019ff93a1f89e6931e8cadb7950697bf1b8824e707ccb80"
+        },
+        "sr5-episodes.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "sr5-history.csv": {
+          "rows": 114336,
+          "sha256": "91f73428edd98398d18f7a326a747e4f57e60487263f7403ad2f0f3ad5900d87",
+          "canonical_sha256": "91f73428edd98398d18f7a326a747e4f57e60487263f7403ad2f0f3ad5900d87"
+        },
+        "sr5-material.csv": {
+          "rows": 294913,
+          "sha256": "960202c1e7325f22dead7915334aae7f320068309c1a38709e66c2a5b98d1cfb",
+          "canonical_sha256": "960202c1e7325f22dead7915334aae7f320068309c1a38709e66c2a5b98d1cfb"
+        },
+        "sr5.csv": {
+          "rows": 46080,
+          "sha256": "4749a61b74cb03d9ba9f76aa8239f6e2c6048ad20361d3885bc13660996f915e",
+          "canonical_sha256": "4749a61b74cb03d9ba9f76aa8239f6e2c6048ad20361d3885bc13660996f915e"
+        },
+        "transfer-lean.csv": {
+          "rows": 8,
+          "sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223",
+          "canonical_sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223"
+        },
+        "transfer-worlds.csv": {
+          "rows": 8,
+          "sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223",
+          "canonical_sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223"
+        },
+        "sr6-v1.csv": {
+          "rows": 82417,
+          "sha256": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19",
+          "canonical_sha256": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19"
+        },
+        "sr6-bridges-v1.csv": {
+          "rows": 15892,
+          "sha256": "6499b51afe5e6c4deaba0f43a1e9ddef5c87e9f6e8e5c7c0a0d9ab002925f113",
+          "canonical_sha256": "6499b51afe5e6c4deaba0f43a1e9ddef5c87e9f6e8e5c7c0a0d9ab002925f113"
+        },
+        "sr6-ports-v1.csv": {
+          "rows": 6177,
+          "sha256": "66ac870a3029595f2063125abc15fecf1f90e9500520dd831187043f50c34046",
+          "canonical_sha256": "66ac870a3029595f2063125abc15fecf1f90e9500520dd831187043f50c34046"
+        },
+        "sr7-v1.csv": {
+          "rows": 13324,
+          "sha256": "6b42e2cfb2ebbe1891dc9fb5c3f042a9b8dfb0c615020ad9b549da3036682430",
+          "canonical_sha256": "6b42e2cfb2ebbe1891dc9fb5c3f042a9b8dfb0c615020ad9b549da3036682430"
+        },
+        "sr7-integrated-v1.csv": {
+          "rows": 328,
+          "sha256": "2ffde796bdfc1ad6df666f56f4bedc063fffbe1107e20bb5cb25ed8a2b900ef9",
+          "canonical_sha256": "2ffde796bdfc1ad6df666f56f4bedc063fffbe1107e20bb5cb25ed8a2b900ef9"
+        }
+      }
+    },
+    "pr": {
+      "checkout": "a7381d2723440922d9628a7e333df50cf02cdb34",
+      "baseline": "da163396f73c2e258f148bef5400f6c9df801708",
+      "fixtures": {
+        "agency-lean.csv": {
+          "rows": 9,
+          "sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781",
+          "canonical_sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781"
+        },
+        "agency-worlds.csv": {
+          "rows": 9,
+          "sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781",
+          "canonical_sha256": "a2ebee22954ba3d3f2af402fe96387ffbc0e0c26c6ba59abd3a598bd5cae1781"
+        },
+        "episodes-lean.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "episodes-worlds.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "portable-lean.csv": {
+          "rows": 15,
+          "sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09",
+          "canonical_sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09"
+        },
+        "portable-worlds.csv": {
+          "rows": 15,
+          "sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09",
+          "canonical_sha256": "4ae2c470954b7590ce06f46b7761db41d80d1cb00494885b2f9cf7c006b84b09"
+        },
+        "projects-lean.csv": {
+          "rows": 4,
+          "sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4",
+          "canonical_sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4"
+        },
+        "projects-worlds.csv": {
+          "rows": 4,
+          "sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4",
+          "canonical_sha256": "9d409d55998fd7246ccc208528f104a6d9577f35b8e48572bb2f9dd6d4c6c0e4"
+        },
+        "sr1-adversarial.csv": {
+          "rows": 45057,
+          "sha256": "c910ebf1ea95ee89d9747c59f71cbe6da0c4a3ac4b2bf72300f6dd0e2e4636da",
+          "canonical_sha256": "c910ebf1ea95ee89d9747c59f71cbe6da0c4a3ac4b2bf72300f6dd0e2e4636da"
+        },
+        "sr1-lean.csv": {
+          "rows": 57345,
+          "sha256": "14fdcbf4a3ab698771fdc365de9f89bda64f51c33f987a431fb380dbc05b36a1",
+          "canonical_sha256": "14fdcbf4a3ab698771fdc365de9f89bda64f51c33f987a431fb380dbc05b36a1"
+        },
+        "sr1-separation.csv": {
+          "rows": 65537,
+          "sha256": "0a0512078078cc1f97b01cc0ef7946a60dc3b8cad07706e12edf5b9d26c6353a",
+          "canonical_sha256": "0a0512078078cc1f97b01cc0ef7946a60dc3b8cad07706e12edf5b9d26c6353a"
+        },
+        "sr2-records.csv": {
+          "rows": 17281,
+          "sha256": "fcf6d4b6cd300106a4cef4eda6d7f863be576115b27a9fce025235308753c6d4",
+          "canonical_sha256": "fcf6d4b6cd300106a4cef4eda6d7f863be576115b27a9fce025235308753c6d4"
+        },
+        "sr2-traces.csv": {
+          "rows": 27649,
+          "sha256": "b9f15cacc5d4149ae8c0c9ce3b1047e8f3a0473665993a300f34e59205ffd31a",
+          "canonical_sha256": "b9f15cacc5d4149ae8c0c9ce3b1047e8f3a0473665993a300f34e59205ffd31a"
+        },
+        "sr2.csv": {
+          "rows": 24577,
+          "sha256": "150ded373da93fcf9cc754e1b02831a243d043051c16122250be0a2487508f8f",
+          "canonical_sha256": "150ded373da93fcf9cc754e1b02831a243d043051c16122250be0a2487508f8f"
+        },
+        "sr3-table.csv": {
+          "rows": 24577,
+          "sha256": "3e386c8cda4b17a07217169237903c2cc5d3ce84f46961e6f6f3cb07b2f7de44",
+          "canonical_sha256": "3e386c8cda4b17a07217169237903c2cc5d3ce84f46961e6f6f3cb07b2f7de44"
+        },
+        "sr3-traces.csv": {
+          "rows": 14209,
+          "sha256": "4f626e90f5aaff8f901ccb0e93bc648830313d9b097f33fc7541f54e073e657a",
+          "canonical_sha256": "4f626e90f5aaff8f901ccb0e93bc648830313d9b097f33fc7541f54e073e657a"
+        },
+        "sr3.csv": {
+          "rows": 4097,
+          "sha256": "26f68918a84c4124dcc5b781e42370c781f050e0e3b625b084c69bd9362ddeb7",
+          "canonical_sha256": "26f68918a84c4124dcc5b781e42370c781f050e0e3b625b084c69bd9362ddeb7"
+        },
+        "sr4-guard.csv": {
+          "rows": 36865,
+          "sha256": "d77f930a86144c76c40fe86091b7e014a768906a9d9f20bebc33e78aafab4473",
+          "canonical_sha256": "d77f930a86144c76c40fe86091b7e014a768906a9d9f20bebc33e78aafab4473"
+        },
+        "sr4-identify.csv": {
+          "rows": 21526,
+          "sha256": "316e83d8edae6e7a30b6f3ef6fb9485daeed8f9b47627851e534afce677287e5",
+          "canonical_sha256": "316e83d8edae6e7a30b6f3ef6fb9485daeed8f9b47627851e534afce677287e5"
+        },
+        "sr4-law.csv": {
+          "rows": 4225,
+          "sha256": "6b59a294f07173bba05de397f922264808db0bdd280f3f12531cf29bd9da3fb3",
+          "canonical_sha256": "6b59a294f07173bba05de397f922264808db0bdd280f3f12531cf29bd9da3fb3"
+        },
+        "sr4.csv": {
+          "rows": 30721,
+          "sha256": "38fd0aa3e9c5daa53d8d5a173062da704009e2b0a0115d6efd64eeb38e86a82b",
+          "canonical_sha256": "38fd0aa3e9c5daa53d8d5a173062da704009e2b0a0115d6efd64eeb38e86a82b"
+        },
+        "sr5-audit.csv": {
+          "rows": 196608,
+          "sha256": "570b05506caf2cf61019ff93a1f89e6931e8cadb7950697bf1b8824e707ccb80",
+          "canonical_sha256": "570b05506caf2cf61019ff93a1f89e6931e8cadb7950697bf1b8824e707ccb80"
+        },
+        "sr5-episodes.csv": {
+          "rows": 7200,
+          "sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a",
+          "canonical_sha256": "6925c1fbee38f317878677bc81c8532fb81f5861e9b443cdbda403fc82ec9b4a"
+        },
+        "sr5-history.csv": {
+          "rows": 114336,
+          "sha256": "91f73428edd98398d18f7a326a747e4f57e60487263f7403ad2f0f3ad5900d87",
+          "canonical_sha256": "91f73428edd98398d18f7a326a747e4f57e60487263f7403ad2f0f3ad5900d87"
+        },
+        "sr5-material.csv": {
+          "rows": 294913,
+          "sha256": "960202c1e7325f22dead7915334aae7f320068309c1a38709e66c2a5b98d1cfb",
+          "canonical_sha256": "960202c1e7325f22dead7915334aae7f320068309c1a38709e66c2a5b98d1cfb"
+        },
+        "sr5.csv": {
+          "rows": 46080,
+          "sha256": "4749a61b74cb03d9ba9f76aa8239f6e2c6048ad20361d3885bc13660996f915e",
+          "canonical_sha256": "4749a61b74cb03d9ba9f76aa8239f6e2c6048ad20361d3885bc13660996f915e"
+        },
+        "transfer-lean.csv": {
+          "rows": 8,
+          "sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223",
+          "canonical_sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223"
+        },
+        "transfer-worlds.csv": {
+          "rows": 8,
+          "sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223",
+          "canonical_sha256": "3b8446ec1e0251258e8d734db001ceb023ef9b7784a51323bef6a740d3c2e223"
+        },
+        "sr6-v1.csv": {
+          "rows": 82417,
+          "sha256": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19",
+          "canonical_sha256": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19"
+        },
+        "sr6-bridges-v1.csv": {
+          "rows": 15892,
+          "sha256": "6499b51afe5e6c4deaba0f43a1e9ddef5c87e9f6e8e5c7c0a0d9ab002925f113",
+          "canonical_sha256": "6499b51afe5e6c4deaba0f43a1e9ddef5c87e9f6e8e5c7c0a0d9ab002925f113"
+        },
+        "sr6-ports-v1.csv": {
+          "rows": 6177,
+          "sha256": "66ac870a3029595f2063125abc15fecf1f90e9500520dd831187043f50c34046",
+          "canonical_sha256": "66ac870a3029595f2063125abc15fecf1f90e9500520dd831187043f50c34046"
+        },
+        "sr7-v1.csv": {
+          "rows": 13324,
+          "sha256": "6b42e2cfb2ebbe1891dc9fb5c3f042a9b8dfb0c615020ad9b549da3036682430",
+          "canonical_sha256": "6b42e2cfb2ebbe1891dc9fb5c3f042a9b8dfb0c615020ad9b549da3036682430"
+        },
+        "sr7-integrated-v1.csv": {
+          "rows": 328,
+          "sha256": "2ffde796bdfc1ad6df666f56f4bedc063fffbe1107e20bb5cb25ed8a2b900ef9",
+          "canonical_sha256": "2ffde796bdfc1ad6df666f56f4bedc063fffbe1107e20bb5cb25ed8a2b900ef9"
+        }
+      }
+    },
+    "same_entries": 33,
+    "raw_receipt_archives": [
+      16403181116,
+      16401806846
+    ]
+  },
+  "raw_verified_pairs": [
+    {
+      "name": "sr6-v1.csv",
+      "push": 16402586016,
+      "pr": 16401911671,
+      "sha256": "8eb57d37fd9b110777e1057293bdbee7eb08539087bdd528500902ceeb1d7a19",
+      "physical_lines": 82417,
+      "byte_identical": true
+    },
+    {
+      "name": "sr6-bridges-v1.csv",
+      "push": 16403370743,
+      "pr": 16401367401,
+      "sha256": "6499b51afe5e6c4deaba0f43a1e9ddef5c87e9f6e8e5c7c0a0d9ab002925f113",
+      "physical_lines": 15892,
+      "byte_identical": true
+    },
+    {
+      "name": "sr6-ports-v1.csv",
+      "push": 16402685828,
+      "pr": 16401761817,
+      "sha256": "66ac870a3029595f2063125abc15fecf1f90e9500520dd831187043f50c34046",
+      "physical_lines": 6177,
+      "byte_identical": true
+    },
+    {
+      "name": "sr7-v1.csv",
+      "push": 16402256179,
+      "pr": 16401931637,
+      "sha256": "6b42e2cfb2ebbe1891dc9fb5c3f042a9b8dfb0c615020ad9b549da3036682430",
+      "physical_lines": 13324,
+      "byte_identical": true
+    },
+    {
+      "name": "sr7-integrated-v1.csv",
+      "push": 16402870797,
+      "pr": 16401906680,
+      "sha256": "2ffde796bdfc1ad6df666f56f4bedc063fffbe1107e20bb5cb25ed8a2b900ef9",
+      "physical_lines": 328,
+      "byte_identical": true
+    },
+    {
+      "name": "frt-worlds-discovery",
+      "push": 16403337082,
+      "pr": 16402042169,
+      "sha256": "6bdbae5458392105d3a84898a003cd5c18f3f68867db8db228e421456fab91de",
+      "physical_lines": null,
+      "byte_identical": true
+    },
+    {
+      "name": "town-baseline-audit.json",
+      "push": 16401996029,
+      "pr": 16401736772,
+      "sha256": "49e82511f9ae4c7e95285b300f2f5405778f87286490129c72ab6c669c0225c4",
+      "physical_lines": null,
+      "byte_identical": true
+    },
+    {
+      "name": "social-lives-results.json",
+      "push": 16401611688,
+      "pr": 16401861524,
+      "sha256": "9f10ebb960404d980b3471ed4fb4d693069002e7edd38c8c0b90400ac3f8e486",
+      "physical_lines": null,
+      "byte_identical": true
+    }
+  ],
+  "raw_headless": {
+    "artifacts": [
+      16401406901,
+      16401357150
+    ],
+    "ordered_test_names_equal": 182,
+    "passed_each": 182,
+    "raw_timing_not_equal": true
+  },
+  "artifacts": [
+    {
+      "run_id": 48537625885,
+      "id": 16403381851,
+      "name": "frt-worlds-static",
+      "size": 11388155,
+      "github_archive_digest": "sha256:1880413256a57a0ffb85b16b5e9efbe1376835f93868cf7dcca1a524365f4d9c",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403370743,
+      "name": "frt-sr6-bridges-v1",
+      "size": 50853,
+      "github_archive_digest": "sha256:da4c483f370ef2cb6097ca3e89c933269f85ac7383f5e0eed8effcc346bb1b79",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "da4c483f370ef2cb6097ca3e89c933269f85ac7383f5e0eed8effcc346bb1b79"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403366922,
+      "name": "frt-social-lives-comparison",
+      "size": 1890,
+      "github_archive_digest": "sha256:7a431515cec640b14111a702a4a1ed69a423ad9ced7bb74d311fb029f6d15d2e",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403337082,
+      "name": "frt-worlds-discovery",
+      "size": 6318,
+      "github_archive_digest": "sha256:1ae7dc58d4c2ba6b6e6f0dc500fb67e5e6599b3649466b8473efa2bb99386da8",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "1ae7dc58d4c2ba6b6e6f0dc500fb67e5e6599b3649466b8473efa2bb99386da8"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403192357,
+      "name": "frt-worlds-offline",
+      "size": 11378352,
+      "github_archive_digest": "sha256:0b45faa5bbcf75bcd54177f47eac98b85c4e8b2ab50c9183428922f21d07d76d",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403192204,
+      "name": "frt-hosted-distribution-audit",
+      "size": 655,
+      "github_archive_digest": "sha256:153cffffd1d4191bc64cb5dae5904fdfc44e35291c0864b14abcc152b33becb3",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403182173,
+      "name": "frt-character-webp-browser-diagnostics",
+      "size": 24172,
+      "github_archive_digest": "sha256:f87625b98d139a887b9ee69b193a321448b1411a2ef96476a5cdd01f9e0ad6f6",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403181116,
+      "name": "frt-science-fixture-digests",
+      "size": 1788,
+      "github_archive_digest": "sha256:e80a7418f6959dce6fe738f2322cc91d1cbcacc166d7b35b7b27d2a2e1004d2b",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "e80a7418f6959dce6fe738f2322cc91d1cbcacc166d7b35b7b27d2a2e1004d2b"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16403032293,
+      "name": "frt-history-transfer-profile",
+      "size": 687,
+      "github_archive_digest": "sha256:fcb656a8ad6dcae179a14eb2a14ebe951dd73b2ebc1bb6221cc72878cbb1a7d2",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402962412,
+      "name": "frt-character-derivative-manifest",
+      "size": 24395,
+      "github_archive_digest": "sha256:ee5fe34542e1095791321e69b40cf9f94ebf6ed256ddc4df400e8d7d7bd496df",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402870797,
+      "name": "frt-sr7-integrated-v1",
+      "size": 4738,
+      "github_archive_digest": "sha256:b601f37b9215d22350deb68a577608e3d95f1d2895ce4909d2169b799dfb3b15",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "b601f37b9215d22350deb68a577608e3d95f1d2895ce4909d2169b799dfb3b15"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402776702,
+      "name": "frt-character-history-and-load-profiles",
+      "size": 11981,
+      "github_archive_digest": "sha256:128c1154257edd0f764ef0462e7286a8a3d23380909b5ed806eba4576f31dc45",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402685828,
+      "name": "frt-sr6-ports-v1",
+      "size": 17895,
+      "github_archive_digest": "sha256:9a43bc830630e30687741185b7b5ae3adba77a35fffc1c7ef74f4a1feac4bbc6",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "9a43bc830630e30687741185b7b5ae3adba77a35fffc1c7ef74f4a1feac4bbc6"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402636850,
+      "name": "frt-worlds-visual-review",
+      "size": 192316778,
+      "github_archive_digest": "sha256:071646bd4bc87f7d6f5accd4ceb8f91c7c542252ac3b1d752258cb879284860e",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402586016,
+      "name": "frt-sr6-v1",
+      "size": 255200,
+      "github_archive_digest": "sha256:cca63ac472a481876b3435ede68a611ac48062f3d8754972d9d40445011d706e",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "cca63ac472a481876b3435ede68a611ac48062f3d8754972d9d40445011d706e"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402396840,
+      "name": "frt-town-baseline-audit",
+      "size": 1324,
+      "github_archive_digest": "sha256:db31215e0077cc93f3f8575d9764213819c8905bf37441358904ee075103270a",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16402256179,
+      "name": "frt-sr7-v1",
+      "size": 42540,
+      "github_archive_digest": "sha256:2b98695faf1fb0d8d29169dd0b187b5b11f35f44eec414fe56538f77a775cefb",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "2b98695faf1fb0d8d29169dd0b187b5b11f35f44eec414fe56538f77a775cefb"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16401996029,
+      "name": "frt-science-town-baseline",
+      "size": 1324,
+      "github_archive_digest": "sha256:b3d07f91a6fc08a381dab54b728106ee5cae80e6be1850f2f7a1517b8ac45af3",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "b3d07f91a6fc08a381dab54b728106ee5cae80e6be1850f2f7a1517b8ac45af3"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16401611688,
+      "name": "frt-science-social-lives",
+      "size": 1890,
+      "github_archive_digest": "sha256:9eb7a5332aeb79d18897836586b3e60c734e138f26a5cffde7d7504d8beb2bf5",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "9eb7a5332aeb79d18897836586b3e60c734e138f26a5cffde7d7504d8beb2bf5"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16401406901,
+      "name": "frt-science-headless-tests",
+      "size": 8990,
+      "github_archive_digest": "sha256:58246231c241a2b1adab32f9d8ace68749203ddc48195246d46312863e0b9e5f",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "58246231c241a2b1adab32f9d8ace68749203ddc48195246d46312863e0b9e5f"
+    },
+    {
+      "run_id": 48537625885,
+      "id": 16401356979,
+      "name": "frt-science-history-transfer",
+      "size": 693,
+      "github_archive_digest": "sha256:e9ba6c6601a9528fdad14890442dc90c2b5cf8250b0e987652dfe4f4ca675776",
+      "expires_at": "2027-03-10T11:39:43Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16403177366,
+      "name": "frt-history-transfer-profile",
+      "size": 686,
+      "github_archive_digest": "sha256:5bb7dd4bcf8002ea265a20367c9efcd0bce699fae31997a88f76c0f9895fad31",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402783045,
+      "name": "frt-character-webp-browser-diagnostics",
+      "size": 24172,
+      "github_archive_digest": "sha256:cf8b0190f2de0701c5e9db0b08eae1ba051091bbaee105ff7d869a71e3cecde4",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402611802,
+      "name": "frt-character-derivative-manifest",
+      "size": 24395,
+      "github_archive_digest": "sha256:ee5fe34542e1095791321e69b40cf9f94ebf6ed256ddc4df400e8d7d7bd496df",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402436896,
+      "name": "frt-character-history-and-load-profiles",
+      "size": 12016,
+      "github_archive_digest": "sha256:1c7dc06a95c0e555df8a21f4c9b119eaa5cd55784e56a5c8416578a47da7f3d8",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402302018,
+      "name": "frt-hosted-distribution-audit",
+      "size": 655,
+      "github_archive_digest": "sha256:805a73a59005754331f6666fb7f6e0b2dfe73fdadeec85a0996d73ab64d7ef85",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402077095,
+      "name": "frt-worlds-offline",
+      "size": 11378352,
+      "github_archive_digest": "sha256:a5e8b38b6f136f99ab3fced631ea31a6e874b89372a800e75d8a647426b90692",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16402042169,
+      "name": "frt-worlds-discovery",
+      "size": 6318,
+      "github_archive_digest": "sha256:a440d957d069fdf1a8cab4057e81ab0adb54641461d4dc173ff773bfe979a314",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "a440d957d069fdf1a8cab4057e81ab0adb54641461d4dc173ff773bfe979a314"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401931637,
+      "name": "frt-sr7-v1",
+      "size": 42540,
+      "github_archive_digest": "sha256:b6bd97aaf0b8af904e89f3fdf3225886abea4a3829ec6013ffb8dcc9a878d3b3",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "b6bd97aaf0b8af904e89f3fdf3225886abea4a3829ec6013ffb8dcc9a878d3b3"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401911671,
+      "name": "frt-sr6-v1",
+      "size": 255200,
+      "github_archive_digest": "sha256:06b3a0d44e3c8bff7d21be64782cefb4ba20643cdeaa84aa5b655766e81388ff",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "06b3a0d44e3c8bff7d21be64782cefb4ba20643cdeaa84aa5b655766e81388ff"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401906680,
+      "name": "frt-sr7-integrated-v1",
+      "size": 4738,
+      "github_archive_digest": "sha256:ff817a3c9ada95014e92ef32a8df613e7c8e7592390ca68283f8bbd1d7c05b52",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "ff817a3c9ada95014e92ef32a8df613e7c8e7592390ca68283f8bbd1d7c05b52"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401897388,
+      "name": "frt-worlds-visual-review",
+      "size": 192317489,
+      "github_archive_digest": "sha256:b3b2322cab6afda80305a95f487f98ed82a6134f61f06ffc908500283415342d",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401861524,
+      "name": "frt-science-social-lives",
+      "size": 1890,
+      "github_archive_digest": "sha256:ec8dc73656a9bcc900fc7c4139937f649187c2b7f4fe7efb2555f8d0d0641071",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "ec8dc73656a9bcc900fc7c4139937f649187c2b7f4fe7efb2555f8d0d0641071"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401806846,
+      "name": "frt-science-fixture-digests",
+      "size": 1788,
+      "github_archive_digest": "sha256:9c2177bd8cd4ec70c96dba894cd9922c754723d9f7833fee631c6a383edd25b9",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "9c2177bd8cd4ec70c96dba894cd9922c754723d9f7833fee631c6a383edd25b9"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401766690,
+      "name": "frt-science-history-transfer",
+      "size": 688,
+      "github_archive_digest": "sha256:e82ac25450cb86ad7e35605b8dc3ecb2137b615bc83e68700afe5bd6a18b773c",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401761817,
+      "name": "frt-sr6-ports-v1",
+      "size": 17895,
+      "github_archive_digest": "sha256:66df63b1c379cc5f1aea4a08c6b46c0a0116429aa2da09e7d02fcf6f79f8d5a0",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "66df63b1c379cc5f1aea4a08c6b46c0a0116429aa2da09e7d02fcf6f79f8d5a0"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401752447,
+      "name": "frt-worlds-static",
+      "size": 11388155,
+      "github_archive_digest": "sha256:8e44c8fb9389db4d7f7e00d8376fde995e213024ebed0f643ff7fe0675811b41",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401736772,
+      "name": "frt-science-town-baseline",
+      "size": 1324,
+      "github_archive_digest": "sha256:fd79335d821f0ae16a0eabe0ca7ac6d112d5a74e45393d28f75bd0101f5a5ecd",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "fd79335d821f0ae16a0eabe0ca7ac6d112d5a74e45393d28f75bd0101f5a5ecd"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401447921,
+      "name": "frt-town-baseline-audit",
+      "size": 1324,
+      "github_archive_digest": "sha256:e94bde46b248ee4afb506a004af78c993aae570ca710e765f688e0c0a8b728b9",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401367401,
+      "name": "frt-sr6-bridges-v1",
+      "size": 50853,
+      "github_archive_digest": "sha256:b99f541b3defe433fe4db0b58f9ed4e0ce80c9c082ff99659aa2d7bac4f46b71",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "b99f541b3defe433fe4db0b58f9ed4e0ce80c9c082ff99659aa2d7bac4f46b71"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401357150,
+      "name": "frt-science-headless-tests",
+      "size": 8998,
+      "github_archive_digest": "sha256:94d57a420e4f41c3ddba7437b569f9d844214ecb0b56e537095932c9eeb4a399",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": true,
+      "recomputed_archive_sha256": "94d57a420e4f41c3ddba7437b569f9d844214ecb0b56e537095932c9eeb4a399"
+    },
+    {
+      "run_id": 48537633977,
+      "id": 16401338046,
+      "name": "frt-social-lives-comparison",
+      "size": 1890,
+      "github_archive_digest": "sha256:14e8fe1d5c12089f24935a978296747bff7a411b8473e090f68969a38e80ead9",
+      "expires_at": "2027-03-10T11:39:45Z",
+      "raw_crc_and_sha_verified": false,
+      "recomputed_archive_sha256": null
+    }
+  ],
+  "artifact_limits": "20 archives downloaded and CRC + SHA-256 verified against GitHub metadata, including five scientific CSV pairs, two receipt archives, two discovery archives, two headless TAP archives, two town and two social diagnostics. Inherited CSV hashes/rows checked in exact CI receipts; not all inherited CSV, visual, history/timing or packaging bytes separately downloaded. Artifact expiry is not durable storage; preserve the raw evidence externally before expiry.",
+  "governing_records": {
+    "sr5": "https://github.com/dwijayuda/frt/pull/38#issuecomment-7568621566",
+    "sr6": "https://github.com/dwijayuda/frt/pull/51#issuecomment-7577248999",
+    "sr7": "https://github.com/dwijayuda/frt/pull/61#issuecomment-7583573751",
+    "pr41": "https://github.com/dwijayuda/frt/pull/41#issuecomment-7569042428",
+    "repair": "https://github.com/dwijayuda/frt/pull/64#issuecomment-7581122645"
+  },
+  "ra01": {
+    "status": "OPEN",
+    "independent_replays_successful": 0,
+    "source_coverage_review": "all 145 scientific source/build paths identical to accepted SR7; complete original root name+axiom set preserved in strict audit, not an independent kernel replay or complete elaborated proof-export coverage certificate",
+    "requires_original_export_and_supported_host": true
+  },
+  "review_limit": "AI-assisted semantic reassessment and actual CI evidence, not external human or independent proof checker acceptance; this evidence attaches only to the initial tree, not a later documentation head."
+}

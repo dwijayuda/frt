@@ -1,5 +1,10 @@
 # FRT research question registry
 
+## RC1 individual reassessment
+
+The [current 123-question review](rc1/QUESTION-REVIEW.md) and [machine-readable crosswalk](rc1/question-review.json) reconcile this registry and its extension (107 + 16 IDs) against accepted SR5–SR7. Counts: 45 scoped formal, 24 counterexample, 12 protocol, 10 analytical and 32 open. Three historic candidate questions have separately accepted narrow replacement propositions; no excluded historical root is retroactively promoted. Original text and PR #41 overlay errata remain preserved. This is a proposed consolidation record, not owner acceptance of PR #41 or RC1.
+
+
 Version 0.3-draft · 10 December 2026 · editorial research index (not a new formal release)
 
 Accepted reference: [acfabe12870058e8914c284a50d1da6953d6300e](https://github.com/dwijayuda/frt/commit/acfabe12870058e8914c284a50d1da6953d6300e). Historical unaccepted SR5 source snapshot: [77248345cbd1742fc215997c6cddb3897cd2a4f8](https://github.com/dwijayuda/frt/commit/77248345cbd1742fc215997c6cddb3897cd2a4f8); not accepted. [Reassessment branch](https://github.com/dwijayuda/frt/tree/b99b77c4af75a55e0bf6162ca62804aea1d89274).

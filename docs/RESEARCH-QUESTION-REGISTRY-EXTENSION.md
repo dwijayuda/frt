@@ -1,5 +1,10 @@
 # FRT research question registry — additional families X01–X16
 
+## RC1 extension reconciliation
+
+All 16 extension IDs are individually covered by the [123-question semantic review](rc1/QUESTION-REVIEW.md) and [structured crosswalk](rc1/question-review.json), with prior status, later evidence and scope qualifications retained. This original document is preserved as historical registry evidence. Do not interpret the later accepted stages as validating unrestricted, empirical or open questions.
+
+
 Companion to the [question registry](RESEARCH-QUESTION-REGISTRY.md). All sixteen entries have individual source-level semantic reviews; new IDs are editorial. X01 is a source-located established result; X02–X16 are open targets, with related registry IDs only (not proofs). All counterexamples described as related are restricted to the linked models; proposed real-world illustrations are not findings. Evidence categories refer to the main registry; new literature gaps are deliberately left open.
 
 ## X01 — What conditions preserve strict preference when a weak relation changes?

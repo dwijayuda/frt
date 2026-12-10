@@ -1,5 +1,18 @@
 # FRT v1.0 RC1 — consolidation checkpoint (NOT accepted)
 
+## Consolidation successor checkpoint
+
+The following additions reconcile accepted SR5–SR7 while preserving the frozen initial tree's science, product and protected test paths. Initial RC1 head `50f5bbf296a62d4fc68b0e35052a95754df71884` completed 24/24 actual CI jobs; the push/PR trees are identical, all 169 test pins match, the complete Worlds repair passed four product jobs, 33 fixture receipts agree and 20 downloaded archives were independently rehashed and checked for ZIP integrity. These are initial-head results; successor CI must be independently checked.
+
+- [Individual 123-question review](QUESTION-REVIEW.md) and [structured crosswalk](question-review.json)
+- [Theorem inventory](theorem-inventory.json): 339 named SR5–SR7 source theorems; 2,427 actual strict-audit entries; 302 historic accepted roots / 332 associations
+- [Claim and assumption scope](CLAIM-SCOPE.md), [manuscript supplement](../../paper/frt-v1.0-rc1.md), [reproducibility](REPRODUCIBILITY.md)
+- [Durable verification manifest](review-evidence.json) (initial head, actual jobs, archive IDs and digests; raw artifact retention is separate)
+- [RA-01](RA-01.md) and [execution helper](ra01-run.sh): preparation only, independent replay still outstanding
+
+Original candidate and initial-checkpoint descriptions below remain historical. The consolidated registry preserves the 123 IDs and original status, with 45 scoped formal, 24 counterexample, 12 protocol, 10 analytical and 32 open. No owner acceptance, release or human research; B1–B3 and R/F/S/E/V remain binding.
+
+
 The owner authorized a single separately scoped RC branch and draft PR on 10 December 2026. Base is accepted SR7 f4bbee19baca44b61c8f555ec480810c78d2b6d1 ([owner acceptance #7583573751](https://github.com/dwijayuda/frt/pull/61#issuecomment-7583573751)). Pinned main c145a5c36b0daf2fee3d65dea0ba73d33abd7310; merge base 9d822f22d7c5c7b7ae21c36e0d458a3c2895fa92. Do not merge, deploy, change frozen refs, activate global CI cutover, initiate human research, or self-accept.
 
 ## Exact source reconciliation
