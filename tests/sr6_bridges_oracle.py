@@ -92,14 +92,58 @@ def expected():
         live=int(bool(cond and status and 1<=t<=3))
         yield ("commit",t,cond,status,live,1,3 if live else 2,live)
 
+def audit_row(slot,a,claimed,active,grants,willing,flags,stock,variant):
+    principals={i for i in range(3) if claimed&(1<<i)}
+    yes=lambda x,i: bool(x&(1<<i))
+    authorized=bool(principals) and variant==0 and all(
+        yes(active+4,i) and yes(grants,i) for i in principals)
+    tests=(yes(flags,3),yes(flags,4),stock>=2,True,yes(flags,2),
+           authorized,principals=={0,1},variant!=1,a==1,variant!=2,
+           slot==0,yes(flags,0),yes(flags,1),all(yes(willing,i) for i in principals))
+    fail=bits(i for i,t in enumerate(tests) if not t)
+    return ("audit",slot,a,claimed,active,grants,willing,flags,stock,variant,int(all(tests)),fail,int(not fail))
+
+def binary_row(n,offer,selection,i,complete,voluntary,mutant=None):
+    offers=({0,2},{0},{0,1,2},{0,2})[offer]
+    exposed={0,2}<=offers
+    full=bool(complete and offers=={0,2})
+    possible={0,2}<=eligibility(n) and i==0
+    observed=selection in (1,2)
+    if mutant=="ignore_actual":possible=True
+    if mutant=="ignore_owner":possible={0,2}<=eligibility(n)
+    if mutant=="incomplete_menu":full=bool(complete)
+    if mutant=="involuntary_choice":voluntary_check=True
+    else:voluntary_check=bool(voluntary)
+    label=selection
+    if mutant=="missing_as_decline" and not observed:observed=True;label=2
+    flags=(exposed,full,possible,voluntary_check,observed)
+    return (label if all(flags) else 0,bits(j for j,x in enumerate(flags) if not x))
+
+def view_case(hm,vm,h,v,mutant=False):
+    hs=[a for a in range(2) if hm&(1<<a)]
+    vs=[b for b in range(2) if vm&(1<<b)]
+    unanimous=all(a==b for a,b in it.product(hs,vs))
+    return int(unanimous and (mutant or (h in hs and v in vs)))
+
+def additional():
+    for f,variant,slot in it.product(range(32),range(3),range(2)):
+        yield audit_row(slot,1,3,3,3,3,f,2,variant)
+    for a,cl,act,g,w,s in it.product(range(4),(0,1,2,3,7),(0,3),(0,3),(0,3),(0,2)):
+        yield audit_row(0,a,cl,act,g,w,31,s,0)
+    for n,offer,sel,i,c,v in it.product(range(16),range(4),range(4),range(2),range(2),range(2)):
+        yield ("binary",n,offer,sel,i,c,v,*binary_row(n,offer,sel,i,c,v))
+    for hm,vm,h,v in it.product(range(4),range(4),range(2),range(2)):
+        yield ("views",hm,vm,h,v,view_case(hm,vm,h,v))
+
 def main(path):
     counts=Counter()
     witness=None
     positives=Counter()
+    mutants={}
     with path.open(newline="") as f:
         rows=csv.reader(f)
         require(next(rows,None)==["sr6-bridges-v1"],"Bridge schema")
-        for index,(actual,want) in enumerate(it.zip_longest(rows,expected()),2):
+        for index,(actual,want) in enumerate(it.zip_longest(rows,it.chain(expected(),additional())),2):
             require(actual is not None and want is not None,"Missing/extra bridge row")
             require(tuple(actual)==tuple(map(str,want)),f"Bridge row {index}: {actual!r} != {want!r}")
             tag=want[0]
@@ -109,8 +153,25 @@ def main(path):
             if tag=="pair" and want[9]: positives[tag]+=1
             if tag=="menu" and want[7] and want[8]:positives[tag]+=1
             if tag=="commit" and want[-1]:positives[tag]+=1
+            if tag=="audit" and want[10]:positives[tag]+=1
+            if tag=="binary":
+                if want[7]:positives[tag]+=1
+                for m in ("ignore_actual","ignore_owner","incomplete_menu","involuntary_choice","missing_as_decline"):
+                    if m not in mutants and binary_row(*want[1:7],mutant=m)[0]!=want[7]:
+                        mutants[m]=index
+            if tag=="views":
+                if want[-1]:positives[tag]+=1
+                if "vacuous_view" not in mutants and view_case(*want[1:5],mutant=True)!=want[-1]:
+                    mutants["vacuous_view"]=index
+            if tag=="menu" and "union_instead_of_intersection" not in mutants:
+                n,m,mode,o=want[1:5]
+                cell=[eligibility(v) for v in (n,m) if v&16 and (int(bool(v&4)) if mode else 0)==o]
+                if cell and bits(set.union(*cell))!=want[8]:
+                    mutants["union_instead_of_intersection"]=index
     require(witness is not None,"No pooled budget mutation witness")
-    require(all(positives[tag]>0 for tag in ("pair","menu","commit")),"Vacuous positive bridge corpus")
+    require(len(mutants)==7,f"Undistinguished bridge reference mutants: {mutants}")
+    print("SR6 bridge additional reference mutant witnesses:",mutants)
+    require(all(positives[tag]>0 for tag in ("pair","menu","commit","audit","binary","views")),"Vacuous positive bridge corpus")
     print("SR6 bridge row counts:",dict(counts))
     print("SR6 bridge positives:",dict(positives))
     print("SR6 bridge pooled-error mutant witness row:",witness)

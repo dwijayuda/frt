@@ -150,6 +150,69 @@ def commitments : IO Unit := do
         let rep := (Deliberation.report [0,1] r).getD ⟨[],false⟩
         IO.println s!"commit,{time},{yn cond},{yn status},{yn (r 0 1)},{yn (r 1 0)},{mask rep.options},{yn rep.cycle}"
 
+def auditRow (slot a claimed active grants willing flags stock variant : Nat) : IO Unit := do
+  let c := Material.pairConfig (cfg willing flags) slot
+  let s := Material.liftPair (state stock 1 (active+4) grants true false) slot
+  let base := Material.pairRequest slot (actor a) (claim claimed)
+  let q := if variant == 1 then {base with scope := (slot,0)}
+    else if variant == 2 then {base with action := (slot,0), scope := (slot,0)}
+    else base
+  let fs := Material.failures c s q
+  let bad := (Material.guardChecks c s q).zipIdx.foldl (fun a p =>
+    a + if p.1.1 ∈ fs then 2^p.2 else 0) 0
+  IO.println s!"audit,{slot},{a},{claimed},{active},{grants},{willing},{flags},{stock},{variant},{yn (Material.allowed c s q)},{bad},{yn fs.isEmpty}"
+
+def audits : IO Unit := do
+  for flags in List.range 32 do
+    for variant in List.range 3 do
+      for slot in List.range 2 do
+        auditRow slot 1 3 3 3 3 flags 2 variant
+  for a in List.range 4 do
+    for claimed in [0,1,2,3,7] do
+      for active in [0,3] do
+        for grants in [0,3] do
+          for willing in [0,3] do
+            for stock in [0,2] do
+              auditRow 0 a claimed active grants willing 31 stock 0
+
+def binaries : IO Unit := do
+  let c := Material.pairConfig (cfg 3 31) 0
+  for n in List.range 16 do
+    for offer in List.range 4 do
+      for selection in List.range 4 do
+        for i in List.range 2 do
+          for complete in [false,true] do
+            for voluntary in [false,true] do
+              let offered := match offer with
+                | 0 => [0,2]
+                | 1 => [0]
+                | 2 => [0,1,2]
+                | _ => [2,0,2]
+              let selected := match selection with
+                | 0 => none
+                | 1 => some 0
+                | 2 => some 2
+                | _ => some 3
+              let obs := Deliberation.binaryObservation c (menuState n) i offered lookup 0 2
+                selected complete voluntary [1] 1
+              let label := match obs.validated with
+                | none => 0
+                | some r => if r.helped then 1 else 2
+              let tags := ["unexposed","incomplete","ineligible","involuntary","missing-label"]
+              let failure := tags.zipIdx.foldl (fun a p =>
+                a + if p.1 ∈ obs.exclusionTags then 2^p.2 else 0) 0
+              IO.println s!"binary,{n},{offer},{selection},{i},{yn complete},{yn voluntary},{label},{failure}"
+
+def viewCases : IO Unit := do
+  for hm in List.range 4 do
+    for vm in List.range 4 do
+      for h in List.range 2 do
+        for v in List.range 2 do
+          let hs := (List.range 2).filter (bit hm)
+          let vs := (List.range 2).filter (bit vm)
+          let yes := Deliberation.warranted (Deliberation.viewProduct hs vs) (h,v) (fun a b => a == b)
+          IO.println s!"views,{hm},{vm},{h},{v},{yn yes}"
+
 def main : IO Unit := do
   IO.println "sr6-bridges-v1"
   rectangles
@@ -157,6 +220,9 @@ def main : IO Unit := do
   pairs
   menus
   commitments
+  audits
+  binaries
+  viewCases
 
 end SR6BridgeFixture
 def main := SR6BridgeFixture.main
