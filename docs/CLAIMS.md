@@ -1,5 +1,10 @@
 # Claim register
 
+## Current RC1 claim reconciliation
+
+Use [claim scope](rc1/CLAIM-SCOPE.md) and [individual semantic review](rc1/QUESTION-REVIEW.md) for the consolidated dispositions under the accepted SR5–SR7 assumptions. G04–G06 have narrowly scoped accepted replacements, not retroactive promotion of excluded historical candidates. Retain all prior qualifications, B1–B3 and R/F/S/E/V. Analytical and open questions are not validated by theorem counts. No empirical, human, unrestricted, or release-acceptance claims are made.
+
+
 The [theorem inventory](THEOREMS.md) provides exact declaration names, assumptions, proofs and provenance. [Assumptions](ASSUMPTIONS.md) and [preregistration](PREREGISTRATION.md) hold the remaining claim details.
 
 | ID | Type | Claim and check |

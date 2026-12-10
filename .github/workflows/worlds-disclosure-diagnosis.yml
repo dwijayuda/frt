@@ -1,0 +1,168 @@
+name: Worlds responsive disclosure diagnosis
+on:
+  push:
+    branches: ['fix/worlds-responsive-disclosure-sync']
+  pull_request:
+    branches: ['impl/ftsjm-sj7-finite-certificate']
+    paths: ['.github/workflows/worlds-disclosure-diagnosis.yml', 'worlds/tests/browser/town-product-navigation.spec.mjs']
+permissions:
+  contents: read
+jobs:
+  disclosure:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build the complete Worlds product
+        run: |
+          npm ci
+          node scripts/verify-riverside-art.mjs
+          npm run build
+          npx playwright install --with-deps chromium firefox
+      - name: Execute full-product controlled scheduling probes
+        run: |
+          set -euo pipefail
+          trap 'rm -f tests/browser/disclosure-diagnostic.generated.spec.mjs' EXIT
+          git rev-parse HEAD
+          cat > tests/browser/disclosure-diagnostic.generated.spec.mjs <<'PROBE'
+          import {test,expect} from '@playwright/test';
+          import {createTown,advanceTown,townRecord,defaults,CALENDAR_MODEL} from '../../src/town.ts';
+          
+          // Full product diagnostic. Interpose only delivery of the actual Town
+          // ResizeObserver callback. No changes to product DOM/state/production code.
+          async function instrument(page){
+           await page.addInitScript(()=>{
+            const Native=window.ResizeObserver;
+            let armed=false;
+            const pending=new Map();
+            const history=[];
+            function snapshot(){
+             const panel=document.querySelector('[data-town-time-disclosure]');
+             return {width:window.innerWidth,compact:matchMedia('(max-width:850px)').matches,
+              mode:panel?.dataset.townCompact,open:panel?.open,
+              focusInside:!!panel?.contains(document.activeElement),
+              locked:panel?.querySelector(':scope > summary')?.getAttribute('aria-disabled'),
+              pending:pending.size};
+            }
+            window.__disclosureProbe={
+             arm(){if(armed||pending.size)throw Error('probe already armed');armed=true;history.push({event:'arm',...snapshot()});},
+             snapshot,
+             release(){
+              armed=false;
+              const work=[...pending.values()];pending.clear();
+              history.push({event:'release',...snapshot()});
+              for(const call of work)call();
+              return work.length;
+             },
+             history:()=>history.slice(),
+            };
+            window.ResizeObserver=class extends Native{
+             constructor(callback){
+              super((entries,observer)=>{
+               const relevant=entries.some(e=>e.target.matches('.town-map')||e.target.querySelector('[data-town-time-disclosure]'));
+               if(armed&&relevant){
+                pending.set(observer,()=>{history.push({event:'before-real-callback',...snapshot()});
+                 callback(entries,observer);history.push({event:'after-real-callback',...snapshot()});});
+                history.push({event:'held-real-callback',...snapshot()});
+               }else callback(entries,observer);
+              });
+             }
+            };
+           });
+          }
+          async function setup(page){
+           await instrument(page);
+           await page.emulateMedia({reducedMotion:'reduce'});
+           await page.setViewportSize({width:1440,height:900});
+           let world=createTown({...defaults,seed:73},CALENDAR_MODEL);
+           for(let i=0;i<42;i++)world=advanceTown(world);
+           await page.goto('./#town/research');
+           await page.getByLabel('Import town replay').setInputFiles({name:'calendar-slot42.json',mimeType:'application/json',buffer:Buffer.from(townRecord(world))});
+           await expect(page.locator('[data-town-status]')).toHaveText('Replayed the imported town.');
+           await page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name:'Town',exact:true}).click();
+           await page.getByLabel('Find a resident').selectOption('0');
+           await expect(page.locator('[data-town-timeline-scope]')).toHaveText('Town-wide public events');
+           await expect(page.locator('[data-town-inspector-role]')).toBeVisible();
+           await expect(page.locator('[data-town-inspector-role]')).not.toHaveText('');
+           const disclosure=page.locator('[data-town-time-disclosure]');
+           const summary=disclosure.locator(':scope > summary');
+           const advance=page.locator('[data-town-calendar-run]').getByRole('button',{name:'Advance to date',exact:true});
+           await expect(disclosure).toBeVisible();
+           await expect(disclosure).toHaveAttribute('data-town-compact','wide');
+           await expect(disclosure).toHaveJSProperty('open',true);
+           await expect(summary).not.toHaveAttribute('aria-disabled','true');
+           await expect(advance).toBeVisible();
+           await page.evaluate(()=>document.activeElement?.blur());
+           await page.evaluate(()=>window.__disclosureProbe.arm());
+           await page.setViewportSize({width:320,height:900});
+           expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+           await expect.poll(()=>page.evaluate(()=>window.__disclosureProbe.snapshot().pending)).toBeGreaterThan(0);
+           const stale=await page.evaluate(()=>window.__disclosureProbe.snapshot());
+           expect(stale).toMatchObject({width:320,compact:true,mode:'wide',open:true,focusInside:false});
+           return {disclosure,summary,advance,stale};
+          }
+          async function release(page){
+           expect(await page.evaluate(()=>window.__disclosureProbe.release())).toBeGreaterThan(0);
+          }
+          async function report(page,testInfo,scenario,extra){
+           const report={scenario,browser:testInfo.project.use.browserName,...extra,final:await page.evaluate(()=>window.__disclosureProbe.snapshot()),history:await page.evaluate(()=>window.__disclosureProbe.history())};
+           console.log('WORLD_DISCLOSURE_PROBE '+JSON.stringify(report));
+           await testInfo.attach('disclosure-probe.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+          }
+          
+          test('full product negative control: stale read then observer then click',async({page},testInfo)=>{
+           const {disclosure,summary,advance,stale}=await setup(page);
+           // Exactly the legacy condition read before delivery of the real callback.
+           const decision=await disclosure.evaluate(el=>el.open);
+           expect(decision).toBe(true);
+           await release(page);
+           await expect(disclosure).toHaveAttribute('data-town-compact','compact');
+           await expect(disclosure).toHaveJSProperty('open',false);
+           await expect(advance).toBeHidden();
+           if(decision)await summary.click();
+           await expect(disclosure).toHaveJSProperty('open',true);
+           let failure;
+           try{await expect(advance).toBeHidden();}catch(error){failure=String(error.message);}
+           expect(failure).toContain('toBeHidden');
+           expect(failure).toMatch(/Expected:\s*hidden/);
+           expect(failure).toMatch(/Received:\s*visible/);
+           await expect(advance).toBeVisible();
+           await report(page,testInfo,'stale-read-reopens',{stale,decision,originalAssertion:'failed-as-expected',failure});
+          });
+          
+          test('full product positive control: settle mode before read and click',async({page},testInfo)=>{
+           const {disclosure,summary,advance,stale}=await setup(page);
+           await release(page);
+           // No state mutation or forced click: wait for the real product marker.
+           await expect(disclosure).toHaveAttribute('data-town-compact','compact');
+           await expect(disclosure).toHaveJSProperty('open',false);
+           const decision=await disclosure.evaluate(el=>el.open);
+           if(decision)await summary.click();
+           await expect(advance).toBeHidden();
+           await report(page,testInfo,'settled-mode',{stale,decision,originalAssertion:'passed'});
+           await summary.focus();await page.keyboard.press('Enter');
+           await expect(disclosure).toHaveJSProperty('open',true);
+           await expect(advance).toBeVisible();
+          });
+          PROBE
+          node --check tests/browser/disclosure-diagnostic.generated.spec.mjs
+          npm run test:e2e -- tests/browser/disclosure-diagnostic.generated.spec.mjs --output test-results/disclosure-chromium --reporter=line
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- tests/browser/disclosure-diagnostic.generated.spec.mjs --output test-results/disclosure-firefox --reporter=line
+      - name: Exercise unchanged substantive navigation and history assertions
+        run: |
+          npm run test:e2e -- tests/browser/town-product-navigation.spec.mjs --output test-results/navigation-chromium --reporter=line
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- tests/browser/town-product-navigation.spec.mjs --output test-results/navigation-firefox --reporter=line
+      - name: Archive diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: worlds-disclosure-diagnostics
+          path: worlds/test-results/
+          if-no-files-found: warn

@@ -1,5 +1,8 @@
 # Formal Relationship Theory (FRT)
 
+**Current release-candidate checkpoint (RC1, not a release).** See [RC1 consolidation](docs/rc1/README.md), [123-question semantic reassessment](docs/rc1/QUESTION-REVIEW.md), [claim scope](docs/rc1/CLAIM-SCOPE.md), and [manuscript supplement](paper/frt-v1.0-rc1.md). Earlier development descriptions below are historical. RC1 preserves the accepted SR5–SR7 scoped results; no owner RC1 acceptance, release, deployment, or human research is implied.
+
+
 FRT is an exploratory formal research project on interpersonal relationships as partially observable, multi-agent, co-evolving systems. It asks what agents can infer from incomplete information and how to distinguish discovery of a fixed property from change in the property through interaction.
 
 The v0.1 research branch completes the M0–M5 artifact milestones. It contains a Lean 4 foundation, a verified finite modal checker, synthetic evaluation, a preregistration-ready study design and a full academic manuscript draft. The formal results are conditional on documented models. Empirical validation is pending. Romantic relationships motivate several examples. The semantics allow arbitrary agent types and directed or shared state.
@@ -29,6 +32,8 @@ python simulations/run.py --seed 20261206 --size 2000 --repeats 64
 See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scope of the checks.
 
 ## Read the project
+
+- [Research question registry](docs/RESEARCH-QUESTION-REGISTRY.md), [additional families](docs/RESEARCH-QUESTION-REGISTRY-EXTENSION.md) and [source audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md): documentation-only question-level index; not new scientific validation.
 
 - [Product vision and definition of completion](docs/product-vision.md)
 

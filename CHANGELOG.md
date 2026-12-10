@@ -1,6 +1,13 @@
 # Changelog
 
+## Unreleased — FRT v1.0 RC1
+
+Consolidation of accepted SR7, the pinned main product tree, PR #41 documentation overlay and accepted Worlds repair. Initial RC1 head `50f5bbf296a62d4fc68b0e35052a95754df71884` passed 24/24 actual CI jobs; 169 protected test pins were verified. This documentation successor adds the [semantic review and inventories](docs/rc1/README.md) and RA-01 execution preparation only. Initial-head evidence is not successor-head CI evidence. No release or owner acceptance.
+
+
 ## Unreleased
+
+- Documentation-only research question registry draft: 123 individual semantic reviews, corrected scope and assumptions, qualified-name/axiom crosswalk, 313 full declaration extracts, and explicit remaining verification gates. [Audit](docs/RESEARCH-QUESTION-REGISTRY-AUDIT.md). No implementation or accepted-stage change.
 
 - SR4 candidate: restricted coevolution rivals, exposure counterexample, compatible joint seed projection and guarded regime adapter. No gameplay change.
 

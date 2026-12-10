@@ -1,0 +1,83 @@
+name: Stage verified Canvas release
+on:
+  push:
+    branches: [experiment/worlds-stage36h-release]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Worlds Canvas qualification run ID
+        required: true
+        type: string
+      artifact_id:
+        description: Qualification artifact ID
+        required: true
+        type: string
+      source_sha:
+        description: Approved Canvas source SHA
+        required: true
+        type: string
+      archive_sha256:
+        description: Qualification ZIP SHA-256
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  stage:
+    if: github.repository == 'dwijayuda/frt' && (github.ref == 'refs/heads/experiment/worlds-stage36h-release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RUN_ID: ${{ inputs.run_id || '48490944490' }}
+      ARTIFACT_ID: ${{ inputs.artifact_id || '16375428284' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '0bd0ad477b5f30a92f46f5d397e9f5df6787464d' }}
+      ARCHIVE_SHA: ${{ inputs.archive_sha256 || '98f7e3983e8c56806dae5ecefe844d1f4da1babe08b58b857fda6bf83794bdd3' }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+      - name: Stage the successful qualification artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ARTIFACT_ID" =~ ^[0-9]+$ && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .conclusion=="success" and .name=="Worlds Canvas qualification"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" |
+            jq -e --arg run "$RUN_ID" --arg sha "$ARCHIVE_SHA" '.name=="frt-stage36g-qualification" and (.expired|not) and (.workflow_run.id|tostring)==$run and .digest==("sha256:"+$sha)'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/qualification.zip"
+          python3 worlds/scripts/stage-canvas-release.py "$RUNNER_TEMP/qualification.zip" "$ARCHIVE_SHA" \
+            "$SOURCE_SHA" "$(git rev-parse "$SOURCE_SHA^{tree}")" "$RUNNER_TEMP/site/frt/worlds/play"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Rehearse the exact hosted bytes at the public path
+        working-directory: worlds
+        run: |
+          set -euo pipefail
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m http.server 4177 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:4177/frt/worlds/play/
+          curl --fail --silent --show-error --retry 3 --retry-connrefused "$url" -o /dev/null
+          node scripts/smoke-canvas-release.mjs "$url"
+      - name: Commit only the publication directory to a review branch
+        run: |
+          set -euo pipefail
+          branch="preview/worlds-canvas-$RUN_ID-$GITHUB_RUN_ID"
+          git rm -r -- worlds/play
+          mkdir -p worlds/play
+          cp -a "$RUNNER_TEMP/site/frt/worlds/play/." worlds/play/
+          git add -f -- worlds/play
+          git diff --cached --name-only | python3 -c 'import sys; names=sys.stdin.read().splitlines(); assert names and all(p.startswith("worlds/play/") for p in names), names'
+          (cd worlds/play; jq -r '.files | to_entries[] | "\(.value)  \(.key)"' canvas-release.json | sha256sum --check --quiet)
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage verified Living Town Canvas from $SOURCE_SHA"
+          git push origin "HEAD:refs/heads/$branch"
+          printf 'Review branch `%s` at `%s`\n' "$branch" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

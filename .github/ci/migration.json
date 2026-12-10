@@ -148,7 +148,7 @@
     "worlds/tests/browser/town-connected.spec.mjs": "a45152b5eae1d91a1424fb2ae969f79894e60d28",
     "worlds/tests/browser/town-lifecycle.spec.mjs": "6efbd5215ad9d9d3fffc91423b6d2f187cf568ac",
     "worlds/tests/browser/town-lighting.spec.mjs": "10d2520c45ec3ad197a935bc3c0cad0f564409a6",
-    "worlds/tests/browser/town-product-navigation.spec.mjs": "e8b66d5260ebb4322407a1dfaf59b26d1f420185",
+    "worlds/tests/browser/town-product-navigation.spec.mjs": "6810c262ecc853c77a3d8e302627b0b8eab41748",
     "worlds/tests/browser/town-scene.spec.mjs": "8d5f49c5f143e6ac3ed4e1c9d61610be448e9106",
     "worlds/tests/browser/town-shell.spec.mjs": "18b60918a9a4cd842fe18bfdad89679c9fbb3e59",
     "worlds/tests/browser/town-social-life.spec.mjs": "0c5211286d06aab4052b24f9a33279fc8df47aa9",

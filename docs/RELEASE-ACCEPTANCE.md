@@ -1,5 +1,10 @@
 # Integrated research release acceptance
 
+## RC1 disposition — not accepted
+
+The [RC1 consolidation record](rc1/README.md) contains current scoped evidence, claim ledger, and reproducibility information. Initial-head CI and integrated Worlds verification succeeded. The documentation successor requires its own exact-head verification and explicit owner RC1 consolidation acceptance. RA-01 independent replay remains a separate outstanding release-assurance obligation; this record does not authorize release, merge, deployment, human research, or global CI cutover.
+
+
 This record applies the upstream [product vision](product-vision.md) to the research branch. The heading names are release targets, independent of branch names and the Lean package version.
 
 | Gate | Evidence from this branch | Disposition |

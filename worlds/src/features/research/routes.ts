@@ -18,7 +18,7 @@ import {appFooter, labLink} from '../../app-shell.ts';
 import {researchMenu} from '../../app-routing.ts';
 import type {ResearchPage, ResearchRoute} from '../../app-routing.ts';
 
-export function createResearchRoutes(root: HTMLElement, go: (hash: string) => void) {
+export function createResearchRoutes(root: HTMLElement, go: (hash: string) => void, evidenceLink = labLink) {
   const repo = 'https://github.com/dwijayuda/frt';
   const sessions = new Map<SceneId, Session>();
   let page: ResearchPage;
@@ -165,7 +165,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
       '<div class="lab-actions"><button type="button" class="secondary" data-cmd="export-research">Export experiment</button>' +
       (batch ? '<button type="button" class="secondary" data-cmd="export-batch">Export seeded batch</button>' : '') +
       '<label class="file-input">Import researcher experiment<input type="file" accept="application/json,.json" data-input="file"></label></div>' +
-      (labLink ? '<a class="plain-link" href="' + labLink + '">Open the evidence laboratory ' + icon('arrow',16) +
+      (evidenceLink ? '<a class="plain-link" href="' + evidenceLink + '">Open the evidence laboratory ' + icon('arrow',16) +
       '</a>' : '') + '</section></div></main>';
   }
 
@@ -197,7 +197,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     if (!active) return;
     root.innerHTML = menu() + (page === 'social' ? socialPage() : page === 'story' ? storyPage() : page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
       page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : page === 'library' ? libraryPage() : journeyPage()) +
-      '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' + appFooter(labLink);
+      '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' + appFooter(evidenceLink);
     if (focus) {
       const active = [...root.querySelectorAll<HTMLElement>('[data-focus]')].find(el => el.dataset.focus === focus);
       active?.focus({preventScroll: true});

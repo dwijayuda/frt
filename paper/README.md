@@ -1,5 +1,10 @@
 # M5 manuscript package
 
+## Current RC1 supplement
+
+Read [FRT v1.0 RC1 manuscript supplement](frt-v1.0-rc1.md) with the [claim-scope ledger](../docs/rc1/CLAIM-SCOPE.md), [question crosswalk](../docs/rc1/QUESTION-REVIEW.md) and [reproducibility record](../docs/rc1/REPRODUCIBILITY.md). Historical manuscript artifacts remain preserved; no publication or release acceptance is asserted.
+
+
 The [academic manuscript](manuscript.md) is the complete M5 draft. The accompanying [BibTeX](../research/references.bib), [proof inventory](../docs/THEOREMS.md), [preregistration-ready plan](../docs/PREREGISTRATION.md) and [data-source decisions](../docs/DATA-SOURCES.md) support review.
 
 ## Reproduce the tables

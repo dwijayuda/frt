@@ -1,5 +1,12 @@
 # Theorem and countermodel registry
 
+## RC1 reconciliation
+
+The [machine-readable theorem inventory](rc1/theorem-inventory.json) indexes 339 explicitly named SR5–SR7 source theorems (78/128/133) with pinned source locations, blobs and actual initial RC1 audit name/axiom records. The strict audit has 2,427 entries (including other declarations); all 302 previously accepted PR #41 roots and 332 question-root associations match. Source snippets are lexical locators, not independently elaborated full theorem types or proof-cone certificates. The original inventory and 11 excluded historical candidate roots retain their historical status. See [scope](rc1/CLAIM-SCOPE.md) and [evidence](rc1/review-evidence.json).
+
+
+For a question-level index of what these results answer and leave open, see the [research question registry](RESEARCH-QUESTION-REGISTRY.md) and [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). This does not replace the theorem inventory.
+
 The declarations below are in the root import graph. Names without a prefix refer to the linked module. The [audit](../tests/Audit.lean) checks transitive dependencies. See [verification](VERIFICATION.md) for commands and the audited axiom classes.
 
 | ID | Type and declarations | Scope and proof | Precedent and interpretation |

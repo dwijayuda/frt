@@ -1,5 +1,14 @@
 # Progress
 
+## Current RC1 checkpoint
+
+Accepted SR5–SR7 are frozen at their recorded, conditional scientific scopes. RC1 is consolidation, not a new research stage. [Current evidence and remaining obligations](rc1/README.md) supersede older candidate-status descriptions below without altering their historical meaning. All 123 registry IDs have individual dispositions; initial-head CI is green. Exact successor-head verification and explicit owner consolidation acceptance remain required. RA-01 independent replay is an outstanding release-assurance obligation.
+
+
+## Documentation-only research question registry candidate
+
+[Question registry](RESEARCH-QUESTION-REGISTRY.md), [extension](RESEARCH-QUESTION-REGISTRY-EXTENSION.md), [source audit](RESEARCH-QUESTION-REGISTRY-AUDIT.md). Frozen SR4 reference; 123 question families, 340 original source-local named references located. Individual source-level premise review for 123 rows, 313 full declaration extracts across 74 modules, and qualified axiom crosswalk added; exhaustive mechanized dependency closure and final exact-head CI remain gates. No model or research-stage advancement.
+
 ## SR4 candidate (not accepted)
 
 SR3 accepted at bd47f42fc55bc1c87ecf4d139585cb4aae109cea. SR4 only; [coevolution report](FRT-SR4-REPORT.md).

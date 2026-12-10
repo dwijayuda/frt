@@ -1,5 +1,10 @@
 # Verification
 
+## RC1 reproducibility checkpoint
+
+See [reproduction instructions](rc1/REPRODUCIBILITY.md), [actual initial-head CI and artifact evidence](rc1/review-evidence.json), and [RA-01](rc1/RA-01.md). The initial RC1 push and PR trees were identical, and all 24 jobs succeeded; all 169 pins were verified. This record cannot substitute for exact successor-head verification, nor for independent replay under RA-01. No checks or acceptance requirements are weakened.
+
+
 ## Commands
 
 Use Lean 4.36.0 and its matching Lake with no external packages. The root import covers all library modules.

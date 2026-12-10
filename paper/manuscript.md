@@ -1,5 +1,8 @@
 # A Formal Framework for Co-evolving Interpersonal Relationships under Partial Observability
 
+**Historical manuscript with RC1 supplement.** The [current formal/computational RC1 supplement](frt-v1.0-rc1.md) reconciles accepted SR5–SR7 without rewriting the historical manuscript below. Earlier protocol and proposed human-study language is not evidence of approval, enrollment or completion. Human research remains inactive; no release acceptance or generalized empirical claim is made.
+
+
 **Formal Relationship Theory contributors**
 
 M5 research manuscript · 6 December 2026

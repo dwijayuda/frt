@@ -35,6 +35,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test anonymous desktop and mobile gameplay
+        if: ${{ hashFiles('worlds/play/canvas-release.json') == '' }}
         working-directory: worlds
         env:
           FRT_PAGES_TEST_URL: https://dwijayuda.github.io/frt/worlds/play/
@@ -43,6 +44,13 @@ jobs:
           npx playwright install --with-deps chromium firefox
           npm run test:e2e -- --config playwright.pages.config.mjs --grep 'approved Pages entry' --output test-results/live-chromium
           FRT_BROWSER_NAME=firefox npm run test:e2e -- --config playwright.pages.config.mjs --grep 'approved Pages entry' --output test-results/live-firefox
+      - name: Verify live Canvas content and desktop and phone gameplay
+        if: ${{ hashFiles('worlds/play/canvas-release.json') != '' }}
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          node scripts/smoke-canvas-release.mjs https://dwijayuda.github.io/frt/worlds/play/ play/canvas-release.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
