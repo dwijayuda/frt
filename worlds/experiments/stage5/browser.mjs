@@ -41,6 +41,11 @@ async function journal(page, id, touch) {
   await shown(page, 'journal');
   await activate(page, 'journal-filter-agreements', touch);
 }
+async function selectEntry(page, title, touch) {
+  const entry = page.getByRole('button', { name: title });
+  await activate(page, await entry.getAttribute('data-control', { timeout: 5000 }), touch);
+  await page.getByRole('list', { name: 'Selected journal entry' }).getByText(title).waitFor({ state: 'attached', timeout: 5000 });
+}
 async function save(page, touch) {
   await activate(page, 'replay', touch);
   const [download] = await Promise.all([page.waitForEvent('download'), activate(page, 'save', touch)]);
@@ -65,7 +70,7 @@ try {
         const label = engine + (phone ? '-phone' : '-desktop');
         const context = await browser.newContext({
           viewport: phone ? { width: 390, height: 900 } : { width: 1440, height: 900 },
-          hasTouch: phone, deviceScaleFactor: phone ? 2 : 1,
+          hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, reducedMotion: 'reduce',
         });
         const page = await context.newPage();
         const failures = [];
@@ -83,7 +88,7 @@ try {
         await activate(page, 'step', phone);
         await page.waitForFunction(() => window.fieldGuideEvidence?.().tick === 13 &&
           window.fieldGuideEvidence().placeTitle === 'Civic Service Room' &&
-          window.fieldGuideEvidence().actors.some(actor => actor.id === 0));
+          [0, 2].every(id => window.fieldGuideEvidence().actors.some(actor => actor.id === id)));
         await page.waitForLoadState('networkidle');
         await page.waitForFunction(() => document.querySelector('.reading').textContent.includes('chose to share the milestone'));
         assert.doesNotMatch(await page.locator('.reading').textContent(), privateTerms);
@@ -93,8 +98,7 @@ try {
 
         await load(page, at(73, 13), phone);
         await journal(page, 0, phone);
-        await page.getByRole('button', { name: /registered a civil marriage/ }).click();
-        await page.getByRole('list', { name: 'Selected journal entry' }).getByText(/registered a civil marriage/).waitFor({ state: 'attached' });
+        await selectEntry(page, /registered a civil marriage/, phone);
         await page.screenshot({ path: resolve(output, label + '-participant-journal.png'), fullPage: true });
         assert.equal(await save(page, phone), townRecord(at(73, 13)));
 
@@ -120,8 +124,7 @@ try {
       await openCandidate(page, true);
       await load(page, at(13, 21), true);
       await journal(page, 4, true);
-      await page.getByRole('button', { name: /filed civil dissolution/ }).click();
-      await page.getByRole('list', { name: 'Selected journal entry' }).getByText(/filed civil dissolution/).waitFor({ state: 'attached' });
+      await selectEntry(page, /filed civil dissolution/, true);
       await page.screenshot({ path: resolve(output, engine + '-offline-dissolution.png'), fullPage: true });
       assert.equal(await save(page, true), townRecord(at(13, 21)));
       assert.deepEqual(requests, []);
