@@ -10,7 +10,7 @@ import type { Add, GuideState, GuideView, ResidentPage } from './gallery.ts';
 type Ink = CanvasRenderingContext2D;
 type JournalRow = NonNullable<GuideView['journal']>['rows'][number];
 const at = (b: Rect, x: number, y: number, w: number, h: number) => rect(b.x + x, b.y + y, w, h);
-const filters: readonly { key: JournalFilter; title: string }[] = [
+const standardFilters: readonly { key: JournalFilter; title: string }[] = [
   { key: 'all', title: 'All entries' }, { key: 'activity', title: 'Activities' },
   { key: 'meeting', title: 'Meetings' }, { key: 'arrival', title: 'Arrivals' },
 ];
@@ -18,6 +18,9 @@ const names: Readonly<Record<string, string>> = {
   meeting: 'Encounter', activity: 'Daily activity', arrival: 'Arrival', departure: 'Departure', group: 'Group session',
   friendship: 'Friendship', appointment: 'Scheduled appointment',
   'appointment-revision': 'Appointment change', birthday: 'Birthday',
+  'agreement-marriage': 'Civil registration', 'agreement-ceremony': 'Optional ceremony',
+  'agreement-divorce': 'Civil dissolution', 'agreement-suspicion': 'Unconfirmed suspicion',
+  'agreement-breach': 'Agreement breach', 'agreement-trust': 'Trust decision',
 };
 const label = (kind: string) => names[kind] ?? kind.replaceAll('-', ' ');
 const tones = ['sage', 'apricot', 'lilac', 'ivory'] as const;
@@ -232,12 +235,13 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
   notebookHeader(ink, b, compact, view, add);
   const rows = view.journal?.rows ?? [];
   const selected = rows.find(row => row.id === state.journalEntry) ?? rows[0];
+  const filters = view.commitments ? [...standardFilters, { key: 'agreements' as const, title: 'Agreements' }] : standardFilters;
   const available = b.w - 32 - (filters.length - 1) * 2;
   const firstW = compact ? 44 : Math.min(158, available / filters.length);
   const filterW = compact ? (available - firstW) / (filters.length - 1) : firstW;
   filters.forEach(({ key, title }, i) => add({ id: 'journal-filter-' + key,
     bounds: at(b, i === 0 ? 16 : 18 + firstW + (i - 1) * (filterW + 2), 160, i === 0 ? firstW : filterW, 44), label: title,
-    caption: compact && key === 'all' ? 'All' : compact && key === 'activity' ? 'Activity' : title,
+    caption: compact && key === 'all' ? 'All' : compact && key === 'activity' ? 'Activity' : compact && key === 'agreements' ? 'Terms' : title,
     selected: state.journalFilter === key, action: { type: 'journal-filter', filter: key } }));
   const spine = compact ? b.w - 32 : Math.min(438, Math.round(b.w * .36));
   const index = at(b, 16, 218, spine, compact ? 424 : 522);

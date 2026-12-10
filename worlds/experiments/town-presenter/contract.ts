@@ -15,7 +15,7 @@ export type ReplayPanel = Readonly<{
   comparison?: { from: number; until: number; original: readonly number[]; alternate: readonly number[] };
   opportunity?: number | null;
 }>;
-export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival';
+export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival' | 'agreements';
 export type JournalRequest = Readonly<{ kind: JournalFilter; cutoff: number; before?: string }>;
 export type RelationshipScope = 'public' | 'resident';
 export type RelationshipRequest = Readonly<{ scope: RelationshipScope; cutoff: number; counterpart?: number; before?: string }>;
@@ -28,7 +28,7 @@ export type Command =
   | { type: 'advance'; tick: number; stop?: PublicStop }
   | { type: 'opportunity'; venue: number | null }
   | { type: 'import'; file: File }
-  | { type: 'model'; advanced: boolean }
+  | { type: 'model'; variant: 'calendar' | 'autonomy' | 'agreements' }
   | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
 
 export interface TownSession {

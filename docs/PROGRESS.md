@@ -1,5 +1,9 @@
 # Progress
 
+## Worlds commitments
+
+Stage 4 was approved at `b8325a6`. Stage 5 adds a separate replay version for agreement versions, civil choices and directional conflict records. See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for the comparison and open acceptance items.
+
 ## Worlds product architecture
 
 Stage 3 was approved and merged. Stage 3.5a keeps the accepted simulation and visual baseline while separating entry routes, research lifecycle, model metadata and Town presentation. The hosted build defers optional research routes. The standalone build still runs from one file. See the [architecture audit](FRT-WORLDS-STAGE35A-REPORT.md) and the [maintainer gates](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release).
