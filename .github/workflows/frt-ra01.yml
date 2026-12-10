@@ -1,0 +1,31 @@
+name: RA-01 independent proof replay
+on:
+  push:
+    branches: [release/frt-v1.0-ra01]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare evidence directory
+        run: mkdir -p "$RUNNER_TEMP/ra01-evidence"
+      - name: Install ordinary distribution prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap zstd
+          bwrap --version
+      - name: Run pinned independent proof checks
+        run: python3 docs/rc1/ra01-verify.py
+      - name: Retain verification evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-proof-evidence
+          path: ${{ runner.temp }}/ra01-evidence
+          if-no-files-found: error
