@@ -5,7 +5,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import './style.css';
 import { openRenderer } from '../stage36a/native.ts';
 import type { Renderer } from '../stage36a/render.ts';
-import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor } from '../stage36a/scene.ts';
+import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor, releaseSceneCache, sceneCacheEvidence } from '../stage36a/scene.ts';
 import type { Point } from '../../src/riverside-paths.ts';
 import { surface } from '../stage36a/paper.ts';
 import { CALENDAR_MODEL } from '../../src/town.ts';
@@ -54,6 +54,7 @@ let driver: Renderer | undefined;
 let brush: HTMLCanvasElement | undefined;
 let logicalWidth = 0, logicalHeight = 0, viewportHeight = 0, dpr = 0, pending = 0;
 let semanticDirty = true, chromeDirty = true, lost = false;
+let disposed = false;
 let sceneEpoch = 0, pan: Point = [0, 0];
 let locatePending = false;
 let visibleCamera = { zoom: 1, pan };
@@ -68,7 +69,7 @@ const journalCursors: (string | undefined)[] = [undefined];
 const relationshipCursors: (string | undefined)[] = [undefined];
 
 function queueFrame() {
-  if (!pending && !document.hidden) pending = requestAnimationFrame(draw);
+  if (!disposed && !pending && !document.hidden) pending = requestAnimationFrame(draw);
 }
 
 function requestPaint() {
@@ -310,8 +311,8 @@ function controls() {
   return local.modal ? frame.modalControls : frame.controls;
 }
 
-function activate(control: Control<Action>) {
-  if (control.disabled || lost || !driver) return;
+function activate(control: Control<Action>, semantic = false) {
+  if (disposed || control.disabled || !semantic && (lost || !driver)) return;
   const action = control.action;
   switch (action.type) {
     case 'route':
@@ -462,14 +463,14 @@ function reconcile(parent: HTMLElement, items: readonly Control<Action>[]) {
     }
     if (parent.children[index] !== element) parent.insertBefore(element, parent.children[index] ?? null);
     if (element.textContent !== control.label) element.textContent = control.label;
-    element.disabled = !!control.disabled || lost || !driver;
+    element.disabled = !!control.disabled;
     if (control.selected !== undefined) element.setAttribute('aria-pressed', String(control.selected));
     else element.removeAttribute('aria-pressed');
     if (control.action.type === 'replay') element.setAttribute('aria-haspopup', 'dialog');
     if (control.id === 'zoom') element.setAttribute('aria-description', local.zoomed && !view.following ?
       'Use the arrow keys to pan. On a touch screen drag sideways or use the vertical pan buttons.' :
       'Shows a closer view of the district.');
-    element.onclick = () => activate(control);
+    element.onclick = () => activate(control, true);
   });
 }
 
@@ -556,6 +557,7 @@ function draw(now: number) {
   pending = 0;
   resize();
   if (!brush) return;
+  const chromeChanged = chromeDirty || !frame;
   if (chromeDirty || !frame) {
     const ink = brush.getContext('2d')!;
     ink.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -585,7 +587,7 @@ function draw(now: number) {
     visibleCamera = { zoom, pan };
     const focus = local.focus.startsWith('actor-') ? Number(local.focus.slice(6)) : undefined;
     scene = drawScene(snapshot, frame.map, visibleCamera, elapsed, image, focus);
-    driver.draw({ chrome: brush, map: frame.map, pictures: scene.pictures });
+    driver.draw({ chrome: brush, map: frame.map, pictures: scene.pictures, chromeChanged });
     paintedFrames++;
     if (scene.moving) queueFrame();
   }
@@ -773,7 +775,7 @@ canvas.addEventListener('contextlost', event => {
   event.preventDefault();
   lost = true;
   if (view.playing) session.dispatch({ type: 'play' });
-  setGraphics(false, 'Graphics interrupted. Waiting for Riverside to recover.');
+  setGraphics(false, 'Graphics interrupted. Waiting for Living Town to recover.');
 });
 canvas.addEventListener('contextrestored', () => {
   lost = false;
@@ -787,9 +789,16 @@ document.addEventListener('visibilitychange', requestPaint);
 reducedMotion.addEventListener('change', () => update(false));
 window.addEventListener('pagehide', event => {
   if (event.persisted) return;
+  disposed = true;
   session.dispose();
   driver?.dispose();
   cancelAnimationFrame(pending);
+  for (const asset of images.values()) asset.onload = asset.onerror = null;
+  images.clear();
+  releaseSceneCache();
+  scene = undefined;
+  if (brush) brush.width = brush.height = 0;
+  canvas.width = canvas.height = 0;
 });
 
 Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
@@ -815,6 +824,8 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   actors: scene?.hits, moving: scene?.moving,
   ribbon: frame?.ribbonRows.map(({ id, day, tick, text }) => ({ id, day, tick, text })),
   painting: paintedFrames, pressed: local.pressed, lost,
+  decodedImageBytes: [...images.values()].reduce((sum, image) => sum + image.naturalWidth * image.naturalHeight * 4, 0),
+  sceneCache: sceneCacheEvidence(),
 }) });
 
 syncLocation();

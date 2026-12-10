@@ -317,12 +317,17 @@ function ledgerCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local:
 }
 
 function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, state: GuideState, image: Illustrations, add: Add) {
-  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, state.confirmRestart ? 212 : 310);
-  picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
-  emblem(ink, 'replay', b.x + 13, b.y + 18, 25);
-  lettering(ink, state.confirmRestart ? 'Restart Town' : 'Replay & history', at(b, 45, 10, b.w - 58, 45), 33, 'serif');
-  lettering(ink, modalText(view, state.confirmRestart), at(b, 14, 59, b.w - 28, 60), 14);
-  const half = (b.w - 30) / 2;
+  const short = viewport < 320 && !state.confirmRestart;
+  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, state.confirmRestart ? 212 : short ? 216 : 310);
+  if (!short) picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
+  emblem(ink, 'replay', b.x + 13, b.y + (short ? 10 : 18), short ? 20 : 25);
+  lettering(ink, state.confirmRestart ? 'Restart Town' : 'Replay & history', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
+  const description = short && !view.message ? view.present === undefined ? 'Open, save, or revisit a replay.' :
+    'Recorded history is read-only.' : modalText(view, state.confirmRestart);
+  lettering(ink, description, at(b, 14, short ? 38 : 59, b.w - 28, short ? 32 : 60), short ? 12 : 14);
+  const cols = short ? 3 : 2;
+  const column = (b.w - 24 - (cols - 1) * 6) / cols;
+  const slot = (i: number) => at(b, 12 + (i % cols) * (column + 6), (short ? 71 : 112) + Math.floor(i / cols) * 48, column, 44);
   if (state.confirmRestart) {
     add({ id: 'restart-same-seed', label: 'Restart from same seed', bounds: at(b, 12, 112, b.w - 24, 44),
       action: command({ type: 'restart' }), tone: 'apricot' });
@@ -330,22 +335,22 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
     return b;
   }
   add({ id: 'load', label: view.loading ? 'Importing replay' : 'Open replay',
-    bounds: at(b, 12, 112, half, 44), icon: 'replay', disabled: view.loading || view.present !== undefined,
+    bounds: slot(0), caption: short ? 'Open' : undefined, icon: short ? undefined : 'replay', disabled: view.loading || view.present !== undefined,
     action: { type: 'browse' } });
-  add({ id: 'save', label: 'Export replay', bounds: at(b, 18 + half, 112, half, 44),
-    disabled: view.loading || view.present !== undefined, icon: 'journal', action: command({ type: 'export' }) });
+  add({ id: 'save', label: 'Export replay', bounds: slot(1), caption: short ? 'Export' : undefined,
+    disabled: view.loading || view.present !== undefined, icon: short ? undefined : 'journal', action: command({ type: 'export' }) });
   const history = view.present !== undefined;
   add({ id: 'history', label: history ? 'Return to present' : 'View yesterday',
-    bounds: at(b, 12, 160, half, 44), caption: history && b.w < 375 ? 'Present' : undefined,
-    icon: 'clock', tone: 'lilac', disabled: view.loading || (!history && view.day < 2),
+    bounds: slot(2), caption: short ? history ? 'Present' : 'Yesterday' : history && b.w < 375 ? 'Present' : undefined,
+    icon: short ? undefined : 'clock', tone: 'lilac', disabled: view.loading || (!history && view.day < 2),
     action: history ? command({ type: 'present' }) : command({ type: 'inspect', tick: Math.max(0, view.tick - SLOTS_PER_DAY) }) });
-  add({ id: 'go-calendar', label: 'Town calendar', bounds: at(b, 18 + half, 160, half, 44), action: { type: 'route', page: 'calendar' } });
-  add({ id: 'go-what-if', label: 'What-if replay', bounds: at(b, 12, 208, half, 44), action: { type: 'route', page: 'what-if' } });
-  add({ id: 'go-research', label: 'Research Desk', bounds: at(b, 18 + half, 208, half, 44), action: { type: 'route', page: 'research' } });
-  add({ id: 'ask-restart', label: 'Restart Town', bounds: at(b, 12, 256, half, 44), action: { type: 'confirm-restart' },
+  add({ id: 'go-calendar', label: 'Town calendar', bounds: slot(3), caption: short ? 'Calendar' : undefined, action: { type: 'route', page: 'calendar' } });
+  add({ id: 'go-what-if', label: 'What-if replay', bounds: slot(4), caption: short ? 'What-if' : undefined, action: { type: 'route', page: 'what-if' } });
+  add({ id: 'go-research', label: 'Research Desk', bounds: slot(5), caption: short ? 'Research' : undefined, action: { type: 'route', page: 'research' } });
+  add({ id: 'ask-restart', label: 'Restart Town', bounds: slot(6), caption: short ? 'Restart' : undefined, action: { type: 'confirm-restart' },
     disabled: history || view.loading });
   const canCancel = view.replay?.operation === 'import';
-  add({ id: 'close', label: canCancel ? 'Cancel import' : 'Close', bounds: at(b, 18 + half, 256, half, 44),
+  add({ id: 'close', label: canCancel ? 'Cancel import' : 'Close', bounds: slot(7), caption: short && canCancel ? 'Cancel' : undefined,
     tone: 'sage', action: canCancel ? command({ type: 'cancel' }) : { type: 'close' } });
   return b;
 }
