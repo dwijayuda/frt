@@ -375,8 +375,9 @@ theorem int07_gap_partition (role : Role) (measure stop fuel cursor pad : Nat)
       have hnext : cursor + gapSize (stop-cursor) ≤ stop := by omega
       have hrem : stop-(cursor+gapSize (stop-cursor)) ≤ fuel := by omega
       have tail := ih (cursor := cursor+gapSize (stop-cursor)) (pad := pad+1) hnext hrem
+      have hp : cursor < cursor + gapSize (stop-cursor) := by omega
       rw [gapTokens, ite_eq_left h]
-      exact ⟨rfl, by omega, tail⟩
+      exact ⟨rfl, hp, tail⟩
     · have he : cursor = stop := by omega
       simpa [gapTokens, h, Covers] using he
 
@@ -438,31 +439,17 @@ theorem int07_admitted_order (a : Arrangement) (h : admitted a) :
 theorem int07_step_cursor (role : Role) (s t : ReaderState) (f : Fragment)
     (h : step role s f = some t) :
     f.start = s.cursor ∧ f.start < f.stop ∧ t.cursor = f.stop := by
-  have hg : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
-      !((f.measure == 1 && f.stop ≤ 16) ||
-        (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) = false := by
-    cases hb : (f.role != role || f.start != s.cursor || !(f.start < f.stop) ||
-        !((f.measure == 1 && f.stop ≤ 16) ||
-          (f.measure == 2 && 16 ≤ f.start && f.stop ≤ 17))) with
-    | false => rfl
-    | true => simp [step, hb] at h
-  have hstart : f.start = s.cursor := by
-    by_cases hh : f.start = s.cursor
-    · exact hh
-    · simp [hh] at hg
-  have hpos : f.start < f.stop := by
-    by_cases hh : f.start < f.stop
-    · exact hh
-    · simp [hh] at hg
   cases hs : readSound s f with
-  | none => simp [step, hg, hs] at h
+  | none => simp [step, hs] at h
   | some z =>
     cases hl : readLyric z f with
-    | none => simp [step, hg, hs, hl] at h
+    | none => simp [step, hs, hl] at h
     | some w =>
-      have he : {w with cursor := f.stop} = t := by
-        simpa [step, hg, hs, hl] using h
-      exact ⟨hstart, hpos, congrArg ReaderState.cursor he.symm⟩
+      -- The pinned simp set expands the successful guard into its
+      -- left-associated conjunction, and the Some equality into record equality.
+      simp [step, hs, hl] at h
+      rcases h with ⟨⟨⟨⟨_,ha⟩,hb⟩,_⟩,he⟩
+      exact ⟨ha, hb, congrArg ReaderState.cursor he.symm⟩
 
 /-- Induction over the actual step function, with full sound and lyric
     checks still active; a successful scan is an exact contiguous cover. -/
