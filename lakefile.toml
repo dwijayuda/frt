@@ -5,3 +5,7 @@ defaultTargets = ["FRT"]
 [[lean_lib]]
 name = "FRT"
 leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "FTSJM"
+leanOptions = { warningAsError = true }
