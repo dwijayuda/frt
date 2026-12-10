@@ -1,0 +1,43 @@
+name: RA-01 bounded Nanoda diagnostics (not release assurance)
+on:
+  push:
+    branches: [release/frt-v1.0-ra01-nanoda-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    name: Pinned Nanoda causal controls and resource measurements
+    runs-on: ubuntu-22.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify diagnostic parent and install ordinary prerequisites
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 0d065d98657c29928bb17d932bc56bdaa00e0a07
+          mkdir -p "$RUNNER_TEMP/ra01-diagnostic-evidence" "$RUNNER_TEMP/ra01-diagnostic-work"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap zstd
+          bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev -- /usr/bin/true
+          python3 -m py_compile docs/rc1/ra01-nanoda-diagnostic.py
+      - name: Fetch exact previously verified archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 16447541973 16457205562; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ra01-diagnostic-work/$id.zip"
+          done
+      - name: Execute bounded causal controls with live resource measurements
+        run: python3 -u docs/rc1/ra01-nanoda-diagnostic.py
+      - name: Retain diagnostics only, never substitute for RA-01
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-nanoda-diagnostic-not-acceptance
+          path: ${{ runner.temp }}/ra01-diagnostic-evidence
+          if-no-files-found: error
