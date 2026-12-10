@@ -72,6 +72,7 @@ function sceneryBase(view: View, source: HTMLImageElement) {
 function scenery(view: View, images: Images) {
   const source = images(view.plate);
   if (!source) return [];
+  if (view.institution) return [{ id: 'plate', image: source, bounds: rect(0, 0, 1536, 1024), depth: -2 }];
   const base = sceneryBase(view, source);
   const url = lightUrl(view);
   const light = url ? images(url) : undefined;
@@ -139,12 +140,12 @@ function contains(polygon: readonly Point[], x: number, y: number) {
   return hit;
 }
 
-export function pickActor(hits: readonly Hit[], district: View['district'], map: Rect, camera: Camera, x: number, y: number) {
+export function pickActor(hits: readonly Hit[], district: View['district'], map: Rect, camera: Camera, x: number, y: number, interior = false) {
   if (!inside(map, x, y)) return;
   const stage = cameraTransform(map, camera);
   const point: Point = [(x - stage.x) / stage.s, (y - stage.y) / stage.s];
   return hits.find(hit => inside(hit.bounds, x, y) &&
-    !foregroundSlices[district].some(mask => mask.depth > hit.depth && contains(mask.polygon, ...point)));
+    (interior || !foregroundSlices[district].some(mask => mask.depth > hit.depth && contains(mask.polygon, ...point))));
 }
 
 export function drawScene(view: View, map: Rect | undefined, camera: Camera, elapsed: number, images: Images, focused?: number) {
@@ -155,7 +156,7 @@ export function drawScene(view: View, map: Rect | undefined, camera: Camera, ela
   const { s, x, y } = cameraTransform(map, camera);
   const transform = (b: Rect) => rect(x + b.x * s, y + b.y * s, b.w * s, b.h * s);
   for (const part of scenery(view, images)) pictures.push({ ...part, bounds: transform(part.bounds) });
-  if (map.w >= 640 || camera.zoom > 1) {
+  if (!view.institution && (map.w >= 640 || camera.zoom > 1)) {
     const regions = view.district === 'campus' ? campus.regions : riverside.regions;
     const icons: Emblem[] = ['journal', 'activity', 'people', 'leaf', 'activity'];
     for (const region of regions) {

@@ -61,3 +61,5 @@ export function ageOn(birth: CivilDate, date: CivilDate): number {
 }
 
 export const CALENDAR_LIMIT = calendarTick({year: 2033, month: 2, day: 28}, 3);
+
+export const GENERATIONS_LIMIT = calendarTick({year: 2058, month: 2, day: 28}, 3);

@@ -1,0 +1,67 @@
+name: Worlds Stage 7 evidence
+on:
+  push:
+    branches: [feature/worlds-generations]
+
+permissions:
+  contents: read
+
+jobs:
+  stage7:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install pinned browser and art tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+      - name: Build and fingerprint the exact review edition
+        working-directory: worlds/experiments/stage36g
+        env:
+          FRT_CHARACTER_PNG: '1'
+        run: |
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+          mkdir -p evidence/stage7
+          git rev-parse HEAD HEAD^{tree} > evidence/stage7/source.txt
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/stage7/build-sha256.txt
+          du -sb dist/hosted dist/living-town.html > evidence/stage7/build-sizes.txt
+      - name: Test institutional guards, privacy and inherited replay
+        run: node --experimental-strip-types --test tests/town-generations.test.mjs tests/town-families.test.mjs tests/town-agreements.test.mjs tests/town-autonomy.test.mjs
+      - name: Verify Stage 7 controls and capture gameplay
+        working-directory: worlds/experiments/stage7
+        run: |
+          node browser.mjs
+          node benchmark.mjs
+      - name: Verify inherited Stage 6 family workflows
+        working-directory: worlds/experiments/stage6
+        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage6-regression
+      - name: Verify inherited Stage 5 household-independent workflows
+        working-directory: worlds/experiments/stage5
+        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage5-regression
+      - name: Verify Stage 4 public and private scene flows on the candidate
+        working-directory: worlds/experiments/stage4
+        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage4-regression
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-worlds-stage7-review
+          path: |
+            worlds/experiments/stage36g/dist
+            worlds/experiments/stage36g/evidence/stage7
+            worlds/experiments/stage36g/evidence/stage4-regression
+            worlds/experiments/stage36g/evidence/stage5-regression
+            worlds/experiments/stage36g/evidence/stage6-regression
+          if-no-files-found: error

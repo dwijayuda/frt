@@ -1,5 +1,21 @@
 # Progress
 
+## Worlds generations
+
+Stage 6 was approved at `53a08ed`. Stage 7 adds the opt-in regional and intergenerational replay. See the [Stage 7 report](FRT-WORLDS-STAGE7-REPORT.md) for runtime assumptions, fixture limits, measured evidence, and open checks.
+
+The Stage 7 follow-up distinguishes an optional market visit from the completed return in the Life journal. The [character transformation research](FRT-WORLDS-CHARACTER-TRANSFORMATIONS.md) proposes visual experiments for a separate decision.
+
+The Stage 7 visual pilot shows Sol’s age transition in the family notebook and illustrates Rina’s supervised proof and independent print. A single temporary accessory has two distinct addressed impressions, grounded in the recorded encounters. [Review cases](FRT-WORLDS-STAGE7-REPORT.md)
+
+## Worlds families
+
+Stage 5 was approved at `718b111`. Stage 6 adds the opt-in household and care replay. See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the care allocator, audience boundaries, and current acceptance items.
+
+## Worlds commitments
+
+Stage 4 was approved at `b8325a6`. Stage 5 adds a separate replay version for agreement versions, civil choices and directional conflict records. See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for the comparison and open acceptance items.
+
 ## Worlds product architecture
 
 Stage 3 was approved and merged. Stage 3.5a keeps the accepted simulation and visual baseline while separating entry routes, research lifecycle, model metadata and Town presentation. The hosted build defers optional research routes. The standalone build still runs from one file. See the [architecture audit](FRT-WORLDS-STAGE35A-REPORT.md) and the [maintainer gates](FRT-WORLDS-STAGED-DEVELOPMENT.md#stage-35--product-architecture-navigation--web-release).

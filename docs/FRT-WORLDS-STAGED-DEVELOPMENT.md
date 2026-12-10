@@ -1,6 +1,6 @@
 # FRT Worlds — maintainer-gated development plan
 
-As of 2026-12-08 WIB, Stages 0–3 and 3.5a are approved and merged. The maintainer authorized Stage 3.5b only; 3.5c–d remain planning. Life Journeys PR #20 remains a design source.
+As of 2026-12-10 WIB, the maintainer accepted the Stage 3.6h release, approved Stage 4 at `b8325a6`, Stage 5 at `718b111` and Stage 6 at `53a08ed`, and authorized Stage 7 only. Life Journeys PR #20 remains a design source.
 
 ## Goal
 
@@ -118,7 +118,7 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 | 3.6e | Directional relationship histories and network | Accepted at `59b39c2` |
 | 3.6f | Calendar, historical replay, comparison and research navigation | Accepted at `f014900` |
 | 3.6g | Full responsive, performance, accessibility and visual qualification | Accepted at `0bd0ad4` with [open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) |
-| 3.6h | Independent release review and separately authorized publication | [Canvas default release authorized](FRT-WORLDS-STAGE36H-REPORT.md) |
+| 3.6h | Independent release review and separately authorized publication | Accepted at `c145a5c` in [PR #62](https://github.com/dwijayuda/frt/pull/62). [Open checks](FRT-WORLDS-STAGE36H-REPORT.md#open-qualification-items) carry forward. |
 
 ## Stage 4 — realistic observation, autonomous goals and social behavior
 
@@ -126,11 +126,15 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 
 **Gate:** imperfect/contradictory evidence fixtures, no omniscient decisions, stale knowledge persists until updated, no unauthorized disclosure, withdrawal at any eligible time, choices responsive to goals and constraints, no forced romantic path, matched-seed reproducibility and sensitivity results, actual feasible autonomous visits to healthcare, civic and worship/community contexts (including appropriate secular/nonparticipation alternatives), follow/entry/exit and audience-aware privacy regression, full CI and UI review. User reviews several distinct life trajectories.
 
+See the [Stage 4 report](FRT-WORLDS-STAGE4-REPORT.md) and [continuation prompt](FRT-WORLDS-STAGE4-HANDOFF.md). Work remains on the Stage 4 review branch through the acceptance gate.
+
 ## Stage 5 — commitments, marriage, betrayal and conflict
 
 **Prompt:** Execute Stage 5 only. Add versioned agreement ledger, mutual proposals and marriage institution distinct from attraction, satisfaction, relationship, residence and authorization. Allow independent commitment, refusal, ending, divorce, renegotiation. Model voluntary loyalty and actual breaches of agreements separately from private attraction, suspicion, evidence, disclosure, apology, forgiveness, restored trust and reconciliation. Add issue histories and competing response policies, nonromantic trust breaches, resource/time conflicts, safe unilateral exit and fresh consent. No incentives for coercion/manipulation or surveillance. Render directional participant histories and authorized milestone illustrations, not omniscient public cues. Extend the Stage 4 civic/institutional scene to support synthetic marriage registration, optional ceremonies and appropriate separation procedures. Provide legitimate civil/nonceremonial alternatives and distinct authorized institutional milestones; voluntary care during hardship must not automatically imply romantic consent or restored trust. Use matched-seed comparison of enforced vs chosen loyalty and uncertainty. Study formal guards and finite countermodels; do not claim general Lean correspondence without explicit fixtures.
 
 **Gate:** mutual current-version assent, stale proposal/refusal tests, no incompatible union, ability to exit without partner approval, attraction alone not breach, mistaken suspicion possible, private event no public leak, conflict recurrence and repair/exit distinct, multiple legitimate outcomes, institution/ceremony and independent choice fixtures, authorized scene-following and milestone presentation, real gameplay screenshots and CI. User approves marriage/commitment and conflict presentation.
+
+See the [Stage 5 report](FRT-WORLDS-STAGE5-REPORT.md) for playable trajectories, assumptions and evidence. Acceptance is pending.
 
 ## Stage 6 — family, households and children
 
@@ -138,11 +142,15 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 
 **Gate:** no invalid kin cycles/age eligibility, no adult/minor matching, valid caregiver coverage or explicit unmet-care state, resource and time conservation, separation does not erase parenthood, privacy of family details, alternative no-child trajectories, age-appropriate visuals, actual feasible household/school/care trips and visits, authorized home/interior following with privacy fallbacks, tested transitions and CI. User approves family experience.
 
+See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the playable households, rules and review evidence. Acceptance is pending.
+
 ## Stage 7 — transformation and generations
 
 **Prompt:** Execute Stage 7 only. Extend career and education transitions, independent/shared projects, portable capabilities, moral priorities and learning, evolving preferences, migration, retirement, aging, bereavement and intergenerational histories. Integrate CF/PA/FC/LT/AG/PC via explicit trace adapters and finite verification where appropriate. Add age-stage visual variants, Night Market and other connected districts only when behaviorally justified, preserve canonical watercolor identity. Add transport hubs, transit/departure/arrival scenes, additional town topology and feasible migration/commuting/long-distance visits. Support employment and study relocation, elder care, retirement and bereavement without forcing romantic or family participation. Load scenes on demand and benchmark larger location graphs; do not substitute visual travel for persistent model itineraries. Benchmark longer 30-year and eventually 80-year scenarios; population caps, stable IDs, archival correctness, save/load and performance. No universal morality score or claims of real human prediction.
 
 **Gate:** multigenerational transitions and archived identities consistent, no reused IDs, no orphaned dependent responsibilities silently lost, portable skills survive episode closure without transferring permission, varied independent and partnered lives, benchmark evidence, research fixture correspondence limits, visual acceptance, actual autonomous journeys across new districts/towns and transport contexts, preserved resident histories through relocation and unobserved time, measured scene-loading/graph performance, and full CI. User approves expanded lifecycle.
+
+See the [Stage 7 report](FRT-WORLDS-STAGE7-REPORT.md) for the playable trajectories, model assumptions, and benchmark. Acceptance is pending.
 
 ## Stage 8 — release review and independent evaluation
 
@@ -162,8 +170,9 @@ Read the proposed [design and research contract](FRT-WORLDS-STAGE36-DESIGN.md), 
 | 3.5b | ACCEPTED | Maintainer approved `8f93cc8d9b95c8a9e9fe9f64d8c26ecd85c4157d` on 2026-12-08 WIB; [PR #26](https://github.com/dwijayuda/frt/pull/26) merged as `c51342cd74055f642b52c588583df29cac9aceca` with identical approved tree. [CI](https://github.com/dwijayuda/frt/actions/runs/48057870698). |
 | 3.5c | ACCEPTED | Maintainer approved `e1aa14c2b8171af44fb8b821c302c29c7594f998`; [PR #27](https://github.com/dwijayuda/frt/pull/27) merged at `0528a0b275d49bf548006879de92c09b0a8a53ea` with identical approved tree. [Independent review](https://github.com/dwijayuda/frt/pull/27#issuecomment-7523447327). |
 | 3.5d | AUTHORIZED | Maintainer authorized public release only; `feature/worlds-pages-release`; [Stage 3.5d report](FRT-WORLDS-STAGE35D-REPORT.md). |
-| 3.6a–h | PROPOSED | See Stage 3.6 design and staged prompts. No implementation in planning PR. |
-| 4–8 | LOCKED | Await 3.6h accepted gate (if revision approved) and separate explicit authorization. |
+| 3.6a–h | ACCEPTED | Stage-by-stage records above. The maintainer approved Stage 3.6h at `c145a5c36b0daf2fee3d65dea0ba73d33abd7310` in PR #62 on 2026-12-10 WIB. |
+| 4 | AUTHORIZED | Implementation and verification on `feature/worlds-autonomous-life`. Maintainer acceptance is pending. |
+| 5–8 | LOCKED | Separate explicit authorization after the preceding stage gate. |
 
 Record stage, exact commit, branch/PR, check links, actual evidence, open risks and maintainer approval here or in a linked stage report. Never mark accepted solely because a PR exists.
 

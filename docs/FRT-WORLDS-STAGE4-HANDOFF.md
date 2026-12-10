@@ -1,0 +1,13 @@
+# Prompt for the next workspace teammate
+
+Copy the block below into a Codex chat in this ChatGPT workspace and attach or link the Stage 4 draft PR when available.
+
+> Continue **Stage 4 only** for `dwijayuda/frt` on `feature/worlds-autonomous-life`. The accepted base is `c145a5c36b0daf2fee3d65dea0ba73d33abd7310` from PR #62. The maintainer authorized Stage 4 work and GitHub publication of the draft, source and evidence. Keep any candidate as a draft. Wait for explicit maintainer authorization before merging, deploying, promoting the experimental model, or starting Stage 5.
+>
+> Start by fetching `main` and `feature/worlds-autonomous-life`. Read the Stage 4 draft PR body and compare its exact head, tree and Actions runs against the checkout. Read `AGENTS.md`, `docs/FRT-WORLDS-STAGED-DEVELOPMENT.md` Stage 4, `docs/FRT-WORLDS-STAGE4-REPORT.md`, `docs/FRT-WORLDS-STAGE36H-REPORT.md` and the art manifest. Reuse verified artifacts and avoid redundant tests. A draft PR or passing CI does not constitute maintainer acceptance.
+>
+> The experimental Canvas model is `frt-town-autonomy-v1`. The default Canvas session still starts in `frt-town-calendar-v1`. Adult goals, clinic reservations and voluntary choices live in `worlds/src/town-autonomy.ts`. Addressed evidence and recency accounting live in `worlds/src/town-evidence.ts`. The presenter owns observer, resident and explicit researcher projections. Preserve older record hashes, original district art, the Stage 3.5d archive, the current published release and the independent FRT Explorable and Social Relational Theory branches.
+>
+> Resolve any concrete Stage 4 failures against the exact head. The essentials are addressed and contradictory beliefs, aging, hidden-trait isolation, fresh permission, independent withdrawal, arrival and departure with real travel, clinic privacy, public civic and Commons following, physical feasibility, browser replay and offline operation. Compare equivalent seeds and present observed outcomes without treating the simulation as human evidence. Use the existing targeted model fixtures, `worlds/experiments/stage4/browser.mjs` and `compare.mjs`. For a new candidate, update the existing draft, verify exact-head full CI plus the Stage 4 artifact, inspect actual captures, and leave reproducible commands and a playable file.
+>
+> Keep the Linux desktop frame-time target and the physical-phone, Safari, human screen-reader, real Canvas context-loss and manual visual checks open. Stop at the Stage 4 acceptance gate. Report what passed, failed or remains open with exact head and links. If all engineering checks are green, request explicit Stage 4 approval. A generic continuation authorizes resolving Stage 4 work only.

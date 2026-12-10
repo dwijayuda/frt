@@ -1,4 +1,5 @@
 import type { District } from '../../src/town-geography.ts';
+import type { FamilyPlan } from '../../src/town-families.ts';
 import type { View } from './projection.ts';
 
 export type Screen = 'town' | 'residents' | 'events' | 'perspective' | 'journal' | 'relationships' | 'replay' | 'calendar' | 'what-if' | 'research';
@@ -15,7 +16,7 @@ export type ReplayPanel = Readonly<{
   comparison?: { from: number; until: number; original: readonly number[]; alternate: readonly number[] };
   opportunity?: number | null;
 }>;
-export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival';
+export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival' | 'agreements' | 'family' | 'life';
 export type JournalRequest = Readonly<{ kind: JournalFilter; cutoff: number; before?: string }>;
 export type RelationshipScope = 'public' | 'resident';
 export type RelationshipRequest = Readonly<{ scope: RelationshipScope; cutoff: number; counterpart?: number; before?: string }>;
@@ -28,7 +29,9 @@ export type Command =
   | { type: 'advance'; tick: number; stop?: PublicStop }
   | { type: 'opportunity'; venue: number | null }
   | { type: 'import'; file: File }
-  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' };
+  | { type: 'model'; variant: 'calendar' | 'autonomy' | 'agreements' | 'generations' }
+  | { type: 'model'; variant: 'families'; familyPlan: FamilyPlan }
+  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
 
 export interface TownSession {
   dispatch(command: Command): void;

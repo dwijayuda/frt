@@ -1,7 +1,22 @@
 # Changelog
 
+## Stage 7 candidate
+
+- Added the opt-in Generations model with regional rail journeys, career transitions, portable skills, elder care, and long-horizon family history.
+- Corrected the Night Market journal to record the visit while the return journey is still pending.
+- Added the opt-in Generations visual pilot for Sol’s childhood and adulthood and Rina’s print work and chosen presentation.
+
+## Stage 6 candidate
+
+- Added the opt-in Families model with household budgets, authorized care, residential and school visits, and family records.
+
+## Stage 5 candidate
+
+- Added the opt-in Commitments model with versioned assent, civil registration and dissolution, and audience-scoped conflict records.
+
 ## Unreleased
 
+- Add the opt-in Autonomous Life review model with fallible resident evidence, bounded goals, public venue following and private clinic visits. [Stage 4 report](docs/FRT-WORLDS-STAGE4-REPORT.md)
 - Separate Living Town presentation, model metadata, and deferred web research routes while preserving the single-file offline edition and historical replays. [Stage 3.5a report](docs/FRT-WORLDS-STAGE35A-REPORT.md)
 - Add the opt-in Calendar and Life History preview with civil dates, feasible appointments, authorized journals, read-only historical inspection, alternate branches and cancellable five-year replay. [Stage 3 report](docs/FRT-WORLDS-STAGE3-REPORT.md)
 - Characterize which independent project options a learner can prepare to retain after closing joint scopes, including shared skills across changing goals.

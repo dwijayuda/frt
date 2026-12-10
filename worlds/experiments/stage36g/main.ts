@@ -8,7 +8,6 @@ import type { Renderer } from '../stage36a/render.ts';
 import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor, releaseSceneCache, sceneCacheEvidence } from '../stage36a/scene.ts';
 import type { Point } from '../../src/riverside-paths.ts';
 import { surface } from '../stage36a/paper.ts';
-import { CALENDAR_MODEL } from '../../src/town.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
 import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
@@ -325,7 +324,7 @@ function activate(control: Control<Action>, semantic = false) {
         pan = [0, 0];
         if (local.modal) closeDialog();
       }
-      if (action.command.type === 'restart') {
+      if (action.command.type === 'restart' || action.command.type === 'model') {
         closeDialog();
         navigate('town', undefined, 'replay');
       }
@@ -511,14 +510,34 @@ function syncSemantics() {
       'Through ' + view.date, 'Page ' + local.relationshipPage].join(' · ');
   } else {
     summary.textContent = [local.page === 'perspective' ? 'Viewing as ' + view.resident.name :
-      view.district === 'campus' ? 'Hill Campus' : 'Riverside District',
+      view.placeTitle ?? (view.district === 'campus' ? 'Hill Campus' : 'Riverside District'),
     view.date, view.resident.name, view.resident.activity, view.followContext || view.resident.location,
+    view.resident.pin && local.page === 'town' ? 'Wearing a teal enamel pin' : '',
     view.present === undefined ? '' : 'Historical record'].filter(Boolean).join(' · ');
   }
   perspectiveDetails.replaceChildren();
-  if (view.perspective) {
-    const lines = [view.resident.role, view.perspective.aspiration ? 'Aspiration · ' + view.perspective.aspiration : '',
-      ...view.perspective.memories.map(memory => 'Last observed ' + memory.name + ' · ' + memory.date)];
+  if (view.perspective || view.researcher) {
+    const goals = view.perspective?.goals;
+    const aspiration = view.perspective?.aspiration;
+    const family = view.perspective?.family;
+    const child = family?.child;
+    const pilot = view.perspective?.pilot;
+    const lines = [view.resident.role, aspiration ? 'Aspiration · ' + aspiration : '',
+      view.perspective && view.resident.pin ? 'Wearing a teal enamel pin' : '',
+      ...(pilot ? [pilot.title, pilot.caption, pilot.date] : []),
+      ...(goals ? [`${goals.progress} goal sessions · Energy ${goals.energy} of 10 · Funds ${goals.money} of 16`, goals.scope,
+        goals.booking ? 'Clinic booking · ' + goals.booking : ''] : []),
+      ...(view.perspective?.life?.lines ?? []),
+      ...(family ? ['Household and family · ' + family.dwelling + ' · ' + family.members.join(', '),
+        family.funds === undefined ? '' : 'Shared funds · ' + family.funds,
+        family.pending ?? '', family.scene?.title ?? '',
+        ...(child ? ['Parentage · ' + child.parents.join(' and '), child.name + ' · Age ' + child.age,
+          child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
+          child.transition?.label ?? '',
+          `${child.learning} school · ${child.play} play · ${child.visits} clinic sessions`] :
+          family.pending ? [] : ['Independent household · no child care responsibilities'])] : []),
+      ...(view.perspective?.memories ?? []).map(memory => [memory.name, memory.impression, memory.context, memory.date].filter(Boolean).join(' · ')),
+      ...(view.researcher ? [view.researcher.goal, view.researcher.activity, view.researcher.budget, view.researcher.truth, ...view.researcher.choices] : [])];
     for (const line of lines.filter(Boolean)) {
       const p = document.createElement('p');
       p.textContent = line;
@@ -610,8 +629,8 @@ function resize() {
       letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
-    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight) :
-      isTimePage(local.page) ? timePageBounds(w, local.page) : guideBounds(w);
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, view.perspective) :
+      isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;
@@ -683,7 +702,7 @@ canvas.addEventListener('pointerup', event => {
     drag = undefined;
     if (moved || local.modal || !frame?.map || !scene) return;
     const at = coordinates(event);
-    const hit = pickActor(scene.hits, view.district, frame.map, visibleCamera, ...at);
+    const hit = pickActor(scene.hits, view.district, frame.map, visibleCamera, ...at, Boolean(snapshot.institution));
     if (hit) session.dispatch({ type: 'select', id: hit.id });
   }
 });
@@ -802,7 +821,7 @@ window.addEventListener('pagehide', event => {
 });
 
 Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
-  model: CALENDAR_MODEL, tick: view.tick, historical: view.present !== undefined, playing: view.playing,
+  model: view.model, tick: view.tick, historical: view.present !== undefined, playing: view.playing,
   calendar: local.page === 'calendar' ? { ...local.time } : undefined, replay: view.replay,
   page: local.page, roster: view.roster.map(({ id, name, role, portrait }) => ({ id, name, role,
     portrait: portrait.startsWith('data:') ? 'embedded' : portrait.split('/').at(-1) })),
@@ -818,7 +837,7 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   controls: controls().map(({ id, bounds, disabled, selected }) => ({ id, bounds, disabled, selected })),
   layout: frame?.compact ? 'phone' : 'desktop',
   offset: local.offset, records: view.rows.map(({ id, tick, text }) => ({ id, tick, text })),
-  district: view.district, light: view.light, selected: snapshot.selected, resident: view.resident.name,
+  district: view.district, placeTitle: view.placeTitle, light: view.light, selected: snapshot.selected, resident: view.resident.name,
   lightingOverlay: scene?.pictures.some(picture => picture.id === 'light'),
   following: view.following, fallback: view.followContext, map: frame?.map, camera: visibleCamera,
   actors: scene?.hits, moving: scene?.moving,

@@ -7,20 +7,29 @@ import {createSocialLife,beginSocialSlot,rememberLoss,encounterSocial,markRenewa
 import type {SocialLife} from './town-social-life.ts';
 
 import {residentCast, profileFor, hasMorningCommitment, castRecordFields, validateCastRecord, isCastArtVersion, CAST_ART_REVISED} from './town-cast.ts';
-import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL,
-  hasAffect, hasEpisodes, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
+import {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, SOCIAL_LIFE_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL, GENERATIONS_MODEL,
+  hasAffect, hasAgreements, hasAutonomy, hasCalendar, hasEpisodes, hasFamilies, hasGeography, isAuthoredModel, isTownModel, townLimit} from './town-model-registry.ts';
 import type {TownModel} from './town-model-registry.ts';
-export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL,
+export {MODEL, LEGACY_MODEL, VENUE_MODEL, CURATED_MODEL, CONNECTED_MODEL, CALENDAR_MODEL, AUTONOMY_MODEL, AGREEMENT_MODEL, FAMILY_MODEL, GENERATIONS_MODEL,
   EMOTIONAL_MODEL, SOCIAL_LIFE_MODEL, townLimit} from './town-model-registry.ts';
 export type {TownModel} from './town-model-registry.ts';
-import {CALENDAR_LIMIT,CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
+import {CALENDAR_VERSION,calendarAt} from './town-calendar.ts';
 import {agendaDecision,createAgenda,currentAges} from './town-agenda.ts';
 import type {Agenda} from './town-agenda.ts';
 import {reviseSchedule} from './town-schedule.ts';
 import type {ScheduleChange} from './town-schedule.ts';
-import {GEOGRAPHY_VERSION,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance,tallyAttendance} from './town-geography.ts';
+import {GEOGRAPHY_VERSION,FAMILY_GEOGRAPHY,REGIONAL_GEOGRAPHY,INSTITUTION_GEOGRAPHY,createGeography,homePlace,homeDistrict,move,place,reserveContact,scheduledGroup,invitationFor,invite,reserveSeat,beginGroupAttendance,recordGroupAttendance,tallyAttendance} from './town-geography.ts';
 import type {Geography,Intent,Contact} from './town-geography.ts';
 import type {CastArtVersion} from './town-cast.ts';
+import {AUTONOMY_VERSION, finishPlan, makePlan, planActivities, plannedActivity, seekAppointment} from './town-autonomy.ts';
+import type {ResidentPlan} from './town-autonomy.ts';
+import {AGREEMENT_VERSION, agreementLedger, agreementPolicy, civicAppointment, civicIntent, completeCivic} from './town-agreements.ts';
+import type {AgreementLedger, Loyalty} from './town-agreements.ts';
+import {FAMILY_VERSION, createFamilies, familyIntent, familyPlans, familyResidence, finishFamilyCare, moveOut, planFamilyCare} from './town-families.ts';
+import type {Families, FamilyPlan} from './town-families.ts';
+import {GENERATIONS_VERSION, createLifeCourse, finishLife, lifeIntent, prepareLife, recordBoarding} from './town-generations.ts';
+import type {LifeCourse} from './town-generations.ts';
+import {cueText, estimate, evidenceTraits, rememberReport} from './town-evidence.ts';
 
 export const traits = ['fitness', 'presentation', 'education', 'income', 'communication', 'reliability', 'status'] as const;
 export type Trait = typeof traits[number];
@@ -36,6 +45,12 @@ export type Config = {
   lifeChoices?: boolean;
   lossReminders?: boolean;
   castArtVersion?: CastArtVersion;
+  observation?: 'partial' | 'perfect';
+  decision?: 'goals' | 'baseline';
+  evidenceRetention?: number;
+  goalBias?: number;
+  loyalty?: Loyalty;
+  familyPlan?: FamilyPlan;
 };
 export const defaults: Config = {seed: 73, population: 32, policy: 'mixed', access: 'open', adaptation: true};
 type Vector = Record<Trait, number>;
@@ -64,7 +79,8 @@ export type TownPerspective = 'observer' | 'resident' | 'researcher';
 type Counts = Record<Trait, [number, number, number]>;
 export type Intervention =
   | {at: number; agent: number; kind: 'encourage' | 'set'; trait: Trait}
-  | {at: number; agent: number; kind: 'opportunity'; venue: number | null};
+  | {at: number; agent: number; kind: 'opportunity'; venue: number | null}
+  | {at: number; agent: number; kind: 'withdraw' | 'refuse'; counterpart: number};
 export type Town = {
   model: TownModel;
   config: Config; tick: number; people: Agent[]; ties: Record<string, Edge>; events: Event[];
@@ -75,6 +91,10 @@ export type Town = {
   socialLife?: SocialLife[];
   geography?: Geography;
   agenda?:Agenda;
+  plans?: ResidentPlan[];
+  agreements?: AgreementLedger;
+  families?: Families;
+  life?: LifeCourse;
 };
 const clamp = (n: number, max = 10) => Math.max(0, Math.min(max, n));
 const vector = (f: (i: number) => number) => Object.fromEntries(traits.map((t, i) => [t, f(i)])) as Vector;
@@ -93,9 +113,18 @@ function draw(seed: number, tick: number, a: number, b: number, channel: number)
   return (value >>> 0) / 4294967296;
 }
 
+const geographyVersion = (model: TownModel) => model === GENERATIONS_MODEL ? REGIONAL_GEOGRAPHY : model === FAMILY_MODEL ? FAMILY_GEOGRAPHY :
+  hasAutonomy(model) ? INSTITUTION_GEOGRAPHY : GEOGRAPHY_VERSION;
+
 export function createTown(config: Config = defaults, model: TownModel = MODEL): Town {
   if (!isTownModel(model)) throw Error('Invalid town model');
-  if((model===CONNECTED_MODEL||model===CALENDAR_MODEL)&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
+  if(hasGeography(model)&&config.castArtVersion===undefined)config={...config,castArtVersion:CAST_ART_REVISED};
+  if (hasAutonomy(model) &&
+      (!['partial', 'perfect'].includes(config.observation ?? 'partial') || !['goals', 'baseline'].includes(config.decision ?? 'goals') ||
+       (config.evidenceRetention !== undefined && ![4, 16, 64].includes(config.evidenceRetention)) ||
+       (config.goalBias !== undefined && ![.65, 1, 1.35].includes(config.goalBias)))) throw Error('Invalid autonomy settings');
+  if (hasAgreements(model) && config.loyalty !== undefined && !['chosen', 'enforced'].includes(config.loyalty)) throw Error('Invalid loyalty policy');
+  if (hasFamilies(model) && !familyPlans.includes(config.familyPlan ?? 'independent')) throw Error('Invalid family plan');
   if(isAuthoredModel(model)&&config.castArtVersion!==undefined&&!isCastArtVersion(config.castArtVersion)) throw Error('Invalid curated art version');
   if(isAuthoredModel(model)&&config.population!==residentCast.length) throw Error('Curated town requires exactly 32 residents');
   if (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 0xffffffff ||
@@ -116,13 +145,18 @@ export function createTown(config: Config = defaults, model: TownModel = MODEL):
       energy: 8, money: 8, recovery: 0, partner: null, observations: {},
       venue: 6, exposure: venues.map(() => 0), attention: venues.map(() => 0), activity: 'Preparing for the day', mood: 'calm', rationale: 'Starting the day'};
   });
+  const geography=hasGeography(model)?createGeography(geographyVersion(model)):undefined;
+  const families=hasFamilies(model)?createFamilies(geography!):undefined;
   return {model, config: {...config}, tick: 0, people, ties: {}, events: [], totals: {}, exposure: counts(),
     pursuit: counts(), formation: counts(), intervention: [], encouragement: {}, opportunities: {},
     ...(hasEpisodes(model) ? {feeds:{public:[], followed:{}, resident:{}}} : {}),
     ...(hasAffect(model)?{affect:people.map(p=>createAffect(draw(config.seed,0,p.id,0,80),draw(config.seed,0,p.id,0,81)))}:{}),
     ...(model===SOCIAL_LIFE_MODEL?{socialLife:people.map(()=>createSocialLife())}:{}),
-    ...(model===CONNECTED_MODEL||model===CALENDAR_MODEL?{geography:createGeography()}:{}),
-    ...(model===CALENDAR_MODEL?{agenda:createAgenda(people.map(p=>p.age))}:{})};
+    ...(geography?{geography}:{}),
+    ...(hasCalendar(model)?{agenda:createAgenda(people.map(p=>p.age))}:{}),
+    ...(hasAutonomy(model)?{plans:people.map(p=>makePlan(channel=>draw(config.seed,0,p.id,0,channel)))}:{}),
+    ...(hasAgreements(model)?{agreements:agreementLedger()}:{}),
+    ...(families?{families}:{}),...(model===GENERATIONS_MODEL?{life:createLifeCourse()}:{})};
 }
 
 const recentAudienceEvents = 12;
@@ -132,7 +166,7 @@ function retain(feed: Event[], event: Event) {
 }
 
 function note(w: Town, kind: string, people: number[], text: string, audience: EventAudience = 'public',
-              episode?: number, location?:string) {
+              episode?: number, location?:string|null) {
   w.totals[kind] = (w.totals[kind] ?? 0) + 1;
   const event = {tick:w.tick, kind, people, text, private:audience !== 'public',
     ...(episode === undefined ? {} : {episode})};
@@ -142,7 +176,7 @@ function note(w: Town, kind: string, people: number[], text: string, audience: E
     const positions=w.geography?.positions;
     const site=positions?.[people[0]]?.at;
     const shared=site&&people.every(id=>positions?.[id]?.at===site&&!positions[id].online);
-    capture(event,audience,location??(shared?site:undefined));
+    capture(event,audience,location===null?undefined:location??(shared?site:undefined));
   }
   if(w.affect)eventAffect(w.affect,kind,people);
   const feeds = w.feeds;
@@ -238,7 +272,7 @@ function activity(w: Town, p: Agent, places: Agent[][]) {
 function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  const time=w.agenda?calendarAt(w.tick):undefined;
  const slot=time?.slot??(w.tick-1)%4,day=time?.dayIndex??Math.floor((w.tick-1)/4),district=homeDistrict(p.id);
- const g=w.geography!;const home=homePlace(p.id);
+ const g=w.geography!;const home=w.families?familyResidence(w.families,p.id):homePlace(p.id);
  const previousSite=w.agenda?g.positions[p.id].at:undefined;
  const previousActivity=w.agenda?p.activity:undefined;
  const appointment=w.agenda?agendaDecision(w.agenda,g,p.id,w.tick):undefined;
@@ -267,7 +301,33 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
   }
  }
  if(scheduled)intent={destination:scheduled.plan.place,venue:place(scheduled.plan.place).venue,activity:'Attending an appointment'};
+ const plan=w.plans?.[p.id];
+ if(plan&&w.config.decision!=='baseline'){
+  if(plan.bookedFor!==undefined&&plan.bookedFor<w.tick){
+   delete plan.bookedFor;
+   note(w,'clinic-missed',[p.id],'The routine clinic appointment did not take place.',[p.id]);
+  }
+  if(!scheduled&&!g.positions[p.id].trip){
+   if(slot!==3&&seekAppointment(w.plans!,g,p,w.tick))note(w,'clinic-booking',[p.id],'Booked a routine clinic appointment.',[p.id]);
+   const committed=slot===0&&hasMorningCommitment(p.id,day);
+   const arranged=intent.activity==='Attending an arranged meeting'||
+     intent.activity==='Attending a recurring community group'&&(plan.aspiration==='community'||p.social>.6);
+   const discretionary=plannedActivity(g,p,plan,w.tick,w.config.goalBias??1,sample(w,p.id,0,126),w.opportunities[p.id]);
+   if(!committed&&!arranged||discretionary.activity===planActivities.clinic||p.energy<2)intent=discretionary;
+  }
+ }
+ if(w.agreements&&!scheduled&&intent.activity!==planActivities.clinic){
+  intent=civicIntent(w.agreements,g,p.id,w.tick,p.energy)??intent;
+ }
+ const careIntent=w.families&&familyIntent(w.families,p.id);
+ if(careIntent&&!scheduled&&![planActivities.clinic,civicAppointment].includes(intent.activity))intent=careIntent;
+ if(w.families&&intent.destination===homePlace(p.id)&&(intent.venue===6||intent.venue===5)&&home!==intent.destination)intent={...intent,destination:home};
+ const travellingCareer=w.life?.careers.some(c=>c.id===p.id&&c.stage!=='local');
+ const lifeTask=w.life&&!careIntent&&(travellingCareer||!scheduled&&![planActivities.clinic,civicAppointment].includes(intent.activity))?
+   lifeIntent(w.life,g,p,w.tick):undefined;
+ if(lifeTask)intent=lifeTask;
  const result=move(g,p.id,intent,w.tick);
+ if(w.life&&previousSite)recordBoarding(w.life,p.id,previousSite,g,p,lifeEvent(w));
  if(w.agenda){
   const position=g.positions[p.id];
   if(result.travel>0&&previousSite)note(w,'departure',[p.id],p.name+' left for another place.',[p.id],undefined,previousSite);
@@ -285,8 +345,10 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
  if(!result.intent){p.venue=g.positions[p.id].at?place(g.positions[p.id].at!).venue:6;p.activity=g.positions[p.id].trip?'Travelling':'Arriving';p.rationale='Travel or opening hours leave no activity window';return;}
  const actual=result.intent;
  p.venue=actual.venue;p.activity=actual.activity;p.rationale='Feasible scheduled activity after travel';
+ const privateActivity=plan&&(p.activity===planActivities.clinic||p.activity===planActivities.spiritual||p.activity===planActivities.secular);
  if(w.agenda&&p.activity!==previousActivity&&p.venue<5){
-  note(w,'activity',[p.id],p.name+' · '+p.activity+'.',scheduled?[p.id]:'public');
+  note(w,'activity',[p.id],p.name+' · '+p.activity+'.',
+    scheduled||privateActivity||careIntent===actual||w.families&&place(actual.destination).exposure==='private'?[p.id]:'public');
  }
  recordGroupAttendance(g,p.id,actual,w.tick);
  if(actual.activity==='Studying'||actual.activity==='Working')reserveSeat(g,p.id,actual.activity==='Studying'?'study':'work',w.tick);
@@ -295,15 +357,41 @@ function connectedActivity(w:Town,p:Agent,groups:Map<string,Agent[]>){
   if(sample(w,p.id,0,42)<.7&&p.quality[trait]<10){p.quality[trait]=clamp(p.quality[trait]+.5);note(w,'growth',[p.id],p.name+' developed '+trait+'.',[p.id]);}
  }
  else if(p.venue===6){p.energy=clamp(p.energy+(slot===3?5:3));if(slot===3)p.recovery=Math.max(0,p.recovery-1);}
- else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1)p.money+=3;}
+ else if(p.venue<2){p.energy=Math.max(0,p.energy-2);p.mood='focused';if(p.venue===1&&(!w.life||!place(actual.destination).region))p.money+=3;}
  else p.energy=Math.max(0,p.energy-1);
+ if(plan&&w.config.decision!=='baseline'){
+  if(p.activity===planActivities.clinic&&plan.bookedFor!==w.tick)throw Error('Clinic service outside reserved slot');
+  p.money=clamp(p.money-finishPlan(plan,p.activity,w.tick),16);
+  if(p.activity===planActivities.clinic)note(w,'clinic-visit',[p.id],'Attended the routine clinic appointment.',[p.id]);
+  if(p.activity===planActivities.civic)note(w,'civic-service',[p.id],'Completed a routine errand at the civic service counter.',[p.id]);
+  if(p.activity===planActivities.spiritual||p.activity===planActivities.secular)note(w,'quiet-visit',[p.id],p.activity+'.',[p.id]);
+  if(p.activity===planActivities.project||p.activity===planActivities.clinic||p.activity===planActivities.civic||
+     p.activity===planActivities.spiritual||p.activity===planActivities.secular)g.positions[p.id].available=false;
+ }
+ if(careIntent===actual)return;
+ if(p.activity===civicAppointment)g.positions[p.id].available=false;
  if(scheduled&&w.tick>=scheduled.start&&p.activity==='Attending an appointment')g.positions[p.id].available=false;
  if(p.venue!==6&&g.positions[p.id].available){
   const k=p.venue===5?'online':g.positions[p.id].at!;
   const group=groups.get(k)??[];group.push(p);groups.set(k,group);
  }
 }
-function observe(w: Town, actor: Agent, target: Agent) {
+function observe(w: Town, actor: Agent, target: Agent, edge: Edge) {
+  const plan=w.plans?.[actor.id];
+  if(plan&&w.config.observation!=='perfect'){
+    const belief=plan.evidence[target.id]??={reports:[]};
+    const cue=evidenceTraits[Math.floor(sample(w,actor.id,target.id,130)*evidenceTraits.length)];
+    const behavior=sample(w,target.id,actor.id,131)<target.quality[cue]/10;
+    const misread=sample(w,actor.id,target.id,132)<(actor.venue===5?.3:.18);
+    const report={tick:w.tick,cue,favorable:behavior!==misread,source:actor.venue===5?'online':'in-person'} as const;
+    rememberReport(belief,report);
+    note(w,'evidence',[actor.id,target.id],target.name+' · '+cueText(report),[actor.id]);
+    if(!belief.disclosure&&edge.friendship>=2&&sample(w,target.id,actor.id,133)<.35*target.social){
+      belief.disclosure={value:target.value,tick:w.tick};
+      note(w,'disclosure',[target.id,actor.id],target.name+' shared a stated preference with '+actor.name+'.',[target.id,actor.id]);
+    }
+    return;
+  }
   const prior = actor.observations[target.id];
   if (prior && traits.some(t => prior.quality[t] !== target.quality[t])) {
     note(w, 'updated', [actor.id, target.id], actor.name + ' encountered ' + target.name + ' after a quality changed.', [actor.id]);
@@ -317,13 +405,34 @@ function tally(counter: Counts, actor: Agent, other: Vector) {
 
 const willing = (a: Agent, score: number | null) => score !== null && score >= 4.2 + a.autonomy * 1.2;
 
+function currentScore(w:Town,actor:Agent,target:number,responses:number,interest:number){
+  const plan=w.plans?.[actor.id];
+  if(!plan||w.config.observation==='perfect')return evaluate(actor,target,responses,interest);
+  const belief=plan.evidence[target];
+  if(!belief||(actor.sameValues&&belief.disclosure?.value!==actor.value))return null;
+  const readings=evidenceTraits.flatMap(cue=>{
+    const reading=estimate(belief,cue,w.tick,w.config.evidenceRetention??16);
+    return reading?[{...reading,cue}]:[];
+  });
+  const weight=readings.reduce((sum,row)=>sum+actor.weights[row.cue]*row.support,0);
+  if(weight<.05)return null;
+  const score=readings.reduce((sum,row)=>sum+actor.weights[row.cue]*row.support*row.score,0)/weight;
+  const similar=10-readings.reduce((sum,row)=>sum+Math.abs(actor.quality[row.cue]-row.score),0)/readings.length;
+  if(actor.policy==='similarity')return similar;
+  if(actor.policy==='reciprocal')return clamp(score+.35*responses-.18*interest);
+  if(actor.policy==='opportunity')return .65*score+.35*similar;
+  return score;
+}
+
+const permitsScope=(w:Town,actor:Agent)=>w.plans?.[actor.id].welcomesRomance??true;
+
 function reopen(w: Town, e: Edge, p: Agent, q: Agent) {
   if (!e.episodes || w.config.renewal === false || e.phase !== 'ended' || e.endedAt === undefined ||
       w.tick - e.endedAt < 8 || e.fromA.declined || e.fromB.declined) return;
   // Each resident can opt into a fresh opportunity only during an ordinary encounter.
   // Earlier effort, assent and relationship satisfaction do not supply either choice.
   const optsIn = (actor: Agent, other: Agent) =>
-    willing(actor, evaluate(actor, other.id, 0, 0)) &&
+    permitsScope(w,actor)&&willing(actor, currentScore(w,actor, other.id, 0, 0)) &&
     sample(w, actor.id, other.id, 53) < .18 + .32 * actor.social;
   if (!optsIn(p, q) || !optsIn(q, p)) return;
   e.phase = 'open';
@@ -348,7 +457,7 @@ function encounter(w: Town, p: Agent, q: Agent, kind:Contact['kind']='encounter'
     encounterSocial(w.socialLife[p.id],q.id,w.tick,w.affect![p.id].reactivity,w.config.lossReminders!==false);
     encounterSocial(w.socialLife[q.id],p.id,w.tick,w.affect![q.id].reactivity,w.config.lossReminders!==false);
   }
-  observe(w, p, q); observe(w, q, p);
+  observe(w, p, q, e); observe(w, q, p, e);
   if (e.meetings === 1) note(w, 'meeting', [p.id, q.id], p.name + ' met ' + q.name + ' at ' + (w.geography&&p.venue<5?place(w.geography.positions[p.id].at!).label:venues[p.venue]) + '.');
   if (e.meetings > 1 && sample(w, p.id, q.id, 50) < .65) {
     e.friendship++;
@@ -364,8 +473,13 @@ function encounter(w: Town, p: Agent, q: Agent, kind:Contact['kind']='encounter'
       e.fromA.interest===0&&e.fromB.interest===0){
     const offer=(receiver:Agent,provider:Agent)=>{
       if(requestsSupport(w.affect![receiver.id],sample(w,receiver.id,provider.id,82))&&
-        acceptsSupport(provider.social,provider.energy,sample(w,provider.id,receiver.id,83)))
+        acceptsSupport(provider.social,provider.energy,sample(w,provider.id,receiver.id,83))){
         deliverSupport(w.affect![receiver.id],w.affect![provider.id],w.tick,receiver.id,provider.id);
+        if(w.plans){
+          provider.energy=Math.max(0,provider.energy-1);
+          note(w,'voluntary-care',[provider.id,receiver.id],provider.name+' made time to support '+receiver.name+'.',[provider.id,receiver.id]);
+        }
+      }
     };
     offer(p,q);offer(q,p);
   }
@@ -378,7 +492,7 @@ function encounter(w: Town, p: Agent, q: Agent, kind:Contact['kind']='encounter'
   const left = e.fromA.interest >= 2 && e.fromB.interest >= 2;
   const eligible = (a: Agent, b: Agent) => {
     const d = direction(e, a.id);
-    return d.declined ? null : evaluate(a, b.id, d.responses, d.interest);
+    return d.declined||!permitsScope(w,a) ? null : currentScore(w,a,b.id,d.responses,d.interest);
   };
   const pScore = eligible(p, q), qScore = eligible(q, p);
   const pWilling = willing(p, pScore), qWilling = willing(q, qScore);
@@ -387,7 +501,8 @@ function encounter(w: Town, p: Agent, q: Agent, kind:Contact['kind']='encounter'
     if (!want || direction(e, b.id).declined || a.energy < 1) return;
     if (sample(w, a.id, b.id, 51) >= .3 + a.social * .45) return;
     a.energy--; d.interest++; b.attention[b.venue]++;
-    tally(w.pursuit, a, a.observations[b.id].quality);
+    // Tally only in the research counters. It never feeds an agent's policy.
+    tally(w.pursuit, a, a.observations[b.id]?.quality??b.quality);
     if (d.interest === 1) note(w, 'interest', [a.id, b.id], a.name + ' showed private interest in ' + b.name + '.', [a.id]);
     if (d.interest % 2 === 0) {
       if (a.id === p.id ? qWilling : pWilling) d.responses++;
@@ -438,38 +553,47 @@ function recordConnectedContact(w:Town,p:Agent,q:Agent){
  const c=w.geography!.contacts.at(-1)!;
  note(w,'contact',[p.id,q.id],c.kind+' via '+(c.channel==='online'?'Online App':place(c.place!).label+' ('+place(c.place!).district+')')+'.','researcher');
 }
+
+function closeRelationship(w:Town,e:Edge,pExit:boolean,qExit:boolean){
+  const p=w.people[e.a],q=w.people[e.b];
+  const episode = e.episodes?.history.at(-1);
+  if (e.episodes) {
+    const ledger = e.episodes.ledger;
+    if (!episode || ledger.phase !== 'active' || episode.id !== ledger.closedThrough + 1) {
+      throw Error('Active relationship has no current episode');
+    }
+    e.episodes.ledger = guardedEpisodeStep(ledger, {kind:'close', id:episode.id}, false, false);
+    episode.endedAt = w.tick;
+  }
+  e.phase = 'ended'; e.endedAt = w.tick;
+  p.partner = q.partner = null;
+  p.mood = e.fromA.satisfaction < 2 ? 'calm' : 'upset';
+  q.mood = e.fromB.satisfaction < 2 ? 'calm' : 'upset';
+  p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
+  q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
+  if(w.affect){
+    separationAffect(w.affect[p.id],e.fromA.satisfaction,e.fromA.commitment,pExit);
+    separationAffect(w.affect[q.id],e.fromB.satisfaction,e.fromB.commitment,qExit);
+  }
+  if(w.socialLife&&episode){
+    rememberLoss(w.socialLife[p.id],q.id,episode.id,w.tick,e.fromA.commitment,e.fromA.satisfaction,pExit,w.affect![p.id].reactivity);
+    rememberLoss(w.socialLife[q.id],p.id,episode.id,w.tick,e.fromB.commitment,e.fromB.satisfaction,qExit,w.affect![q.id].reactivity);
+  }
+  note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
+    (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', 'public', episode?.id);
+}
+
 function relationship(w: Town, e: Edge) {
   const p = w.people[e.a], q = w.people[e.b];
   const maintenanceDue = w.tick - e.lastShared >= 3 && (w.tick - 1) % DAYS.length !== 0;
   if (!e.episodes && !maintenanceDue) return;
-  const pExit = e.strain >= 6 && e.fromA.satisfaction + e.fromA.commitment < 4 + 4 * p.autonomy;
-  const qExit = e.strain >= 6 && e.fromB.satisfaction + e.fromB.commitment < 4 + 4 * q.autonomy;
+  const wantsExit=(actor:Agent,other:Agent,d:Direction)=>w.plans?
+    !permitsScope(w,actor)||sample(w,actor.id,other.id,134)<.002+actor.autonomy*.006||
+      (d.satisfaction+d.commitment<2+actor.autonomy*4):
+    e.strain>=6&&d.satisfaction+d.commitment<4+4*actor.autonomy;
+  const pExit=wantsExit(p,q,e.fromA),qExit=wantsExit(q,p,e.fromB);
   if (pExit || qExit) {
-    const episode = e.episodes?.history.at(-1);
-    if (e.episodes) {
-      const ledger = e.episodes.ledger;
-      if (!episode || ledger.phase !== 'active' || episode.id !== ledger.closedThrough + 1) {
-        throw Error('Active relationship has no current episode');
-      }
-      e.episodes.ledger = guardedEpisodeStep(ledger, {kind:'close', id:episode.id}, false, false);
-      episode.endedAt = w.tick;
-    }
-    e.phase = 'ended'; e.endedAt = w.tick;
-    p.partner = q.partner = null;
-    p.mood = e.fromA.satisfaction < 2 ? 'calm' : 'upset';
-    q.mood = e.fromB.satisfaction < 2 ? 'calm' : 'upset';
-    p.recovery = e.fromA.satisfaction < 2 ? 1 : 3;
-    q.recovery = e.fromB.satisfaction < 2 ? 1 : 3;
-    if(w.affect){
-      separationAffect(w.affect[p.id],e.fromA.satisfaction,e.fromA.commitment,pExit);
-      separationAffect(w.affect[q.id],e.fromB.satisfaction,e.fromB.commitment,qExit);
-    }
-    if(w.socialLife&&episode){
-      rememberLoss(w.socialLife[p.id],q.id,episode.id,w.tick,e.fromA.commitment,e.fromA.satisfaction,pExit,w.affect![p.id].reactivity);
-      rememberLoss(w.socialLife[q.id],p.id,episode.id,w.tick,e.fromB.commitment,e.fromB.satisfaction,qExit,w.affect![q.id].reactivity);
-    }
-    note(w, 'separation', [p.id, q.id], pExit && qExit ? p.name + ' and ' + q.name + ' ended their relationship.' :
-      (pExit ? p.name : q.name) + ' ended the relationship. They can pursue separate lives.', 'public', episode?.id);
+    closeRelationship(w,e,pExit,qExit);
     return;
   }
   if (!maintenanceDue) return;
@@ -486,7 +610,7 @@ function relationship(w: Town, e: Edge) {
   if(w.geography)recordConnectedContact(w,p,q);
   p.energy--; q.energy--; e.lastShared = w.tick; e.rounds++;
   if(w.socialLife){w.socialLife[p.id].contacts++;w.socialLife[q.id].contacts++;}
-  observe(w, p, q); observe(w, q, p);
+  observe(w, p, q, e); observe(w, q, p, e);
   if (sample(w, p.id, q.id, 61) < .20 + Math.abs(p.autonomy - q.autonomy) * .37) {
     e.strain = clamp(e.strain + 3);
     e.fromA.satisfaction = clamp(e.fromA.satisfaction - 2 - p.autonomy);
@@ -523,8 +647,23 @@ export function advanceTownOwned(w:Town,capture?:EventCapture):Town {
   try{return advanceSlot(w);}finally{if(capture)captureEvents.delete(w);}
 }
 
+function agreementEvent(w: Town) {
+  return (kind: string, ids: readonly [number, number], text: string, audience: EventAudience, site?: string) => {
+    const [actor, other] = ids.map(id => w.people[id].name);
+    note(w, kind, [...ids], `${actor} / ${other} · ${text}`, audience, undefined, site??null);
+  };
+}
+
+function lifeEvent(w: Town) {
+  return (kind:string, id:number, text:string, site?:string, shared=false) =>
+    note(w,kind,[id],w.people[id].name+' · '+text,shared?'public':[id],undefined,site??null);
+}
+
 function advanceSlot(w:Town):Town {
   w.tick++;
+  if(w.plans&&w.config.decision!=='baseline'&&calendarAt(w.tick).slot===0){
+    for(const p of w.people)p.money=Math.max(0,p.money-1);
+  }
   if(w.agenda&&calendarAt(w.tick).slot===0){
     const ages=currentAges(w.agenda,w.tick);
     for(const p of w.people)if(p.age!==ages[p.id]){
@@ -534,6 +673,8 @@ function advanceSlot(w:Town):Town {
   }
   if(w.affect)for(const state of w.affect)decayAffect(state);
   if(w.socialLife)for(const p of w.people)beginSocialSlot(w.socialLife[p.id],p.social,sample(w,p.id,0,84),w.affect![p.id].retention);
+  if(w.agreements)agreementPolicy(w.agreements,w.tick,w.people,(a,b,channel)=>sample(w,a,b,channel),
+    agreementEvent(w),w.config.loyalty??'chosen',w.config.observation??'partial');
   const places = venues.map((): Agent[] => []);
   const connectedGroups=new Map<string,Agent[]>();
   if(w.geography){
@@ -541,7 +682,19 @@ function advanceSlot(w:Town):Town {
     g.contacts=[];g.seats=[];
     if(w.agenda)g.attendance=[];
     beginGroupAttendance(g,w.tick);
+    const familyNote = (kind:string, ids:number[], text:string, site?:string) => note(w,kind,ids,text,ids,undefined,site??null);
+    if(w.life&&w.families)prepareLife(w.life,w.families,w.people,g,w.tick,(a,c)=>sample(w,a,0,c),lifeEvent(w));
+    if(w.families)planFamilyCare(w.families,w.people,g,w.tick,w.config.familyPlan??'independent',familyNote,Boolean(w.life));
     for(const p of w.people)connectedActivity(w,p,connectedGroups);
+    if(w.agreements){
+      const attended=new Set(w.people.filter(p=>p.activity===civicAppointment).map(p=>p.id));
+      completeCivic(w.agreements,w.tick,attended,(kind, ids, text, audience, site) => {
+        agreementEvent(w)(kind, ids, text, audience, site);
+        if(w.families&&kind==='agreement-divorce')moveOut(w.families,ids[0],familyNote);
+      });
+    }
+    if(w.families)finishFamilyCare(w.families,w.people,g,w.tick,familyNote,Boolean(w.life));
+    if(w.life)finishLife(w.life,w.people,g,w.tick,lifeEvent(w));
     if(w.agenda){
       tallyAttendance(g);
       for(const session of g.attendance){
@@ -592,29 +745,45 @@ function advanceSlot(w:Town):Town {
   return w;
 }
 
-export function intervene(previous: Town, move: Intervention): Town {
+export function intervene(previous: Town, move: Intervention, capture?:EventCapture): Town {
   if (!Number.isInteger(move.agent) || !previous.people[move.agent] || move.at !== previous.tick ||
-      (move.kind === 'opportunity' ? move.venue !== null && ![2, 3, 4, 5].includes(move.venue) :
-        !['set', 'encourage'].includes(move.kind) || !traits.includes(move.trait)) ||
       previous.intervention.length >= 200) throw Error('Invalid town intervention');
   const w = structuredClone(previous);
   const base = {at: move.at, agent: move.agent};
-  w.intervention.push(move.kind === 'opportunity' ? {...base, kind: move.kind, venue: move.venue} :
-    {...base, kind: move.kind, trait: move.trait});
+  if(move.kind==='withdraw'||move.kind==='refuse'){
+    const edge=w.ties[key(move.agent,move.counterpart)];
+    if(!w.plans||!Number.isInteger(move.counterpart)||move.agent===move.counterpart||!edge||
+       (move.kind==='withdraw'?edge.phase!=='together':edge.phase!=='open'||direction(edge,move.agent).declined))throw Error('No current relationship scope for this choice');
+    w.intervention.push({...base,kind:move.kind,counterpart:move.counterpart});
+    direction(edge,move.agent).declined=true;
+    if(capture)captureEvents.set(w,capture);
+    try{
+      if(move.kind==='withdraw')closeRelationship(w,edge,edge.a===move.agent,edge.b===move.agent);
+      else note(w,'refusal',[move.agent,move.counterpart],w.people[move.agent].name+' declined romantic contact.',[move.agent,move.counterpart]);
+      return w;
+    }finally{if(capture)captureEvents.delete(w);}
+  }
+  if(move.kind==='opportunity'){
+    if(move.venue!==null&&![2,3,4,5].includes(move.venue))throw Error('Invalid town intervention');
+    w.intervention.push({...base,kind:move.kind,venue:move.venue});
+    w.opportunities[move.agent]=move.venue;
+    return w;
+  }
+  if(!('trait' in move)||!['set','encourage'].includes(move.kind)||!traits.includes(move.trait))throw Error('Invalid town intervention');
+  w.intervention.push({...base,kind:move.kind,trait:move.trait});
   const person = w.people[move.agent];
   if (move.kind === 'set') person.quality[move.trait] = clamp(person.quality[move.trait] + 1);
   else if (move.kind === 'encourage') w.encouragement[move.agent] = move.trait;
-  else if (move.kind === 'opportunity') w.opportunities[move.agent] = move.venue;
   return w;
 }
 
 export function townRecord(w: Town) {
-  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:GEOGRAPHY_VERSION}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{})});
+  return JSON.stringify({model: w.model, config: w.config, tick: w.tick, interventions: w.intervention,...castRecordFields(w.model,w.config),...(w.geography?{geographyVersion:w.geography.version}:{}),...(w.agenda?{calendarVersion:CALENDAR_VERSION,scheduleChanges:w.agenda.changes}:{}),...(w.plans?{autonomyVersion:AUTONOMY_VERSION}:{}),...(w.agreements?{agreementVersion:AGREEMENT_VERSION}:{}),...(w.families?{familyVersion:FAMILY_VERSION}:{}),...(w.life?{lifeVersion:GENERATIONS_VERSION}:{})});
 }
 
 export function changeTownSchedule(w:Town,change:ScheduleChange,capture?:EventCapture):Town {
   if(!w.agenda||change.at!==w.tick||!Number.isInteger(change.resident)||!w.people[change.resident]||
-    typeof change.id!=='string'||(change.start!==null&&(!Number.isSafeInteger(change.start)||change.start>CALENDAR_LIMIT))||
+    typeof change.id!=='string'||(change.start!==null&&(!Number.isSafeInteger(change.start)||change.start>townLimit(w.model)))||
     w.agenda.active[change.resident]?.plan.id===change.id||w.agenda.changes.length>=200)throw Error('Invalid calendar change');
   const next=structuredClone(w);
   const agenda=next.agenda!;
@@ -637,14 +806,18 @@ export function replayTown(source: string,capture?:EventCapture,checkpoint?:(wor
       !record.interventions.every((move: Intervention, i: number) => move && Number.isInteger(move.at) &&
         move.at >= (i ? record.interventions[i - 1].at : 0) && move.at <= record.tick)) throw Error('Invalid town record');
   validateCastRecord(record);
-  if((record.model===CONNECTED_MODEL||record.model===CALENDAR_MODEL)&&record.geographyVersion!==GEOGRAPHY_VERSION)throw Error('Unsupported geography version');
-  const changes:ScheduleChange[]=record.model===CALENDAR_MODEL?record.scheduleChanges:[];
-  if(record.model===CALENDAR_MODEL&&(record.calendarVersion!==CALENDAR_VERSION||!Array.isArray(changes)||changes.length>200||
+  if(hasGeography(record.model)&&record.geographyVersion!==geographyVersion(record.model))throw Error('Unsupported geography version');
+  if(hasAutonomy(record.model)&&record.autonomyVersion!==AUTONOMY_VERSION)throw Error('Unsupported autonomy version');
+  if(hasAgreements(record.model)&&record.agreementVersion!==AGREEMENT_VERSION)throw Error('Unsupported agreement version');
+  if(hasFamilies(record.model)&&record.familyVersion!==FAMILY_VERSION)throw Error('Unsupported family version');
+  if(record.model===GENERATIONS_MODEL&&record.lifeVersion!==GENERATIONS_VERSION)throw Error('Unsupported life-course version');
+  const changes:ScheduleChange[]=hasCalendar(record.model)?record.scheduleChanges:[];
+  if(hasCalendar(record.model)&&(record.calendarVersion!==CALENDAR_VERSION||!Array.isArray(changes)||changes.length>200||
     !changes.every((move,j)=>move&&Number.isInteger(move.at)&&move.at>=(j?changes[j-1].at:0)&&move.at<=record.tick)))throw Error('Unsupported calendar record');
   let w = createTown(record.config, record.model);
   let i = 0,j=0;
   while (true) {
-    while (record.interventions[i]?.at === w.tick) w = intervene(w, record.interventions[i++]);
+    while (record.interventions[i]?.at === w.tick) w = intervene(w, record.interventions[i++],capture);
     while (changes[j]?.at===w.tick)w=changeTownSchedule(w,changes[j++],capture);
     checkpoint?.(w);
     if (w.tick === record.tick) return w;
