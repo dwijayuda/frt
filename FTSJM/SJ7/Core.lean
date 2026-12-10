@@ -287,7 +287,8 @@ def checkOrigin (a : Arrangement) (e : Event) : Bool :=
 theorem origin_iff (a : Arrangement) (e : Event) :
     checkOrigin a e = true ↔ Spec.Origin a e := by
   cases h : e.pitch.isSome <;> cases ha : e.attack <;>
-    simp [checkOrigin, Spec.Origin, h, ha, List.any_eq_true, Bool.and_eq_true]
+    simp [checkOrigin, Spec.Origin, h, ha, List.any_eq_true, Bool.and_eq_true] <;>
+    simp [Spec.OriginMatch, ha]
 
 def checkPlan (p : Profile) (a : Arrangement) (plan : Plan) : Bool :=
   decide (plan ∈ p.domains) &&
