@@ -9,6 +9,7 @@ open FRT.Continuation.SR6
 actor slot supplies identity; the actual interpreter still checks willingness,
 required principals, exact scope, controller and institutional permissions,
 and capacity. Submission is not successful material execution. -/
+set_option genCtorIdx false in
 inductive Command where
   | bundle (key scope : Material.Key) (claimed : List Nat)
   | grant (key : Material.Key)
