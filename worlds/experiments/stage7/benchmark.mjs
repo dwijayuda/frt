@@ -59,7 +59,7 @@ for (const [seed, tick] of [[73,townLimit(GENERATIONS_MODEL)],[13,112]]) {
     adults:world.people.length,geographicPositions:world.geography.positions.length,descendants});
   await writeFile(resolve(output,`replay-seed-${seed}-slot-${tick}.json`),source);
 }
-for(const [seed,ticks] of [[73,[1,2,3,10,13,97]],[13,[7,8]]]) {
+for(const [seed,ticks] of [[73,[1,2,3,10,13,60,63,97]],[13,[7,8]]]) {
   const w=createTown({...defaults,seed},GENERATIONS_MODEL);
   for(const tick of ticks) {
     while(w.tick<tick)advanceTownOwned(w);

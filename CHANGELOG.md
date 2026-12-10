@@ -3,6 +3,7 @@
 ## Stage 7 candidate
 
 - Added the opt-in Generations model with regional rail journeys, career transitions, portable skills, elder care, and long-horizon family history.
+- Corrected the Night Market journal to record the visit while the return journey is still pending.
 
 ## Stage 6 candidate
 

@@ -239,7 +239,7 @@ export function finishLife(life: LifeCourse, adults: Adult[], g: Geography, tick
       emit('life-market', career.id,'Visited the Night Market in personal time.',at,true);
       if (career.touring) {
         career.stage='return';
-        emit('life-long-distance-visit',career.id,'Completed an optional round-trip market visit without relocating.',at);
+        emit('life-long-distance-visit',career.id,'Visited the Night Market on an optional trip. The return journey is still ahead.',at);
       }
     }
     if (actor.activity === task.project && position.at === 'riverside:1') {

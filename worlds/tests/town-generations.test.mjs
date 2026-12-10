@@ -53,13 +53,29 @@ test('resident, commuter, returnee, and nonparticipant take distinct feasible op
   to(returnee,14);
   assert.equal(returnee.life.careers[0].home,'riverside:home:0');
   assert.ok(returnee.life.careers[0].localProjects>0);
-  const visiting=to(returnee,65);
-  assert.ok(queryChronicle(visiting,{view:'resident',resident:0,until:65,kind:'life-long-distance-visit'}).length);
-  assert.equal(returnee.life.careers[0].home,'riverside:home:0');
   const decline=create(42);
   to(decline,14);
   assert.equal(decline.life.careers[0].rides,0);
   assert.equal(decline.life.careers[0].relocated,undefined);
+});
+
+test('the market journal distinguishes the visit from the completed return', () => {
+  const w=create();
+  const archive=to(w,60);
+  const lifeEntries=(from,until)=>queryChronicle(archive,{view:'resident',resident:0,from,until,kindPrefix:'life-'});
+  const visit=lifeEntries(60,60).find(row=>row.event.kind==='life-long-distance-visit');
+  assert.equal(w.geography.positions[0].at,regionalPlaces.market.id);
+  assert.equal(w.life.careers[0].stage,'return');
+  assert.equal(visit?.placeId,regionalPlaces.market.id);
+  assert.match(visit?.event.text??'',/the return journey is still ahead/i);
+  to(w,62,archive);
+  assert.ok(!lifeEntries(60,62).some(row=>row.event.kind==='life-return'));
+  to(w,63,archive);
+  assert.equal(w.geography.positions[0].at,regionalPlaces.station.id);
+  assert.equal(w.life.careers[0].home,'riverside:home:0');
+  assert.equal(lifeEntries(60,63).find(row=>row.event.kind==='life-return')?.event.tick,63);
+  const loaded=loadChronicle(townRecord(w));
+  assert.deepEqual(loaded.history.events,archive.events);
 });
 
 test('remembered practice never restores the shared grant and solo capacity travels home', () => {

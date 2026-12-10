@@ -104,6 +104,19 @@ try {
         await hasDetails(page,'Shared lesson scope closed');
         await page.screenshot({path:resolve(output,label+'-relocation.png'),fullPage:true});
 
+        await load(page,at(60),phone);
+        await journal(page,0,phone);
+        await page.getByRole('button',{name:/the return journey is still ahead/i}).waitFor({state:'attached'});
+        await selectAndFollow(page,0,phone);
+        await scene(page,'Night Market');
+        for(const tick of [61,62,63]) {
+          await activate(page,'step',phone);
+          await page.waitForFunction(tick=>window.fieldGuideEvidence?.().tick===tick,tick);
+        }
+        await scene(page,'Riverside Station');
+        await journal(page,0,phone);
+        await page.getByRole('button',{name:/returned to Riverside by train/i}).waitFor({state:'attached'});
+
         await load(page,at(10),phone);
         await selectAndFollow(page,21,phone);
         await page.waitForFunction(()=>document.querySelector('.summary').textContent.includes('Private context'));
@@ -124,7 +137,7 @@ try {
           .map(row=>({asset:new URL(row.name).pathname.split('/').at(-1),durationMs:row.duration,bodyBytes:row.decodedBodySize})),
           regionArt.source);
         assert.ok(sceneLoads.some(row=>row.asset.includes('regional-market-v1')&&row.bodyBytes>0));
-        records.push({sceneLoads,engine,viewport:label,rail:'departure, in transit, and arrival',market:'public arrival and exit to a private context',
+        records.push({sceneLoads,engine,viewport:label,rail:'departure, in transit, and arrival',market:'relocation and separate return after the optional visit',
           care:'resident journal only',replay:'exact export',axeViolations:0,widths:[320,360,390,412,768,1440]});
         await context.close();
       }
