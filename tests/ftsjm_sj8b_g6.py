@@ -58,15 +58,56 @@ def main(evidence,schemas):
     home=evidence/"muse-config-temp"
     home.mkdir()
     env=os.environ.copy()
-    env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/"config"),XDG_DATA_HOME=str(home/"data"),
-               XDG_CACHE_HOME=str(home/"cache"),QT_QPA_PLATFORM="xcb",
-               FTSJM_SJ8B_RESTRICTED_XML="1",LC_ALL="C.UTF-8")
+    env.update(QT_QPA_PLATFORM="xcb",FTSJM_SJ8B_RESTRICTED_XML="1",LC_ALL="C.UTF-8")
+    # Release ConsoleApp does not install a console logger. GlobalModule
+    # writes to userAppDataPath()/logs (Qt AppLocalDataLocation on Linux).
+    # Capture each invocation from a fresh private XDG tree so a marker
+    # from any earlier run cannot satisfy a later negative control.
+    captured={}
     def run(args,tag,restricted=True):
+        private=home/tag
+        private.mkdir()
         local=env.copy()
+        local.update(HOME=str(private),XDG_CONFIG_HOME=str(private/"config"),
+                     XDG_DATA_HOME=str(private/"data"),XDG_CACHE_HOME=str(private/"cache"))
         if not restricted:local.pop("FTSJM_SJ8B_RESTRICTED_XML",None)
-        r=subprocess.run([str(app),*map(str,args)],env=local,cwd=home,capture_output=True,timeout=180)
-        (evidence/(tag+".stdout")).write_bytes(r.stdout)
-        (evidence/(tag+".stderr")).write_bytes(r.stderr)
+        argv=[str(app),*map(str,args)]
+        receipt={"argv":argv,"restricted":restricted,"executableSha256":info["libexec/mscore"]["sha256"],
+                 "privateDataRoot":str(private/"data"),"applicationLogs":[]}
+        receipt_path=evidence/(tag+".invocation.json")
+        try:
+            r=subprocess.run(argv,env=local,cwd=private,capture_output=True,timeout=180)
+            receipt["exit"]=r.returncode
+            (evidence/(tag+".stdout")).write_bytes(r.stdout)
+            (evidence/(tag+".stderr")).write_bytes(r.stderr)
+        except subprocess.TimeoutExpired as exc:
+            receipt["timeout"]=True
+            (evidence/(tag+".stdout")).write_bytes(exc.stdout or b"")
+            (evidence/(tag+".stderr")).write_bytes(exc.stderr or b"")
+            raise
+        finally:
+            # Archive unmodified bytes before the workflow deletes transient
+            # application settings. Only app log destinations, not settings.
+            data=private/"data"
+            logs=sorted(p for p in data.rglob("*.log") if p.parent.name=="logs")
+            require(len(logs)<=16,"bounded application log count")
+            blobs=[]
+            total=0
+            dest=evidence/(tag+".application-logs")
+            for n,p in enumerate(logs):
+                require(not p.is_symlink() and p.is_file() and p.resolve().is_relative_to(data.resolve()),
+                        "application log path within private data root")
+                total+=p.stat().st_size
+                require(total<=8*1024*1024,"bounded application log bytes")
+                raw=p.read_bytes()
+                dest.mkdir(exist_ok=True)
+                saved=dest/("%02d.log"%n)
+                saved.write_bytes(raw)
+                receipt["applicationLogs"].append({"source":str(p.relative_to(private)),
+                    "archive":str(saved.relative_to(evidence)),"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)})
+                blobs.append(raw)
+            receipt_path.write_text(json.dumps(receipt,indent=2)+"\n")
+            captured[tag]=(receipt,blobs)
         return r
     version=run(["--long-version"],"g6-version")
     v=(version.stdout+version.stderr).decode("utf-8","replace")
@@ -125,14 +166,26 @@ def main(evidence,schemas):
             old=native_mutation(native,changed,extent)
             output=changed.parent/"out.musicxml"
             result=run(["-o",output,changed],"g6-native-"+name)
-            diag=result.stdout+result.stderr
+            receipt,app_logs=captured["g6-native-"+name]
+            streams=[result.stdout,result.stderr,*app_logs]
+            diag=b"\n".join(streams)
+            marker=b"FTSJM_SJ8B_UNSUPPORTED"
+            extent_marker=b"native lyric extent changed or missing read receipt"
+            # Keep original diagnostic predicates; add raw per-process file
+            # evidence and explicitly identify every stream containing them.
+            sources=["stdout","stderr",*[l["archive"] for l in receipt["applicationLogs"]]]
             record.update(oldExtent=old,nativeSha256=digest(changed),exit=result.returncode,
                           outputExists=output.exists(),outputBytes=output.stat().st_size if output.exists() else 0,
-                          nativeReceiptDiagnostic=b"native lyric extent changed or missing read receipt" in diag)
+                          nativeReceiptDiagnostic=any(marker in s and extent_marker in s for s in streams),
+                          invocationReceipt="g6-native-"+name+".invocation.json",
+                          applicationLogs=receipt["applicationLogs"],
+                          rejectionDiagnosticSources=[source for source,raw in zip(sources,streams) if marker in raw],
+                          receiptDiagnosticSources=[source for source,raw in zip(sources,streams) if marker in raw and extent_marker in raw])
             if output.exists():
                 record["derivativeSha256"]=digest(output)
             if valid:
                 require(result.returncode==0 and output.is_file(),"valid shorter native extent")
+                require(not record["rejectionDiagnosticSources"],"valid shortened input has no rejection marker")
                 expected=copy.deepcopy(original)
                 vocal=dict(expected["roles"])["vocal"]
                 spans=[span for span in vocal["lyrics"] if span[0]=="tri"]
@@ -146,7 +199,7 @@ def main(evidence,schemas):
             else:
                 require(result.returncode!=0 and (not output.exists() or output.stat().st_size==0),
                         "unsupported native extent must fail closed")
-                require(b"FTSJM_SJ8B_UNSUPPORTED" in diag,
+                require(b"FTSJM_SJ8B_UNSUPPORTED" in diag and record["rejectionDiagnosticSources"],
                         "native preflight diagnosis, not unrelated tool failure")
                 if name=="off-endpoint":
                     require(record["nativeReceiptDiagnostic"],"demonstrated layout normalization must be detected")
