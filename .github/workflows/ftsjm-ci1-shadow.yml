@@ -1,0 +1,117 @@
+name: FTSJM CI1 additive shadow
+on:
+  push:
+    branches: ['impl/ftsjm-ci1-shadow']
+  pull_request:
+    branches: ['docs/ftsjm-ai-only-completion-scope']
+    paths: ['tools/ftsjm_ci1/**', 'tests/ftsjm_ci1_shadow.test.mjs', '.github/workflows/ftsjm-ci1-shadow.yml', 'docs/ftsjm/CI1-SHADOW-IMPLEMENTATION.md']
+permissions:
+  contents: read
+jobs:
+  ci1-shadow-routing:
+    permissions:
+      contents: read
+      actions: read
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Execute CI07 adversarial controls
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ci1-shadow"
+          node tests/ftsjm_ci1_shadow.test.mjs | tee "$RUNNER_TEMP/ci1-shadow/controls.log"
+      - name: Exact trees and advisory routing report
+        run: |
+          set -euo pipefail
+          node tools/ftsjm_ci1/runner.mjs "$RUNNER_TEMP/ci1-shadow/routing.json" | tee "$RUNNER_TEMP/ci1-shadow/routing.log"
+      - name: Replay accepted historical job metadata and raw archives
+        env:
+          CI1_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/ftsjm_ci1/historical_observe.py "$RUNNER_TEMP/ci1-shadow/historical.json" | tee "$RUNNER_TEMP/ci1-shadow/historical.log"
+          node tools/ftsjm_ci1/historical_replay.mjs "$RUNNER_TEMP/ci1-shadow/historical.json" "$RUNNER_TEMP/ci1-shadow/historical-aggregation.json"
+      - name: Exact frozen-input projection controls
+        run: |
+          set -euo pipefail
+          python3 tools/ftsjm_ci1/projection_audit.py "$RUNNER_TEMP/ci1-shadow/projection.json" | tee "$RUNNER_TEMP/ci1-shadow/projection.log"
+      - name: Archive advisory reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci1-shadow-routing-evidence
+          path: ${{ runner.temp }}/ci1-shadow/
+          if-no-files-found: error
+  ci1-shadow-sj7-science:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: false
+          test: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Record actual checkout
+        run: git rev-parse HEAD > "$RUNNER_TEMP/ci1-science-tested-commit.txt"
+      - name: Build exact certificate and audit roots
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          lake env lean --version
+          lake build FTSJM
+          lake env lean tests/FTSJMSJ7Audit.lean | tee "$RUNNER_TEMP/sj7-axioms.log"
+          if ! lake env lean --run tests/FTSJMSJ7.lean > "$RUNNER_TEMP/sj7-actual.csv"; then
+            cat "$RUNNER_TEMP/sj7-actual.csv"
+            exit 1
+          fi
+          python3 tests/ftsjm_sj7_oracle.py "$RUNNER_TEMP/sj7-actual.csv"
+      - name: Archive independent science preview evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci1-shadow-sj7-evidence
+          path: |
+            ${{ runner.temp }}/ci1-science-tested-commit.txt
+            ${{ runner.temp }}/sj7-axioms.log
+            ${{ runner.temp }}/sj7-actual.csv
+          if-no-files-found: error
+  ci1-shadow-live-observer:
+    needs: [ci1-shadow-routing, ci1-shadow-sj7-science]
+    if: always() && (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'impl/ftsjm-ci1-shadow'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Observe actual current-run producing jobs and archive bytes using pinned code
+        env:
+          CI1_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ci1-live"
+          git show 3d3b595d5e62f5563a5858b15f810d386a7986c0:tools/ftsjm_ci1/live_observe.py > "$RUNNER_TEMP/ci1-live-observer.py"
+          test "$(git hash-object "$RUNNER_TEMP/ci1-live-observer.py")" = "27ff4d705005887f2bb22b09e57456b00e786699"
+          python3 -I "$RUNNER_TEMP/ci1-live-observer.py" "$RUNNER_TEMP/ci1-live/receipt.json" | tee "$RUNNER_TEMP/ci1-live/observer.log"
+      - name: Archive current-run advisory observation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci1-shadow-live-evidence
+          path: ${{ runner.temp }}/ci1-live/
+          if-no-files-found: error

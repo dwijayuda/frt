@@ -1,0 +1,1040 @@
+[
+  {
+    "path": ".github/workflows/ci.yml",
+    "blob": "239d85f1230f7a42db98f227898c768d08cf07b9",
+    "steps": [
+      {
+        "job": "lean",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 3,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Check Lean examples and proof dependencies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Cross-check the finite fixtures and run simulation tests",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Compare Lean and Worlds episode transitions",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Compare Lean and Worlds project options",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Compare Lean and Worlds practice transfer",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 9,
+        "kind": "name",
+        "label": "Compare Lean and Worlds portable capabilities",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 10,
+        "kind": "name",
+        "label": "Compare Lean and Worlds agency interventions",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 11,
+        "kind": "name",
+        "label": "Reproduce the manuscript's synthetic grids",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 12,
+        "kind": "name",
+        "label": "Reproduce the v0.2 controlled-law and bounds grids",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 13,
+        "kind": "name",
+        "label": "Reproduce the attribute and mixture sensitivity archive",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 14,
+        "kind": "name",
+        "label": "Reproduce the communication release comparisons",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 15,
+        "kind": "name",
+        "label": "Reproduce the concern identification archive",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 16,
+        "kind": "name",
+        "label": "Verify relational dynamics continuation",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 17,
+        "kind": "name",
+        "label": "Verify unified relational dynamics",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 18,
+        "kind": "name",
+        "label": "Verify observation-contingent plans",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 19,
+        "kind": "name",
+        "label": "Verify constructive finite policy synthesis",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 20,
+        "kind": "name",
+        "label": "Verify finite-horizon observation policies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 21,
+        "kind": "name",
+        "label": "Verify bounded stopping and withdrawal",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 22,
+        "kind": "name",
+        "label": "Verify robust exogenous control histories",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 23,
+        "kind": "name",
+        "label": "Verify consolidation results",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 24,
+        "kind": "name",
+        "label": "Verify paired change and decentralized dynamics",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 25,
+        "kind": "name",
+        "label": "Verify probabilistic preference model",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "lean",
+        "ordinal": 26,
+        "kind": "name",
+        "label": "Verify heterogeneous and reciprocal dynamics",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "browser",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "browser",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "browser",
+        "ordinal": 3,
+        "kind": "run",
+        "label": "npm ci",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "browser",
+        "ordinal": 4,
+        "kind": "run",
+        "label": "npx playwright install --with-deps chromium",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "browser",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Exercise the static laboratory in Chromium",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Regenerate exact AH04 targets",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Install and verify Worlds",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Archive character derivative manifest",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Archive browser pixel diagnostics separately",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Archive historical asset and paired load profiles",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Archive full hosted distribution audit",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 9,
+        "kind": "name",
+        "label": "Archive history transfer profile separately",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 10,
+        "kind": "name",
+        "label": "Record synthetic Town baseline audit",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 11,
+        "kind": "name",
+        "label": "Archive Town baseline audit",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 12,
+        "kind": "name",
+        "label": "Compare synthetic social-life conditions",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 13,
+        "kind": "name",
+        "label": "Archive synthetic social-life comparison",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 14,
+        "kind": "name",
+        "label": "Upload illustrated UI review captures",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 15,
+        "kind": "uses",
+        "label": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      },
+      {
+        "job": "worlds",
+        "ordinal": 16,
+        "kind": "name",
+        "label": "Archive standalone offline edition",
+        "lanes": [
+          "S",
+          "W",
+          "R"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/ftsjm-sj7.yml",
+    "blob": "1679fe255847d18590a65d107e797bf4bada4d6b",
+    "steps": [
+      {
+        "job": "certificate",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S"
+        ]
+      },
+      {
+        "job": "certificate",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+        "lanes": [
+          "S"
+        ]
+      },
+      {
+        "job": "certificate",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Build exact certificate and audit roots",
+        "lanes": [
+          "S"
+        ]
+      },
+      {
+        "job": "certificate",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Archive certificate evidence",
+        "lanes": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/ftsjm-sj8b.yml",
+    "blob": "bd9e0da1480373e80e0f70d087778e634cf7e860",
+    "steps": [
+      {
+        "job": "interchange",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Re-execute unchanged SJ7 certificate and independent oracle",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Build typed AST bridge and audit initial mathematical roots",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Diagnose bounded bridge launch on exact typed fixture",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Strict byte transport and independent correspondence controls",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Acquire and verify exact MusicXML 4.0 schema closure and tool provenance",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Pristine MusicXML, independent reader and exact loss manifest",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 9,
+        "kind": "name",
+        "label": "Node, work and actual controlled exhaustion boundaries",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 10,
+        "kind": "name",
+        "label": "Independent material clause omission controls",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 11,
+        "kind": "name",
+        "label": "Actual pinned MuseScore Studio import and re-export",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 12,
+        "kind": "name",
+        "label": "Prove finite notation and compare actual XML token correspondence",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 13,
+        "kind": "name",
+        "label": "Archive runtime and notation evidence before structural proof",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 14,
+        "kind": "name",
+        "label": "Prove general typed structural roundtrip and audit mathematical roots",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 15,
+        "kind": "name",
+        "label": "Bind complete diagnostic artifact digests",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 16,
+        "kind": "name",
+        "label": "Archive actual verification evidence",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/ftsjm-sj8b-g6.yml",
+    "blob": "b51f78b2ff126855a1613237d46ad43e606df76d",
+    "steps": [
+      {
+        "job": "interchange",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Re-execute unchanged SJ7 certificate and independent oracle",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Build typed AST bridge and audit initial mathematical roots",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Diagnose bounded bridge launch on exact typed fixture",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Strict byte transport and independent correspondence controls",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Acquire and verify exact MusicXML 4.0 schema closure and tool provenance",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Pristine MusicXML, independent reader and exact loss manifest",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 9,
+        "kind": "name",
+        "label": "Node, work and actual controlled exhaustion boundaries",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 10,
+        "kind": "name",
+        "label": "Independent material clause omission controls",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 11,
+        "kind": "name",
+        "label": "Prove finite notation and compare actual XML token correspondence",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 12,
+        "kind": "name",
+        "label": "Archive runtime and notation evidence before structural proof",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 13,
+        "kind": "name",
+        "label": "Prove general typed structural roundtrip and audit mathematical roots",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 14,
+        "kind": "name",
+        "label": "Install isolated pinned Nix build tool",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 15,
+        "kind": "name",
+        "label": "Build exact patched MuseScore from pinned source",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 16,
+        "kind": "name",
+        "label": "Actual restricted MuseScore import, re-export and native discrimination",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 17,
+        "kind": "name",
+        "label": "Bind complete diagnostic artifact digests",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      },
+      {
+        "job": "interchange",
+        "ordinal": 18,
+        "kind": "name",
+        "label": "Archive actual verification evidence",
+        "lanes": [
+          "S",
+          "I"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/worlds-disclosure-diagnosis.yml",
+    "blob": "8e83bea831854edfb9632bdbca7b2b3ae8b9c42b",
+    "steps": [
+      {
+        "job": "disclosure",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "disclosure",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "disclosure",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Build the complete Worlds product",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "disclosure",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Execute full-product controlled scheduling probes",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "disclosure",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Exercise unchanged substantive navigation and history assertions",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "disclosure",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Archive diagnostic evidence",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/worlds-keyboard-focus-diagnosis.yml",
+    "blob": "f5db6642816abf27d47335047d2e325970823a49",
+    "steps": [
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 1,
+        "kind": "uses",
+        "label": "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 2,
+        "kind": "uses",
+        "label": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 3,
+        "kind": "name",
+        "label": "Install existing locked browser test dependencies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 4,
+        "kind": "name",
+        "label": "Verify and unpack exact successful CI1 static artifact",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 5,
+        "kind": "name",
+        "label": "Controlled full-product baseline focus probes (no production changes)",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 6,
+        "kind": "name",
+        "label": "Build the repaired full product with existing dependencies",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 7,
+        "kind": "name",
+        "label": "Controlled repaired full-product probes and unchanged mixed test",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      },
+      {
+        "job": "focus-diagnosis",
+        "ordinal": 8,
+        "kind": "name",
+        "label": "Archive exact diagnostic event histories",
+        "lanes": [
+          "S",
+          "W"
+        ]
+      }
+    ]
+  }
+]
