@@ -4,7 +4,7 @@ on:
     branches: ['impl/ftsjm-sj8b-interchange']
   pull_request:
     branches: ['fix/worlds-keyboard-skip-focus']
-    paths: ['FTSJM/SJ8/**', 'tools/ftsjm_sj8b/**', 'tests/FTSJMSJ8*', 'tests/ftsjm_sj8b*', 'docs/ftsjm/SJ8B*', '.github/workflows/ftsjm-sj8b.yml']
+    paths: ['lakefile.toml', 'FTSJM/SJ8/**', 'tools/ftsjm_sj8b/**', 'tests/FTSJMSJ8*', 'tests/ftsjm_sj8b*', 'docs/ftsjm/SJ8B*', '.github/workflows/ftsjm-sj8b.yml']
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,11 @@ jobs:
           set -euo pipefail
           lake build FTSJM.SJ8.Interchange
           lake env lean tests/FTSJMSJ8Audit.lean | tee "$RUNNER_TEMP/sj8b-evidence/sj8-axioms.log"
-          lake env lean --run tests/FTSJMSJ8Bridge.lean fixtures > "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl"
+          lake env lean --run FTSJM/SJ8/Bridge.lean fixtures > "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl"
+          lake build ftsjm_sj8b_bridge
+          sha256sum .lake/build/bin/ftsjm_sj8b_bridge > "$RUNNER_TEMP/sj8b-evidence/bridge-executable.sha256"
+          .lake/build/bin/ftsjm_sj8b_bridge fixtures > "$RUNNER_TEMP/sj8b-evidence/native-fixtures.jsonl"
+          cmp "$RUNNER_TEMP/sj8b-evidence/typed-fixtures.jsonl" "$RUNNER_TEMP/sj8b-evidence/native-fixtures.jsonl"
       - name: Diagnose bounded bridge launch on exact typed fixture
         run: |
           set -euo pipefail

@@ -9,3 +9,8 @@ leanOptions = { warningAsError = true }
 [[lean_lib]]
 name = "FTSJM"
 leanOptions = { warningAsError = true }
+
+# Opt-in executable for the bounded SJ8b bridge; default FRT target unchanged.
+[[lean_exe]]
+name = "ftsjm_sj8b_bridge"
+root = "FTSJM.SJ8.Bridge"

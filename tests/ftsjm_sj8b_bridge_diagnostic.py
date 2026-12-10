@@ -56,7 +56,7 @@ def main(directory):
     one_thread["LEAN_NUM_THREADS"]="1"
     with tempfile.TemporaryDirectory(prefix="sj8b-diag-") as td:
         file=Path(td)/"input.json";file.write_bytes(data)
-        run=["--run","tests/FTSJMSJ8Bridge.lean","roundtrip",str(file)]
+        run=["--run","FTSJM/SJ8/Bridge.lean","roundtrip",str(file)]
         rows.append(probe("lake-version",["lake","env","lean","--version"],env))
         rows.append(probe("direct-version",[direct,"--version"],env))
         rows.append(probe("original",["lake","env","lean",*run],os.environ.copy(),data))
@@ -64,7 +64,11 @@ def main(directory):
         rows.append(probe("direct-single-thread",[direct,"-j","1",*run],one_thread,data))
         fixed=t.bridge_environment()
         rows.append(probe("bounded-stack-lake",["lake","env","lean","-j","1","-s","65536",*run],fixed,data))
-        # No substitute or fallback: require the actual proposed invocation.
+        native=str(ROOT/".lake/build/bin/ftsjm_sj8b_bridge")
+        rows.append(probe("bounded-native",[native,"roundtrip",str(file)],fixed,data))
+        # The interpreter is retained as a diagnostic, not a required
+        # execution implementation. The native executable is the actual
+        # transport path; fail closed unless exact correspondence succeeds.
         assert rows[-1].get("returncode")==0 and rows[-1].get("exact_correspondence") is True, rows[-1]
     (directory/"bridge-launch-diagnostic.json").write_text(json.dumps(rows,indent=2)+"\n")
     # Diagnostic evidence alone cannot make the actual required bridge pass.

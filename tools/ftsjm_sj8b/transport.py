@@ -254,8 +254,7 @@ def bridge(value, mode):
             # through unbounded PIPE buffering. RLIMIT_FSIZE applies to both.
             with (Path(directory)/"stdout").open("w+b") as out, (Path(directory)/"stderr").open("w+b") as err:
                 proc = subprocess.run(
-                    ["lake","env","lean","-j","1","-s","65536","--run",
-                     "tests/FTSJMSJ8Bridge.lean",mode,str(path)],
+                    [str(ROOT / ".lake" / "build" / "bin" / "ftsjm_sj8b_bridge"),mode,str(path)],
                     cwd=ROOT, env=bridge_environment(), stdout=out, stderr=err,
                     timeout=45, preexec_fn=_child_limits, check=False,
                 )
@@ -272,7 +271,7 @@ def bridge(value, mode):
             diagnostic = (f"mode={mode} exit={proc.returncode} "
                           f"stderr={stderr.decode('utf-8','replace')[:2000]!r} "
                           f"stdout={stdout.decode('utf-8','replace')[:500]!r}")
-            if proc.returncode < 0:
+            if proc.returncode in (-9, -24, -25) or "failed to create thread" in diagnostic:
                 fail("ExecutionLimit", diagnostic)
             fail("ToolFailure", diagnostic)
         if len(stdout) > MAX_BYTES + 1024:
