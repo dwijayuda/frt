@@ -107,8 +107,7 @@ def decEventId (j : Json) : Except String EventId := do
   requireObject j 2
   let f_role ← field j "role" decRole
   let f_serial ← field j "serial" decNat
-  return { role := f_role,
-    serial := f_serial }
+  return ⟨f_role, f_serial⟩
 
 def encEvent (x : Event) : Json := Json.mkObj [
   ("key", encEventId x.key),
@@ -128,13 +127,7 @@ def decEvent (j : Json) : Except String Event := do
   let f_attack ← field j "attack" decBool
   let f_origin ← field j "origin" (decOption decEventId)
   let f_carrier ← field j "carrier" (decOption decNat)
-  return { key := f_key,
-    start := f_start,
-    stop := f_stop,
-    pitch := f_pitch,
-    attack := f_attack,
-    origin := f_origin,
-    carrier := f_carrier }
+  return ⟨f_key, f_start, f_stop, f_pitch, f_attack, f_origin, f_carrier⟩
 
 def encPlan (x : Plan) : Json := Json.mkObj [
   ("role", encRole x.role),
@@ -146,9 +139,7 @@ def decPlan (j : Json) : Except String Plan := do
   let f_role ← field j "role" decRole
   let f_choice ← field j "choice" decNat
   let f_events ← field j "events" (decList decEvent)
-  return { role := f_role,
-    choice := f_choice,
-    events := f_events }
+  return ⟨f_role, f_choice, f_events⟩
 
 def encMarker (x : Marker) : Json := Json.mkObj [
   ("key", encEventId x.key),
@@ -162,10 +153,7 @@ def decMarker (j : Json) : Except String Marker := do
   let f_atTick ← field j "atTick" decNat
   let f_ownerCycle ← field j "ownerCycle" decNat
   let f_closing ← field j "closing" decBool
-  return { key := f_key,
-    atTick := f_atTick,
-    ownerCycle := f_ownerCycle,
-    closing := f_closing }
+  return ⟨f_key, f_atTick, f_ownerCycle, f_closing⟩
 
 def encPhoneWindow (x : PhoneWindow) : Json := Json.mkObj [
   ("syllable", encNat x.syllable),
@@ -181,11 +169,7 @@ def decPhoneWindow (j : Json) : Except String PhoneWindow := do
   let f_startMs ← field j "startMs" decNat
   let f_stopMs ← field j "stopMs" decNat
   let f_voiced ← field j "voiced" decBool
-  return { syllable := f_syllable,
-    phase := f_phase,
-    startMs := f_startMs,
-    stopMs := f_stopMs,
-    voiced := f_voiced }
+  return ⟨f_syllable, f_phase, f_startMs, f_stopMs, f_voiced⟩
 
 def encContourPiece (x : ContourPiece) : Json := Json.mkObj [
   ("startMs", encNat x.startMs),
@@ -199,10 +183,7 @@ def decContourPiece (j : Json) : Except String ContourPiece := do
   let f_stopMs ← field j "stopMs" decNat
   let f_fromCents ← field j "fromCents" decInt
   let f_toCents ← field j "toCents" decInt
-  return { startMs := f_startMs,
-    stopMs := f_stopMs,
-    fromCents := f_fromCents,
-    toCents := f_toCents }
+  return ⟨f_startMs, f_stopMs, f_fromCents, f_toCents⟩
 
 def encVocalPayload (x : VocalPayload) : Json := Json.mkObj [
   ("horizon", encNat x.horizon),
@@ -242,23 +223,7 @@ def decVocalPayload (j : Json) : Except String VocalPayload := do
   let f_resourceInitial ← field j "resourceInitial" decNat
   let f_resourceDeltas ← field j "resourceDeltas" (decList decInt)
   let f_resourceTrace ← field j "resourceTrace" (decList decNat)
-  return { horizon := f_horizon,
-    sourceVersion := f_sourceVersion,
-    evidenceVersion := f_evidenceVersion,
-    contextVersion := f_contextVersion,
-    syllables := f_syllables,
-    carriers := f_carriers,
-    alignment := f_alignment,
-    phones := f_phones,
-    contour := f_contour,
-    dynamics := f_dynamics,
-    pitchAllowance := f_pitchAllowance,
-    occupancyBand := f_occupancyBand,
-    occupancyFraction := f_occupancyFraction,
-    resourceCapacity := f_resourceCapacity,
-    resourceInitial := f_resourceInitial,
-    resourceDeltas := f_resourceDeltas,
-    resourceTrace := f_resourceTrace }
+  return ⟨f_horizon, f_sourceVersion, f_evidenceVersion, f_contextVersion, f_syllables, f_carriers, f_alignment, f_phones, f_contour, f_dynamics, f_pitchAllowance, f_occupancyBand, f_occupancyFraction, f_resourceCapacity, f_resourceInitial, f_resourceDeltas, f_resourceTrace⟩
 
 def encVocalProjection (x : VocalProjection) : Json := Json.mkObj [
   ("events", (encList encEvent) x.events),
@@ -270,9 +235,7 @@ def decVocalProjection (j : Json) : Except String VocalProjection := do
   let f_events ← field j "events" (decList decEvent)
   let f_clock ← field j "clock" (decList (decPair decNat decNat))
   let f_payload ← field j "payload" decVocalPayload
-  return { events := f_events,
-    clock := f_clock,
-    payload := f_payload }
+  return ⟨f_events, f_clock, f_payload⟩
 
 def encDemand (x : Demand) : Json := Json.mkObj [
   ("key", encEventId x.key),
@@ -282,8 +245,7 @@ def decDemand (j : Json) : Except String Demand := do
   requireObject j 2
   let f_key ← field j "key" decEventId
   let f_amount ← field j "amount" decNat
-  return { key := f_key,
-    amount := f_amount }
+  return ⟨f_key, f_amount⟩
 
 def encResource (x : Resource) : Json := Json.mkObj [
   ("id", encNat x.id),
@@ -297,10 +259,7 @@ def decResource (j : Json) : Except String Resource := do
   let f_capacities ← field j "capacities" (decList decNat)
   let f_demands ← field j "demands" (decList decDemand)
   let f_batches ← field j "batches" (decList (decPair decNat decNat))
-  return { id := f_id,
-    capacities := f_capacities,
-    demands := f_demands,
-    batches := f_batches }
+  return ⟨f_id, f_capacities, f_demands, f_batches⟩
 
 def encArrangement (x : Arrangement) : Json := Json.mkObj [
   ("grid", encNat x.grid),
@@ -320,13 +279,7 @@ def decArrangement (j : Json) : Except String Arrangement := do
   let f_markers ← field j "markers" (decList decMarker)
   let f_clock ← field j "clock" (decList (decPair decNat decNat))
   let f_vocal ← field j "vocal" decVocalPayload
-  return { grid := f_grid,
-    horizon := f_horizon,
-    context := f_context,
-    plans := f_plans,
-    markers := f_markers,
-    clock := f_clock,
-    vocal := f_vocal }
+  return ⟨f_grid, f_horizon, f_context, f_plans, f_markers, f_clock, f_vocal⟩
 
 def encProfile (x : Profile) : Json := Json.mkObj [
   ("grid", encNat x.grid),
@@ -374,27 +327,7 @@ def decProfile (j : Json) : Except String Profile := do
   let f_arrivalPitch ← field j "arrivalPitch" decInt
   let f_lagLow ← field j "lagLow" decInt
   let f_lagHigh ← field j "lagHigh" decInt
-  return { grid := f_grid,
-    horizon := f_horizon,
-    context := f_context,
-    evidence := f_evidence,
-    roles := f_roles,
-    domains := f_domains,
-    cycleStart := f_cycleStart,
-    period := f_period,
-    slots0 := f_slots0,
-    slots1 := f_slots1,
-    slots := f_slots,
-    pulses := f_pulses,
-    resources := f_resources,
-    allowedPairs := f_allowedPairs,
-    markers := f_markers,
-    clock := f_clock,
-    vocal := f_vocal,
-    closeMs := f_closeMs,
-    arrivalPitch := f_arrivalPitch,
-    lagLow := f_lagLow,
-    lagHigh := f_lagHigh }
+  return ⟨f_grid, f_horizon, f_context, f_evidence, f_roles, f_domains, f_cycleStart, f_period, f_slots0, f_slots1, f_slots, f_pulses, f_resources, f_allowedPairs, f_markers, f_clock, f_vocal, f_closeMs, f_arrivalPitch, f_lagLow, f_lagHigh⟩
 
 def encSource (x : Source) : Json := Json.mkObj [
   ("commit", encString x.commit),
@@ -414,11 +347,7 @@ def decSource (j : Json) : Except String Source := do
       !f_label.isEmpty && !f_producerRevision.isEmpty &&
       ["synthetic","declared-unverified","unknown"].contains f_provenanceKind do
     throw "source grammar"
-  return { commit := f_commit,
-    schema := f_schema,
-    label := f_label,
-    provenanceKind := f_provenanceKind,
-    producerRevision := f_producerRevision }
+  return ⟨f_commit, f_schema, f_label, f_provenanceKind, f_producerRevision⟩
 
 def encEnvelope (x : Envelope) : Json := Json.mkObj [
   ("format", encString x.format),
@@ -436,11 +365,7 @@ def decEnvelope (j : Json) : Except String Envelope := do
   let f_arrangement ← field j "arrangement" decArrangement
   unless f_format == "ftsjm-interchange" && f_version == "1" do
     throw "format/version"
-  return { format := f_format,
-    version := f_version,
-    source := f_source,
-    profile := f_profile,
-    arrangement := f_arrangement }
+  return ⟨f_format, f_version, f_source, f_profile, f_arrangement⟩
 
 def makeEnvelope (p : Profile) (a : Arrangement) (label : String) : Envelope :=
   ⟨"ftsjm-interchange","1",⟨schemaCommit,schemaName,label,"synthetic","sj8b-v1"⟩,p,a⟩
@@ -499,9 +424,9 @@ theorem int06_certify (p q : Profile) (a b : Arrangement)
   cases ha
   rfl
 
+set_option maxHeartbeats 4000000 in
 /-- An independent witness for the notation-input collision underlying INT08.
     The executable XML projection collision is checked separately. -/
-set_option maxHeartbeats 4000000 in
 theorem int08_context_witness :
     Spec.Valid p6Profile (p6 1 1) ∧
     Spec.Valid p6Profile1 {p6 1 1 with context := 1} ∧
