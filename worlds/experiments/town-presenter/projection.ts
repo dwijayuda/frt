@@ -41,6 +41,7 @@ import type { Event, Town } from '../../src/town.ts';
 import type { JournalRequest, RelationshipRequest, ReplayPanel, Screen } from './contract.ts';
 import { ownGoals, planActivities } from '../../src/town-autonomy.ts';
 import { cueText, estimate } from '../../src/town-evidence.ts';
+import { characterPilot, wearsPilotPin } from './character-pilot.ts';
 
 const roomPictures = { clinic, civic, commons, quarter, station, train, market, workshop, bay: station, care: clinic };
 const publicRooms = { ...institutionPlaces, ...regionalPlaces, quarter: familyPlaces.quarter };
@@ -192,6 +193,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
   } : undefined;
   const perspective = screen === 'perspective' ? {
     life,
+    pilot: characterPilot(world, history, selected),
     family: world.families ? (() => {
       const household = world.families.households.find(row => row.residents.includes(selected));
       const pending = world.families.pending?.adult === selected ? world.families.pending : undefined;
@@ -210,6 +212,10 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
         pending: pending ? (pending.mode === 'birth' ? 'Birth planned' : 'Adoption planned') + ' · ' + calendarClock(pending.due) : undefined,
         child: child ? {
           name: child.name, age: childAge(child, world.tick), portrait: grown ? grownArt[child.id] : childArt[child.id],
+          transition: world.life && child.id === 'sol' ? {
+            earlier: grown ? childArt[child.id] : undefined,
+            label: grown ? 'Adulthood began · ' + calendarClock(grown.reachedAdulthood) : 'Childhood portrait',
+          } : undefined,
           parents: child.parents.map(id => world.people[id].name),
           coverage: grown ? 'Adult · ' + grown.role + ' · child care ended' : child.coverage === 'covered' ? 'Care covered' : 'Care unmet this slot',
           caregiver: child.coverage === 'covered' && child.caregiver !== undefined ? world.people[child.caregiver].name : undefined,
@@ -290,6 +296,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     resident: {
       name: person.name, age: person.age, role: profile?.occupation ?? '',
       art: art(selected), pose,
+      pin: (own || screen === 'town' && stages.has(selected)) && wearsPilotPin(world, selected),
       activity: ceremony ? 'Public ceremony · participants chose to share the milestone' : !own && protectedContext ? 'Spending personal time' : !own && privateReflection ? 'Spending time at the commons' : displayedActivity(person, own),
       location: geography ? publicLocation(geography, selected, own) : venues[person.venue],
     },

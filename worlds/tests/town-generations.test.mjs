@@ -6,6 +6,7 @@ import { calendarAt } from '../src/town-calendar.ts';
 import { onRegionalRail, regionalPlaces, route, openAt } from '../src/town-geography.ts';
 import { careConstraints, courseTrace, priorityCycle, projectProfiles } from '../src/town-life-trace.ts';
 import { townFollowScene } from '../src/town-scene-registry.ts';
+import { characterPilot, wearsPilotPin } from '../experiments/town-presenter/character-pilot.ts';
 
 const create = (seed=73) => createTown({ ...defaults, seed }, GENERATIONS_MODEL);
 function to(w,tick,archive=newChronicle(w)) {
@@ -96,6 +97,32 @@ test('remembered practice never restores the shared grant and solo capacity trav
     {cost:3,feasible:true,offered:true,accepted:true},
     {cost:1,feasible:true,offered:true,accepted:false},
   ]).consistent,false);
+});
+
+test('the visual pilot uses dated work and addressed encounters without changing the replay', () => {
+  const w=create();
+  const archive=to(w,5);
+  assert.equal(characterPilot(w,archive,0)?.art,'proof');
+  assert.equal(wearsPilotPin(w,0),false);
+  to(w,13,archive);
+  assert.equal(characterPilot(w,archive,0)?.art,'print');
+  assert.equal(w.life.careers[0].scope,false);
+  assert.equal(wearsPilotPin(w,0),true);
+  assert.equal(characterPilot(w,archive,16)?.caption,'I like the teal pin on Rina.');
+  assert.equal(characterPilot(w,archive,6),undefined);
+  assert.equal(characterPilot(w,archive,16)?.art,'pin');
+  const publicArchive={...archive,events:archive.events.filter(row=>row.audience==='public')};
+  assert.equal(characterPilot(w,publicArchive,16),undefined);
+  to(w,20,archive);
+  assert.equal(wearsPilotPin(w,0),false);
+  assert.equal(characterPilot(w,archive,6)?.caption,'I prefer Rina’s usual look.');
+  assert.equal(characterPilot(w,archive,10),undefined);
+  const past=inspectChronicle(w,archive,12);
+  assert.equal(wearsPilotPin(past,0),false);
+  assert.equal(characterPilot(past,archive,16),undefined);
+  const {world,history}=loadChronicle(townRecord(w));
+  assert.deepEqual(world,w);
+  assert.deepEqual(characterPilot(world,history,6),characterPilot(w,archive,6));
 });
 
 test('bereavement archives a stable identity and closes the support scope without public health disclosure', () => {

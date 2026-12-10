@@ -512,6 +512,7 @@ function syncSemantics() {
     summary.textContent = [local.page === 'perspective' ? 'Viewing as ' + view.resident.name :
       view.placeTitle ?? (view.district === 'campus' ? 'Hill Campus' : 'Riverside District'),
     view.date, view.resident.name, view.resident.activity, view.followContext || view.resident.location,
+    view.resident.pin && local.page === 'town' ? 'Wearing a teal enamel pin' : '',
     view.present === undefined ? '' : 'Historical record'].filter(Boolean).join(' · ');
   }
   perspectiveDetails.replaceChildren();
@@ -520,7 +521,10 @@ function syncSemantics() {
     const aspiration = view.perspective?.aspiration;
     const family = view.perspective?.family;
     const child = family?.child;
+    const pilot = view.perspective?.pilot;
     const lines = [view.resident.role, aspiration ? 'Aspiration · ' + aspiration : '',
+      view.perspective && view.resident.pin ? 'Wearing a teal enamel pin' : '',
+      ...(pilot ? [pilot.title, pilot.caption, pilot.date] : []),
       ...(goals ? [`${goals.progress} goal sessions · Energy ${goals.energy} of 10 · Funds ${goals.money} of 16`, goals.scope,
         goals.booking ? 'Clinic booking · ' + goals.booking : ''] : []),
       ...(view.perspective?.life?.lines ?? []),
@@ -529,6 +533,7 @@ function syncSemantics() {
         family.pending ?? '', family.scene?.title ?? '',
         ...(child ? ['Parentage · ' + child.parents.join(' and '), child.name + ' · Age ' + child.age,
           child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
+          child.transition?.label ?? '',
           `${child.learning} school · ${child.play} play · ${child.visits} clinic sessions`] :
           family.pending ? [] : ['Independent household · no child care responsibilities'])] : []),
       ...(view.perspective?.memories ?? []).map(memory => [memory.name, memory.impression, memory.context, memory.date].filter(Boolean).join(' · ')),
@@ -624,7 +629,7 @@ function resize() {
       letteringHeight(metrics, row.text, bounds.timeline.w - 49, font, 'body') + 31));
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
-    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, Boolean(view.perspective?.room), Boolean(view.perspective?.family), Boolean(view.perspective?.life)) :
+    isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, view.perspective) :
       isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) : guideBounds(w);
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);

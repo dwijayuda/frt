@@ -1,6 +1,6 @@
 # Character transformations in Living Town
 
-Stage 7 research and art direction for review. The proposed changes below require a separate implementation decision.
+Stage 7 research and art direction for review. The [Stage 7 report](FRT-WORLDS-STAGE7-REPORT.md) documents the implemented Sol and Rina pilot and its seeded replays. Broader visual and behavioral changes remain proposals.
 
 ## What the current build shows
 

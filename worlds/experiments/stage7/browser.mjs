@@ -14,6 +14,7 @@ const server=await serveBundles({candidate:resolve(bundle,'hosted')});
 const records=[];
 const privateWords=/Merrow|supported living|consented visit|bereavement/i;
 const regionArt=/regional-(station|train|market|workshop)-v1/;
+const solAdulthoodSlot=16061;
 
 function at(tick,seed=73) {
   const world=createTown({...defaults,seed},GENERATIONS_MODEL);
@@ -23,6 +24,7 @@ function at(tick,seed=73) {
 const shown=(page,name)=>page.waitForFunction(name=>window.fieldGuideEvidence?.().page===name,name);
 const ready=(page,name)=>page.waitForFunction(name=>window.fieldGuideEvidence?.().painting>0&&window.fieldGuideEvidence().model===name,name);
 const hasDetails=(page,text)=>page.locator('.perspective-details').getByText(text).waitFor({state:'attached'});
+const details=page=>page.locator('.perspective-details').textContent();
 const scene=(page,title)=>page.waitForFunction(title=>window.fieldGuideEvidence?.().placeTitle===title,title);
 async function go(page,name,id) {
   await page.evaluate(hash=>{location.hash=hash;},'#'+name+(id===undefined?'':'/'+id));
@@ -40,7 +42,7 @@ async function load(page,w,touch) {
   await activate(page,'replay',touch);
   await page.locator('input[type=file]').setInputFiles(upload(w));
   await page.waitForFunction(tick=>window.fieldGuideEvidence?.().tick===tick&&
-    document.querySelector('.announcement').textContent==='Replayed the imported town.',w.tick);
+    document.querySelector('.announcement').textContent==='Replayed the imported town.',w.tick,{timeout:130000});
   if(await page.getByRole('dialog').isVisible())await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({state:'hidden'});
 }
@@ -63,7 +65,65 @@ async function journal(page,id,touch) {
   await activate(page,'journal-filter-life',touch);
 }
 
+async function capture(page,label) {
+  await page.evaluate(()=>document.fonts.ready);
+  await page.waitForLoadState('networkidle');
+  await page.screenshot({path:resolve(output,label+'.png'),fullPage:true});
+}
+
+async function characterPilot(page,touch,label,adultWorld) {
+  await load(page,at(5),touch);
+  await go(page,'perspective',0);
+  await hasDetails(page,'Supervised practice');
+  assert.doesNotMatch(await details(page),/Independent print|teal enamel pin/i);
+  await capture(page,label+'-rina-supervised');
+
+  await load(page,at(13),touch);
+  await go(page,'perspective',0);
+  await hasDetails(page,'Independent print');
+  await hasDetails(page,'Shared lesson scope closed');
+  await hasDetails(page,'Wearing a teal enamel pin');
+  assert.doesNotMatch(await details(page),/I like|I prefer/i);
+  await capture(page,label+'-rina-independent');
+  await go(page,'perspective',16);
+  await hasDetails(page,'I like the teal pin on Rina.');
+  await capture(page,label+'-teo-impression');
+
+  await load(page,at(16),touch);
+  await go(page,'relationships',0);
+  await go(page,'town');
+  assert.doesNotMatch(await page.locator('.summary').textContent(),/teal enamel pin/i);
+  await load(page,at(17),touch);
+  await go(page,'perspective',6);
+  await hasDetails(page,'I prefer Rina’s usual look.');
+  await capture(page,label+'-damar-impression');
+  await go(page,'town');
+  assert.doesNotMatch(await details(page),/I like|I prefer/i);
+
+  await load(page,adultWorld,touch);
+  await go(page,'perspective',4);
+  await hasDetails(page,'Sol · Age 18');
+  await hasDetails(page,/Adult · (study|work) · child care ended/);
+  await hasDetails(page,/^Adulthood began/);
+  const parents=await page.locator('.perspective-details').getByText(/^Parentage/).textContent();
+  await capture(page,label+'-sol-adulthood');
+  await go(page,'calendar');
+  await activate(page,'calendar-inspect-mode',touch);
+  await activate(page,'date-24',touch);
+  await activate(page,'daypart-3',touch);
+  await activate(page,'calendar-submit',touch);
+  await page.waitForFunction(tick=>window.fieldGuideEvidence?.().historical&&
+    window.fieldGuideEvidence().tick===tick,solAdulthoodSlot-1);
+  await go(page,'perspective',4);
+  await hasDetails(page,'Sol · Age 17');
+  await hasDetails(page,'Childhood portrait');
+  await hasDetails(page,parents);
+  assert.doesNotMatch(await details(page),/child care ended|Adulthood began/);
+  await capture(page,label+'-sol-childhood');
+}
+
 try {
+  const adultWorld=at(solAdulthoodSlot);
   for(const engine of browsers) {
     const browser=await launch(engine);
     try {
@@ -131,6 +191,8 @@ try {
           await page.setViewportSize({width,height:900});
           await page.waitForFunction(width=>document.documentElement.scrollWidth===width,width);
         }
+        await page.setViewportSize(phone?{width:390,height:900}:{width:1440,height:900});
+        await characterPilot(page,phone,label,adultWorld);
         assert.deepEqual(errors,[]);
         const sceneLoads=await page.evaluate(pattern=>performance.getEntriesByType('resource')
           .filter(row=>new RegExp(pattern).test(row.name))
@@ -138,7 +200,8 @@ try {
           regionArt.source);
         assert.ok(sceneLoads.some(row=>row.asset.includes('regional-market-v1')&&row.bodyBytes>0));
         records.push({sceneLoads,engine,viewport:label,rail:'departure, in transit, and arrival',market:'relocation and separate return after the optional visit',
-          care:'resident journal only',replay:'exact export',axeViolations:0,widths:[320,360,390,412,768,1440]});
+          care:'resident journal only',pilot:'dated portraits, proof and print, addressed impressions',
+          replay:'exact export',axeViolations:0,widths:[320,360,390,412,768,1440]});
         await context.close();
       }
 
@@ -149,6 +212,9 @@ try {
       await page.goto(pathToFileURL(resolve(bundle,'living-town.html')).href);
       await start(page,true);
       await load(page,at(13),true);
+      await go(page,'perspective',0);
+      await hasDetails(page,'Independent print');
+      await hasDetails(page,'Wearing a teal enamel pin');
       await journal(page,0,true);
       await page.getByRole('button',{name:/solo project/i}).waitFor({state:'attached'});
       await go(page,'perspective',0);

@@ -6,6 +6,8 @@ Stage 6 was approved at `53a08ed`. Stage 7 adds the opt-in regional and intergen
 
 The Stage 7 follow-up distinguishes an optional market visit from the completed return in the Life journal. The [character transformation research](FRT-WORLDS-CHARACTER-TRANSFORMATIONS.md) proposes visual experiments for a separate decision.
 
+The Stage 7 visual pilot shows Sol’s age transition in the family notebook and illustrates Rina’s supervised proof and independent print. A single temporary accessory has two distinct addressed impressions, grounded in the recorded encounters. [Review cases](FRT-WORLDS-STAGE7-REPORT.md)
+
 ## Worlds families
 
 Stage 5 was approved at `718b111`. Stage 6 adds the opt-in household and care replay. See the [Stage 6 report](FRT-WORLDS-STAGE6-REPORT.md) for the care allocator, audience boundaries, and current acceptance items.

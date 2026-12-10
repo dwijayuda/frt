@@ -12,6 +12,7 @@ import { drawTimePage } from './time-pages.ts';
 import type { TimeSelection } from './time-pages.ts';
 import type { Study } from './study-links.ts';
 import type { PublicStop } from '../town-presenter/contract.ts';
+import { portraitPin } from './pilot-art.ts';
 
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' | 'replay' | 'seed' |
@@ -20,7 +21,7 @@ export type GuideView = Readonly<Pick<View,
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
-    readonly resident: Readonly<Pick<View['resident'], 'name' | 'age' | 'role' | 'activity' | 'location'>> & {
+    readonly resident: Readonly<Pick<View['resident'], 'name' | 'age' | 'role' | 'activity' | 'location' | 'pin'>> & {
       readonly portrait: string;
       readonly vignette?: { url: string; cell: number };
     };
@@ -29,7 +30,7 @@ export type GuideView = Readonly<Pick<View,
 export function guideView(snapshot: View): GuideView {
   const { district, tick, day, date, present, playing, speed, plate, loading, message, rows, ribbon, recent,
     following, followContext, light, resident, selected, screen, perspective, journal, roster, relationships, replay, seed } = snapshot;
-  const { name, age, role, activity, location } = resident;
+  const { name, age, role, activity, location, pin } = resident;
   const pose = snapshot.actors.find(actor => actor.id === snapshot.selected)?.pose;
   const url = resident.art.activities;
   const cell = pose ? ['study', 'work', 'greet', 'listen'].indexOf(pose) : -1;
@@ -37,7 +38,7 @@ export function guideView(snapshot: View): GuideView {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
     rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships, replay, seed,
     model: snapshot.model, generations: snapshot.generations, families: snapshot.families, commitments: snapshot.commitments, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle, researcher: snapshot.researcher,
-    resident: { name, age, role, activity, location, portrait: resident.art.portrait,
+    resident: { name, age, role, activity, location, pin, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
@@ -201,7 +202,9 @@ function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, imag
   const resident = view.resident;
   const face = at(b, 10, 8, portrait, portrait);
   panel(ink, face, 'apricot');
-  picture(ink, image(resident.portrait), face);
+  const residentImage = image(resident.portrait);
+  picture(ink, residentImage, face);
+  if (residentImage && resident.pin) portraitPin(ink, face);
   const actionW = (b.w - 27) / 2;
   const follow = compact ? at(b, b.w - 52, 9, 44, 44) : at(b, 10, b.h - 55, actionW, 44);
   add({ id: 'follow', bounds: follow, label: view.following ? 'Stop following ' + resident.name : 'Follow ' + resident.name,

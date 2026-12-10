@@ -6,6 +6,7 @@ import type { JournalFilter, Rect } from '../town-presenter/contract.ts';
 import { controlPlate, divider, emblem, lettering, panel, picture } from './kit.ts';
 import type { Illustrations } from './kit.ts';
 import type { Add, GuideState, GuideView, ResidentPage } from './gallery.ts';
+import { enamelPin, portraitPin, printIllustration } from './pilot-art.ts';
 
 type Ink = CanvasRenderingContext2D;
 type JournalRow = NonNullable<GuideView['journal']>['rows'][number];
@@ -28,14 +29,21 @@ const names: Readonly<Record<string, string>> = {
 const label = (kind: string) => names[kind] ?? kind.replaceAll('-', ' ');
 const tones = ['sage', 'apricot', 'lilac', 'ivory'] as const;
 
-export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0, advanced = false, ownRoom = false, family = false, life = false) {
+const pilotHeight = 154;
+const transitionHeight = 116;
+
+export function notebookBounds(width: number, screen: ResidentPage, residents: number, bodyHeight = 0,
+  advanced = false, perspective?: GuideView['perspective']) {
   const compact = width <= 850;
   const w = Math.min(1490, width - (compact ? 18 : 36));
   const columns = width >= 1100 ? 4 : width > 660 ? 3 : 2;
   const row = compact ? 146 : 128;
   const entries = Math.ceil(residents / columns);
   const height = screen === 'residents' ? 114 + entries * row :
-    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) + (compact && ownRoom ? 170 : 0) + (family ? (compact ? 420 : 327) : 0) + (life ? 234 : 0) :
+    screen === 'perspective' ? (compact ? 1035 : 703) + (advanced ? (compact ? 270 : 212) : 0) +
+      (compact && perspective?.room ? 170 : 0) + (perspective?.family ? (compact ? 420 : 327) : 0) +
+      (perspective?.life ? 234 : 0) + (perspective?.pilot ? pilotHeight : 0) +
+      (perspective?.family?.child?.transition ? transitionHeight : 0) :
       (compact ? 653 + Math.max(371, bodyHeight + 258) + 16 : 773);
   const page = rect((width - w) / 2, compact ? 69 : 82, w, height);
   return { page, compact, columns, row, height: page.y + height + 12 };
@@ -114,13 +122,17 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
   const resident = view.resident;
   panel(ink, hero, 'sage', 'page');
   const portraitSize = compact ? 133 : 215;
-  picture(ink, image(resident.portrait), at(hero, 8, heroH - portraitSize - 7, portraitSize, portraitSize), false);
+  const face = at(hero, 8, heroH - portraitSize - 7, portraitSize, portraitSize);
+  const residentImage = image(resident.portrait);
+  picture(ink, residentImage, face, false);
+  if (residentImage && resident.pin) portraitPin(ink, face);
   picture(ink, image(flowers), at(hero, heroW - 106, heroH - 54, 101, 49), false);
   const nameX = portraitSize + 16;
   lettering(ink, resident.name, at(hero, nameX, compact ? 28 : 36, heroW - nameX - 11, 55),
     compact ? 36 : 46, 'serif');
   lettering(ink, [resident.role, 'Age ' + resident.age, profile.pronouns].filter(Boolean).join(' · '),
     at(hero, nameX, compact ? 82 : 105, heroW - nameX - 11, 93), compact ? 13 : 16, 'bold');
+  if (resident.pin) lettering(ink, 'Teal enamel pin', at(hero, nameX, compact ? 155 : 177, heroW - nameX - 11, 32), 13, 'bold');
 
   const notes = compact ? at(inner, 0, heroH + 8, w, 253) : at(inner, heroW + 12, 0, w - heroW - 12, heroH);
   panel(ink, notes, 'ivory', 'page');
@@ -136,7 +148,19 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
     lettering(ink, profile.aspiration, at(notes, 15, ruleY + 43, notes.w - 30, 54), compact ? 20 : 24, 'hand');
   }
 
-  const detailY = notes.y + notes.h - b.y + 13;
+  const pilot = profile.pilot;
+  const pilotY = notes.y + notes.h - b.y + 13;
+  if (pilot) {
+    const card = at(b, 16, pilotY, w, pilotHeight - 12);
+    panel(ink, card, 'ivory', 'page');
+    const art = at(card, 12, 10, 96, 120);
+    if (pilot.art === 'pin') enamelPin(ink, art.x + art.w / 2, art.y + art.h / 2, 58);
+    else printIllustration(ink, art, pilot.art === 'print');
+    lettering(ink, pilot.title, at(card, 113, 11, w - 128, 42), compact ? 23 : 31, 'serif');
+    lettering(ink, pilot.caption, at(card, 113, 53, w - 128, 44), 14);
+    lettering(ink, pilot.date, at(card, 113, 97, w - 128, 35), 12, 'bold');
+  }
+  const detailY = pilotY + (pilot ? pilotHeight : 0);
   const goals = profile.goals;
   const room = profile.room;
   const detailHeight = compact ? room ? 340 : 170 : 163;
@@ -174,9 +198,10 @@ function perspective(ink: Ink, b: Rect, compact: boolean, view: GuideView, image
     const left = portrait ? 91 : 16;
     profile.life.lines.forEach((line, i) => lettering(ink, line, at(life, left, 53 + i * 32, w - left - 10, 33), compact ? 12 : 15));
   }
-  const familyHeight = profile.family ? (compact ? 390 : 298) : 0;
-  if (profile.family) drawFamily(ink, at(b, 16, detailY + extra + lifeHeight, w, familyHeight), compact, profile.family, image);
-  const memories = at(b, 16, detailY + extra + lifeHeight + (familyHeight ? familyHeight + 13 : 0), w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
+  const familyY = detailY + extra + lifeHeight;
+  const familyHeight = profile.family ? (compact ? 390 : 298) + (profile.family.child?.transition ? transitionHeight : 0) : 0;
+  if (profile.family) drawFamily(ink, at(b, 16, familyY, w, familyHeight), compact, profile.family, image);
+  const memories = at(b, 16, familyY + (familyHeight ? familyHeight + 13 : 0), w, compact ? (goals ? 448 : 366) : (goals ? 266 : 232));
   panel(ink, memories, 'ivory', 'page');
   emblem(ink, 'heart', memories.x + 13, memories.y + 13, 24);
   lettering(ink, 'Remembered impressions', at(memories, 46, 7, w - 56, 44), compact ? 27 : 34, 'serif');
@@ -219,14 +244,31 @@ function drawFamily(ink: Ink, box: Rect, compact: boolean, family: NonNullable<N
   const detailW = box.w - 32 - (imageW ? imageW + 17 : 0);
   lettering(ink, 'Parentage · ' + child.parents.join(' and '), at(box, 16, 98, detailW, 31), 14, 'bold');
   divider(ink, box.x + 30, box.y + 131, box.w - 60);
-  picture(ink, image(child.portrait), at(box, 16, 145, 76, 76), false);
-  lettering(ink, child.name + ' · Age ' + child.age, at(box, 102, 144, detailW - 86, 39), 25, 'serif');
-  lettering(ink, child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
-    at(box, 102, 184, detailW - 86, 38), 13, 'bold');
+  const transition = child.transition;
+  if (transition) {
+    lettering(ink, child.name + ' · Age ' + child.age, at(box, 16, 135, detailW, 39), 25, 'serif');
+    const portraitY = 180;
+    if (transition.earlier) {
+      picture(ink, image(transition.earlier), at(box, 16, portraitY, 94, 94), false);
+      lettering(ink, 'Childhood', at(box, 16, 276, 94, 24), 12, 'bold', undefined, true);
+    }
+    const x = transition.earlier ? 126 : 16;
+    picture(ink, image(child.portrait), at(box, x, portraitY, 94, 94), false);
+    lettering(ink, transition.earlier ? 'Adulthood' : 'Childhood', at(box, x, 276, 94, 24), 12, 'bold', undefined, true);
+    lettering(ink, child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
+      at(box, 16, 296, detailW, 28), 13, 'bold');
+    lettering(ink, transition.label, at(box, 16, 320, detailW, 24), 12);
+  } else {
+    picture(ink, image(child.portrait), at(box, 16, 145, 76, 76), false);
+    lettering(ink, child.name + ' · Age ' + child.age, at(box, 102, 144, detailW - 86, 39), 25, 'serif');
+    lettering(ink, child.coverage + (child.caregiver ? ' · ' + child.caregiver : ''),
+      at(box, 102, 184, detailW - 86, 38), 13, 'bold');
+  }
+  const shift = transition ? transitionHeight : 0;
   lettering(ink, child.learning + ' school · ' + child.play + ' play · ' + child.visits + ' clinic sessions',
-    at(box, 16, 227, detailW, 40), 13);
+    at(box, 16, 227 + shift, detailW, 40), 13);
   if (family.scene?.plate) {
-    const room = compact ? at(box, 16, 272, box.w - 32, 98) : at(box, box.w - imageW - 16, 145, imageW, 132);
+    const room = compact ? at(box, 16, 272 + shift, box.w - 32, 98) : at(box, box.w - imageW - 16, 145, imageW, 132);
     picture(ink, image(family.scene.plate), room, true, 4);
     const caption = at(room, 5, room.h - 33, room.w - 10, 28);
     panel(ink, caption, 'ivory');
@@ -337,7 +379,7 @@ function journal(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: Gu
 export function drawNotebook(ink: Ink, width: number, screen: ResidentPage, view: GuideView, state: GuideState,
   image: Illustrations, add: Add, bodyHeight: number) {
   const { page, compact, columns, row } = notebookBounds(width, screen, view.roster.length, bodyHeight,
-    view.advanced, Boolean(view.perspective?.room), Boolean(view.perspective?.family), Boolean(view.perspective?.life));
+    view.advanced, view.perspective);
   panel(ink, page, 'ivory', 'page');
   if (screen === 'residents') directory(ink, page, compact, columns, row, view, state, image, add);
   else if (screen === 'perspective') perspective(ink, page, compact, view, image, add);
