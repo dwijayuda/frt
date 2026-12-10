@@ -103,6 +103,12 @@ def rows():
       "dangling-demand":"resources","duplicate-demand":"resources"}
     out.extend(asrow("mutation",k,v) for k,v in controls.items())
     out.append(asrow("selection","earliest-tie","empty-none"))
+    for clause,name in [("evidence","unknown"),("reference","closing-marker-lost"),
+                        ("slots","missing-slot"),("resources","capacity-one"),
+                        ("joint","mixed01"),("vocal-projection","phonetic-loss"),
+                        ("clock","clock-change"),("arrival","lag-too-tight")]:
+        out.append(asrow("omission",clause,name,"killed"))
+    out.append(asrow("cycle",16,1,0,"closing-owner-0"))
     return out
 
 if __name__=="__main__":

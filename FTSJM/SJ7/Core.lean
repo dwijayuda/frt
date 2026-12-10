@@ -5,24 +5,41 @@ import Std
     in this slice are integer milliseconds. No empirical validity is implied. -/
 namespace FTSJM.SJ7
 
-inductive Role where
-  | vocal | drone | reference | interlock0 | interlock1 | internal | closing
-  deriving DecidableEq, Repr
+-- Use distinct standard finite types, rather than new enum inductives:
+-- Lean 4.36 generates unsafe ctorIdx._impl declarations for custom enums.
+-- Keeping the strict audit intact is preferable to allowlisting those names.
+abbrev Role := Fin 7
+abbrev Pitch := Fin 5
+abbrev Evidence := Fin 4
 
-inductive Pitch where
-  | a | b | c | d | e
-  deriving DecidableEq, Repr
+namespace Role
+def vocal : Role := 0
+def drone : Role := 1
+def reference : Role := 2
+def interlock0 : Role := 3
+def interlock1 : Role := 4
+def internal : Role := 5
+def closing : Role := 6
+def code (r : Role) : Nat := r.val
+end Role
 
-def Role.code : Role → Nat
-  | .vocal => 0 | .drone => 1 | .reference => 2 | .interlock0 => 3
-  | .interlock1 => 4 | .internal => 5 | .closing => 6
+namespace Pitch
+def a : Pitch := 0
+def b : Pitch := 1
+def c : Pitch := 2
+def d : Pitch := 3
+def e : Pitch := 4
+def cents (p : Pitch) : Nat :=
+  match p.val with
+  | 0 => 0 | 1 => 170 | 2 => 430 | 3 => 690 | _ => 930
+end Pitch
 
-def Pitch.cents : Pitch → Nat
-  | .a => 0 | .b => 170 | .c => 430 | .d => 690 | .e => 930
-
-inductive Evidence where
-  | supported | unknown | conflict | refuted
-  deriving DecidableEq, Repr
+namespace Evidence
+def supported : Evidence := 0
+def unknown : Evidence := 1
+def conflict : Evidence := 2
+def refuted : Evidence := 3
+end Evidence
 
 structure EventId where
   role : Role
@@ -144,7 +161,7 @@ def Arrangement.events (a : Arrangement) : List Event :=
   a.plans.flatMap (·.events)
 
 def vocalOnly (e : Event) : Bool :=
-  decide (e.key.role = .vocal ∨ e.key.role = .drone)
+  decide (e.key.role = Role.vocal ∨ e.key.role = Role.drone)
 
 def projectVocal (es : List Event) (clock : List (Nat × Nat))
     (v : VocalPayload) : VocalProjection :=
@@ -227,14 +244,14 @@ def Reference (p : Profile) (a : Arrangement) : Prop :=
 
 abbrev Pulse (a : Arrangement) (cell : Nat × Nat) : Prop :=
   cell.1 < cell.2 ∧
-  ((attackOnsets a .interlock0).filter
+  ((attackOnsets a Role.interlock0).filter
     (fun t => decide (cell.1 ≤ t ∧ t < cell.2))).length = 1 ∧
-  ((attackOnsets a .interlock1).filter
+  ((attackOnsets a Role.interlock1).filter
     (fun t => decide (cell.1 ≤ t ∧ t < cell.2))).length = 1
 
 def Slots (p : Profile) (a : Arrangement) : Prop :=
-  attackOnsets a .interlock0 = p.slots0 ∧
-  attackOnsets a .interlock1 = p.slots1 ∧
+  attackOnsets a Role.interlock0 = p.slots0 ∧
+  attackOnsets a Role.interlock1 = p.slots1 ∧
   p.slots = p.slots0 ++ p.slots1 ∧ p.slots.Nodup ∧
   (∀ cell ∈ p.pulses, Pulse a cell)
 
@@ -253,7 +270,7 @@ def Resources (p : Profile) (a : Arrangement) : Prop :=
   (p.resources.map (·.id)).Nodup ∧ ∀ r ∈ p.resources, ResourceValid a r
 
 abbrev PairMatch (a : Arrangement) (pair : Nat × Nat) : Prop :=
-  selected a .interlock0 = some pair.1 ∧ selected a .interlock1 = some pair.2
+  selected a Role.interlock0 = some pair.1 ∧ selected a Role.interlock1 = some pair.2
 
 def Joint (p : Profile) (a : Arrangement) : Prop :=
   a.context = p.context ∧ ∃ pair ∈ p.allowedPairs, PairMatch a pair
@@ -273,7 +290,7 @@ instance (p : Profile) (a : Arrangement) : Decidable (Arrival p a) := by
   split <;> infer_instance
 
 def Valid (p : Profile) (a : Arrangement) : Prop :=
-  p.evidence = .supported ∧ Reference p a ∧ Slots p a ∧ Resources p a ∧
+  p.evidence = Evidence.supported ∧ Reference p a ∧ Slots p a ∧ Resources p a ∧
   Joint p a ∧ projection a = p.vocal ∧ Clock p a ∧ Arrival p a
 
 end Spec
@@ -360,8 +377,8 @@ theorem kar05 (e first tail : Event) (rest : List Event)
   omega
 
 def checkSlots (p : Profile) (a : Arrangement) : Bool :=
-  decide (attackOnsets a .interlock0 = p.slots0) &&
-  decide (attackOnsets a .interlock1 = p.slots1) &&
+  decide (attackOnsets a Role.interlock0 = p.slots0) &&
+  decide (attackOnsets a Role.interlock1 = p.slots1) &&
   decide (p.slots = p.slots0 ++ p.slots1) && decide p.slots.Nodup &&
   p.pulses.all (fun cell => decide (Spec.Pulse a cell))
 
@@ -372,9 +389,9 @@ theorem slots_iff (p : Profile) (a : Arrangement) :
 /-- KAR06: one distinct attack per declared slot; count is cardinality because
     the target slot list is duplicate-free. Cross-role sound may still overlap. -/
 theorem kar06 (p : Profile) (a : Arrangement) (h : Spec.Slots p a) :
-    (attackOnsets a .interlock0 ++ attackOnsets a .interlock1) = p.slots ∧
-    (attackOnsets a .interlock0 ++ attackOnsets a .interlock1).Nodup ∧
-    (attackOnsets a .interlock0).length + (attackOnsets a .interlock1).length =
+    (attackOnsets a Role.interlock0 ++ attackOnsets a Role.interlock1) = p.slots ∧
+    (attackOnsets a Role.interlock0 ++ attackOnsets a Role.interlock1).Nodup ∧
+    (attackOnsets a Role.interlock0).length + (attackOnsets a Role.interlock1).length =
       p.slots.length := by
   obtain ⟨h0, h1, hs, hn, _⟩ := h
   rw [h0, h1, ← hs]
@@ -440,13 +457,13 @@ theorem joint_iff (p : Profile) (a : Arrangement) :
   simp [checkJoint, Spec.Joint, List.any_eq_true, Bool.and_eq_true]
 
 def check (p : Profile) (a : Arrangement) : Bool :=
-  decide (p.evidence = .supported) && checkReference p a && checkSlots p a &&
+  decide (p.evidence = Evidence.supported) && checkReference p a && checkSlots p a &&
   checkResources p a && checkJoint p a && decide (projection a = p.vocal) &&
   decide (Spec.Clock p a) && decide (Spec.Arrival p a)
 
 def violations (p : Profile) (a : Arrangement) : List String :=
   ([
-    ("evidence", decide (p.evidence = .supported)),
+    ("evidence", decide (p.evidence = Evidence.supported)),
     ("reference", checkReference p a),
     ("slots", checkSlots p a),
     ("resources", checkResources p a),
@@ -456,14 +473,17 @@ def violations (p : Profile) (a : Arrangement) : List String :=
     ("arrival", decide (Spec.Arrival p a))
   ].filter (fun x => !x.2)).map Prod.fst
 
-inductive Result where
-  | accepted | rejected (clauses : List String) | unresolved (state : Evidence)
-  deriving DecidableEq, Repr
+abbrev Result := Sum Evidence (Option (List String))
+namespace Result
+def accepted : Result := Sum.inr none
+def rejected (clauses : List String) : Result := Sum.inr (some clauses)
+def unresolved (state : Evidence) : Result := Sum.inl state
+end Result
 
 def certify (p : Profile) (a : Arrangement) : Result :=
-  if p.evidence = .supported then
-    if check p a then .accepted else .rejected (violations p a)
-  else .unresolved p.evidence
+  if p.evidence = Evidence.supported then
+    if check p a then Result.accepted else Result.rejected (violations p a)
+  else Result.unresolved p.evidence
 
 /-- KAR23: correspondence with independent declarative constraints. -/
 theorem kar23 (p : Profile) (a : Arrangement) :

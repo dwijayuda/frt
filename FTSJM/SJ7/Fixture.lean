@@ -14,38 +14,38 @@ def rest (r : Role) (id t e : Nat) : Event :=
   ⟨key r id,t,e,none,false,none,none⟩
 
 -- Grid denominator 4. V ids 0..7 stand for e0,e1a,e1b,e2,r0,e3,e4,e5.
-def vocalPlan : Plan := ⟨.vocal,0,[
-  note .vocal 0 0 2 .a (some 0),
-  note .vocal 1 2 4 .b (some 1),
-  continuation .vocal 2 1 4 6 .b 1,
-  note .vocal 3 6 8 .c (some 2),
-  rest .vocal 4 8 10,
-  note .vocal 5 10 12 .b (some 3),
-  note .vocal 6 12 14 .c (some 4),
-  note .vocal 7 14 16 .d (some 5)]⟩
+def vocalPlan : Plan := ⟨Role.vocal,0,[
+  note Role.vocal 0 0 2 Pitch.a (some 0),
+  note Role.vocal 1 2 4 Pitch.b (some 1),
+  continuation Role.vocal 2 1 4 6 Pitch.b 1,
+  note Role.vocal 3 6 8 Pitch.c (some 2),
+  rest Role.vocal 4 8 10,
+  note Role.vocal 5 10 12 Pitch.b (some 3),
+  note Role.vocal 6 12 14 Pitch.c (some 4),
+  note Role.vocal 7 14 16 Pitch.d (some 5)]⟩
 
-def dronePlan : Plan := ⟨.drone,0,[note .drone 0 0 16 .e]⟩
-def referencePlan : Plan := ⟨.reference,0,[
-  note .reference 0 0 1 .a, note .reference 1 4 5 .b,
-  note .reference 2 8 9 .c, note .reference 3 12 13 .b,
-  note .reference 4 16 17 .d]⟩
+def dronePlan : Plan := ⟨Role.drone,0,[note Role.drone 0 0 16 Pitch.e]⟩
+def referencePlan : Plan := ⟨Role.reference,0,[
+  note Role.reference 0 0 1 Pitch.a, note Role.reference 1 4 5 Pitch.b,
+  note Role.reference 2 8 9 Pitch.c, note Role.reference 3 12 13 Pitch.b,
+  note Role.reference 4 16 17 Pitch.d]⟩
 
 def interlock0 (choice : Nat) : Plan :=
-  ⟨.interlock0,choice,[
-    note .interlock0 0 0 3 .a,
-    note .interlock0 1 4 7 (if choice = 0 then .b else .c),
-    note .interlock0 2 8 11 (if choice = 0 then .c else .b),
-    note .interlock0 3 12 15 .c]⟩
+  ⟨Role.interlock0,choice,[
+    note Role.interlock0 0 0 3 Pitch.a,
+    note Role.interlock0 1 4 7 (if choice = 0 then Pitch.b else Pitch.c),
+    note Role.interlock0 2 8 11 (if choice = 0 then Pitch.c else Pitch.b),
+    note Role.interlock0 3 12 15 Pitch.c]⟩
 
 def interlock1 (choice : Nat) : Plan :=
-  ⟨.interlock1,choice,[
-    note .interlock1 0 2 5 (if choice = 0 then .b else .c),
-    note .interlock1 1 6 9 (if choice = 0 then .c else .b),
-    note .interlock1 2 10 13 (if choice = 0 then .b else .c),
-    note .interlock1 3 14 17 .d]⟩
+  ⟨Role.interlock1,choice,[
+    note Role.interlock1 0 2 5 (if choice = 0 then Pitch.b else Pitch.c),
+    note Role.interlock1 1 6 9 (if choice = 0 then Pitch.c else Pitch.b),
+    note Role.interlock1 2 10 13 (if choice = 0 then Pitch.b else Pitch.c),
+    note Role.interlock1 3 14 17 Pitch.d]⟩
 
-def internalPlan : Plan := ⟨.internal,0,[note .internal 2 8 9 .c]⟩
-def closingPlan : Plan := ⟨.closing,0,[note .closing 4 16 17 .d]⟩
+def internalPlan : Plan := ⟨Role.internal,0,[note Role.internal 2 8 9 Pitch.c]⟩
+def closingPlan : Plan := ⟨Role.closing,0,[note Role.closing 4 16 17 Pitch.d]⟩
 
 def inheritedClock : List (Nat × Nat) :=
   [(0,0),(2,250),(4,500),(6,750),(8,1050),(10,1400),(12,1700),(14,1950),(16,2300)]
@@ -58,8 +58,8 @@ def inheritedVocal : VocalPayload := {
   evidenceVersion := "SJ5-P5:85ca65e15ef01e195e8b8c946f4b8f3390d4dec3:synthetic"
   contextVersion := "P4/P5:provisional-ratri-wening:N5"
   syllables := ["ra","tri","we","ning"]
-  carriers := [[key .vocal 0],[key .vocal 1,key .vocal 2],[key .vocal 3],
-    [key .vocal 5],[key .vocal 6],[key .vocal 7]]
+  carriers := [[key Role.vocal 0],[key Role.vocal 1,key Role.vocal 2],[key Role.vocal 3],
+    [key Role.vocal 5],[key Role.vocal 6],[key Role.vocal 7]]
   alignment := [0,1,1,2,3,3]
   phones := [
     ⟨0,"onset",0,50,false⟩,⟨0,"nucleus",50,250,true⟩,
@@ -87,25 +87,25 @@ def inheritedProjection : VocalProjection :=
   ⟨vocalPlan.events ++ dronePlan.events, inheritedClock, inheritedVocal⟩
 
 def p6Markers : List Marker :=
-  [⟨key .reference 2,8,0,false⟩,⟨key .internal 2,8,0,false⟩,
-   ⟨key .reference 4,16,0,true⟩,⟨key .closing 4,16,0,true⟩]
+  [⟨key Role.reference 2,8,0,false⟩,⟨key Role.internal 2,8,0,false⟩,
+   ⟨key Role.reference 4,16,0,true⟩,⟨key Role.closing 4,16,0,true⟩]
 
 def ownResource (r : Role) (ids : List Nat) : Resource :=
-  ⟨r.code,List.replicate 17 1,ids.map (fun i => ⟨key r i,1⟩),[]⟩
+  ⟨Role.code r,List.replicate 17 1,ids.map (fun i => ⟨key r i,1⟩),[]⟩
 
 def p6Resources : List Resource := [
-  ownResource .vocal [0,1,2,3,5,6,7], ownResource .drone [0],
-  ownResource .reference [0,1,2,3,4], ownResource .interlock0 [0,1,2,3],
-  ownResource .interlock1 [0,1,2,3], ownResource .internal [2], ownResource .closing [4],
-  ⟨7,List.replicate 17 2, (List.range 4).map (fun i => ⟨key .interlock0 i,1⟩) ++
-    (List.range 4).map (fun i => ⟨key .interlock1 i,1⟩),[]⟩]
+  ownResource Role.vocal [0,1,2,3,5,6,7], ownResource Role.drone [0],
+  ownResource Role.reference [0,1,2,3,4], ownResource Role.interlock0 [0,1,2,3],
+  ownResource Role.interlock1 [0,1,2,3], ownResource Role.internal [2], ownResource Role.closing [4],
+  ⟨7,List.replicate 17 2, (List.range 4).map (fun i => ⟨key Role.interlock0 i,1⟩) ++
+    (List.range 4).map (fun i => ⟨key Role.interlock1 i,1⟩),[]⟩]
 
 def p6Profile : Profile := {
   grid := 4
   horizon := 17
   context := 0
-  evidence := .supported
-  roles := [.vocal,.drone,.reference,.interlock0,.interlock1,.internal,.closing]
+  evidence := Evidence.supported
+  roles := [Role.vocal,Role.drone,Role.reference,Role.interlock0,Role.interlock1,Role.internal,Role.closing]
   domains := [vocalPlan,dronePlan,referencePlan,interlock0 0,interlock0 1,
     interlock1 0,interlock1 1,internalPlan,closingPlan]
   cycleStart := 0
@@ -155,8 +155,8 @@ theorem p6_reject10 : ¬ Spec.Valid p6Profile (p6 1 0) := by
 theorem kar14 :
     ∃ a b : Arrangement, a ≠ b ∧ Spec.Valid p6Profile a ∧ Spec.Valid p6Profile b ∧
     a.context = b.context ∧
-    a.events.filter (fun e => decide (e.key.role = .reference)) =
-      b.events.filter (fun e => decide (e.key.role = .reference)) := by
+    a.events.filter (fun e => decide (e.key.role = Role.reference)) =
+      b.events.filter (fun e => decide (e.key.role = Role.reference)) := by
   exact ⟨p6 0 0,p6 1 1,by decide,p6_valid00,p6_valid11,by decide,by decide⟩
 
 set_option maxHeartbeats 4000000 in
@@ -179,19 +179,19 @@ theorem p6_context1_only :
 
 -- Split the continuation e1b, retaining original attack and carrier provenance.
 -- This changes raw segment inventory; the original P4 projection must not silently pass.
-def splitContinuationPlan : Plan := ⟨.vocal,0,[
-  note .vocal 0 0 2 .a (some 0),
-  note .vocal 1 2 4 .b (some 1),
-  continuation .vocal 2 1 4 5 .b 1,
-  continuation .vocal 8 1 5 6 .b 1,
-  note .vocal 3 6 8 .c (some 2),
-  rest .vocal 4 8 10,
-  note .vocal 5 10 12 .b (some 3),
-  note .vocal 6 12 14 .c (some 4),
-  note .vocal 7 14 16 .d (some 5)]⟩
+def splitContinuationPlan : Plan := ⟨Role.vocal,0,[
+  note Role.vocal 0 0 2 Pitch.a (some 0),
+  note Role.vocal 1 2 4 Pitch.b (some 1),
+  continuation Role.vocal 2 1 4 5 Pitch.b 1,
+  continuation Role.vocal 8 1 5 6 Pitch.b 1,
+  note Role.vocal 3 6 8 Pitch.c (some 2),
+  rest Role.vocal 4 8 10,
+  note Role.vocal 5 10 12 Pitch.b (some 3),
+  note Role.vocal 6 12 14 Pitch.c (some 4),
+  note Role.vocal 7 14 16 Pitch.d (some 5)]⟩
 
 def replaceVocal (a : Arrangement) (v : Plan) : Arrangement :=
-  {a with plans := a.plans.map (fun pl => if pl.role = .vocal then v else pl)}
+  {a with plans := a.plans.map (fun pl => if pl.role = Role.vocal then v else pl)}
 
 def allowVocal (p : Profile) (v : Plan) : Profile :=
   {p with domains := v :: p.domains}

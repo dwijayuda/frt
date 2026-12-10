@@ -6,13 +6,13 @@ def require (b : Bool) (msg : String) : IO Unit := do
 
 def optionNat (x : Option Nat) : String := x.map toString |>.getD "-1"
 def eventRow (i j : Nat) (e : Event) : String :=
-  s!"event,{i},{j},{e.key.role.code},{e.key.serial},{e.start},{e.stop},{optionNat (e.pitch.map Pitch.cents)},{e.attack},{optionNat (e.origin.map (·.serial))},{optionNat e.carrier}"
+  s!"event,{i},{j},{Role.code e.key.role},{e.key.serial},{e.start},{e.stop},{optionNat (e.pitch.map Pitch.cents)},{e.attack},{optionNat (e.origin.map (·.serial))},{optionNat e.carrier}"
 
 def mutationCases : List (String × Profile × Arrangement × String) :=
   let a := p6 0 0
   let p := p6Profile
   let badOrigin : Plan := {vocalPlan with events := vocalPlan.events.map
-    (fun e => if e.key.serial = 2 then {e with origin := some (key .vocal 99)} else e)}
+    (fun e => if e.key.serial = 2 then {e with origin := some (key Role.vocal 99)} else e)}
   let duplicate : Plan := {vocalPlan with events := vocalPlan.events ++ vocalPlan.events.take 1}
   let zeroSpan : Plan := {vocalPlan with events := vocalPlan.events.map
     (fun e => if e.key.serial = 0 then {e with stop := e.start} else e)}
@@ -32,9 +32,9 @@ def mutationCases : List (String × Profile × Arrangement × String) :=
    ("closing-marker-lost",p,{a with markers := a.markers.take 3},"reference"),
    ("wrong-cycle-owner",p,{a with markers := a.markers.map
      (fun m => if m.closing then {m with ownerCycle := 16} else m)},"reference"),
-   ("unknown",{p with evidence := .unknown},a,"evidence"),
-   ("conflict",{p with evidence := .conflict},a,"evidence"),
-   ("refuted",{p with evidence := .refuted},a,"evidence"),
+   ("unknown",{p with evidence := Evidence.unknown},a,"evidence"),
+   ("conflict",{p with evidence := Evidence.conflict},a,"evidence"),
+   ("refuted",{p with evidence := Evidence.refuted},a,"evidence"),
    ("phonetic-loss",p,{a with vocal := {a.vocal with phones := []}},"vocal-projection"),
    ("alignment-loss",p,{a with vocal := {a.vocal with alignment := [0,1,2,3]}},"vocal-projection"),
    ("carrier-loss",p,{a with vocal := {a.vocal with carriers := []}},"vocal-projection"),
@@ -47,9 +47,28 @@ def mutationCases : List (String × Profile × Arrangement × String) :=
    ("atomic-overload",{p with resources := p.resources.map
      (fun r => if r.id = 7 then {r with batches := [(2,1)]} else r)},a,"resources"),
    ("dangling-demand",{p with resources := p.resources.map
-     (fun r => if r.id = 7 then {r with demands := ⟨key .vocal 99,1⟩ :: r.demands} else r)},a,"resources"),
+     (fun r => if r.id = 7 then {r with demands := ⟨key Role.vocal 99,1⟩ :: r.demands} else r)},a,"resources"),
    ("duplicate-demand",{p with resources := p.resources.map
      (fun r => if r.id = 7 then {r with demands := r.demands ++ r.demands} else r)},a,"resources")]
+
+-- Logical clause-deletion mutants: deliberately omit exactly one atom.
+-- These use the actual checker primitives, rather than treating a rejection
+-- label alone as evidence that the mutant would accept.
+def checkSkipping (skip : String) (p : Profile) (a : Arrangement) : Bool :=
+  (skip == "evidence" || decide (p.evidence = Evidence.supported)) &&
+  (skip == "reference" || checkReference p a) &&
+  (skip == "slots" || checkSlots p a) &&
+  (skip == "resources" || checkResources p a) &&
+  (skip == "joint" || checkJoint p a) &&
+  (skip == "vocal-projection" || decide (projection a = p.vocal)) &&
+  (skip == "clock" || decide (Spec.Clock p a)) &&
+  (skip == "arrival" || decide (Spec.Arrival p a))
+
+def omissionFixtures : List (String × String) :=
+  [("evidence","unknown"),("reference","closing-marker-lost"),
+   ("slots","missing-slot"),("resources","capacity-one"),("joint","mixed01"),
+   ("vocal-projection","phonetic-loss"),("clock","clock-change"),
+   ("arrival","lag-too-tight")]
 
 def main : IO Unit := do
   for i in [0,1] do
@@ -76,14 +95,14 @@ def main : IO Unit := do
   require (!check (allowVocal p6Profile splitContinuationPlan) splitA) "raw projection must not silently change"
   IO.println "split,reference-valid,attack-preserved,projection-rejected"
   for m in a.markers do
-    IO.println s!"marker,{m.key.role.code},{m.key.serial},{m.atTick},{m.ownerCycle},{m.closing}"
+    IO.println s!"marker,{Role.code m.key.role},{m.key.serial},{m.atTick},{m.ownerCycle},{m.closing}"
   for k in a.clock do IO.println s!"clock,{k.1},{k.2}"
   for ph in a.vocal.phones do
     IO.println s!"phone,{ph.syllable},{ph.phase},{ph.startMs},{ph.stopMs},{ph.voiced}"
   for c in a.vocal.contour do
     IO.println s!"contour,{c.startMs},{c.stopMs},{c.fromCents},{c.toCents}"
   for (group, i) in a.vocal.carriers.zipIdx do
-    for e in group do IO.println s!"carrier,{i},{e.role.code},{e.serial}"
+    for e in group do IO.println s!"carrier,{i},{Role.code e.role},{e.serial}"
   for (s, i) in a.vocal.syllables.zipIdx do IO.println s!"syllable,{i},{s}"
   for (s, i) in a.vocal.alignment.zipIdx do IO.println s!"alignment,{i},{s}"
   IO.println s!"vocal-resource,{a.vocal.resourceCapacity},{a.vocal.resourceInitial},{String.intercalate "," (a.vocal.resourceDeltas.map toString)},{String.intercalate "," (a.vocal.resourceTrace.map toString)}"
@@ -91,11 +110,21 @@ def main : IO Unit := do
   for (name,p,a,clause) in mutationCases do
     require (!check p a && (violations p a).any (fun x => decide (x = clause))) name
     IO.println s!"mutation,{name},{clause}"
-  require (decide (certify {p6Profile with evidence := .unknown} a =
-    .unresolved .unknown)) "unknown must remain unresolved"
-  require (decide (certify {p6Profile with evidence := .conflict} a =
-    .unresolved .conflict)) "conflict must remain unresolved"
+  require (decide (certify {p6Profile with evidence := Evidence.unknown} a =
+    Result.unresolved Evidence.unknown)) "unknown must remain unresolved"
+  require (decide (certify {p6Profile with evidence := Evidence.conflict} a =
+    Result.unresolved Evidence.conflict)) "conflict must remain unresolved"
   require (decide (choose (fun _ : Arrangement => 0) (feasible p6Profile p6Candidates) =
     some (p6 0 0))) "deterministic tie order"
   require (decide (choose (fun _ : Arrangement => 0) [] = none)) "empty optimum"
   IO.println "selection,earliest-tie,empty-none"
+  for (skip, name) in omissionFixtures do
+    let some (_,p,a,_) := mutationCases.find? (fun c => c.1 == name) |
+      throw (IO.userError ("missing omission fixture: " ++ name))
+    require (!check p a) ("original accepts omission fixture: " ++ name)
+    require (checkSkipping skip p a) ("omission not isolated: " ++ skip)
+    require (decide (violations p a = [skip])) ("extra failure in omission fixture: " ++ skip)
+    IO.println s!"omission,{skip},{name},killed"
+  require (decide (16 / p6Profile.period = 1 ∧ 16 % p6Profile.period = 0))
+    "terminal phase differs from closing marker owner"
+  IO.println "cycle,16,1,0,closing-owner-0"
