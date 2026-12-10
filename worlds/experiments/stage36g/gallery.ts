@@ -322,10 +322,12 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
   if (!short) picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
   emblem(ink, 'replay', b.x + 13, b.y + (short ? 10 : 18), short ? 20 : 25);
   lettering(ink, state.confirmRestart ? 'Restart Town' : 'Replay & history', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
-  lettering(ink, modalText(view, state.confirmRestart), at(b, 14, short ? 40 : 59, b.w - 28, short ? 29 : 60), short ? 12 : 14);
+  const description = short && !view.message ? view.present === undefined ? 'Open, save, or revisit a replay.' :
+    'Recorded history is read-only.' : modalText(view, state.confirmRestart);
+  lettering(ink, description, at(b, 14, short ? 38 : 59, b.w - 28, short ? 32 : 60), short ? 12 : 14);
   const cols = short ? 3 : 2;
   const column = (b.w - 24 - (cols - 1) * 6) / cols;
-  const slot = (i: number) => at(b, 12 + (i % cols) * (column + 6), (short ? 68 : 112) + Math.floor(i / cols) * 48, column, 44);
+  const slot = (i: number) => at(b, 12 + (i % cols) * (column + 6), (short ? 71 : 112) + Math.floor(i / cols) * 48, column, 44);
   if (state.confirmRestart) {
     add({ id: 'restart-same-seed', label: 'Restart from same seed', bounds: at(b, 12, 112, b.w - 24, 44),
       action: command({ type: 'restart' }), tone: 'apricot' });
