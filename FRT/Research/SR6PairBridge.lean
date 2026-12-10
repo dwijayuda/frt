@@ -49,14 +49,19 @@ theorem pair_allowed (c : Lifecycle.Material.Config) (s : Old) (slot : Nat)
     allowed (pairConfig c slot) (liftPair s slot) (pairRequest slot actor claimed) =
       Lifecycle.Material.allowed c s (oldRequest slot actor claimed) := by
   have kn := pair_known c slot distinct
-  simp [allowed,Lifecycle.Material.allowed,ResourceAllocation.Rules.allowed,
+  have parts : Lifecycle.Material.participants c (.support slot) = (c.catalog.pair slot).members := rfl
+  have initiators : Lifecycle.Material.initiators c (.support slot) = [(c.catalog.pair slot).left] := rfl
+  have scope : Lifecycle.Material.scope (.support slot) = .inr (1,slot) := rfl
+  simp only [allowed,Lifecycle.Material.allowed,ResourceAllocation.Rules.allowed,
     ResourceAllocation.Rules.actual,ResourceAllocation.Rules.controllerSet,
     RelationalKernel.allowed,SocialRoles.Contract.kernel,SocialRoles.Contract.gate,
     SocialRoles.Contract.validate,view,auth,liftPair,rules,pairRequest,oldRequest,
-    Lifecycle.Material.materialView,Lifecycle.Material.rules,Lifecycle.Material.auth,
-    Lifecycle.Material.scope,Lifecycle.Material.participants,Lifecycle.Material.initiators,
-    footprint,pair_template,pairTemplate,Template.principals,Lifecycle.Pair.members,
-    kn,pairConfig,authorized]
+    Lifecycle.Material.materialView,Lifecycle.Material.rules,footprint,pair_template,
+    pairTemplate,Template.principals,Lifecycle.Pair.members,kn,parts,initiators,scope]
+  cases claimed with
+  | nil => rfl
+  | cons a rest =>
+    simp [authorized,Lifecycle.Material.auth,pairConfig,kn]
 
 /-- Only the receipt namespace needs an explicit projection. It is valid
     for the named pair-support lift (fresh bundle receipt port), not arbitrary
@@ -97,10 +102,9 @@ theorem pair_step (c : Lifecycle.Material.Config) (s : Old) (slot : Nat)
     simp only [liftPair,pairRequest,oldRequest,footprint,pair_template,pairTemplate,
       Template.principals,Lifecycle.Pair.members,rules,view,
       Lifecycle.Material.rules,Lifecycle.Material.materialView,
-      Lifecycle.Material.projectEffect,Lifecycle.Material.deliveryEffect,
       SocialRoles.Contract.kernel,List.map_cons,List.map_nil,List.cons_append,List.nil_append]
     congr 1
     funext i
-    by_cases hi : i = (c.catalog.pair slot).right <;> simp [hi]
+    by_cases hi : i = (c.catalog.pair slot).right <;> simp [hi,Lifecycle.Material.deliveryEffect]
 
 end FRT.Continuation.SR6.Material

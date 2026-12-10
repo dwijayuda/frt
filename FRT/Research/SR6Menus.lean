@@ -19,7 +19,7 @@ theorem actual_menu_exact (c : Material.Config) (s : Material.State)
       a ∈ offered ∧ ∃ q, lookup a = some q ∧ actualEligible c s q = true := by
   unfold actualMenu
   rw [List.mem_filter]
-  cases h : lookup a <;> simp [Option.any,h]
+  cases lookup a <;> simp [Option.any]
 
 /-- The externally authorized observation projection is trusted, not inferred
     from private state. The history catalog is the declared finite domain. -/
@@ -31,7 +31,7 @@ theorem fiber_exact (histories : List Material.State) (admitted : Material.State
     (record : Material.State → Nat) (o : Nat) (s : Material.State) :
     s ∈ fiber histories admitted record o ↔
       s ∈ histories ∧ admitted s = true ∧ record s = o := by
-  simp [fiber,List.mem_filter,Bool.and_eq_true_iff]
+  simp [fiber,List.mem_filter]
 
 def commonActual (c : Material.Config) (histories : List Material.State)
     (admitted : Material.State → Bool) (record : Material.State → Nat) (o : Nat)
@@ -58,7 +58,7 @@ theorem common_actual_exact (c : Material.Config) (histories : List Material.Sta
     have yes := all s ((fiber_exact histories admitted record o s).mpr ⟨hs,ha,hr⟩)
     cases hq : lookup a with
     | none => simp [hq] at yes
-    | some q => exact ⟨q,hq,by simpa [hq] using yes⟩
+    | some q => exact ⟨q,rfl,by simpa [hq] using yes⟩
   · rintro ⟨inside,all⟩
     refine ⟨inside,?_⟩
     intro s hs

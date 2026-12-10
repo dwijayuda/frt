@@ -9,7 +9,7 @@ structure Window where
   hi : Int
 
 def Window.values (w : Window) : List Int :=
-  (List.range (w.hi - w.lo + 1).toNat).map (fun n => w.lo + (n : Int))
+  (List.range (w.hi - w.lo + 1).toNat).map (fun (n : Nat) => w.lo + (n : Int))
 
 theorem values_exact (w : Window) (e : Int) :
     e ∈ w.values ↔ w.lo ≤ e ∧ e ≤ w.hi := by
@@ -167,7 +167,6 @@ theorem scalar_bounds (prior : Concern.Interval) (rs : List Concern.Response) (s
       ∀ r ∈ scalarRows rs, weak (r.base [s]) r.helped = true := by
   rw [Concern.within_scoreBounds]
   simp only [scalarRows,List.forall_mem_map,Row.base,dot,Int.mul_one,Int.add_zero,scalar_weak]
-  rfl
 
 /-- CF02 under the original unit-gain, fixed integer scale and bounded private
     return drift assumptions. It is a compatibility set, not a causal estimate. -/
@@ -181,8 +180,8 @@ theorem scalar_contrast (prior : Concern.Interval) (before after : List Concern.
       (Concern.Within prior y ∧
         ∀ r ∈ scalarRows after, weak (r.base [y]) r.helped = true) ∧
       Concern.Within (-(drift : Int),drift) (y-x-response) := by
-  rw [Concern.responseBounds_exact]
-  simp only [Concern.feasible,← Concern.within_scoreBounds,scalar_bounds]
+  exact (Concern.responseBounds_exact prior before after drift response).trans (by
+    simp only [Concern.feasible,← Concern.within_scoreBounds,scalar_bounds])
 
 /-- Correlation counterexample: each row admits its label with some return,
     but no common equal return does. One pooled error restores feasibility. -/
