@@ -165,8 +165,40 @@ theorem independent_close_frame (c : Config) (s : State) (slot : Nat)
 theorem private_wrong_owner (c : Config) (s : State) (a : Option Nat)
     (owner : Nat) (topic : SocialNorms.Topic) (value : Option Bool)
     (wrong : a ≠ some owner) : endorse c s a owner topic value = s := by
-  have eq := SocialNorms.endorse_wrong_owner (normView s) a owner topic value wrong
   cases s
-  simp [endorse,eq,normView]
+  simp [endorse,SocialNorms.endorse,normView,wrong]
+
+
+/-- If every declared admissible seed satisfies the cross-invariant, all
+actual admitted histories do too, not just an arbitrary symbolic prefix. -/
+theorem domain_cross {Seed : Type} (c : Config) (d : Domain Seed)
+    (supply : Nat → Nat) (valid : ∀ a es, d.admissible a es →
+      CrossInvariant c (d.initial a) supply) (h : Prefix State)
+    (admitted : (fullInformation c d).admissible h) :
+    CrossInvariant c h.current supply := by
+  obtain ⟨a,es,ok,eq⟩ := admitted
+  rw [← eq]
+  exact cross_history c (d.initial a) es supply (valid a es ok)
+
+theorem effect_cross (c : Config) (s : State) (es : List Event) (supply : Nat → Nat)
+    (good : CrossInvariant c s supply)
+    (e : Effect State) (mem : e ∈ effects (execute c) (fun s => portAudit c s.material) s es) :
+    CrossInvariant c e.after supply := by
+  induction es generalizing s with
+  | nil => simp [effects] at mem
+  | cons x xs ih =>
+    have next := cross_step c s x supply good
+    simp only [effects,List.mem_cons] at mem
+    rcases mem with eq | rest
+    · subst e
+      exact next
+    · exact ih (execute c s x) next rest
+
+theorem round_effect_cross (c : Config) (h : Prefix State) (es : List Event)
+    (supply : Nat → Nat) (good : CrossInvariant c h.current supply)
+    (e : Effect State)
+    (mem : e ∈ effects (execute c) (fun s => portAudit c s.material) h.current (ordered es)) :
+    CrossInvariant c e.after supply :=
+  effect_cross c h.current (ordered es) supply good e mem
 
 end FRT.Continuation.SR7.Integrated
