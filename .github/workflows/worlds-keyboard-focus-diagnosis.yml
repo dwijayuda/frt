@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          test "$(git rev-parse HEAD:src/app.ts 2>/dev/null || git rev-parse HEAD:worlds/src/app.ts)" = 935a13123e148decec03a42d3f28f58e77e2669a
+          test "$(git rev-parse HEAD:worlds/src/app.ts)" = 935a13123e148decec03a42d3f28f58e77e2669a
           archive="$RUNNER_TEMP/ci1-worlds-static.zip"
           curl --fail --location --silent --show-error \
             --header "Authorization: Bearer $GH_TOKEN" \
