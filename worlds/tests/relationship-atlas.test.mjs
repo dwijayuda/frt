@@ -30,8 +30,8 @@ test('Atlas snapshot preserves the two source namespaces, names, flags, aliases 
   for(const e of catalog){
     assert.ok(expectedRows.some(l=>l.startsWith('| '+e.id+' | '+escaped(e.title)+' | '+escaped(e.source==='phenomena'?e.flags:e.status)+' | ')),e.id);
   }
-  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','PHE:F05','PHE:G21','PHE:G27','PHE:I02','PHE:I04','PHE:L13','RQ:A05','RQ:K01','RQ:K06','RQ:O08','RQ:P07','RQ:S11','RQ:X02','RQ:X09']);
-  assert.equal(searchAtlas({...filter,availability:'research'}).length,438);
+  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','PHE:F05','PHE:G21','PHE:G27','PHE:I02','PHE:I04','PHE:J01','PHE:J09','PHE:J16','PHE:L13','RQ:A04','RQ:A05','RQ:G01','RQ:G03','RQ:G06','RQ:K01','RQ:K06','RQ:L01','RQ:O08','RQ:O09','RQ:O10','RQ:P07','RQ:S11','RQ:X02','RQ:X09']);
+  assert.equal(searchAtlas({...filter,availability:'research'}).length,428);
   assert.equal(hasLesson('PHE:C01'),false); // friends-to-lovers is not the C01 lesson ID
   assert.equal(hasLesson('RQ:D01'),false);
   assert.equal(hasLesson('D01'),false);
@@ -60,7 +60,7 @@ test('C01 observation cells reject omniscient, malformed and wrong-bit alternati
 import {slowStart,slowMenu,slowStep,slowRun,pathStart,pathStep,pathExperiment,silenceStart,silenceStep,silenceProjection,silenceCases,reconcileReceipts,observedLinks,evaluatorTrace} from '../src/features/research/atlas/lt2-model.ts';
 test('LT2 bounded initiation: independent choices, actual opportunity, and observed communication',()=>{
   assert.deepEqual(['PHE:D01','PHE:A01','RQ:S11','PHE:D02'].map(lessonFor),['c01','slow-burn','missed-paths','silence']);
-  assert.equal(lessonFor('PHE:J09'),undefined);
+  assert.equal(lessonFor('PHE:J10'),undefined);
   assert.equal(lessonFor('__proto__'),undefined);
   const first=slowStep(slowStart(),'shared');
   assert.equal(first.interest,false);
@@ -166,4 +166,54 @@ test('LT3 closure, actual agreement breach, scoped records and independent repai
   assert.equal(repairComparison(false,true).trust,'low');assert.equal(repairComparison(true,false).trust,'higher');
   assert.equal(repairComparison(true,false).episode.phase,'idle');
   assert.equal(repairStep(repairStep(repairStart(),'separate'),'forgive').leftContact,false);
+});
+
+import {goodbyeStart,goodbyeMenu,goodbyeStep,goodbyeProjection,goodbyeComparison,renewalCase,optionalActivityCase,allocateWindow,projectProfiles,goalsStart,goalsMenu,goalsStep,careStart,careMenu,careStep,careProjection,careCompatible} from '../src/features/research/atlas/lt4-model.ts';
+test('LT4 mixed affect, independent goals, voluntary care and bounded rival controls',()=>{
+  assert.deepEqual(['PHE:J09','RQ:G01','RQ:L01'].map(lessonFor),['after-goodbye','two-goals','care-without-debt']);
+  const initial=goodbyeStart(),flat=goodbyeStart(0.5,false);
+  assert.equal(initial.episode.phase,'idle');assert.equal(initial.episode.closedThrough,1);
+  assert.ok(initial.own.values.longing>0&&initial.own.values.relief>0);
+  assert.equal(flat.own.values.longing,0);assert.deepEqual(goodbyeMenu(initial),goodbyeMenu(flat));
+  assert.deepEqual(goodbyeComparison(0,true,false)[0].values,goodbyeComparison(1,true,false)[0].values);
+  assert.ok(goodbyeComparison(1,true,false)[3].values.longing>goodbyeComparison(0,true,false)[3].values.longing);
+  const supported=goodbyeStep(initial,'accept-support'),refused=goodbyeStep(initial,'accept-support',false);
+  assert.ok(supported.own.values.sadness<initial.own.values.sadness);
+  assert.deepEqual(refused.own.values,initial.own.values);
+  assert.deepEqual(supported.episode,initial.episode);assert.deepEqual(supported.memory,initial.memory);
+  assert.throws(()=>goodbyeStep(supported,'accept-support'),/Unavailable/);
+  const seen=goodbyeStep(goodbyeStep(initial,'public-encounter'),'own-project');
+  assert.equal(seen.activity,true);assert.equal(seen.episode.phase,'idle');assert.deepEqual(seen.memory,initial.memory);
+  assert.ok(!('partner' in goodbyeProjection(seen))&&!('retention' in goodbyeProjection(seen)));
+  let later=goodbyeStep(initial,'decline-support');
+  for(let i=0;i<3;i++)later=goodbyeStep(later,'advance');
+  assert.throws(()=>goodbyeStep(later,'advance'),/Unavailable/);
+  for(const row of goodbyeComparison(1,true,true))for(const value of Object.values(row.values))assert.ok(value>=0&&value<=10);
+  assert.throws(()=>goodbyeStart(-1),/Retention/);
+  assert.deepEqual(optionalActivityCase(1,false),{selected:true,available:false,episode:'idle'});
+  assert.deepEqual(optionalActivityCase(1,true),{selected:false,available:true,episode:'idle'});
+  assert.deepEqual(optionalActivityCase(0,true),{selected:true,available:false,episode:'idle'});
+  assert.equal(renewalCase('stale').phase,'idle');assert.equal(renewalCase('withdrawn').phase,'idle');
+  assert.equal(renewalCase('fresh').phase,'active');assert.equal(renewalCase('fresh').closedThrough,1);
+  assert.deepEqual(projectProfiles([{credit:1,audioAuthorized:true}]),['00','10','01']);
+  assert.deepEqual(projectProfiles([{credit:2,audioAuthorized:true}]),['00','10','01','11']);
+  assert.deepEqual(projectProfiles([{credit:2,audioAuthorized:false}]),['00','01']);
+  assert.deepEqual(allocateWindow(2,[0,0,1],true),{done:[true,true],remaining:0});
+  const one=goalsStep(goalsStart(),'request');assert.deepEqual(one.owned,[true,false]);assert.equal(one.remaining,0);
+  const refusedScope=goalsStep(goalsStart(2),'withdraw');assert.ok(!goalsMenu(refusedScope).includes('request'));
+  assert.throws(()=>goalsStep(refusedScope,'request'),/Unavailable/);
+  assert.deepEqual(goalsStep(refusedScope,'decline').owned,[false,true]);
+  const owned=goalsStep(goalsStep(one,'withdraw'),'solo');assert.equal(owned.solo,true);assert.equal(owned.owned[0],true);
+  assert.throws(()=>goalsStep(one,'request'),/Unavailable/);
+  assert.deepEqual(careCompatible('direct',true,false),careCompatible('private-return',true,false));
+  assert.deepEqual(careCompatible('direct',true,true),{help:true,decline:false});
+  assert.deepEqual(careCompatible('private-return',true,true),{help:false,decline:true});
+  assert.deepEqual(careCompatible('direct',true,false,2),{help:true,decline:true});
+  const help=careStart(),rival=careStart('private-return');assert.deepEqual(careProjection(help),careProjection(rival));
+  const decline=careStep(help,'decline');assert.equal(decline.providerTime,1);assert.equal(decline.delivered,false);
+  assert.equal(careStep(decline,'own-task').ownActivity,true);
+  const accepted=careStep(help,'accept');assert.equal(accepted.providerTime,0);assert.equal(accepted.delivered,true);
+  assert.throws(()=>careStep(accepted,'accept'),/Unavailable/);
+  const noOffer=careStart('private-return',true);assert.deepEqual(careMenu(noOffer),['own-task']);
+  assert.ok(!('motive' in careProjection(accepted)));
 });

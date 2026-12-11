@@ -59,6 +59,14 @@ try {
           assert.equal(await study.locator('[data-lt3-outcome]').textContent(),'Episode closed. Physical location has not changed.');
           assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
           await study.screenshot({path:resolve(output,'reference-review-lt3-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
+          await study.getByRole('link',{name:'Back to Relationship Atlas',exact:true}).click();
+          await study.getByRole('link',{name:/^After Goodbye/}).click();
+          await study.getByRole('heading',{name:'After Goodbye',exact:true}).waitFor();
+          await study.getByRole('button',{name:'Continue without support',exact:true}).click();
+          await study.getByRole('button',{name:'Choose my own studio task',exact:true}).click();
+          assert.equal(await study.locator('[data-lt4-episode]').textContent(),'Episode closed. No romantic permission.');
+          assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+          await study.screenshot({path:resolve(output,'reference-review-lt4-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
           assert.deepEqual(errors,[]);
           const after=await evidenceFrame(page);
           assert.equal(after.tick,before.tick);
@@ -66,6 +74,7 @@ try {
           console.log('LT1_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model}));
           console.log('LT2_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'slow-burn'}));
           console.log('LT3_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'staying'}));
+          console.log('LT4_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'after-goodbye'}));
         } finally { await context.close(); }
       }
     } finally { await browser.close(); }
