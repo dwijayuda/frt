@@ -40,7 +40,8 @@ export function timePageBounds(width: number, page: 'calendar' | 'what-if' | 're
   const compact = width <= 850;
   const w = Math.min(1110, width - (compact ? 18 : 36));
   const h = page === 'calendar' ? compact ? 1082 : 641 : page === 'what-if' ? compact ? 1020 : 662 :
-    (compact ? 718 : 548) + (advanced ? 63 : 0) + 270 + (trace ? (compact ? 324 : 255) : 0);
+    (compact ? 718 : 548) + (advanced ? 63 : 0) + 270 + (trace ? (compact ? 324 : 255) : 0) +
+    Math.max(0, Math.ceil(studyDestinations.length / (compact ? 1 : 2)) - (compact ? 9 : 5)) * 54;
   const sheet = rect((width - w) / 2, compact ? 69 : 82, w, h);
   return { compact, sheet, height: sheet.y + sheet.h + 12 };
 }

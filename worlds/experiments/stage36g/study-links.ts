@@ -8,6 +8,7 @@ export const studyDestinations = [
   { id: 'lab', title: 'Research Lab', icon: 'activity', hash: '#lab' },
   { id: 'theory', title: 'Theory', icon: 'journal', hash: '#theory' },
   { id: 'evidence', title: 'Evidence laboratory', icon: 'search', hash: '' },
+  { id: 'atlas', title: 'Relationship Atlas', icon: 'search', hash: '#atlas' },
 ] as const;
 
 export type Study = typeof studyDestinations[number]['id'];
