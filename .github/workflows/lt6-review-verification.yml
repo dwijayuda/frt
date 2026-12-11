@@ -1,0 +1,65 @@
+name: LT6 review browser evidence
+on:
+  push:
+    branches: [verify/worlds/living-town-lt6]
+permissions:
+  contents: read
+jobs:
+  pinned-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LT6_SOURCE: f09524578cce1410046227340f1e5b5bcb77498a
+      FRT_CHARACTER_PNG: '1'
+      FRT_LIVING_TOWN_DEFER_OPTIMIZATION: 'true'
+    defaults:
+      run:
+        working-directory: worlds
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: f09524578cce1410046227340f1e5b5bcb77498a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build exact LT6 with pinned dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$LT6_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = 554721d049fc8fd2f615dee9706d3c818c899779
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          npm run build
+          node scripts/package-town.mjs
+      - name: Exercise Firefox Life Journeys and both native-file standalone launches
+        run: |
+          mkdir -p evidence-lt6
+          FRT_BROWSER_NAME=firefox npm run test:e2e -- --grep 'LT6 Life Journeys|optimized standalone edition' --output test-results/firefox 2>&1 | tee evidence-lt6/firefox-worlds.log
+          FRT_BROWSER_NAME=chromium npm run test:e2e -- --grep 'optimized standalone edition' --output test-results/chromium 2>&1 | tee evidence-lt6/chromium-worlds.log
+          grep '2 passed' evidence-lt6/firefox-worlds.log
+          grep '1 passed' evidence-lt6/chromium-worlds.log
+          printf '::notice::Exact %s passed Firefox hosted LT6 and direct offline file play on Firefox and Chromium.\n' "$LT6_SOURCE"
+      - name: Exercise the same Canvas companion over HTTP and file in both engines
+        working-directory: worlds/experiments/stage36g
+        run: |
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+          node atlas-check.mjs 2>&1 | tee ../../evidence-lt6/companion.log
+          test "$(grep -c '^LT6_COMPANION_PASS' ../../evidence-lt6/companion.log)" = 4
+          sha256sum dist/living-town.html > ../../evidence-lt6/offline-sha256.txt
+          git rev-parse HEAD HEAD^{tree} > ../../evidence-lt6/source.txt
+          grep '^LT6_COMPANION_PASS' ../../evidence-lt6/companion.log | while IFS= read -r report; do
+            printf '::notice::%s\n' "$report"
+            printf '%s\n\n' "$report" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-lt6-f095245-browser-evidence
+          path: |
+            worlds/evidence-lt6
+            worlds/test-results
+          if-no-files-found: error
