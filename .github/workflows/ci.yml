@@ -114,6 +114,18 @@ jobs:
           lake env lean --run tests/ProjectCapabilities.lean > "$RUNNER_TEMP/projects-lean.csv"
           node worlds/scripts/project-options.mjs > "$RUNNER_TEMP/projects-worlds.csv"
           diff -u "$RUNNER_TEMP/projects-lean.csv" "$RUNNER_TEMP/projects-worlds.csv"
+      - name: Compare LT4 project profiles and concern rivals
+        run: |
+          node --experimental-strip-types worlds/scripts/lt4-fixture.mjs projects > "$RUNNER_TEMP/lt4-projects.csv"
+          diff -u "$RUNNER_TEMP/projects-lean.csv" "$RUNNER_TEMP/lt4-projects.csv"
+          cat "$RUNNER_TEMP/lt4-projects.csv"
+          if ! lake env lean --run tests/LT4ConcernFixture.lean > "$RUNNER_TEMP/lt4-concern-lean.csv"; then
+            cat "$RUNNER_TEMP/lt4-concern-lean.csv" >&2
+            exit 1
+          fi
+          node --experimental-strip-types worlds/scripts/lt4-fixture.mjs concern > "$RUNNER_TEMP/lt4-concern-worlds.csv"
+          diff -u "$RUNNER_TEMP/lt4-concern-lean.csv" "$RUNNER_TEMP/lt4-concern-worlds.csv"
+          cat "$RUNNER_TEMP/lt4-concern-worlds.csv"
       - name: Compare Lean and Worlds practice transfer
         run: |
           lake env lean --run tests/PracticeTransfer.lean > "$RUNNER_TEMP/transfer-lean.csv"
