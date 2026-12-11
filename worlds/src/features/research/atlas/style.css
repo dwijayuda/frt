@@ -29,3 +29,13 @@
 .atlas-cell caption{text-align:left;margin-bottom:.4rem}
 .atlas-cell th,.atlas-cell td{border-bottom:1px solid var(--line);padding:.45rem .25rem;vertical-align:top}
 @media(max-width:650px){.atlas-filters,.atlas-list{grid-template-columns:minmax(0,1fr)}.atlas-header{padding:.7rem 1rem}.atlas-header nav{gap:.25rem}.atlas-header nav a{font-size:.82rem}.atlas-workspace{padding-top:1rem}.atlas-actions button{flex:1 1 auto}.atlas-cell{font-size:.82rem}}
+
+/* LT2 uses native links, buttons and locally scrollable comparison tables. */
+.lt2-story-list,.lt2-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.65rem}
+.lt2-story-list a,.lt2-stats>div{display:grid;gap:.35rem;padding:.75rem;border:1px solid var(--line);border-radius:.55rem;background:#f0f3e9;color:var(--ink)}
+.lt2-story-list a{min-height:76px;text-decoration:none}
+.lt2-story-list a strong{text-decoration:underline;text-underline-offset:3px}
+.lt2-story-list span,.lt2-stats span{font-size:.86rem;color:var(--muted)}
+.lt2-stats{margin:.8rem 0}.lt2-stats strong{font-size:1.25rem}
+.atlas-journal{padding-left:1.45rem}.atlas-journal li{margin:.45rem 0}
+.lt2-table{max-width:100%;overflow-x:auto}.lt2-table .atlas-cell{min-width:560px}

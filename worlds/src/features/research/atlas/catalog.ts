@@ -11,8 +11,18 @@ export const c01Sources = {model: 'https://github.com/dwijayuda/frt/blob/d72975c
   theorem: 'https://github.com/dwijayuda/frt/blob/9e068c8aca0def4f59b8166c764c0d7058e538ab/FRT/Examples/Epistemic.lean',
   fixture: 'https://github.com/dwijayuda/frt/blob/d72975cb0c02b3f6bf3f069f2f9461f906f4dd75/explorable/tests/C01Fixture.lean'} as const;
 // Explicit reviewed routing only; never derive launch eligibility from a source flag, text or alias.
-export const lessonIds = ['PHE:D01', 'RQ:K01'] as const;
-export function hasLesson(id: string): boolean { return lessonIds.some(key => key === id); }
+export const lessonMap = {
+  'PHE:D01':'c01','RQ:K01':'c01',
+  'PHE:A01':'slow-burn','RQ:P07':'slow-burn',
+  'RQ:S11':'missed-paths',
+  'PHE:D02':'silence','RQ:K06':'silence',
+} as const;
+export type LessonId = typeof lessonMap[keyof typeof lessonMap];
+export const lessonIds = Object.keys(lessonMap);
+export function lessonFor(id:string):LessonId|undefined {
+  return Object.hasOwn(lessonMap,id)?lessonMap[id as keyof typeof lessonMap]:undefined;
+}
+export function hasLesson(id: string): boolean { return lessonFor(id)!==undefined; }
 export function entryFor(id: string): AtlasEntry | undefined { return catalog.find(entry => entry.id === id); }
 export const topics = [...new Set(catalog.flatMap(entry => entry.topics))].sort();
 export type AtlasFilter = Readonly<{query: string; namespace: 'all'|'PHE'|'RQ'; topic: string; availability: 'all'|'lesson'|'research'}>;
