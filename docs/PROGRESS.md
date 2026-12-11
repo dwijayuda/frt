@@ -4,7 +4,9 @@
 
 The LT7 draft is stacked on the independent LT6 review at `f09524578cce1410046227340f1e5b5bcb77498a`. [LT6 browser closeout](https://github.com/dwijayuda/frt/actions/runs/48884182102) verified Firefox and native offline play in Chromium and Firefox on the exact LT6 tree. The LT7 companion builds Town and Research as separate entry pages in one Vite asset graph. Both reuse the existing verified PNG derivatives and WOFF2 face sources. The Canvas entry no longer imports the legacy DOM map through its shared activity-label helper. Historical models, art registries and replay records keep their existing formats.
 
-The LT7 workflow rebuilds the exact hosted and standalone editions, runs the inherited Canvas and Atlas checks, and measures the LT6 reference and LT7 candidate serially on a single runner. See the draft PR for final gate results and artifact identities.
+The LT7 workflow rebuilds the exact hosted and standalone editions, runs the inherited Canvas and Atlas checks, and measures the LT6 reference and LT7 candidate serially on the same runner for each browser. See the draft PR for final gate results and artifact identities.
+
+Playback profiling identified pavement containment and visibility checks as costly. LT7 rejects only mathematically disjoint bounding boxes before the existing polygon tests, and reuses the fixed vertex list for each district and mobility mode. The geometry, boundary tolerance and shortest-path tie order are retained.
 
 ## Living Town LT6 independent review
 

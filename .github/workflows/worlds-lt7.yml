@@ -76,8 +76,14 @@ jobs:
 
   performance:
     if: github.repository == 'dwijayuda/frt'
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      FRT_BROWSER_NAME: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -96,7 +102,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C ../reference rev-parse HEAD)" = "$LT6_REFERENCE"
           npm ci
-          npx playwright install --with-deps chromium firefox
+          npx playwright install --with-deps "$FRT_BROWSER_NAME"
           python3 -m venv "$RUNNER_TEMP/frt-image-tools"
           "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
           "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
@@ -118,6 +124,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frt-lt7-matched-performance
+          name: frt-lt7-matched-performance-${{ matrix.browser }}
           path: worlds/experiments/stage36g/evidence
           if-no-files-found: error

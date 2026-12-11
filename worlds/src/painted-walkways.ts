@@ -53,9 +53,10 @@ export const paintedCorridors:Readonly<Record<District,readonly Corridor[]>>={
   {id:'south-campus-entry',polygon:[[764,825],[886,827],[936,879],[912,904],[770,904],[728,875]],waypoint:paintedEntries.campus}
  ]
 };
+const edgeTolerance = 1e-6;
 function onEdge(p:Point,a:Point,b:Point):boolean{
  const cross=(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]);
- return Math.abs(cross)<1e-6&&p[0]>=Math.min(a[0],b[0])-1e-6&&p[0]<=Math.max(a[0],b[0])+1e-6&&p[1]>=Math.min(a[1],b[1])-1e-6&&p[1]<=Math.max(a[1],b[1])+1e-6;
+ return Math.abs(cross)<edgeTolerance&&p[0]>=Math.min(a[0],b[0])-edgeTolerance&&p[0]<=Math.max(a[0],b[0])+edgeTolerance&&p[1]>=Math.min(a[1],b[1])-edgeTolerance&&p[1]<=Math.max(a[1],b[1])+edgeTolerance;
 }
 export function inPolygon(p:Point,poly:Polygon):boolean{
  let inside=false;
@@ -64,9 +65,24 @@ export function inPolygon(p:Point,poly:Polygon):boolean{
   if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
  }return inside;
 }
-const allowed=(d:District,stepFree:boolean)=>paintedCorridors[d].filter(c=>!stepFree||!c.stairs);
+function traceBounds({ polygon, stairs }: Corridor) {
+  const x = polygon.map(point => point[0]), y = polygon.map(point => point[1]);
+  return { polygon, stairs, minX: Math.min(...x), maxX: Math.max(...x),
+    minY: Math.min(...y), maxY: Math.max(...y) };
+}
+const traced = {
+  riverside: paintedCorridors.riverside.map(traceBounds),
+  campus: paintedCorridors.campus.map(traceBounds),
+};
+type Trace = ReturnType<typeof traceBounds>;
+function traceContains(p: Point, trace: Trace) {
+  return p[0] >= trace.minX - edgeTolerance && p[0] <= trace.maxX + edgeTolerance &&
+    p[1] >= trace.minY - edgeTolerance && p[1] <= trace.maxY + edgeTolerance &&
+    inPolygon(p, trace.polygon);
+}
 export function onPaintedPath(d:District,p:Point,stepFree:boolean):boolean{
- return allowed(d,stepFree).some(c=>inPolygon(p,c.polygon))&&(!stepFree||!paintedCorridors[d].some(c=>c.stairs&&inPolygon(p,c.polygon)));
+ return traced[d].some(c=>(!stepFree||!c.stairs)&&traceContains(p,c))&&
+  (!stepFree||!traced[d].some(c=>c.stairs&&traceContains(p,c)));
 }
 /** Check every segment interval split by all polygon-boundary intersections.
  * This is a centreline containment check, not a clearance certificate. */
@@ -79,14 +95,20 @@ export function paintedSegment(d:District,a:Point,b:Point,stepFree:boolean):bool
  segmentCache.set(key,result);return result;
 }
 function computeSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
- const corridors=paintedCorridors[d],contains=(p:Point)=>onPaintedPath(d,p,stepFree);
+ const contains=(p:Point)=>onPaintedPath(d,p,stepFree);
  if(!contains(a)||!contains(b))return false;
  const dx=b[0]-a[0],dy=b[1]-a[1],cuts=[0,1];
- for(const c of corridors)for(let i=0;i<c.polygon.length;i++){
-  const p=c.polygon[i],q=c.polygon[(i+1)%c.polygon.length],ex=q[0]-p[0],ey=q[1]-p[1],den=dx*ey-dy*ex;
-  if(Math.abs(den)<1e-9)continue;
-  const ox=p[0]-a[0],oy=p[1]-a[1],t=(ox*ey-oy*ex)/den,v=(ox*dy-oy*dx)/den;
-  if(t>0&&t<1&&v>=0&&v<=1)cuts.push(t);
+ const minX=Math.min(a[0],b[0])-edgeTolerance,maxX=Math.max(a[0],b[0])+edgeTolerance;
+ const minY=Math.min(a[1],b[1])-edgeTolerance,maxY=Math.max(a[1],b[1])+edgeTolerance;
+ for(const c of traced[d]){
+  // Disjoint rectangles cannot add a cut. The polygon remains the authority.
+  if(maxX<c.minX||minX>c.maxX||maxY<c.minY||minY>c.maxY)continue;
+  for(let i=0;i<c.polygon.length;i++){
+   const p=c.polygon[i],q=c.polygon[(i+1)%c.polygon.length],ex=q[0]-p[0],ey=q[1]-p[1],den=dx*ey-dy*ex;
+   if(Math.abs(den)<1e-9)continue;
+   const ox=p[0]-a[0],oy=p[1]-a[1],t=(ox*ey-oy*ex)/den,v=(ox*dy-oy*dx)/den;
+   if(t>0&&t<1&&v>=0&&v<=1)cuts.push(t);
+  }
  }
  cuts.sort((x,y)=>x-y);
  return cuts.every(t=>contains([a[0]+t*dx,a[1]+t*dy]))&&cuts.slice(1).every((t,i)=>{const mid=(t+cuts[i])/2;return contains([a[0]+mid*dx,a[1]+mid*dy]);});
@@ -97,15 +119,23 @@ function computeSegment(d:District,a:Point,b:Point,stepFree:boolean):boolean{
 export function paintedVertices(d:District,stepFree:boolean):readonly Point[]{
  const caps=d==='riverside'?riversideCapacities:campusCapacities;
  const position=d==='riverside'?riversideAnchor:campusPosition;
- const points=[...caps.flatMap((n,v)=>Array.from({length:n},(_,i)=>position(v,i))),...allowed(d,stepFree).flatMap(c=>[c.waypoint,...c.polygon])];
+ const corridors=paintedCorridors[d].filter(c=>!stepFree||!c.stairs);
+ const points=[...caps.flatMap((n,v)=>Array.from({length:n},(_,i)=>position(v,i))),...corridors.flatMap(c=>[c.waypoint,...c.polygon])];
  return [...new Map(points.filter(p=>onPaintedPath(d,p,stepFree)).map(p=>[p.join(','),p])).values()];
 }
+const routeVertices = new Map<string, readonly Point[]>();
 /** Visibility graph over author waypoints. No straight-line fallback through
  * unknown terrain: empty result means an off-map arrival presentation. */
 export function paintedRoute(d:District,a:Point,b:Point,stepFree=false):readonly Point[]{
  if(!onPaintedPath(d,a,stepFree)||!onPaintedPath(d,b,stepFree))return [];
  if(paintedSegment(d,a,b,stepFree))return [a,b];
- const points=[a,b,...paintedVertices(d,stepFree).filter(p=>p.join(',')!==a.join(',')&&p.join(',')!==b.join(','))];
+ const key=d+':'+stepFree;
+ let vertices=routeVertices.get(key);
+ if(!vertices){
+  vertices=paintedVertices(d,stepFree);
+  routeVertices.set(key,vertices);
+ }
+ const points=[a,b,...vertices.filter(([x,y])=>(x!==a[0]||y!==a[1])&&(x!==b[0]||y!==b[1]))];
  const distances=new Map<number,number>([[0,0]]),prev=new Map<number,number>(),pending=new Set(points.map((_,i)=>i));
  while(pending.size){
   let id=-1,best=Infinity;
