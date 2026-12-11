@@ -278,8 +278,8 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
         try {
           toast='';atlas.command(btn.dataset.atlas);render();
           if(btn.dataset.atlas.startsWith('lt6:')&&!root.contains(document.activeElement)){
-            const target=root.querySelector<HTMLElement>('[data-lt6-time]')??root.querySelector<HTMLElement>('h1');
-            target?.setAttribute('tabindex','-1');target?.focus({preventScroll:true});
+            const target=root.querySelector<HTMLElement>('[data-lt6-focus], [data-lt6-time]')??root.querySelector<HTMLElement>('h1');
+            target?.focus();
           }
         }catch(error){message(error);}
       }
@@ -390,7 +390,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     const data = new FormData(form);
     if(form.id==='life-editor'){lifeEdit(data);render();return;}
     if(form.id==='lt6-import'&&page==='atlas'){
-      try{toast='';atlas.importRecord(String(data.get('record')??''));render();root.querySelector<HTMLElement>('h1')?.focus({preventScroll:true});}
+      try{toast='';atlas.importRecord(String(data.get('record')??''));render();root.querySelector<HTMLElement>('[data-lt6-focus]')?.focus();}
       catch(error){message(error);}return;
     }
     try {

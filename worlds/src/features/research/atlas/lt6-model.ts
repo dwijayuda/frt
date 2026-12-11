@@ -108,9 +108,9 @@ export function forkJourney(s:Journey):Journey{
   const id=Math.max(...s.branches.map(b=>b.id))+1;
   return {...s,active:id,branches:[...s.branches,{id,parent:branch.id,forkAt:s.cursor,inputs:branch.inputs.slice(0,s.cursor)}]};
 }
-export function switchJourney(s:Journey,id:number):Journey{
+export function switchJourney(s:Journey,id:number,cursor?:number):Journey{
   const b=s.branches.find(b=>b.id===id);if(!b)throw Error('Unknown journey timeline');
-  return seekJourney({...s,active:id},b.inputs.length);
+  return seekJourney({...s,active:id},cursor??b.inputs.length);
 }
 /** Only own arrived public district/approach; never a private itinerary or another resident. */
 export function journeyScene(world:Town,actor:number){

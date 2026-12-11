@@ -31,9 +31,11 @@ try {
           await page.waitForFunction(()=>window.fieldGuideEvidence?.().page==='research');
           const before=await evidenceFrame(page);
           assert.equal(before.playing,false);
-          const [study]=await Promise.all([context.waitForEvent('page',{timeout:15000}),activate(page,'study-atlas')]);
+          const [study]=await Promise.all([context.waitForEvent('page',{timeout:15000}),activate(page,'study-life-journeys')]);
           const errors=[];
           study.on('pageerror',error=>errors.push(error.message));
+          await study.getByRole('heading',{name:'Life Journeys',exact:true}).waitFor({timeout:15000});
+          await study.getByRole('link',{name:'Back to Relationship Atlas',exact:true}).click();
           await study.getByRole('heading',{name:'Relationship Atlas',exact:true}).waitFor({timeout:15000});
           assert.equal(await study.locator('[data-atlas-count]').textContent(),'455 matching entries · 455 catalog entries');
           await study.getByLabel('Availability',{exact:true}).selectOption('lesson');
@@ -89,6 +91,7 @@ try {
           await study.waitForFunction(()=>{const p=document.querySelector('[data-lt6-plate]');return p?.complete&&p.naturalWidth===1536;});
           assert.equal(await study.locator('[data-lt6-time]').textContent(),'Interval 1 of 1 · Present (paused)');
           await study.waitForFunction(()=>{const p=document.querySelector('[data-lt6-portrait]');return p?.complete&&p.naturalWidth>0;});
+          await study.getByRole('button',{name:'Show record tools',exact:true}).click();
           await study.getByRole('button',{name:'Prepare scoped transcript',exact:true}).click();
           assert.equal(JSON.parse(await study.locator('[data-lt6-record]').inputValue()).rows.length,1);
           assert.equal(await study.getByRole('button',{name:'Prepare full fictional replay',exact:true}).count(),0);
