@@ -80,6 +80,20 @@ try {
           await study.screenshot({path:resolve(output,'reference-review-lt5-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
           await study.getByRole('button',{name:'Leave independently',exact:true}).click();
           assert.equal(await study.locator('[data-lt5-plate]').count(),0);
+          await study.getByRole('link',{name:'Back to Relationship Atlas',exact:true}).click();
+          await study.getByRole('link',{name:'Open Life Journeys',exact:true}).click();
+          await study.getByRole('button',{name:'Start my journey',exact:true}).click();
+          await study.getByRole('button',{name:'Follow my public position',exact:true}).click();
+          assert.equal(await study.locator('[data-lt6-plate]').count(),0);
+          await study.getByRole('button',{name:'Cancel my bookshop appointment',exact:true}).click();
+          await study.waitForFunction(()=>{const p=document.querySelector('[data-lt6-plate]');return p?.complete&&p.naturalWidth===1536;});
+          assert.equal(await study.locator('[data-lt6-time]').textContent(),'Interval 1 of 1 · Present (paused)');
+          await study.waitForFunction(()=>{const p=document.querySelector('[data-lt6-portrait]');return p?.complete&&p.naturalWidth>0;});
+          await study.getByRole('button',{name:'Prepare scoped transcript',exact:true}).click();
+          assert.equal(JSON.parse(await study.locator('[data-lt6-record]').inputValue()).rows.length,1);
+          assert.equal(await study.getByRole('button',{name:'Prepare full fictional replay',exact:true}).count(),0);
+          assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+          await study.screenshot({path:resolve(output,'reference-review-lt6-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
           assert.deepEqual(errors,[]);
           const after=await evidenceFrame(page);
           assert.equal(after.tick,before.tick);
@@ -89,6 +103,7 @@ try {
           console.log('LT3_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'staying'}));
           console.log('LT4_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'after-goodbye'}));
           console.log('LT5_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'cafe'}));
+          console.log('LT6_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'life-journeys'}));
         } finally { await context.close(); }
       }
     } finally { await browser.close(); }

@@ -273,7 +273,18 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     if (!active || !(event.target instanceof Element)) return;
     const btn = event.target.closest<HTMLButtonElement>('button');
     if (!btn) return;
-    if (page === 'atlas') { if (btn.dataset.atlas) { atlas.command(btn.dataset.atlas); render(); } return; }
+    if (page === 'atlas') {
+      if (btn.dataset.atlas) {
+        try {
+          toast='';atlas.command(btn.dataset.atlas);render();
+          if(btn.dataset.atlas.startsWith('lt6:')&&!root.contains(document.activeElement)){
+            const target=root.querySelector<HTMLElement>('[data-lt6-time]')??root.querySelector<HTMLElement>('h1');
+            target?.setAttribute('tabindex','-1');target?.focus({preventScroll:true});
+          }
+        }catch(error){message(error);}
+      }
+      return;
+    }
     if(page==='social'&&btn.dataset.social){try{const follow=socialCommand(btn.dataset.social);if(follow){go('#story');return;}render();if(!btn.dataset.social.startsWith('context:'))root.querySelector<HTMLElement>('[aria-label="Social choices"] h2')?.scrollIntoView({block:'nearest'});}catch(error){message(error);}return;}
     if(page==='story'&&btn.dataset.story){try{storyCommand(btn.dataset.story);render();const focus=root.querySelector<HTMLElement>('[data-story-focus]')??root.querySelector<HTMLElement>('h1');focus?.focus();if(btn.dataset.story==='next'||btn.dataset.story==='restart')window.scrollTo(0,0);}catch(error){message(error);}return;}
     if (page === 'library' && btn.dataset.library) {
@@ -378,6 +389,10 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     const form = event.target;
     const data = new FormData(form);
     if(form.id==='life-editor'){lifeEdit(data);render();return;}
+    if(form.id==='lt6-import'&&page==='atlas'){
+      try{toast='';atlas.importRecord(String(data.get('record')??''));render();root.querySelector<HTMLElement>('h1')?.focus({preventScroll:true});}
+      catch(error){message(error);}return;
+    }
     try {
       if (form.id === 'sandbox-settings') {
         halt();
