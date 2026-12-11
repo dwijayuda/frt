@@ -1,9 +1,14 @@
+import {existsSync,readFileSync} from 'node:fs';
 import {defineConfig} from '@playwright/test';
 
 const local = 'http://127.0.0.1:4188/frt/worlds/play/';
 const live = 'https://dwijayuda.github.io/frt/worlds/play/';
+const cname = new URL('../CNAME',import.meta.url);
+const customDomain = existsSync(cname) ? readFileSync(cname,'utf8').trim() : '';
+const custom = /^[a-z0-9][a-z0-9.-]*\.[a-z0-9]+$/i.test(customDomain) ?
+  `https://${customDomain}/worlds/play/` : undefined;
 const baseURL = process.env.FRT_PAGES_TEST_URL || local;
-if (![local, live].includes(baseURL)) throw Error('Unexpected Pages test target');
+if (![local, live, custom].includes(baseURL)) throw Error('Unexpected Pages test target');
 
 export default defineConfig({
   testDir: './tests',

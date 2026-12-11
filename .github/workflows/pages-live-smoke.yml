@@ -16,15 +16,26 @@ jobs:
         with:
           persist-credentials: false
       - name: Wait for Pages to serve the committed preview
+        id: preview
         run: |
           set -euo pipefail
           expected="$(cat worlds/play/source-commit.txt)"
+          requested="https://dwijayuda.github.io/frt/worlds/play/"
+          canonical="$requested"
+          if [[ -s CNAME ]]; then
+            domain="$(cat CNAME)"
+            [[ "$domain" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z0-9]+$ ]]
+            canonical="https://$domain/worlds/play/"
+          fi
+          fetch=(curl -fsSL --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 15)
           for attempt in {1..30}; do
-            if curl -fsS --max-time 15 "https://dwijayuda.github.io/frt/worlds/play/source-commit.txt?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-source.txt" &&
+            if "${fetch[@]}" "${requested}source-commit.txt?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-source.txt" &&
                test "$(cat "$RUNNER_TEMP/live-source.txt")" = "$expected" &&
-               curl -fsS --max-time 15 "https://dwijayuda.github.io/frt/worlds/play/?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-index.html" &&
+               effective=$("${fetch[@]}" "$requested?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live-index.html" -w '%{url_effective}') &&
+               { [[ "${effective%%\?*}" == "$requested" ]] || [[ "${effective%%\?*}" == "$canonical" ]]; } &&
                cmp worlds/play/index.html "$RUNNER_TEMP/live-index.html"; then
-              echo "Live entry and source marker match $expected"
+              printf 'url=%s\n' "${effective%%\?*}" >> "$GITHUB_OUTPUT"
+              echo "Live entry and source marker match $expected at ${effective%%\?*}"
               exit 0
             fi
             sleep 10
@@ -38,7 +49,7 @@ jobs:
         if: ${{ hashFiles('worlds/play/canvas-release.json') == '' }}
         working-directory: worlds
         env:
-          FRT_PAGES_TEST_URL: https://dwijayuda.github.io/frt/worlds/play/
+          FRT_PAGES_TEST_URL: ${{ steps.preview.outputs.url }}
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox
@@ -47,10 +58,12 @@ jobs:
       - name: Verify live Canvas content and desktop and phone gameplay
         if: ${{ hashFiles('worlds/play/canvas-release.json') != '' }}
         working-directory: worlds
+        env:
+          FRT_PAGES_TEST_URL: ${{ steps.preview.outputs.url }}
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox
-          node scripts/smoke-canvas-release.mjs https://dwijayuda.github.io/frt/worlds/play/ play/canvas-release.json
+          node scripts/smoke-canvas-release.mjs "$FRT_PAGES_TEST_URL" play/canvas-release.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
