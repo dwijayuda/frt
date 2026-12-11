@@ -19,8 +19,8 @@ export type SlowAction='shared'|'solo'|'invite'|'friendship';
 export type Reply='accept'|'decline';
 export type SlowState=Readonly<{slot:number;shared:number;solo:number;interest:boolean;signals:readonly boolean[];
   journal:readonly string[];invitation:boolean;assent:boolean;outcome:'ongoing'|'friendship'|'accepted'|'declined'}>;
-const workshop=[{name:'Monday: pottery',available:true,signal:true},
-  {name:'Wednesday: sketching',available:false,signal:false},{name:'Saturday: glazing',available:true,signal:true}] as const;
+const workshop=[{name:'Monday: pottery',available:true,sharedOffer:true,signal:true},
+  {name:'Wednesday: sketching',available:false,sharedOffer:false,signal:false},{name:'Saturday: glazing',available:true,sharedOffer:true,signal:true}] as const;
 export function slowStart():SlowState {
   return {slot:0,shared:0,solo:0,interest:false,signals:[],journal:[],invitation:false,assent:false,outcome:'ongoing'};
 }
@@ -28,7 +28,7 @@ export function slowSlot(s:SlowState){return workshop[s.slot];}
 export function slowMenu(s:SlowState):readonly SlowAction[]{
   if(s.outcome!=='ongoing')return [];
   const slot=slowSlot(s);
-  return slot?(slot.available?['shared','solo']:['solo']):s.shared>0?['invite','friendship']:['friendship'];
+  return slot?(slot.available&&slot.sharedOffer?['shared','solo']:['solo']):s.shared>0?['invite','friendship']:['friendship'];
 }
 export function slowStep(s:SlowState,action:SlowAction,reply:Reply='decline'):SlowState{
   if(!slowMenu(s).includes(action))throw Error('Unavailable workshop action');

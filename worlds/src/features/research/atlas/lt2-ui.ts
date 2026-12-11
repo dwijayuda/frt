@@ -14,7 +14,7 @@ const action=(id:string,label:string,disabled=false)=>'<button type="button" cla
   '" data-focus="lt2-'+id+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
 const actions=(items:string[])=>'<div class="atlas-actions">'+items.join('')+'</div>';
 const journal=(items:readonly string[])=>'<ol class="atlas-journal">'+items.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
-const table=(head:string[],rows:(string|number)[][])=>'<div class="lt2-table"><table class="atlas-cell"><thead><tr>'+
+const table=(head:string[],rows:(string|number)[][])=>'<div class="lt2-table" role="region" aria-label="Fictional comparison table" tabindex="0"><table class="atlas-cell"><thead><tr>'+
   head.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((c,i)=>
     i===0?'<th scope="row">'+esc(String(c))+'</th>':'<td>'+esc(String(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const stat=(label:string,value:string|number)=>'<div><strong>'+esc(String(value))+'</strong><span>'+esc(label)+'</span></div>';
@@ -50,7 +50,7 @@ export function createInitiation(){
     const slot=slowSlot(slow);
     return panel('Studio week',stats([stat('Activities completed',slow.slot+'/3'),stat('Shared tasks',slow.shared),
       stat('Own private interest',slow.interest?'Attracted':slow.shared?'Curious':'Not yet attracted')])+
-      (slow.outcome==='ongoing'?(slot?'<h3>'+esc(slot.name)+'</h3><p>'+ (slot.available?'Mira independently chose to attend this studio slot. You can choose a shared task or your own work.':'Mira has another activity. Only your own task is feasible.')+'</p>':
+      (slow.outcome==='ongoing'?(slot?'<h3>'+esc(slot.name)+'</h3><p>'+ (slot.available&&slot.sharedOffer?'Mira independently offered to share this studio task. You may accept this task-specific offer or do your own work.':slot.available?'Mira is present but has not offered a shared task. Only your own task is available.':'Mira has another activity. Only your own task is feasible.')+'</p>':
       '<h3>Choose how to continue</h3><p>Interest does not automatically create an invitation, assent or commitment.</p>'):'<p data-lt2-outcome>'+esc(slow.outcome==='accepted'?'One coffee date agreed.':slow.outcome==='declined'?'Invitation declined. No date arranged.':'No date invitation.')+'</p>')+
       actions(slowMenu(slow).map(a=>action(a,slowNames[a])))+
       stats([stat('Invitation sent',yes(slow.invitation)),stat('Date accepted',yes(slow.assent))])+
