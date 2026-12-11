@@ -1,0 +1,72 @@
+name: LT7 headed Firefox cadence diagnostic
+on:
+  push:
+    branches: [verify/worlds/living-town-lt7-headed]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  headed-firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FRT_CHARACTER_PNG: '1'
+      FRT_BROWSER_NAME: firefox
+      FRT_FIREFOX_HEADED: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LT7_SOURCE: 995498b1a3c80be4e3931894610e72204846d771
+      LT6_REFERENCE: f09524578cce1410046227340f1e5b5bcb77498a
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: 995498b1a3c80be4e3931894610e72204846d771
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: f09524578cce1410046227340f1e5b5bcb77498a
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build the exact app and install headed Firefox
+        working-directory: worlds
+        run: |
+          test "$(git rev-parse HEAD)" = "$LT7_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = 48074ce6f619ce1ad9572e5d040948ebff272b10
+          test "$(git -C ../reference rev-parse HEAD)" = "$LT6_REFERENCE"
+          npm ci
+          npx playwright install --with-deps firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          (cd experiments/stage36g && node build.mjs)
+          cd ../reference/worlds
+          npm ci
+          mkdir -p .generated
+          ln -s "$GITHUB_WORKSPACE/worlds/.generated/character-png" .generated/character-png
+          (cd experiments/stage36g && node build.mjs)
+      - name: Check the existing headed mode and repeat strict timing if the preliminary target is met
+        working-directory: worlds/experiments/stage36g
+        run: |
+          FRT_MEASURE_TARGET=lt7-headed FRT_DIAGNOSTIC=1 xvfb-run -a node measure.mjs
+          jq -c 'select(.config != null)|{layout:.config.name,p95:.frameStats.p95,idleP95:.idleFrameStats.p95}' evidence/performance-lt7-headed-firefox-diagnostic.ndjson | sed 's/^/::notice::LT7 headed diagnostic /'
+          if node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const rows=readFileSync("evidence/performance-lt7-headed-firefox-diagnostic.ndjson","utf8").trim().split("\n").map(JSON.parse).slice(1);
+            process.exit(rows.length===2 && rows.every(row=>Number(row.frameStats.p95.toFixed(2))<=row.config.targetP95)?0:1)
+          '; then
+            FRT_MEASURE_TARGET=lt6 FRT_MEASURE_ROOT="$GITHUB_WORKSPACE/reference/worlds/experiments/stage36g/dist/hosted" xvfb-run -a node measure.mjs
+            FRT_MEASURE_TARGET=lt7 xvfb-run -a node measure.mjs
+            node lt7-performance-gate.mjs > evidence/lt7-headed-performance-gate.json
+          else
+            echo "::notice::The headed diagnostic missed an inherited target. Full headed repetitions were not started."
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lt7-995498b1-headed-firefox
+          path: worlds/experiments/stage36g/evidence
+          if-no-files-found: error
