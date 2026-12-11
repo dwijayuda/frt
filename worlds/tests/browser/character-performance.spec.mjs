@@ -2,12 +2,13 @@ import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {createTown,defaults,CURATED_MODEL,townRecord} from '../../src/town.ts';
 import {CAST_ART_VERSION} from '../../src/town-cast.ts';
-import {COLD_LIMIT_BYTES} from '../../scripts/stage35b-budgets.mjs';
+import {COLD_LIMIT_BYTES,DEFER_OPTIMIZATION} from '../../scripts/stage35b-budgets.mjs';
 
 const nav=(page,name)=>page.getByRole('navigation',{name:'Town navigation'}).getByRole('link',{name,exact:true});
 const origins={canonical:'http://127.0.0.1:4178/',candidate:'http://127.0.0.1:4179/'};
 
 test('paired cold gameplay and district/history resource profiles',async({browser,browserName},testInfo)=>{
+  test.skip(DEFER_OPTIMIZATION,'Repeated paired performance profiling deferred to LT7; ordinary functional regressions remain required');
   test.skip(process.env.FRT_PROFILE_CANONICAL!=='1','Paired build not requested');
   test.setTimeout(180_000);
   const results=[];

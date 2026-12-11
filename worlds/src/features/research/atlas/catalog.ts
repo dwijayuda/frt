@@ -1,0 +1,27 @@
+import {catalog} from './catalog-data.ts';
+import type {AtlasEntry} from './catalog-data.ts';
+export {catalog};
+export type {AtlasEntry};
+export const sourceLinks = {
+  phenomena: 'https://github.com/dwijayuda/frt/blob/f6fb891c3f09ba32a960593c7848707d01d1eb04/research/PHENOMENA-REGISTRY.json',
+  questions: 'https://github.com/dwijayuda/frt/blob/fb997a619d006b0065d5dabd9f22839e78e931ed/docs/RESEARCH-QUESTION-REGISTRY.md',
+  extension: 'https://github.com/dwijayuda/frt/blob/fb997a619d006b0065d5dabd9f22839e78e931ed/docs/RESEARCH-QUESTION-REGISTRY-EXTENSION.md',
+} as const;
+export const c01Sources = {model: 'https://github.com/dwijayuda/frt/blob/d72975cb0c02b3f6bf3f069f2f9461f906f4dd75/explorable/src/model.ts',
+  theorem: 'https://github.com/dwijayuda/frt/blob/9e068c8aca0def4f59b8166c764c0d7058e538ab/FRT/Examples/Epistemic.lean',
+  fixture: 'https://github.com/dwijayuda/frt/blob/d72975cb0c02b3f6bf3f069f2f9461f906f4dd75/explorable/tests/C01Fixture.lean'} as const;
+// Explicit reviewed routing only; never derive launch eligibility from a source flag, text or alias.
+export const lessonIds = ['PHE:D01', 'RQ:K01'] as const;
+export function hasLesson(id: string): boolean { return lessonIds.some(key => key === id); }
+export function entryFor(id: string): AtlasEntry | undefined { return catalog.find(entry => entry.id === id); }
+export const topics = [...new Set(catalog.flatMap(entry => entry.topics))].sort();
+export type AtlasFilter = Readonly<{query: string; namespace: 'all'|'PHE'|'RQ'; topic: string; availability: 'all'|'lesson'|'research'}>;
+const normalized = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const index = catalog.map(entry => ({entry, text: normalized([entry.id, entry.title, ...entry.aliases, ...entry.topics, entry.summary].join(' '))}));
+export function searchAtlas(filter: AtlasFilter): readonly AtlasEntry[] {
+  const tokens = normalized(filter.query).split(' ').filter(Boolean);
+  return index.filter(({entry,text}) => (filter.namespace === 'all' || entry.id.startsWith(filter.namespace + ':')) &&
+    (!filter.topic || entry.topics.includes(filter.topic)) &&
+    (filter.availability === 'all' || hasLesson(entry.id) === (filter.availability === 'lesson')) &&
+    tokens.every(token => text.includes(token))).map(({entry}) => entry);
+}
