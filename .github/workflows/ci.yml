@@ -80,6 +80,12 @@ jobs:
           node --check playground/shell.mjs
           node --check playground/anchor-lab.mjs
           node --test playground/model.test.mjs playground/anchor-model.test.mjs
+      - name: Compare Lean and Worlds C01 finite observations
+        run: |
+          lake env lean --run tests/C01Fixture.lean > "$RUNNER_TEMP/c01-lean.csv"
+          node --experimental-strip-types worlds/scripts/c01-fixture.mjs > "$RUNNER_TEMP/c01-worlds.csv"
+          diff -u "$RUNNER_TEMP/c01-lean.csv" "$RUNNER_TEMP/c01-worlds.csv"
+          cat "$RUNNER_TEMP/c01-worlds.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
@@ -209,6 +215,19 @@ jobs:
           npm run test:e2e -- --output test-results/chromium || chromium_status=$?
           FRT_BROWSER_NAME=firefox npm run test:e2e -- --output test-results/firefox || firefox_status=$?
           test "$chromium_status" -eq 0 && test "$firefox_status" -eq 0
+      - name: Qualify the LT1 Canvas Research Desk and offline companion
+        working-directory: worlds/experiments/stage36g
+        env:
+          CHARACTER_CODEC: ${{ inputs.character_codec || 'png' }}
+        run: |
+          if [ "$CHARACTER_CODEC" = webp-experiment ]; then
+            export FRT_CHARACTER_WEBP=1
+          else
+            export FRT_CHARACTER_PNG=1
+          fi
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+          node atlas-check.mjs
       - name: Archive character derivative manifest
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

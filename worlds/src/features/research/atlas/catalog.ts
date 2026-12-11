@@ -16,7 +16,7 @@ export function hasLesson(id: string): boolean { return lessonIds.some(key => ke
 export function entryFor(id: string): AtlasEntry | undefined { return catalog.find(entry => entry.id === id); }
 export const topics = [...new Set(catalog.flatMap(entry => entry.topics))].sort();
 export type AtlasFilter = Readonly<{query: string; namespace: 'all'|'PHE'|'RQ'; topic: string; availability: 'all'|'lesson'|'research'}>;
-const normalized = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+const normalized = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const index = catalog.map(entry => ({entry, text: normalized([entry.id, entry.title, ...entry.aliases, ...entry.topics, entry.summary].join(' '))}));
 export function searchAtlas(filter: AtlasFilter): readonly AtlasEntry[] {
   const tokens = normalized(filter.query).split(' ').filter(Boolean);
