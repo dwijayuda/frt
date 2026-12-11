@@ -1,0 +1,72 @@
+name: RA-01 Nanoda backport evaluation (not release assurance)
+on:
+  push:
+    branches: [release/frt-v1.0-ra01-nanoda-backport-evaluation]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare identical sandbox and exact input directories
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = b8f663cbf93c3a7c3ac6e981e1389e5f5d754ed3
+          mkdir -p "$RUNNER_TEMP/ra01-diagnostic-evidence" "$RUNNER_TEMP/ra01-diagnostic-work/checker/bin"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev -- /usr/bin/true
+          python3 -m py_compile docs/rc1/ra01-nanoda-diagnostic.py docs/rc1/ra01-nanoda-backport.py
+      - name: Fetch exact retained evidence archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 16447541973 16456789294 16457205562; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ra01-diagnostic-work/$id.zip"
+          done
+      - name: Build pinned single-file upstream repair with original dependency lock
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/ra01-diagnostic-evidence"
+          src="$RUNNER_TEMP/ra01-diagnostic-work/upstream"
+          git init "$src"
+          cd "$src"
+          git remote add origin https://github.com/ammkrn/nanoda_lib.git
+          git fetch --depth=1 origin 4c544ed4099c8227f07d5de77ad1e69fb0740a27
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 4c544ed4099c8227f07d5de77ad1e69fb0740a27
+          test "$(git hash-object src/tc.rs)" = 27eaaac0e6069aa4ac92596dc5f6972865fe3eaf
+          git fetch --depth=1 origin 9f2b66cfc5adca90231a863a16fc06226bed8f6a
+          test "$(git rev-parse FETCH_HEAD)" = 9f2b66cfc5adca90231a863a16fc06226bed8f6a
+          git show FETCH_HEAD:src/tc.rs > src/tc.rs
+          test "$(git hash-object src/tc.rs)" = c51c7c491192ef03c4e772b9364c886939ebe43f
+          test "$(git diff --name-only)" = src/tc.rs
+          test "$(git hash-object Cargo.lock)" = 08fdae41eb8519d052d276f421563d777f69133c
+          test "$(git hash-object Cargo.toml)" = faec73d980e02394440962455570381cc15a81a5
+          git diff --binary > "$out/upstream-one-file.patch"
+          git rev-parse HEAD HEAD^{tree} FETCH_HEAD > "$out/upstream-identities.txt"
+          git hash-object src/tc.rs Cargo.lock Cargo.toml >> "$out/upstream-identities.txt"
+          rustup toolchain install 1.90.0 --profile minimal
+          rustc +1.90.0 -vV | tee "$out/rustc.txt"
+          cargo +1.90.0 -V | tee "$out/cargo.txt"
+          cargo +1.90.0 build --release --locked --bin nanoda_bin 2>&1 | tee "$out/build.log"
+          test "$(git diff --name-only)" = src/tc.rs
+          cp target/release/nanoda_bin "$RUNNER_TEMP/ra01-diagnostic-work/checker/bin/"
+          sha256sum "$RUNNER_TEMP/ra01-diagnostic-work/checker/bin/nanoda_bin" | tee "$out/backport-binary.sha256"
+          ldd "$RUNNER_TEMP/ra01-diagnostic-work/checker/bin/nanoda_bin" > "$out/binary-linkage.txt"
+      - name: Evaluate complete exact exports and distinct proof controls
+        run: python3 -u docs/rc1/ra01-nanoda-backport.py
+      - name: Retain backport diagnostic evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ra01-nanoda-backport-not-acceptance
+          path: ${{ runner.temp }}/ra01-diagnostic-evidence
+          if-no-files-found: error

@@ -313,8 +313,9 @@ def main():
     require(git("rev-parse", "HEAD^") == HEAD and git("rev-parse", RC + "^{tree}") == TREE,
             "pinned identities changed")
 
-try:
-    main()
-finally:
-    (out / "SHA256SUMS").write_text("".join(sha(p) + "  " + p.name + "\n"
-        for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        (out / "SHA256SUMS").write_text("".join(sha(p) + "  " + p.name + "\n"
+            for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
