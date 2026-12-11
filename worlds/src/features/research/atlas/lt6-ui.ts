@@ -70,9 +70,9 @@ export function createJourneys(){
     if(transcript)return panel('Read-only imported transcript','<p role="status">Imported transcript · not a restorable replay. Text is unverified.</p><p>'+esc(transcript.resident)+'</p>'+
       journal(transcript.rows)+buttons([button('new','Start a new journey')]));
     const warning='<p class="lt6-warning">Fictional relationships may include refusal, separation and loss. You may pause or exit at any time. No romance score, required relationship or simulated dialogue.</p>';
-    if(!s)return warning+panel('Choose one fictional adult','<label class="atlas-field" for="lt6-actor">Resident<select id="lt6-actor" data-atlas-select="lt6-actor" data-focus="lt6-actor">'+
+    if(!s)return warning+panel('Choose one fictional adult','<div class="atlas-field"><label for="lt6-actor">Resident</label><select id="lt6-actor" data-atlas-select="lt6-actor" data-focus="lt6-actor">'+
       residentCast.filter(p=>p.age>=18).map(p=>'<option value="'+p.id+'"'+(p.id===chosen?' selected':'')+'>'+esc(p.name+' · '+p.occupation)+'</option>').join('')+
-      '</select></label><p>Your role is locked once started. Other residents retain their own policies. A new journey starts a separate fictional timeline; the live Town is unaffected.</p>'+
+      '</select></div><p>Your role is locked once started. Other residents retain their own policies. A new journey starts a separate fictional timeline; the live Town is unaffected.</p>'+
       buttons([button('start','Start my journey')])+notice('You can import a scoped transcript here. To restore a full replay, start a journey and explicitly open analyst replay access.')+importForm());
     const v=journeyProjection(s),active=s.active;
     const time='<p data-lt6-time role="status">'+esc('Interval '+v.cursor+' of '+v.present+(v.historical?' · Historical cutoff (read-only)':' · Present (paused)'))+'</p>';
