@@ -1,5 +1,9 @@
 # Progress
 
+## Living Town LT6 independent review
+
+The stacked [Life Journeys review](living-town-2/LT6-INDEPENDENT-REVIEW.md) covers journal and branch readability, recoverable local record operations and direct optional entry from Town. The original qualified LT6 and the frozen LT5 are the comparison refs. The stacked candidate is for owner review.
+
 ## Worlds generations
 
 Stage 6 was approved at `53a08ed`. Stage 7 adds the opt-in regional and intergenerational replay. See the [Stage 7 report](FRT-WORLDS-STAGE7-REPORT.md) for runtime assumptions, fixture limits, measured evidence, and open checks.

@@ -30,8 +30,8 @@ const choose = (id: string, label: string, choices: string, selected: string) =>
 const button = (command: string, label: string, pressed?: boolean, disabled = false) =>
   '<button type="button" class="secondary" data-atlas="' + command + '" data-focus="atlas-' + command + '"' +
   (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button>';
-const main = (title: string, intro: string, content: string) =>
-  '<main id="workspace" class="workspace standalone atlas-workspace" tabindex="-1"><div class="page-heading"><span class="topic">Living Town · Relationship inquiry</span><h1 tabindex="-1">' +
+const main = (title: string, intro: string, content: string, topic='Living Town · Relationship inquiry') =>
+  '<main id="workspace" class="workspace standalone atlas-workspace" tabindex="-1"><div class="page-heading"><span class="topic">'+esc(topic)+'</span><h1 tabindex="-1">' +
   esc(title) + '</h1><p>' + esc(intro) + '</p></div>' + content + '</main>';
 function availability(id:string){
   const lesson=lessonFor(id);
@@ -198,7 +198,7 @@ export function createAtlas() {
     if(isCommitment(detail))return main(commitmentInfo[detail].title,commitmentInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+commitment.render());
     if(isGrowth(detail))return main(growthInfo[detail].title,growthInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+growth.render());
     if(detail===placeLessonId)return main(placeInfo[detail].title,placeInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+places.render());
-    if(detail===journeyId)return main('Life Journeys','Choose your own path in a separate fictional Town. Review a dated journal and preserve different possible histories.','<p>'+link('#atlas','Back to Relationship Atlas')+' · '+link('#town','Return to Living Town')+'</p>'+journeys.render());
+    if(detail===journeyId)return main('Life Journeys','Follow one resident’s daily life and keep a journal of what happens.','<p>'+link('#town','Return to Living Town')+' · '+link('#atlas','Back to Relationship Atlas')+'</p>'+journeys.render(),'Living Town');
     if (!detail) return browse();
     const entry = entryFor(detail);
     return entry ? entryPage(entry) : main('Question not found','This identifier is not in the pinned catalog.',
