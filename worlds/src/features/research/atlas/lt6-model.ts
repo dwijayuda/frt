@@ -53,7 +53,7 @@ function available(world:Town,actor:number):JourneyAction[]{
   // Only the selected adult's own future, inactive appointments can be cancelled.
   for(const id of ['book-review','terrace-check'] as const){
     const plan=world.agenda?.plans[actor]?.find(p=>p.id===id);
-    if(plan&&plan.start>world.tick&&world.agenda?.active[actor]?.plan.id!==id)result.push('cancel:'+id);
+    if(plan&&plan.start>world.tick&&world.agenda?.active[actor]?.plan.id!==id)result.push(id==='book-review'?'cancel:book-review':'cancel:terrace-check');
   }
   // A current partnership is already part of the selected adult's own record.
   if(world.people[actor].partner!==null)result.push('withdraw');
