@@ -54,10 +54,23 @@ const webpExperiment = process.env.FRT_CHARACTER_WEBP === '1';
 const pngCandidate = process.env.FRT_CHARACTER_PNG === '1';
 if (webpExperiment && pngCandidate) throw Error('Select exactly one character derivative codec');
 
+export const presentationAssets = [
+  ...(webpExperiment ? [characterDerivatives('webp')] : pngCandidate ? [characterDerivatives('png')] : []),
+  {
+    name: 'frt-woff2',
+    enforce: 'pre' as const,
+    apply: 'build' as const,
+    transform(code: string, id: string) {
+      if (!/\/node_modules\/@fontsource\/(dm-sans|instrument-serif)\/latin-[\w-]+\.css$/.test(id.replaceAll('\\', '/'))) return;
+      // All supported browsers use the first, WOFF2 source. Keep the face descriptors and font bytes.
+      return code.replace(/,\s*url\(\.\/files\/[\w-]+\.woff\) format\('woff'\)(?=;)/g, '');
+    },
+  },
+];
+
 export default defineConfig({
   base: './',
-  plugins: [...(webpExperiment ? [characterDerivatives('webp')] :
-    pngCandidate ? [characterDerivatives('png')] : []), {
+  plugins: [...presentationAssets, {
     name: 'include-frt-evidence-lab',
     generateBundle() {
       for (const file of publicFiles) {

@@ -16,6 +16,8 @@
 
 ## Unreleased
 
+- Build the Living Town and Research pages with shared verified artwork, common modules, and the same WOFF2 fonts. The standalone edition keeps both pages available without network requests.
+
 - Life Journeys has direct optional entry from Town, a dated journal that pairs choices with outcomes, and same-interval comparison of original and alternative timelines. Reading a transcript preserves the current journey. Replay replacement and restart require confirmation.
 
 - Add the opt-in Autonomous Life review model with fallible resident evidence, bounded goals, public venue following and private clinic visits. [Stage 4 report](docs/FRT-WORLDS-STAGE4-REPORT.md)

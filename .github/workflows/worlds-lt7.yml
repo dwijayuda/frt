@@ -1,0 +1,123 @@
+name: Living Town LT7 qualification
+on:
+  push:
+    branches: [dev/worlds/living-town-lt7]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FRT_CHARACTER_PNG: '1'
+  LT6_REFERENCE: f09524578cce1410046227340f1e5b5bcb77498a
+
+jobs:
+  qualify:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build the exact hosted and standalone distributions
+        id: build
+        working-directory: worlds
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          cd experiments/stage36g
+          ../../node_modules/.bin/tsc -p tsconfig.json
+          node build.mjs
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/build-source.txt
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/build-sha256.txt
+      - name: Enforce strict Canvas budgets and verify replay, history and offline navigation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage36g
+        run: |
+          node verify.mjs 2>&1 | tee evidence/verify.log
+          jq -r '.[] | "::notice::LT7 "+.browserName+" Canvas verification "+.status+", hosted "+(.hostedBytes|tostring)+" bytes, cold decoded "+(.coldBytes|tostring)+" bytes"' evidence/verification.json
+      - name: Verify hosted and offline Research Desk in both browser engines
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage36g
+        run: |
+          node atlas-check.mjs 2>&1 | tee evidence/atlas.log
+          grep -E '^(LT1_COMPANION_SIZE|LT6_COMPANION_PASS)' evidence/atlas.log | sed 's/^/::notice::/'
+      - name: Qualify responsive layout and browser accessibility
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage36g
+        run: |
+          node qualify-layout.mjs 2>&1 | tee evidence/layout.log
+      - name: Verify Stage 7 gameplay and chapter continuity in both browsers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage7
+        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-lt7-playable-and-qualification
+          path: |
+            worlds/experiments/stage36g/dist
+            worlds/experiments/stage36g/evidence
+            worlds/test-results/atlas-companion
+            worlds/.generated/character-png/manifest.json
+          if-no-files-found: error
+
+  performance:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.LT6_REFERENCE }}
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build the exact candidate and reference on one runner
+        working-directory: worlds
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../reference rev-parse HEAD)" = "$LT6_REFERENCE"
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          (cd experiments/stage36g && node build.mjs)
+          cd ../reference/worlds
+          npm ci
+          mkdir -p .generated
+          ln -s "$GITHUB_WORKSPACE/worlds/.generated/character-png" .generated/character-png
+          (cd experiments/stage36g && node build.mjs)
+      - name: Measure repeated and sustained playback serially
+        working-directory: worlds/experiments/stage36g
+        run: |
+          mkdir -p evidence
+          FRT_MEASURE_TARGET=lt6 FRT_MEASURE_ROOT="$GITHUB_WORKSPACE/reference/worlds/experiments/stage36g/dist/hosted" node measure.mjs 2>&1 | tee evidence/lt6-performance.log
+          FRT_MEASURE_TARGET=lt7 node measure.mjs 2>&1 | tee evidence/lt7-performance.log
+      - name: Summarize performance and test inherited frame targets
+        working-directory: worlds/experiments/stage36g
+        run: node lt7-performance-gate.mjs | tee evidence/lt7-performance-gate.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frt-lt7-matched-performance
+          path: worlds/experiments/stage36g/evidence
+          if-no-files-found: error
