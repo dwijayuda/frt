@@ -30,8 +30,8 @@ test('Atlas snapshot preserves the two source namespaces, names, flags, aliases 
   for(const e of catalog){
     assert.ok(expectedRows.some(l=>l.startsWith('| '+e.id+' | '+escaped(e.title)+' | '+escaped(e.source==='phenomena'?e.flags:e.status)+' | ')),e.id);
   }
-  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','PHE:F05','PHE:G21','PHE:G27','PHE:I02','PHE:I04','PHE:J01','PHE:J09','PHE:J16','PHE:L13','RQ:A04','RQ:A05','RQ:G01','RQ:G03','RQ:G06','RQ:K01','RQ:K06','RQ:L01','RQ:O08','RQ:O09','RQ:O10','RQ:P07','RQ:S11','RQ:X02','RQ:X09']);
-  assert.equal(searchAtlas({...filter,availability:'research'}).length,428);
+  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','PHE:F05','PHE:G21','PHE:G27','PHE:I02','PHE:I04','PHE:J01','PHE:J09','PHE:J16','PHE:K01','PHE:K07','PHE:K08','PHE:L13','RQ:A04','RQ:A05','RQ:G01','RQ:G03','RQ:G06','RQ:K01','RQ:K06','RQ:L01','RQ:O08','RQ:O09','RQ:O10','RQ:P07','RQ:S05','RQ:S11','RQ:X02','RQ:X09']);
+  assert.equal(searchAtlas({...filter,availability:'research'}).length,424);
   assert.equal(hasLesson('PHE:C01'),false); // friends-to-lovers is not the C01 lesson ID
   assert.equal(hasLesson('RQ:D01'),false);
   assert.equal(hasLesson('D01'),false);
@@ -216,4 +216,59 @@ test('LT4 mixed affect, independent goals, voluntary care and bounded rival cont
   assert.throws(()=>careStep(accepted,'accept'),/Unavailable/);
   const noOffer=careStart('private-return',true);assert.deepEqual(careMenu(noOffer),['own-task']);
   assert.ok(!('motive' in careProjection(accepted)));
+});
+
+import {visitStart,visitStep,visitMenu,visitArrival,visitProjection,visitScene,visitSourceRows,visitComparison} from '../src/features/research/atlas/lt5-model.ts';
+import {homePlace as visitHome,occupancy as visitOccupancy} from '../src/town-geography.ts';
+test('LT5 actual arrival, finite resources, independent contact and authorized follow',()=>{
+  assert.deepEqual(['PHE:K01','PHE:K07','PHE:K08','RQ:S05'].map(lessonFor),Array(4).fill('day-of-possibilities'));
+  for(const id of ['cafe','studio','terrace']){
+    const initial=visitStart(id);assert.deepEqual(visitScene(initial),{kind:'private'});
+    const arrival=visitArrival(id);assert.equal(arrival.phase,'arrived');assert.equal(arrival.travel,id==='studio'?6:2);
+    assert.equal(arrival.remaining,2);assert.equal(visitScene(arrival).kind,'scene');
+    const copy=visitProjection(arrival),task=visitStep(arrival,'task');
+    assert.deepEqual(visitProjection(arrival),copy);assert.equal(task.taskDone,true);
+    assert.equal(task.credit,id==='terrace'?1:0);assert.equal(task.remaining,1);
+    assert.throws(()=>visitStep(task,'task'),/Unavailable/);
+    const accepted=visitStep(task,'conversation');assert.equal(accepted.contacts,1);assert.equal(accepted.remaining,0);
+    assert.ok(!visitMenu(accepted).includes('conversation'));
+    let left=visitStep(accepted,'leave');if(left.phase==='returning')left=visitStep(left,'continue');
+    assert.equal(left.phase,'done');assert.equal(left.geo.positions[0].at,visitHome(0));assert.equal(left.travel,2*arrival.travel);
+    assert.deepEqual(visitScene(left),{kind:'private'});
+    const absent=visitArrival(id,'absent'),declines=visitArrival(id,'ordinary',false);
+    assert.ok(!visitMenu(absent).includes('conversation'));
+    assert.deepEqual(visitScene(declines),visitScene(arrival));
+    assert.deepEqual(visitProjection(declines),visitProjection(arrival));
+    assert.equal(visitStep(declines,'conversation').contacts,0);
+    for(const context of ['closed','full']){
+      const blocked=visitArrival(id,context);assert.equal(blocked.phase,'blocked');assert.equal(visitProjection(blocked).advertised,visitProjection(arrival).advertised);
+      assert.equal(blocked.geo.positions[0].at,visitHome(0));assert.ok(!visitMenu(blocked).includes('conversation'));
+      assert.equal(visitScene(blocked).kind,'private');assert.equal(visitStep(blocked,'task').credit,1);
+    }
+    const full=visitStart(id,'full');assert.ok(visitOccupancy(full.geo,id==='studio'?'campus:1':id==='cafe'?'riverside:4':'riverside:3')>=8);
+    assert.equal(visitStep(arrival,'leave').contacts,0);
+  }
+  const travelling=visitStep(visitStart('studio'),'begin');
+  assert.equal(travelling.phase,'outward');assert.equal(travelling.geo.positions[0].at,null);
+  assert.equal(travelling.remaining,0);assert.deepEqual(visitMenu(travelling),['continue']);
+  assert.deepEqual(visitScene(travelling),{kind:'travel'});
+  assert.ok(!JSON.stringify(visitProjection(travelling)).includes('campus:1'));
+  const online=visitArrival('online');assert.equal(online.geo.positions[0].at,visitHome(0));
+  assert.deepEqual(visitScene(online),{kind:'online'});
+  const submitted=visitStep(online,'send');assert.equal(submitted.message,'pending');assert.equal(submitted.contacts,0);
+  assert.equal(submitted.credit,0);assert.throws(()=>visitStep(submitted,'send'),/Unavailable/);
+  const delivered=visitStep(submitted,'deliver');assert.equal(delivered.message,'delivered');assert.equal(delivered.contacts,1);
+  assert.equal(delivered.geo.positions[0].at,visitHome(0));assert.equal(delivered.travel,0);
+  assert.equal(visitStep(submitted,'leave').message,'cancelled');
+  assert.ok(!visitMenu(visitArrival('online','withheld')).includes('send'));
+  for(const context of ['withdrawn','absent']){
+    const noDelivery=visitStep(visitStep(visitArrival('online',context),'send'),'deliver');
+    assert.equal(noDelivery.message,'not-delivered');assert.equal(noDelivery.contacts,0);
+    assert.equal(noDelivery.geo.positions[0].at,visitHome(0));
+    assert.ok(!JSON.stringify(visitProjection(noDelivery)).includes(context==='absent'?'absent':'withdrawn'));
+  }
+  assert.deepEqual(visitSourceRows(),['S11,false,false,false','S11,false,true,false','S11,true,false,false','S11,true,true,true']);
+  assert.equal(visitComparison('online').length,4);assert.equal(visitComparison('studio').length,5);
+  assert.ok(visitComparison('studio').every(row=>row.advertised));
+  assert.deepEqual(visitStep(visitStep(visitArrival('cafe'),'task'),'conversation'),visitStep(visitStep(visitArrival('cafe'),'task'),'conversation'));
 });

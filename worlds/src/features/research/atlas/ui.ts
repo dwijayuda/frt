@@ -11,7 +11,10 @@ import {isCommitment,commitmentIds} from './lt3-model.ts';
 import {createGrowth,growthInfo} from './lt4-ui.ts';
 import {isGrowth,growthIds} from './lt4-model.ts';
 
-const storyInfo={...initiationInfo,...commitmentInfo,...growthInfo};
+import {createPlaces,placeInfo} from './lt5-ui.ts';
+import {placeLessonId} from './lt5-model.ts';
+
+const storyInfo={...initiationInfo,...commitmentInfo,...growthInfo,...placeInfo};
 
 const esc = escape;
 const PAGE_SIZE = 20;
@@ -46,6 +49,7 @@ export function createAtlas() {
   const initiation=createInitiation();
   const commitment=createCommitment();
   const growth=createGrowth();
+  const places=createPlaces();
   let detail = '';
   let filter: AtlasFilter = {query: '', namespace: 'all', topic: '', availability: 'all'};
   let listPage = 0;
@@ -68,6 +72,7 @@ export function createAtlas() {
     else if(isInitiation(detail))initiation.open(detail);
     else if(isCommitment(detail))commitment.open(detail);
     else if(isGrowth(detail))growth.open(detail);
+    else if(detail===placeLessonId)places.open();
   }
   function query(value: string) {
     filter = {...filter, query: value.slice(0,160)}; listPage = 0;
@@ -89,6 +94,7 @@ export function createAtlas() {
     if(isInitiation(detail)){if(value.startsWith('lt2:'))initiation.command(value.slice(4));return;}
     if(isCommitment(detail)){if(value.startsWith('lt3:'))commitment.command(value.slice(4));return;}
     if(isGrowth(detail)){if(value.startsWith('lt4:'))growth.command(value.slice(4));return;}
+    if(detail===placeLessonId){if(value.startsWith('lt5:'))places.command(value.slice(4));return;}
     if (!detail) {
       if (value === 'next' && (listPage+1)*PAGE_SIZE < searchAtlas(filter).length) listPage++;
       if (value === 'prev') listPage = Math.max(0, listPage-1);
@@ -109,7 +115,7 @@ export function createAtlas() {
     return main('Relationship Atlas', 'Choose a phenomenon or research question, or play a bounded relationship scenario. Exact source results and fictional gameplay are distinguished.',
       '<section class="panel atlas-detail"><h2>Playable relationship questions</h2><div class="lt2-story-list">' +
       '<a data-route href="#atlas/c01"><strong>Hidden mutuality</strong><span>Exact finite C01 lesson</span></a>' +
-      [...initiationIds,...commitmentIds,...growthIds].map(id=>'<a data-route href="#atlas/'+id+'"><strong>'+esc(storyInfo[id].title)+'</strong><span>'+esc(storyInfo[id].intro)+'</span></a>').join('') +
+      [...initiationIds,...commitmentIds,...growthIds,placeLessonId].map(id=>'<a data-route href="#atlas/'+id+'"><strong>'+esc(storyInfo[id].title)+'</strong><span>'+esc(storyInfo[id].intro)+'</span></a>').join('') +
       '</div></section><section class="panel atlas-filters" aria-label="Filter relationship questions"><label class="atlas-search" for="atlas-query">Search relationship questions' +
       '<input id="atlas-query" type="search" maxlength="160" data-atlas-input="query" data-focus="atlas-query" placeholder="Try attraction, commitment or heartbreak" value="' + esc(filter.query) + '"></label>' +
       choose('namespace','Registry',option('all','All entries',filter.namespace)+option('PHE','Phenomena',filter.namespace)+option('RQ','Research questions',filter.namespace),filter.namespace) +
@@ -185,6 +191,7 @@ export function createAtlas() {
     if(isInitiation(detail))return main(initiationInfo[detail].title,initiationInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+initiation.render());
     if(isCommitment(detail))return main(commitmentInfo[detail].title,commitmentInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+commitment.render());
     if(isGrowth(detail))return main(growthInfo[detail].title,growthInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+growth.render());
+    if(detail===placeLessonId)return main(placeInfo[detail].title,placeInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+places.render());
     if (!detail) return browse();
     const entry = entryFor(detail);
     return entry ? entryPage(entry) : main('Question not found','This identifier is not in the pinned catalog.',

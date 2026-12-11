@@ -21,6 +21,7 @@ export const lessonMap = {
   'PHE:G21':'repair','PHE:G27':'repair','RQ:O08':'repair','RQ:X02':'repair','RQ:X09':'repair',
   'PHE:J01':'after-goodbye','PHE:J09':'after-goodbye','PHE:J16':'after-goodbye','RQ:A04':'after-goodbye','RQ:G06':'after-goodbye','RQ:O10':'after-goodbye',
   'RQ:G01':'two-goals','RQ:G03':'two-goals','RQ:L01':'care-without-debt','RQ:O09':'care-without-debt',
+  'PHE:K01':'day-of-possibilities','PHE:K07':'day-of-possibilities','PHE:K08':'day-of-possibilities','RQ:S05':'day-of-possibilities',
 } as const;
 export type LessonId = typeof lessonMap[keyof typeof lessonMap];
 export const lessonIds = Object.keys(lessonMap);
