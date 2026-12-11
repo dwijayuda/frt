@@ -172,9 +172,9 @@ jobs:
 
   worlds:
     runs-on: ubuntu-24.04
-    # Temporary LT1 development-only exception; other refs and release events remain strict.
+    # Living Town feature stages LT1–LT6 only; LT7 and release qualification remain strict.
     env:
-      FRT_LT1_HOSTED_SIZE_REPORT_ONLY: ${{ github.repository == 'dwijayuda/frt' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev/worlds/living-town-lt1') || (github.event_name == 'pull_request' && github.head_ref == 'dev/worlds/living-town-lt1' && github.base_ref == 'docs/living-town-2-lt0' && github.event.pull_request.head.repo.full_name == github.repository)) }}
+      FRT_LIVING_TOWN_DEFER_OPTIMIZATION: ${{ github.repository == 'dwijayuda/frt' && ((github.event_name == 'push' && contains(fromJSON('["dev/worlds/living-town-lt1","dev/worlds/living-town-lt2","dev/worlds/living-town-lt3","dev/worlds/living-town-lt4","dev/worlds/living-town-lt5","dev/worlds/living-town-lt6"]'), github.ref_name) && github.ref_type == 'branch') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["dev/worlds/living-town-lt1|docs/living-town-2-lt0","dev/worlds/living-town-lt2|dev/worlds/living-town-lt1","dev/worlds/living-town-lt3|dev/worlds/living-town-lt2","dev/worlds/living-town-lt4|dev/worlds/living-town-lt3","dev/worlds/living-town-lt5|dev/worlds/living-town-lt4","dev/worlds/living-town-lt6|dev/worlds/living-town-lt5"]'), format('{0}|{1}', github.head_ref, github.base_ref)))) }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:

@@ -11,8 +11,8 @@ const option = (value: string, label: string, selected: string) => '<option valu
   (selected === value ? ' selected' : '') + '>' + esc(label) + '</option>';
 const link = (hash: string, label: string) => '<a data-route href="' + esc(hash) + '">' + esc(label) + '</a>';
 const choose = (id: string, label: string, choices: string, selected: string) =>
-  '<label for="atlas-' + id + '">' + esc(label) + '<select id="atlas-' + id + '" data-atlas-select="' + id +
-  '" data-focus="atlas-' + id + '">' + choices + '</select></label>';
+  '<div class="atlas-field"><label for="atlas-' + id + '">' + esc(label) + '</label><select id="atlas-' + id + '" data-atlas-select="' + id +
+  '" data-focus="atlas-' + id + '">' + choices + '</select></div>';
 const button = (command: string, label: string, pressed?: boolean, disabled = false) =>
   '<button type="button" class="secondary" data-atlas="' + command + '" data-focus="atlas-' + command + '"' +
   (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + (disabled ? ' disabled' : '') + '>' + esc(label) + '</button>';

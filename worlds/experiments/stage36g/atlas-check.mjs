@@ -3,7 +3,7 @@ import {mkdir,readdir,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {CALENDAR_MODEL} from '../../src/town.ts';
-import {HOSTED_SIZE_REPORT_ONLY} from '../../scripts/stage35b-budgets.mjs';
+import {DEFER_OPTIMIZATION} from '../../scripts/stage35b-budgets.mjs';
 import {browsers,launch} from '../stage36a/evidence.mjs';
 import {activate,evidenceFrame,serveBundles} from './qualification-tools.mjs';
 
@@ -13,9 +13,9 @@ await mkdir(output,{recursive:true});
 const bytes=(await Promise.all((await readdir(hosted,{recursive:true,withFileTypes:true})).filter(f=>f.isFile())
   .map(f=>stat(resolve(f.parentPath,f.name))))).reduce((n,f)=>n+f.size,0);
 console.log('LT1_COMPANION_SIZE '+JSON.stringify({hostedBytes:bytes,offlineBytes:(await stat(offline)).size,
-  historicalStage7Ceiling:13000000,ceilingMet:bytes<13000000,hostedSizeMode:HOSTED_SIZE_REPORT_ONLY?'report-only':'strict'}));
-if (!HOSTED_SIZE_REPORT_ONLY) assert.ok(bytes<13000000,'Atlas candidate exceeds historical Stage 7 hosted size ceiling');
-else if (bytes>=13000000) console.warn('LT1 development only: companion size exceeds previous publication ceiling; release qualification remains open.');
+  historicalStage7Ceiling:13000000,ceilingMet:bytes<13000000,hostedSizeMode:DEFER_OPTIMIZATION?'report-only':'strict'}));
+if (!DEFER_OPTIMIZATION) assert.ok(bytes<13000000,'Atlas candidate exceeds historical Stage 7 hosted size ceiling');
+else if (bytes>=13000000) console.warn('Living Town feature development: companion size exceeds previous publication ceiling; release optimization remains open.');
 const server=await serveBundles({candidate:hosted});
 try {
   for (const name of browsers) {

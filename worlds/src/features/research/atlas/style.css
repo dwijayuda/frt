@@ -6,8 +6,8 @@
 .atlas-workspace h1{font-size:clamp(2.65rem,5vw,4.7rem)}
 .atlas-workspace .panel{margin-bottom:1rem}
 .atlas-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;align-items:end}
-.atlas-filters label{display:grid;gap:.25rem;min-width:0;font-size:.9rem;font-weight:650}
-.atlas-filters input,.atlas-filters select{width:100%;min-width:0;max-width:100%;min-height:44px;padding:.55rem;border:1px solid #849286;border-radius:6px;background:var(--paper);color:var(--ink)}
+.atlas-filters label,.atlas-field{display:grid;gap:.25rem;min-width:0;font-size:.9rem;font-weight:650}
+.atlas-filters input,.atlas-filters select,.atlas-field select{width:100%;min-width:0;max-width:100%;min-height:44px;padding:.55rem;border:1px solid #849286;border-radius:6px;background:var(--paper);color:var(--ink)}
 .atlas-search{grid-column:1/-1}
 .atlas-count{font-weight:700}
 .atlas-note,.atlas-meta{color:var(--muted);font-size:.86rem}
