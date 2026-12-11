@@ -86,6 +86,15 @@ jobs:
           node --experimental-strip-types worlds/scripts/c01-fixture.mjs > "$RUNNER_TEMP/c01-worlds.csv"
           diff -u "$RUNNER_TEMP/c01-lean.csv" "$RUNNER_TEMP/c01-worlds.csv"
           cat "$RUNNER_TEMP/c01-worlds.csv"
+      - name: Compare LT2 finite source anchors
+        run: |
+          if ! lake env lean --run tests/LT2Fixture.lean > "$RUNNER_TEMP/lt2-lean.csv"; then
+            cat "$RUNNER_TEMP/lt2-lean.csv" >&2
+            exit 1
+          fi
+          node --experimental-strip-types worlds/scripts/lt2-fixture.mjs > "$RUNNER_TEMP/lt2-worlds.csv"
+          diff -u "$RUNNER_TEMP/lt2-lean.csv" "$RUNNER_TEMP/lt2-worlds.csv"
+          cat "$RUNNER_TEMP/lt2-worlds.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"
