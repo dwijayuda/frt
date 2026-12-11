@@ -95,6 +95,15 @@ jobs:
           node --experimental-strip-types worlds/scripts/lt2-fixture.mjs > "$RUNNER_TEMP/lt2-worlds.csv"
           diff -u "$RUNNER_TEMP/lt2-lean.csv" "$RUNNER_TEMP/lt2-worlds.csv"
           cat "$RUNNER_TEMP/lt2-worlds.csv"
+      - name: Compare LT3 episode closure and relocation witness
+        run: |
+          if ! lake env lean --run tests/LT3Fixture.lean > "$RUNNER_TEMP/lt3-lean.csv"; then
+            cat "$RUNNER_TEMP/lt3-lean.csv" >&2
+            exit 1
+          fi
+          node --experimental-strip-types worlds/scripts/lt3-fixture.mjs > "$RUNNER_TEMP/lt3-worlds.csv"
+          diff -u "$RUNNER_TEMP/lt3-lean.csv" "$RUNNER_TEMP/lt3-worlds.csv"
+          cat "$RUNNER_TEMP/lt3-worlds.csv"
       - name: Compare Lean and Worlds episode transitions
         run: |
           lake env lean --run tests/WorldEpisodes.lean > "$RUNNER_TEMP/episodes-lean.csv"

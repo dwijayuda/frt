@@ -16,6 +16,9 @@ export const lessonMap = {
   'PHE:A01':'slow-burn','RQ:P07':'slow-burn',
   'RQ:S11':'missed-paths',
   'PHE:D02':'silence','RQ:K06':'silence',
+  'PHE:F05':'staying','PHE:L13':'staying','RQ:A05':'staying',
+  'PHE:I02':'breach-or-suspicion','PHE:I04':'breach-or-suspicion',
+  'PHE:G21':'repair','PHE:G27':'repair','RQ:O08':'repair','RQ:X02':'repair','RQ:X09':'repair',
 } as const;
 export type LessonId = typeof lessonMap[keyof typeof lessonMap];
 export const lessonIds = Object.keys(lessonMap);

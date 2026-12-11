@@ -52,12 +52,20 @@ try {
           assert.equal(await study.getByRole('button',{name:'Choose the shared task',exact:true}).count(),0);
           assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
           await study.screenshot({path:resolve(output,'reference-review-lt2-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
+          await study.getByRole('link',{name:'Back to Relationship Atlas',exact:true}).click();
+          await study.getByRole('link',{name:/^Staying/}).click();
+          await study.getByRole('heading',{name:'Staying',exact:true}).waitFor();
+          await study.getByRole('button',{name:'End my participation',exact:true}).click();
+          assert.equal(await study.locator('[data-lt3-outcome]').textContent(),'Episode closed. Physical location has not changed.');
+          assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+          await study.screenshot({path:resolve(output,'reference-review-lt3-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
           assert.deepEqual(errors,[]);
           const after=await evidenceFrame(page);
           assert.equal(after.tick,before.tick);
           assert.equal(after.model,CALENDAR_MODEL);
           console.log('LT1_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model}));
           console.log('LT2_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'slow-burn'}));
+          console.log('LT3_COMPANION_PASS '+JSON.stringify({browser:name,edition:local?'offline':'hosted',tick:after.tick,model:after.model,scenario:'staying'}));
         } finally { await context.close(); }
       }
     } finally { await browser.close(); }
