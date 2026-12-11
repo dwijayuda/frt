@@ -1,0 +1,52 @@
+name: LT7 inherited browser continuity
+on:
+  push:
+    branches: [verify/worlds/living-town-lt7-inherited]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  inherited-canvas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FRT_CHARACTER_PNG: '1'
+      LT7_SOURCE: 995498b1a3c80be4e3931894610e72204846d771
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: 995498b1a3c80be4e3931894610e72204846d771
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Fingerprint and build the exact candidate
+        working-directory: worlds
+        run: |
+          test "$(git rev-parse HEAD)" = "$LT7_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = 48074ce6f619ce1ad9572e5d040948ebff272b10
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          cd experiments/stage36g
+          node build.mjs
+          mkdir -p evidence
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          sha256sum dist/living-town.html > evidence/offline-sha256.txt
+      - name: Replay inherited public/private, civil episode and family workflows in both engines
+        working-directory: worlds/experiments
+        run: |
+          for stage in stage4 stage5 stage6; do
+            (cd "$stage" && node browser.mjs ../stage36g/dist ../stage36g/evidence/"$stage")
+            printf '::notice::%s passed at %s on Chromium and Firefox with native offline play.\n' "$stage" "$LT7_SOURCE"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lt7-995498b1-inherited-browser-evidence
+          path: worlds/experiments/stage36g/evidence
+          if-no-files-found: error
