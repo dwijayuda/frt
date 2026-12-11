@@ -5,6 +5,10 @@ import {agents, analyst, project, worlds} from './c01-model.ts';
 import type {Agent, World, Perspective} from './c01-model.ts';
 import {createInitiation,initiationInfo} from './lt2-ui.ts';
 import {isInitiation,initiationIds} from './lt2-model.ts';
+import {createCommitment,commitmentInfo} from './lt3-ui.ts';
+import {isCommitment,commitmentIds} from './lt3-model.ts';
+
+const storyInfo={...initiationInfo,...commitmentInfo};
 
 const esc = escape;
 const PAGE_SIZE = 20;
@@ -23,7 +27,7 @@ const main = (title: string, intro: string, content: string) =>
   esc(title) + '</h1><p>' + esc(intro) + '</p></div>' + content + '</main>';
 function availability(id:string){
   const lesson=lessonFor(id);
-  return lesson==='c01'?'Exact finite lesson · C01':lesson?'Bounded fictional scenario · '+initiationInfo[lesson].title:'Research entry · no playable scenario';
+  return lesson==='c01'?'Exact finite lesson · C01':lesson?'Bounded fictional scenario · ' +storyInfo[lesson].title:'Research entry · no playable scenario';
 }
 const knowledge = (view: Perspective) => view.knowsMutual ? 'mutual' : view.knowsNotMutual ? 'not-mutual' : 'undetermined';
 const knowledgeText = (view: Perspective) => view.knowsMutual ? 'Mutual attraction is established within this model.' :
@@ -37,6 +41,7 @@ const cellTable = (view: Perspective) =>
 
 export function createAtlas() {
   const initiation=createInitiation();
+  const commitment=createCommitment();
   let detail = '';
   let filter: AtlasFilter = {query: '', namespace: 'all', topic: '', availability: 'all'};
   let listPage = 0;
@@ -57,6 +62,7 @@ export function createAtlas() {
     detail = next ?? '';
     if (detail === 'c01') resetLesson();
     else if(isInitiation(detail))initiation.open(detail);
+    else if(isCommitment(detail))commitment.open(detail);
   }
   function query(value: string) {
     filter = {...filter, query: value.slice(0,160)}; listPage = 0;
@@ -76,6 +82,7 @@ export function createAtlas() {
   }
   function command(value: string) {
     if(isInitiation(detail)){if(value.startsWith('lt2:'))initiation.command(value.slice(4));return;}
+    if(isCommitment(detail)){if(value.startsWith('lt3:'))commitment.command(value.slice(4));return;}
     if (!detail) {
       if (value === 'next' && (listPage+1)*PAGE_SIZE < searchAtlas(filter).length) listPage++;
       if (value === 'prev') listPage = Math.max(0, listPage-1);
@@ -96,7 +103,7 @@ export function createAtlas() {
     return main('Relationship Atlas', 'Choose a phenomenon or research question, or play a bounded relationship scenario. Exact source results and fictional gameplay are distinguished.',
       '<section class="panel atlas-detail"><h2>Playable relationship questions</h2><div class="lt2-story-list">' +
       '<a data-route href="#atlas/c01"><strong>Hidden mutuality</strong><span>Exact finite C01 lesson</span></a>' +
-      initiationIds.map(id=>'<a data-route href="#atlas/'+id+'"><strong>'+esc(initiationInfo[id].title)+'</strong><span>'+esc(initiationInfo[id].intro)+'</span></a>').join('') +
+      [...initiationIds,...commitmentIds].map(id=>'<a data-route href="#atlas/'+id+'"><strong>'+esc(storyInfo[id].title)+'</strong><span>'+esc(storyInfo[id].intro)+'</span></a>').join('') +
       '</div></section><section class="panel atlas-filters" aria-label="Filter relationship questions"><label class="atlas-search" for="atlas-query">Search relationship questions' +
       '<input id="atlas-query" type="search" maxlength="160" data-atlas-input="query" data-focus="atlas-query" placeholder="Try attraction, commitment or heartbreak" value="' + esc(filter.query) + '"></label>' +
       choose('namespace','Registry',option('all','All entries',filter.namespace)+option('PHE','Phenomena',filter.namespace)+option('RQ','Research questions',filter.namespace),filter.namespace) +
@@ -129,7 +136,7 @@ export function createAtlas() {
       '</p><p><a href="' + sourceLinks[entry.source] + '">Inspect pinned source registry</a></p></article>' +
       '<section class="panel atlas-detail"><h2>Living Town availability</h2><p>' + esc(availability(entry.id)) +
       '</p>' + (mapped==='c01' ? '<p>One restricted three-world epistemic lesson, not a prediction of human attraction. Both mapped records lead to the same C01 model.</p><p><a class="atlas-launch" data-route href="#atlas/c01">Open C01 · Hidden mutuality</a></p>' :
-      mapped ? '<p>Related bounded fictional experiment, not full qualification of this source entry or an empirical prediction.</p><p><a class="atlas-launch" data-route href="#atlas/'+mapped+'">Open '+esc(initiationInfo[mapped].title)+'</a></p>' :
+      mapped ? '<p>Related bounded fictional experiment, not full qualification of this source entry or an empirical prediction.</p><p><a class="atlas-launch" data-route href="#atlas/'+mapped+'">Open '+esc(storyInfo[mapped].title)+'</a></p>' :
       '<p>No qualified executable scenario is provided for this entry. A related source result is not automatic runtime correspondence.</p>') + '</section>');
   }
 
@@ -170,6 +177,7 @@ export function createAtlas() {
   function render() {
     if (detail === 'c01') return lesson();
     if(isInitiation(detail))return main(initiationInfo[detail].title,initiationInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+initiation.render());
+    if(isCommitment(detail))return main(commitmentInfo[detail].title,commitmentInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+commitment.render());
     if (!detail) return browse();
     const entry = entryFor(detail);
     return entry ? entryPage(entry) : main('Question not found','This identifier is not in the pinned catalog.',

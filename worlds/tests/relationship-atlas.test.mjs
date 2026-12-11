@@ -30,8 +30,8 @@ test('Atlas snapshot preserves the two source namespaces, names, flags, aliases 
   for(const e of catalog){
     assert.ok(expectedRows.some(l=>l.startsWith('| '+e.id+' | '+escaped(e.title)+' | '+escaped(e.source==='phenomena'?e.flags:e.status)+' | ')),e.id);
   }
-  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','RQ:K01','RQ:K06','RQ:P07','RQ:S11']);
-  assert.equal(searchAtlas({...filter,availability:'research'}).length,448);
+  assert.deepEqual(searchAtlas({...filter,availability:'lesson'}).map(e=>e.id).sort(),['PHE:A01','PHE:D01','PHE:D02','PHE:F05','PHE:G21','PHE:G27','PHE:I02','PHE:I04','PHE:L13','RQ:A05','RQ:K01','RQ:K06','RQ:O08','RQ:P07','RQ:S11','RQ:X02','RQ:X09']);
+  assert.equal(searchAtlas({...filter,availability:'research'}).length,438);
   assert.equal(hasLesson('PHE:C01'),false); // friends-to-lovers is not the C01 lesson ID
   assert.equal(hasLesson('RQ:D01'),false);
   assert.equal(hasLesson('D01'),false);
@@ -60,7 +60,7 @@ test('C01 observation cells reject omniscient, malformed and wrong-bit alternati
 import {slowStart,slowMenu,slowStep,slowRun,pathStart,pathStep,pathExperiment,silenceStart,silenceStep,silenceProjection,silenceCases,reconcileReceipts,observedLinks,evaluatorTrace} from '../src/features/research/atlas/lt2-model.ts';
 test('LT2 bounded initiation: independent choices, actual opportunity, and observed communication',()=>{
   assert.deepEqual(['PHE:D01','PHE:A01','RQ:S11','PHE:D02'].map(lessonFor),['c01','slow-burn','missed-paths','silence']);
-  assert.equal(lessonFor('PHE:I02'),undefined);
+  assert.equal(lessonFor('PHE:J09'),undefined);
   assert.equal(lessonFor('__proto__'),undefined);
   const first=slowStep(slowStart(),'shared');
   assert.equal(first.interest,false);
@@ -102,4 +102,68 @@ test('LT2 bounded initiation: independent choices, actual opportunity, and obser
   assert.throws(()=>reconcileReceipts([{source:'channel:message-1',delivered:true},{source:'channel:message-1',delivered:false}]),/Conflicting/);
   assert.throws(()=>reconcileReceipts([{source:'untrusted',delivered:true}]),/Untrusted/);
   assert.deepEqual(observedLinks([0,1,4],4,[{parent:0,child:1},{parent:1,child:2},{parent:1,child:4},{parent:1,child:0}]),[{parent:0,child:1}]);
+});
+
+import {activeEpisode,leaveCurrent,stayStart,stayStep,stayMenu,breachStart,breachStep,breachProjection,actualIssues,repairStart,repairStep,repairMenu,repairComparison,withdrawRepair} from '../src/features/research/atlas/lt3-model.ts';
+import {guardedEpisodeStep} from '../src/town-episodes.ts';
+test('LT3 closure, actual agreement breach, scoped records and independent repair choices',()=>{
+  assert.deepEqual(['PHE:F05','PHE:I02','PHE:G27'].map(lessonFor),['staying','breach-or-suspicion','repair']);
+  const continued=stayStep(stayStart(false),'continue');
+  const closed=stayStep(stayStart(false),'leave');
+  assert.equal(continued.moved,closed.moved);assert.equal(continued.episode.phase,'active');assert.equal(closed.episode.phase,'idle');
+  assert.equal(closed.episode.closedThrough,1);assert.equal(closed.moved,false);
+  assert.deepEqual(stayMenu(continued),['leave']);
+  assert.throws(()=>stayStep(closed,'relocate'),/Unavailable/);
+  const moved=stayStep(stayStep(closed,'housing'),'relocate');
+  assert.equal(moved.moved,true);assert.deepEqual(moved.episode,closed.episode);
+  assert.equal(leaveCurrent(activeEpisode(),1,true).moved,true);
+  assert.throws(()=>leaveCurrent(activeEpisode(),0,true),/current live/);
+  assert.deepEqual(guardedEpisodeStep(closed.episode,{kind:'propose',id:1},true,true),closed.episode);
+  assert.deepEqual(guardedEpisodeStep(closed.episode,{kind:'propose',id:2},false,true),closed.episode);
+  const fresh=guardedEpisodeStep(closed.episode,{kind:'propose',id:2},true,true);
+  assert.equal(guardedEpisodeStep(fresh,{kind:'form',id:2},true,true).phase,'proposed');
+  for(const terms of ['exclusive','shared-funds']){
+    const kept=breachStart(terms,'kept'),breached=breachStart(terms,'breached'),excluded=breachStart(terms,'excluded');
+    assert.equal(actualIssues(kept),0);assert.equal(actualIssues(breached),1);assert.equal(actualIssues(excluded),0);
+    assert.deepEqual(breachProjection(kept),breachProjection(breached));
+    assert.deepEqual(breachProjection(excluded),breachProjection(breached));
+    assert.equal(breachProjection(breached).known,'not established');
+    assert.ok(!breachProjection(breached).records.some(text=>/Felt private attraction|Accepted a conflicting|Spent a unit/.test(text)));
+    const disclosed=breachStep(breached,'clarify');
+    assert.equal(breachProjection(disclosed).known,'disclosed breach');
+    assert.equal(breachProjection(breachStep(kept,'clarify')).known,'scripted truthful compliance record');
+    assert.throws(()=>breachStep(disclosed,'clarify'),/Unavailable/);
+    const withdrawn=breachStep(breached,'leave');
+    assert.equal(withdrawn.episode.phase,'idle');assert.equal(actualIssues(withdrawn),1);
+    assert.equal(breachProjection(withdrawn).known,'not established');
+    assert.throws(()=>breachStep(withdrawn,'clarify'),/Unavailable/);
+    for(const s of [kept,breached,excluded,disclosed,withdrawn])
+      assert.equal(s.budget.reserved+s.budget.sharedSpent+s.budget.privateSpent,terms==='shared-funds'?1:0);
+    if(terms==='shared-funds'){
+      assert.deepEqual(kept.budget,{reserved:0,sharedSpent:1,privateSpent:0});
+      assert.deepEqual(breached.budget,{reserved:0,sharedSpent:0,privateSpent:1});
+      assert.deepEqual(excluded.budget,{reserved:1,sharedSpent:0,privateSpent:0});
+    }
+  }
+  const initial=repairStart(),forgiven=repairStep(initial,'forgive');
+  assert.equal(forgiven.forgiveness,'forgiven');assert.equal(forgiven.trust,'low');assert.equal(forgiven.reliance,false);
+  assert.equal(forgiven.leftContact,initial.leftContact);assert.deepEqual(forgiven.episode,initial.episode);
+  assert.throws(()=>repairStep(forgiven,'raise-trust'),/Unavailable/);
+  const failed=repairStep(initial,'observe',false);
+  assert.equal(repairMenu(failed).includes('raise-trust'),false);
+  const refusal=repairStep(repairStep(initial,'decline-apology'),'not-forgive');
+  const higher=repairStep(repairStep(refusal,'observe',true),'raise-trust');
+  assert.equal(higher.forgiveness,'not-forgiven');assert.equal(higher.apology,'declined');
+  assert.equal(higher.trust,'higher');assert.equal(higher.reliance,false);
+  const reliance=repairStep(higher,'rely');
+  const revoked=withdrawRepair(reliance,'right');
+  assert.equal(revoked.reliance,false);assert.equal(revoked.rightContact,false);assert.equal(revoked.episode.phase,'active');
+  assert.throws(()=>repairStep(revoked,'observe'),/Unavailable/);assert.throws(()=>repairStep(revoked,'rely'),/Unavailable/);
+  const separated=repairStep(revoked,'separate');
+  assert.equal(separated.episode.phase,'idle');assert.equal(separated.leftContact,false);
+  assert.equal(separated.trust,'higher');assert.equal(separated.forgiveness,'not-forgiven');
+  assert.throws(()=>repairStep(separated,'observe'),/Unavailable/);
+  assert.equal(repairComparison(false,true).trust,'low');assert.equal(repairComparison(true,false).trust,'higher');
+  assert.equal(repairComparison(true,false).episode.phase,'idle');
+  assert.equal(repairStep(repairStep(repairStart(),'separate'),'forgive').leftContact,false);
 });

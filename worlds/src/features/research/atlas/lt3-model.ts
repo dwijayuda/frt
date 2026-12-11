@@ -24,7 +24,7 @@ export function stayStart(housing=false):StayState {
 }
 export type StayAction='continue'|'leave'|'housing'|'relocate';
 export function stayMenu(s:StayState):readonly StayAction[] {
-  if(s.episode.phase==='active')return ['continue','leave'];
+  if(s.episode.phase==='active')return s.intent==='continue'?['leave']:['continue','leave'];
   if(s.moved)return [];
   return s.housing?['relocate']:['housing'];
 }
@@ -102,13 +102,13 @@ export function breachStep(s:BreachState,action:BreachAction):BreachState{
 /** New synthetic repair state: no general theory of forgiveness or trust asserted. */
 export type RepairState=Readonly<{episode:Ledger;leftContact:boolean;rightContact:boolean;
   apology:'offered'|'acknowledged'|'declined';forgiveness:'undecided'|'forgiven'|'not-forgiven';
-  trust:'low'|'higher';reliance:boolean;observations:readonly boolean[];journal:readonly string[]}>;
+  trust:'low'|'higher';trustRaised:boolean;reliance:boolean;relianceUsed:boolean;observations:readonly boolean[];journal:readonly string[]}>;
 export function repairStart():RepairState{
   const s=breachStep(breachStart('exclusive','breached'),'clarify');
   const ledger=structuredClone(s.ledger),records=[...s.records];
   must(decideAgreement(ledger,7,1,0,{type:'apologize',issue:1},emitTo(records)));
   return {episode:s.episode,leftContact:true,rightContact:true,apology:'offered',forgiveness:'undecided',
-    trust:'low',reliance:false,observations:[],journal:[...breachProjection({...s,ledger,records}).records,
+    trust:'low',trustRaised:false,reliance:false,relianceUsed:false,observations:[],journal:[...breachProjection({...s,ledger,records}).records,
       'Both adults currently permit this limited repair conversation, not romantic contact.']};
 }
 export type RepairAction='acknowledge'|'decline-apology'|'forgive'|'not-forgive'|'observe'|'raise-trust'|'lower-trust'|'rely'|'stop-reliance'|'revoke'|'separate';
@@ -116,16 +116,22 @@ export function repairMenu(s:RepairState):readonly RepairAction[]{
   const result:RepairAction[]=[];
   if(s.apology==='offered'&&s.leftContact&&s.rightContact&&s.episode.phase==='active')result.push('acknowledge','decline-apology');
   if(s.forgiveness==='undecided')result.push('forgive','not-forgive');
-  if(s.trust==='low'&&s.observations.some(Boolean))result.push('raise-trust');
+  if(s.trust==='low'&&!s.trustRaised&&s.observations.some(Boolean))result.push('raise-trust');
   if(s.trust==='higher')result.push('lower-trust');
   if(s.leftContact&&s.rightContact&&s.episode.phase==='active'){
     if(s.observations.length<2)result.push('observe');
-    if(!s.reliance&&s.trust==='higher')result.push('rely');
+    if(!s.relianceUsed&&s.trust==='higher')result.push('rely');
     if(s.reliance)result.push('stop-reliance');
     result.push('revoke');
   }
   if(s.episode.phase==='active')result.push('separate');
   return result;
+}
+/** Either participant can revoke limited scope independently. */
+export function withdrawRepair(s:RepairState,side:'left'|'right'):RepairState{
+  if(side==='left'?!s.leftContact:!s.rightContact)return s;
+  return {...s,leftContact:side==='left'?false:s.leftContact,rightContact:side==='right'?false:s.rightContact,reliance:false,
+    journal:[...s.journal,(side==='left'?'Alex':'Mira')+' withdrew repair-contact permission. Further repair contact is unavailable.']};
 }
 export function repairStep(s:RepairState,action:RepairAction,reliable=true):RepairState{
   if(!repairMenu(s).includes(action))throw Error('Unavailable repair action');
@@ -136,11 +142,11 @@ export function repairStep(s:RepairState,action:RepairAction,reliable=true):Repa
     case 'forgive':return {...s,forgiveness:'forgiven',journal:note('Alex chose forgiveness privately. No contact, trust or relationship grant was created.')};
     case 'not-forgive':return {...s,forgiveness:'not-forgiven',journal:note('Alex chose not to forgive.')};
     case 'observe':return {...s,observations:[...s.observations,reliable],journal:note(reliable?'A separately promised repair task was completed and delivered.':'A promised repair task was not completed. No reliability credit.')};
-    case 'raise-trust':return {...s,trust:'higher',journal:note('Alex revised a private reliability belief upward. This is not permission.')};
+    case 'raise-trust':return {...s,trust:'higher',trustRaised:true,journal:note('Alex revised a private reliability belief upward. This is not permission.')};
     case 'lower-trust':return {...s,trust:'low',reliance:false,journal:note('Alex revised the reliability belief downward and stopped optional reliance.')};
-    case 'rely':return {...s,reliance:true,journal:note('Alex chose limited reliance within the already permitted repair scope.')};
+    case 'rely':return {...s,reliance:true,relianceUsed:true,journal:note('Alex chose limited reliance within the already permitted repair scope.')};
     case 'stop-reliance':return {...s,reliance:false,journal:note('Alex stopped relying on Mira.')};
-    case 'revoke':return {...s,leftContact:false,reliance:false,journal:note('Alex withdrew repair-contact permission. Further repair contact is unavailable.')};
+    case 'revoke':return withdrawRepair(s,'left');
     case 'separate':return {...s,episode:leaveCurrent(s.episode,s.episode.closedThrough+1,false).episode,leftContact:false,reliance:false,journal:note('Alex closed the episode independently. No renewed contact or relationship was granted.')};
   }
 }
