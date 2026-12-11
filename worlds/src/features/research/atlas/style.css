@@ -39,3 +39,22 @@
 .lt2-stats{margin:.8rem 0}.lt2-stats strong{font-size:1.25rem}
 .atlas-journal{padding-left:1.45rem}.atlas-journal li{margin:.45rem 0}
 .lt2-table{max-width:100%;overflow-x:auto}.lt2-table .atlas-cell{min-width:560px}
+
+/* LT6 original paper journal composition; canonical neutral portraits and
+ * existing watercolor plates, never an affect-dependent illustration. */
+.lt6-entry,.lt6-layout .panel{background:#fffdf6;color:#343b36;border-color:#d8cdb8}
+.lt6-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.lt6-layout>div{min-width:0}.lt6-resident{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.lt6-resident img{width:clamp(80px,22vw,128px);height:auto;max-width:100%;border:1px solid #d8cdb8;border-radius:12px}
+.lt6-resident h3{margin:.15rem 0;font-size:1.4rem}.lt6-resident p{margin:.35rem 0}
+.lt6-warning{background:#f4ecdc;color:#473b31;border:1px solid #b9a88d;padding:.75rem;border-radius:.55rem}
+.lt6-journal{list-style:none;padding:0;margin:.8rem 0;border-left:2px solid #a8b595}
+.lt6-journal>li{position:relative;margin:0 0 1rem .65rem;padding:.75rem;border:1px solid #d8cdb8;border-radius:.45rem;background:#fbf6e9;min-width:0}
+.lt6-journal>li::before{content:'';position:absolute;left:-.98rem;top:1rem;width:.5rem;height:.5rem;border-radius:50%;background:#59645a}
+.lt6-journal time,.lt6-notice-date{font-size:.82rem;color:#59645a;font-weight:650}
+.lt6-journal h3{margin:.35rem 0;font-size:1.1rem}.lt6-journal ul{padding-left:1.2rem}.lt6-journal ul li{margin:.4rem 0}
+.lt6-scene{margin:.5rem 0}.lt6-scene>div{position:relative}.lt6-scene img{display:block;width:100%;height:auto;border-radius:.4rem}
+.lt6-scene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.lt6-scene figcaption{font-size:.82rem;color:#59645a}
+.lt6-record-form{display:grid;gap:.5rem;margin-top:.8rem}.lt6-record-form label{font-weight:650}
+.lt6-record-form textarea,#lt6-record-output{width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:.6rem;border:1px solid #849286;border-radius:.4rem;background:#fffdf6;color:#343b36;font:inherit;overflow-wrap:anywhere;resize:vertical}
+@media(max-width:760px){.lt6-layout{grid-template-columns:minmax(0,1fr)}}
