@@ -1,4 +1,6 @@
 import {defaultConfig} from '../../domain.ts';
+import {createAtlas} from './atlas/ui.ts';
+import './atlas/style.css';
 import type {Action, AgentId, Config, Perspective, SceneId} from '../../domain.ts';
 import {actions, branch, current, divergence, exportRecord, fork, FRAME_LIMIT, importExperiment, latentDivergence,
   position, replay, start, step, suggested, switchBranch} from '../../runtime.ts';
@@ -21,6 +23,7 @@ import type {ResearchPage, ResearchRoute} from '../../app-routing.ts';
 export function createResearchRoutes(root: HTMLElement, go: (hash: string) => void, evidenceLink = labLink) {
   const repo = 'https://github.com/dwijayuda/frt';
   const sessions = new Map<SceneId, Session>();
+  const atlas = createAtlas();
   let page: ResearchPage;
   let active = false;
   let activation = 0;
@@ -48,6 +51,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     [50,60,75,100].map(q => '<option value="' + q + '"' + (value === q ? ' selected' : '') + '>' + q + '%</option>').join('');
 
   function menu() {
+    if(page==='atlas')return '<header class="story-header atlas-header"><a href="#town" data-route class="identity"><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="Atlas navigation"><a href="#town/research" data-route>Living Town</a><a href="#atlas" data-route aria-current="page">Relationship Atlas</a><a href="#theory" data-route>Theory</a></nav></header>';
     if(page==='library')return '<header class="story-header library-navigation"><a href="#town" class="identity" data-route><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="World navigation"><a href="#town" data-route>Living Town</a><a href="#town/research" data-route>Research Desk</a></nav></header>';
     if(page==='story'||page==='social')return '<header class="story-header"><a href="#town" data-route class="identity"><img src="'+import.meta.env.BASE_URL+'mark.svg" alt="" width="38" height="38"><span>FRT <strong>Worlds</strong></span></a><nav aria-label="Story navigation"><a href="#journey/signal" data-route>Explore models</a><a href="#living" data-route>Living World</a></nav></header>';
     return '<header class="site-header"><a href="#town" data-route class="identity"><img src="' +
@@ -195,7 +199,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     const focus = prior?.dataset.focus;
     const caret = prior instanceof HTMLInputElement ? prior.selectionStart : null;
     if (!active) return;
-    root.innerHTML = menu() + (page === 'social' ? socialPage() : page === 'story' ? storyPage() : page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
+    root.innerHTML = menu() + (page === 'atlas' ? atlas.render() : page === 'social' ? socialPage() : page === 'story' ? storyPage() : page === 'lab' ? labPage() : page === 'theory' ? theoryPage() :
       page === 'parallel' ? parallelPage() : page === 'living' ? lifePage() : page === 'library' ? libraryPage() : journeyPage()) +
       '<p class="toast" role="status"' + (toast ? '' : ' hidden') + '>' + escape(toast) + '</p>' + appFooter(evidenceLink);
     if (focus) {
@@ -269,6 +273,18 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     if (!active || !(event.target instanceof Element)) return;
     const btn = event.target.closest<HTMLButtonElement>('button');
     if (!btn) return;
+    if (page === 'atlas') {
+      if (btn.dataset.atlas) {
+        try {
+          toast='';atlas.command(btn.dataset.atlas);render();
+          if(btn.dataset.atlas.startsWith('lt6:')&&!root.contains(document.activeElement)){
+            const target=root.querySelector<HTMLElement>('[data-lt6-focus], [data-lt6-time]')??root.querySelector<HTMLElement>('h1');
+            target?.focus();
+          }
+        }catch(error){message(error);}
+      }
+      return;
+    }
     if(page==='social'&&btn.dataset.social){try{const follow=socialCommand(btn.dataset.social);if(follow){go('#story');return;}render();if(!btn.dataset.social.startsWith('context:'))root.querySelector<HTMLElement>('[aria-label="Social choices"] h2')?.scrollIntoView({block:'nearest'});}catch(error){message(error);}return;}
     if(page==='story'&&btn.dataset.story){try{storyCommand(btn.dataset.story);render();const focus=root.querySelector<HTMLElement>('[data-story-focus]')??root.querySelector<HTMLElement>('h1');focus?.focus();if(btn.dataset.story==='next'||btn.dataset.story==='restart')window.scrollTo(0,0);}catch(error){message(error);}return;}
     if (page === 'library' && btn.dataset.library) {
@@ -298,6 +314,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
   root.addEventListener('input', event => {
     const input = event.target;
     if (!active || !(input instanceof HTMLInputElement)) return;
+    if (page === 'atlas') { if (input.dataset.atlasInput === 'query') { atlas.query(input.value); render(); } return; }
     if (input.dataset.input === 'search') { search = input.value; render(); }
   });
 
@@ -305,6 +322,7 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     if (!active) return;
     const entered = activation;
     const control = event.target;
+    if (page === 'atlas') { if (control instanceof HTMLSelectElement && control.dataset.atlasSelect) { atlas.select(control.dataset.atlasSelect, control.value); render(); } return; }
     if(page==='living'&&control instanceof HTMLInputElement&&control.dataset.lifeFile&&control.files?.length){
       try{const file=control.files[0];if(file.size>262144)throw Error('Living World files are limited to 256 KiB');const source=await file.text();if(entered!==activation)return;lifeImport(source);render();}catch(error){if(entered===activation)message(error);}return;
     }
@@ -371,6 +389,10 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
     const form = event.target;
     const data = new FormData(form);
     if(form.id==='life-editor'){lifeEdit(data);render();return;}
+    if(form.id==='lt6-import'&&page==='atlas'){
+      try{toast='';atlas.importRecord(String(data.get('record')??''));render();root.querySelector<HTMLElement>('[data-lt6-focus]')?.focus();}
+      catch(error){message(error);}return;
+    }
     try {
       if (form.id === 'sandbox-settings') {
         halt();
@@ -391,13 +413,14 @@ export function createResearchRoutes(root: HTMLElement, go: (hash: string) => vo
       const nextScene = target.page === 'sandbox' ? 'circle' : target.page === 'parallel' ? 'signal' :
         journey.find(id => id === target.detail) ?? 'signal';
       const theory = theories.some(entry => entry.id === target.detail) ? target.detail! : 'AH04';
-      const key = JSON.stringify([target.page, nextScene, theory]);
+      const key = JSON.stringify([target.page, nextScene, theory, target.page === 'atlas' ? target.detail : undefined]);
       if (active && key === routeKey) return;
       halt();
       active = true;
       activation++;
       routeKey = key;
       page = target.page;
+      if (page === 'atlas') atlas.open(target.detail);
       scene = nextScene;
       activeTheory = theory;
       view = 'observer';

@@ -16,6 +16,11 @@
 
 ## Unreleased
 
+- Build the Living Town and Research pages with shared verified artwork, common modules, and the same WOFF2 fonts. The standalone edition keeps both pages available without network requests.
+- Reuse fixed pavement waypoints and skip disjoint polygons during route checks. Rendered travel keeps the same traced paths and stair rules.
+
+- Life Journeys has direct optional entry from Town, a dated journal that pairs choices with outcomes, and same-interval comparison of original and alternative timelines. Reading a transcript preserves the current journey. Replay replacement and restart require confirmation.
+
 - Add the opt-in Autonomous Life review model with fallible resident evidence, bounded goals, public venue following and private clinic visits. [Stage 4 report](docs/FRT-WORLDS-STAGE4-REPORT.md)
 - Separate Living Town presentation, model metadata, and deferred web research routes while preserving the single-file offline edition and historical replays. [Stage 3.5a report](docs/FRT-WORLDS-STAGE35A-REPORT.md)
 - Add the opt-in Calendar and Life History preview with civil dates, feasible appointments, authorized journals, read-only historical inspection, alternate branches and cancellable five-year replay. [Stage 3 report](docs/FRT-WORLDS-STAGE3-REPORT.md)

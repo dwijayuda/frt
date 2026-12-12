@@ -4,9 +4,14 @@ import { build } from 'vite';
 import { bundleOffline } from '../town-presenter/bundle.mjs';
 
 const configFile = resolve('vite.config.ts');
-await build({ configFile });
+await build({
+  configFile,
+  build: { rolldownOptions: { input: {
+    town: resolve('index.html'),
+    research: resolve('research/index.html'),
+  } } },
+});
 const researchConfig = resolve('research.config.ts');
-await build({ configFile: researchConfig });
 await copyFile(resolve('../../public/mark.svg'), resolve('dist/hosted/research/mark.svg'));
 
 const game = resolve('dist/living-town.html');

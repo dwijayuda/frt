@@ -30,7 +30,7 @@ import { townFollowScene, townObserverScene, townOwnInstitution } from '../../sr
 import type { PublicInstitution } from '../../src/town-scene-registry.ts';
 import { chronicleConnections, queryChronicle } from '../../src/town-chronicle.ts';
 import type { Chronicle } from '../../src/town-chronicle.ts';
-import { displayedActivity } from '../../src/features/town/actors.ts';
+import { displayedActivity } from '../../src/town-presentation.ts';
 import { riversideStaging, riversideWaiting } from '../../src/riverside-staging.ts';
 import { campusStaging } from '../../src/campus-staging.ts';
 import { paintedRoute } from '../../src/painted-walkways.ts';
