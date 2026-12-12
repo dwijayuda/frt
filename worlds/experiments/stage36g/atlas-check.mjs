@@ -24,6 +24,11 @@ try {
       for (const local of [false,true]) {
         const context=await browser.newContext({viewport:local?{width:390,height:844}:{width:1280,height:900},reducedMotion:'reduce'});
         try {
+          const network=[];
+          if(local)await context.route(/^https?:\/\//,route=>{
+            network.push(route.request().url());
+            return route.abort();
+          });
           const page=await context.newPage();
           await page.goto(local?pathToFileURL(offline).href:server.url('candidate'));
           await page.waitForFunction(model=>window.fieldGuideEvidence?.().painting>0&&window.fieldGuideEvidence().model===model,CALENDAR_MODEL);
@@ -98,6 +103,7 @@ try {
           assert.equal(await study.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
           await study.screenshot({path:resolve(output,'reference-review-lt6-'+name+'-'+(local?'offline':'hosted')+'.png'),fullPage:true});
           assert.deepEqual(errors,[]);
+          assert.deepEqual(network,[],'The standalone companion opened an HTTP request');
           const after=await evidenceFrame(page);
           assert.equal(after.tick,before.tick);
           assert.equal(after.model,CALENDAR_MODEL);
