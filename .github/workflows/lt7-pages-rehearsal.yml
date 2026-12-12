@@ -1,0 +1,86 @@
+name: LT7 official artifact Pages rehearsal
+on:
+  push:
+    branches: [verify/worlds/lt7-recovery-pages]
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CANDIDATE: 59c20d06238d264364aaa824e1e49def63009bc1
+  CANDIDATE_TREE: 723b4445bf869250544df36bf3b00c2ad564cbc2
+  QUALIFICATION_RUN: '48944305991'
+  PLAYABLE_ARTIFACT: '16603907702'
+  ARCHIVE_SHA: 446f8492d1c7777d22598e9fa45aec6ea0fe5f083bbece25662ae0f78b2bc06d
+
+jobs:
+  rehearsal:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify official artifact and stage it under the public URL locally
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          test "$(git rev-parse "$CANDIDATE^{tree}")" = "$CANDIDATE_TREE"
+          repo="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$repo/runs/$QUALIFICATION_RUN" |
+            jq -e --arg sha "$CANDIDATE" '
+              .name == "Living Town LT7 qualification" and .event == "push" and
+              .head_sha == $sha and .head_branch == "dev/worlds/living-town-lt7" and
+              .status == "completed"
+            ' >/dev/null
+          # The playable job passed. This read-only rehearsal has no release authority.
+          gh api "$repo/runs/$QUALIFICATION_RUN/jobs" |
+            jq -e '[.jobs[] | select(.name == "qualify") | .conclusion] == ["success"]' >/dev/null
+          gh api "$repo/artifacts/$PLAYABLE_ARTIFACT" |
+            jq -e --arg run "$QUALIFICATION_RUN" --arg sha "$CANDIDATE" --arg digest "sha256:$ARCHIVE_SHA" '
+              .name == "frt-lt7-playable-and-qualification" and
+              (.workflow_run.id | tostring) == $run and .workflow_run.head_sha == $sha and
+              .digest == $digest and (.expired | not)
+            ' >/dev/null
+          mkdir evidence
+          directory="$RUNNER_TEMP/site/frt/worlds/play"
+          archive="$RUNNER_TEMP/qualification.zip"
+          gh api "$repo/artifacts/$PLAYABLE_ARTIFACT/zip" > "$archive"
+          python3 worlds/scripts/stage-canvas-release.py "$archive" "$ARCHIVE_SHA" \
+            "$CANDIDATE" "$CANDIDATE_TREE" "$directory" --artifact-prefix experiments/stage36g/ | tee evidence/staging.log
+          cp "$directory/canvas-release.json" evidence/
+          test "$(cat "$directory/source-commit.txt")" = "$CANDIDATE"
+          mkdir -p "$RUNNER_TEMP/site/worlds"
+          ln -s "$directory" "$RUNNER_TEMP/site/worlds/play"
+          echo "::notice::$(cat evidence/staging.log)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify every HTTP file and smoke both browsers at both route depths
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m http.server 4177 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for path in frt/worlds/play worlds/play; do
+            url="http://127.0.0.1:4177/$path/"
+            log="../evidence/smoke-${path//\//-}.log"
+            curl --fail --silent --show-error --retry 3 --retry-connrefused "$url" -o /dev/null
+            node scripts/smoke-canvas-release.mjs "$url" ../evidence/canvas-release.json | tee "$log"
+            sed "s|^|::notice::$path/ |" "$log"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lt7-pages-official-artifact-rehearsal
+          path: evidence/
+          if-no-files-found: warn
