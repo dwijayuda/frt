@@ -1,0 +1,398 @@
+{
+  "version": "0.2.0",
+  "assets": [
+    {
+      "path": "characters/alex-neutral.svg",
+      "kind": "character",
+      "title": "Alex — neutral illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/alex-smile.svg",
+      "kind": "character",
+      "title": "Alex — smile illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/alex-curious.svg",
+      "kind": "character",
+      "title": "Alex — curious illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/alex-sad.svg",
+      "kind": "character",
+      "title": "Alex — sad illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/alex-surprised.svg",
+      "kind": "character",
+      "title": "Alex — surprised illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/alex-decline.svg",
+      "kind": "character",
+      "title": "Alex — decline illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-neutral.svg",
+      "kind": "character",
+      "title": "Mira — neutral illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-smile.svg",
+      "kind": "character",
+      "title": "Mira — smile illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-curious.svg",
+      "kind": "character",
+      "title": "Mira — curious illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-sad.svg",
+      "kind": "character",
+      "title": "Mira — sad illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-surprised.svg",
+      "kind": "character",
+      "title": "Mira — surprised illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/mira-decline.svg",
+      "kind": "character",
+      "title": "Mira — decline illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-neutral.svg",
+      "kind": "character",
+      "title": "Ren — neutral illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-smile.svg",
+      "kind": "character",
+      "title": "Ren — smile illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-curious.svg",
+      "kind": "character",
+      "title": "Ren — curious illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-sad.svg",
+      "kind": "character",
+      "title": "Ren — sad illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-surprised.svg",
+      "kind": "character",
+      "title": "Ren — surprised illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/ren-decline.svg",
+      "kind": "character",
+      "title": "Ren — decline illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-neutral.svg",
+      "kind": "character",
+      "title": "Nara — neutral illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-smile.svg",
+      "kind": "character",
+      "title": "Nara — smile illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-curious.svg",
+      "kind": "character",
+      "title": "Nara — curious illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-sad.svg",
+      "kind": "character",
+      "title": "Nara — sad illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-surprised.svg",
+      "kind": "character",
+      "title": "Nara — surprised illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "characters/nara-decline.svg",
+      "kind": "character",
+      "title": "Nara — decline illustration",
+      "viewBox": "0 0 120 150",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/speech.svg",
+      "kind": "prop",
+      "title": "speech illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/interest.svg",
+      "kind": "prop",
+      "title": "interest illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/unknown.svg",
+      "kind": "prop",
+      "title": "unknown illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/boundary.svg",
+      "kind": "prop",
+      "title": "boundary illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/bridge.svg",
+      "kind": "prop",
+      "title": "bridge illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/time.svg",
+      "kind": "prop",
+      "title": "time illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/token.svg",
+      "kind": "prop",
+      "title": "token illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/fork.svg",
+      "kind": "prop",
+      "title": "fork illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/permission.svg",
+      "kind": "prop",
+      "title": "permission illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "props/exit.svg",
+      "kind": "prop",
+      "title": "exit illustration",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/next.svg",
+      "kind": "icon",
+      "title": "next icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/back.svg",
+      "kind": "icon",
+      "title": "back icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/play.svg",
+      "kind": "icon",
+      "title": "play icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/pause.svg",
+      "kind": "icon",
+      "title": "pause icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/reset.svg",
+      "kind": "icon",
+      "title": "reset icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/notes.svg",
+      "kind": "icon",
+      "title": "notes icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "ui/menu.svg",
+      "kind": "icon",
+      "title": "menu icon",
+      "viewBox": "0 0 120 120",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "scenes/cover-network.svg",
+      "kind": "scene",
+      "title": "Decorative network of fictional figures",
+      "viewBox": "0 0 960 535",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "scenes/first-meeting.svg",
+      "kind": "scene",
+      "title": "Fictional first meeting",
+      "viewBox": "0 0 720 260",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "scenes/two-perspectives.svg",
+      "kind": "scene",
+      "title": "Illustration of separate perspectives, not a computed result",
+      "viewBox": "0 0 720 260",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "scenes/network-bridge.svg",
+      "kind": "scene",
+      "title": "Two social circles with a possible contextual bridge",
+      "viewBox": "0 0 760 300",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    },
+    {
+      "path": "scenes/care.svg",
+      "kind": "scene",
+      "title": "Illustration of offering help with an explicit cost token",
+      "viewBox": "0 0 720 260",
+      "license": "Apache-2.0",
+      "provenance": "Original FRT vector artwork"
+    }
+  ],
+  "characterIds": [
+    "alex",
+    "mira",
+    "ren",
+    "nara"
+  ],
+  "expressions": [
+    "neutral",
+    "smile",
+    "curious",
+    "sad",
+    "surprised",
+    "decline"
+  ],
+  "license": "Apache-2.0",
+  "notes": "All SVG assets are original vectors. Separately licensed, unmodified Patrick Hand font is included for local typography review. No third-party sounds or external runtime resources. Static illustrations are not simulated state.",
+  "font": {
+    "path": "fonts/PatrickHand-Regular.ttf",
+    "license": "OFL-1.1",
+    "notice": "fonts/OFL.txt",
+    "upstream": "https://github.com/google/fonts/tree/3190cedd0acaf1784d074df5ae31b5b7ebe04cd8/ofl/patrickhand",
+    "gitBlob": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e",
+    "noticeGitBlob": "4d5f9447f48357b6a4ac294604954b274059d119",
+    "bytes": 214772
+  }
+}
