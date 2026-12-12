@@ -2,6 +2,7 @@ name: LT7 official artifact Pages rehearsal
 on:
   push:
     branches: [verify/worlds/lt7-recovery-pages]
+    paths: ['.github/workflows/lt7-pages-rehearsal.yml', 'worlds/scripts/stage-canvas-release.py']
 
 permissions:
   actions: read
