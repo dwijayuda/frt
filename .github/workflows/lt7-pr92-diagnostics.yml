@@ -17,8 +17,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for job in 150536403409 150539132791; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$RUNNER_TEMP/$job.log"
+          for entry in 150536403409:1 150539132791:2; do
+            job="${entry%%:*}"
+            attempt="${entry#*:}"
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$RUNNER_TEMP/$job.log" 2> "$RUNNER_TEMP/gh.err"; then
+              status="$(grep -oE 'HTTP [0-9]{3}|Forbidden|Not Found' "$RUNNER_TEMP/gh.err" | head -1 || true)"
+              echo "::notice::Job log request failed for $job (${status:-unknown status}). Trying run archive."
+              if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/48944310261/attempts/$attempt/logs" > "$RUNNER_TEMP/$job.log" 2> "$RUNNER_TEMP/gh.err"; then
+                status="$(grep -oE 'HTTP [0-9]{3}|Forbidden|Not Found' "$RUNNER_TEMP/gh.err" | head -1 || true)"
+                echo "::warning::Run archive request failed for attempt $attempt (${status:-unknown status})."
+                continue
+              fi
+            fi
             python3 - "$RUNNER_TEMP/$job.log" "$job" <<'PY'
           import re
           import sys
@@ -28,12 +38,15 @@ jobs:
           path = Path(sys.argv[1])
           if is_zipfile(path):
               with ZipFile(path) as archive:
-                  lines = '\n'.join(archive.read(name).decode(errors='replace') for name in archive.namelist()).splitlines()
+                  files = [name for name in archive.namelist() if 'Install and verify Worlds' in name]
+                  if not files:
+                      files = [name for name in archive.namelist() if name.endswith('_worlds.txt')]
+                  lines = '\n'.join(archive.read(name).decode(errors='replace') for name in files).splitlines()
           else:
               lines = path.read_text(errors='replace').splitlines()
           lines = [re.sub(r'^[0-9-]+T[0-9:.]+Z\s+', '', line) for line in lines]
           pattern = re.compile(r'(?:##\[error\]|Error:|\bERR_[A-Z]+|Error\s+\[|\[FAIL\]|\bfailed\b|\bTimeout\b|^\s*✘)', re.I)
-          for line in [line for line in lines if pattern.search(line)][-25:]:
+          for line in [line for line in lines if pattern.search(line)][-35:]:
               if not re.search(r'token|password|secret|authorization', line, re.I):
                   quoted = line[:620].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                   print(f'::notice::Job {sys.argv[2]} {quoted}')
