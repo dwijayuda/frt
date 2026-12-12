@@ -4,9 +4,9 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers in
 
 | ID | Scenario | Status |
 |---|---|---|
-| RB01 | Two people secretly love each other | intake; verify existing coverage |
+| RB01 | Two people secretly love each other | intake with a [restricted attraction counterexample](#rb01-mutual-attraction-without-shared-knowledge) |
 | RB02 | Friendship develops into romantic attraction | intake; verify existing coverage |
-| RB03 | Two compatible agents never meet | intake; verify existing coverage |
+| RB03 | Two compatible agents never meet | intake with a [restricted structural opportunity result](#rb03-willingness-without-opportunity) |
 | RB04 | Self-development does not improve a particular romantic opportunity | intake; verify existing coverage |
 | RB05 | Two equally popular agents receive different interpersonal responses | intake; verify existing coverage |
 | RB06 | Aspirational pursuit differs from realized pairing | intake; verify existing coverage |
@@ -56,3 +56,15 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers in
 | RB50 | Forecasting next-day school sensor proximity | held-out empirical comparison |
 | RB51 | Fresh authorization after an earlier Fieldwork relationship ends | restricted executable benchmark |
 | RB52 | Hidden events cannot evict already visible history from the audience's display | restricted executable benchmark |
+
+## RB01 Mutual attraction without shared knowledge
+
+Imagine Alex and Mira each feel attracted to the other. The model gives each person only their own attraction to go on. Alex's observation is the same in a history where Mira feels no attraction. Mira's observation is the same in a history where Alex feels no attraction. In the first history, both are attracted and neither can tell from their own observation whether the other is attracted. This is the restricted result behind phenomenon D01 and question K01. How people experience love, whether either person deliberately keeps a feeling secret, and how often this situation occurs remain open in RB01. [Three-history Lean model](../FRT/Examples/Epistemic.lean) · [Phenomena registry](../research/PHENOMENA-REGISTRY.json) · [Question K01](https://github.com/dwijayuda/frt/blob/fb997a619d006b0065d5dabd9f22839e78e931ed/docs/RESEARCH-QUESTION-REGISTRY.md#L32)
+
+From the repository root, `lake build` followed by `lake env lean --run tests/Core.lean` checks the model and that neither person knows the attraction is mutual in the first history.
+
+## RB03 Willingness without opportunity
+
+Imagine two groups with separate activities and ties. The network model counts an opportunity to form a new tie when two people share an activity or there is a two-step chain of ties between them. If all initial ties and activities stay within each group, even two people who would both approve a cross-group tie have no modeled opportunity to form it. A cross-group activity can create an opportunity in the example. Formation still needs each person's approval. This is a result about structural opportunity (phenomenon K01). Compatibility and actual encounters remain open in RB03. RB46 already records the synthetic comparison between the two-group network with and without a shared activity. [Network opportunity research](../research/NETWORK-OPPORTUNITY.md) · [Lean invariants](../FRT/Research/NetworkOpportunity.lean)
+
+From the repository root, `python -m unittest discover -s tests -p test_network_opportunity.py` checks the numerical comparison and approval requirements in the Python simulation.

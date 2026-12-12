@@ -5,7 +5,17 @@
       "id": "RB01",
       "name": "Two people secretly love each other",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "FRT/Examples/Epistemic.lean",
+      "scope": "In the three-history model, mutual attraction occurs while neither person knows it is mutual. Love, deliberate secrecy and how often this occurs remain open in this benchmark.",
+      "assumptions": [
+        "Both people observe only their own Boolean attraction",
+        "The three declared histories exhaust the admissible alternatives"
+      ],
+      "formal": [
+        "FRT.Examples.mutual_attraction_without_knowledge",
+        "FRT.Examples.attraction_not_identifiable"
+      ],
+      "test": "tests/Core.lean",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -23,7 +33,17 @@
       "id": "RB03",
       "name": "Two compatible agents never meet",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "research/NETWORK-OPPORTUNITY.md",
+      "scope": "EN03 shows that cross-group opportunities and ties remain absent under its fixed partition premises, even if both people approve a tie. Compatibility and actual encounters remain open in this benchmark. RB46 records the restricted computational comparison.",
+      "assumptions": [
+        "Initial ties and contextual opportunities at each round stay within fixed groups",
+        "A new tie requires contextual or two-step opportunity and both directed approvals"
+      ],
+      "formal": [
+        "FRT.Continuation.NetworkOpportunity.no_cross_opportunity_history",
+        "FRT.Continuation.NetworkOpportunity.no_cross_partition_history"
+      ],
+      "test": "tests/test_network_opportunity.py",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false

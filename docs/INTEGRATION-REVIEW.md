@@ -38,6 +38,21 @@ The documentation-only LT0 push and PR used 1,164 aggregate job-seconds, includi
 
 The scoped DEV-first pilot observed two intermediate snapshots with zero runs and successful ordinary final push and PR qualification totaling 1,227 job-seconds. Its estimate of 1,174 job-seconds avoided used historical push durations. FTVG measured 28 job-seconds for isolated controls and 1,279 for mixed controls on different trees. These values describe job elapsed time and controlled comparisons. Repository-wide savings, billing and reviewer usage have not been measured. [DEV-first record](https://github.com/dwijayuda/frt/pull/84#issuecomment-7608565171) · [FTVG record](https://github.com/dwijayuda/frt/pull/79#issuecomment-7604450791)
 
+### Internal governance adoption receipt
+
+**`PASS_WITH_LIMITATIONS` for authorized internal development.** The reviewed policy candidate `b156f260576f0351be4895b8685e0ff01d123278`, tree `edf251cc511e2d255acd88ea0ec1118a6d3ae9fa`, is based on the main pin above. It changes the internal reviewer and advancement mechanism while retaining historical decisions, scientific evidence requirements and platform authority. The three-document diff passed `git diff --check`. Workflows, mathematical sources, runtime, toolchains and test definitions were identical. The two reviewer contexts independently inspected the actual diff and decision sources.
+
+| Independent AI reviewer context | Responsibility | Verdict |
+| --- | --- | --- |
+| `/root/governance_audit` | Authority, external evidence, historical decisions and advancement rules | `PASS` |
+| `/root/efficiency_audit` | Verification equivalence, CI scope, exact-head evidence and reuse | `PASS_WITH_LIMITATIONS` |
+
+The first candidate `713300a8cec4844f506a4bef2c5e6f4444fcaef4` received `FAIL` in authority review because a non-passing verdict could be read as advancing a gate. The successor restricts advancement to recorded passing outcomes and preserves prior failed results when criteria are amended. The reviews apply to the amended policy and its referenced evidence. This receipt records its adoption for authorized development. Main integration, hosted qualification, routing enforcement, and external release and evidence obligations retain their own criteria.
+
+### Benchmark evidence receipt
+
+**`PASS_WITH_LIMITATIONS` for the restricted explanatory examples.** Candidate `8652087b1d0036039079191dc53223facc13a1a1` against the main pin links RB01 to verified attraction nonidentification and RB03 to a fixed-partition opportunity invariant. The archived model and test definitions are unchanged. Native Lean 4.36.0 built all 142 jobs, the Core fixture passed, and Python 3.12.8 passed four opportunity tests. Independent reviewer `/root/efficiency_audit` verified the exact changes against the source theorems, test assertions, consumers and stable IDs and independently ran the four Python tests. The two intake statuses and open empirical questions remain. Apply the same evidence mapping to other priority questions and freeze the held-out rubric before evaluation.
+
 ## Earlier integration checkpoints
 
 Date: 2026-12-06. Scope: bring the cumulative formal research, simulator, manuscripts, local synthetic reasoning interface and static laboratory into the default branch without asserting empirical or clinical validity.
