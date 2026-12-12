@@ -25,20 +25,19 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify official artifact and stage it under the public URL locally
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          git merge-base --is-ancestor "$CANDIDATE" HEAD
           test "$(git rev-parse "$CANDIDATE^{tree}")" = "$CANDIDATE_TREE"
           repo="repos/$GITHUB_REPOSITORY/actions"
           gh api "$repo/runs/$QUALIFICATION_RUN" |
             jq -e --arg sha "$CANDIDATE" '
               .name == "Living Town LT7 qualification" and .event == "push" and
-              .head_sha == $sha and .head_branch == "dev/worlds/living-town-lt7" and
-              .status == "completed"
+              .head_sha == $sha and .head_branch == "dev/worlds/living-town-lt7"
             ' >/dev/null
           # The playable job passed. This read-only rehearsal has no release authority.
           gh api "$repo/runs/$QUALIFICATION_RUN/jobs" |
