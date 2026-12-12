@@ -1,0 +1,94 @@
+name: LT7 Linux ARM64 timing cross-check
+on:
+  push:
+    branches: [verify/worlds/lt7-recovery-pages]
+    paths: ['.github/workflows/lt7-arm64-timing.yml']
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  LT7_HEAD: 59c20d06238d264364aaa824e1e49def63009bc1
+  LT7_TREE: 723b4445bf869250544df36bf3b00c2ad564cbc2
+  LT6_HEAD: f09524578cce1410046227340f1e5b5bcb77498a
+  LT6_TREE: 554721d049fc8fd2f615dee9706d3c818c899779
+  LT6_PAIR_ARTIFACT: '16600392521'
+  LT6_PAIR_SHA: 23ecf6e9906e79846b9784789183afe86c4a9caaa1200540fffd2850d633fdd7
+  LT7_ARTIFACT: '16603907702'
+  LT7_ARCHIVE_SHA: 446f8492d1c7777d22598e9fa45aec6ea0fe5f083bbece25662ae0f78b2bc06d
+
+jobs:
+  timing:
+    if: github.repository == 'dwijayuda/frt'
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    env:
+      FRT_BROWSER_NAME: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.LT7_HEAD }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify the exact hosted inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(git rev-parse HEAD)" = "$LT7_HEAD"
+          test "$(git rev-parse HEAD^{tree})" = "$LT7_TREE"
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          download() {
+            local id="$1" sha="$2" destination="$3"
+            gh api "$api/$id/zip" > "$destination"
+            printf '%s  %s\n' "$sha" "$destination" | sha256sum -c -
+          }
+          evidence=worlds/experiments/stage36g/evidence
+          mkdir -p inputs "$evidence"
+          download "$LT6_PAIR_ARTIFACT" "$LT6_PAIR_SHA" "$RUNNER_TEMP/lt6-pair.zip"
+          unzip -q "$RUNNER_TEMP/lt6-pair.zip" -d "$RUNNER_TEMP/lt6-pair"
+          (cd "$RUNNER_TEMP/lt6-pair" && sha256sum -c desktop-inputs.sha256)
+          mkdir "$RUNNER_TEMP/lt6-contents"
+          tar -xf "$RUNNER_TEMP/lt6-pair/desktop-inputs.tar" -C "$RUNNER_TEMP/lt6-contents"
+          (
+            cd "$RUNNER_TEMP/lt6-contents"
+            diff -u <(printf '%s\n' "$LT6_HEAD" "$LT6_TREE") lt6-source.txt
+            sha256sum --status -c hosted-files.sha256
+          )
+          cp -r "$RUNNER_TEMP/lt6-contents/lt6" inputs/lt6
+          cp "$RUNNER_TEMP/lt6-contents/lt6-source.txt" "$evidence/"
+          download "$LT7_ARTIFACT" "$LT7_ARCHIVE_SHA" "$RUNNER_TEMP/lt7.zip"
+          unzip -q "$RUNNER_TEMP/lt7.zip" -d "$RUNNER_TEMP/lt7"
+          (
+            cd "$RUNNER_TEMP/lt7/experiments/stage36g"
+            diff -u <(printf '%s\n' "$LT7_HEAD" "$LT7_TREE") evidence/build-source.txt
+            sha256sum --status -c evidence/build-sha256.txt
+            cp -r dist/hosted "$GITHUB_WORKSPACE/inputs/lt7"
+            cp evidence/build-source.txt "$GITHUB_WORKSPACE/$evidence/lt7-source.txt"
+          )
+          (cd inputs && find lt6 lt7 -type f -print0 | sort -z | xargs -0 sha256sum) > "$evidence/inputs-sha256.txt"
+      - name: Install the locked browser
+        working-directory: worlds
+        run: |
+          npm ci
+          npx playwright install --with-deps "$FRT_BROWSER_NAME"
+      - name: Measure reference and candidate serially with the original protocol
+        working-directory: worlds/experiments/stage36g
+        run: |
+          FRT_MEASURE_TARGET=lt6 FRT_MEASURE_ROOT="$GITHUB_WORKSPACE/inputs/lt6" node measure.mjs
+          FRT_MEASURE_TARGET=lt7 FRT_MEASURE_ROOT="$GITHUB_WORKSPACE/inputs/lt7" node measure.mjs
+          node lt7-performance-gate.mjs | tee evidence/arm64-gate.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lt7-linux-arm64-${{ matrix.browser }}-timing
+          path: worlds/experiments/stage36g/evidence/
+          if-no-files-found: warn
