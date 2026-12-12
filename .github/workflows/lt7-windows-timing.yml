@@ -1,0 +1,126 @@
+name: LT7 Windows desktop timing
+on:
+  push:
+    branches: [verify/worlds/living-town-lt7-windows]
+permissions:
+  contents: read
+  actions: read
+defaults:
+  run:
+    shell: bash
+env:
+  LT6_HEAD: f09524578cce1410046227340f1e5b5bcb77498a
+  LT7_HEAD: 995498b1a3c80be4e3931894610e72204846d771
+  LT7_TREE: 48074ce6f619ce1ad9572e5d040948ebff272b10
+  CANDIDATE_ARTIFACT: '16574258541'
+  CANDIDATE_ARCHIVE_SHA: 07ba954a624816fce5069a24ccd584458d3d0025a1f6d6c6cc06481884b8dbe3
+
+jobs:
+  inputs:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.LT6_HEAD }}
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Retrieve and check the previously qualified LT7 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT" |
+            jq -e --arg sha "$LT7_HEAD" --arg digest "sha256:$CANDIDATE_ARCHIVE_SHA" '
+              .name == "frt-lt7-playable-and-qualification" and
+              .workflow_run.head_sha == $sha and .digest == $digest and (.expired | not)
+            '
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT/zip" > "$RUNNER_TEMP/candidate.zip"
+          printf '%s  %s\n' "$CANDIDATE_ARCHIVE_SHA" "$RUNNER_TEMP/candidate.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/candidate.zip" -d "$RUNNER_TEMP/candidate"
+          mapfile -t sources < <(find "$RUNNER_TEMP/candidate" -name build-source.txt -type f)
+          test "${#sources[@]}" = 1
+          diff -u <(printf '%s\n' "$LT7_HEAD" "$LT7_TREE") "${sources[0]}"
+          stage="$(dirname "$(dirname "${sources[0]}")")"
+          (cd "$stage" && sha256sum --quiet -c evidence/build-sha256.txt)
+          mkdir -p inputs
+          cp -r "$stage/dist/hosted" inputs/lt7
+          cp "$stage/evidence/build-source.txt" inputs/lt7-source.txt
+      - name: Build the admitted LT6 reference with the pinned toolchain
+        working-directory: reference/worlds
+        env:
+          FRT_CHARACTER_PNG: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "$LT6_HEAD"
+          npm ci
+          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
+          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
+          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
+          cd experiments/stage36g
+          node build.mjs
+          cp -r dist/hosted "$GITHUB_WORKSPACE/inputs/lt6"
+          git rev-parse HEAD HEAD^{tree} > "$GITHUB_WORKSPACE/inputs/lt6-source.txt"
+      - name: Record byte manifests and transfer both hosted inputs
+        run: |
+          (cd inputs && find lt6 lt7 -type f -print0 | sort -z | xargs -0 sha256sum > hosted-files.sha256)
+          tar -cf desktop-inputs.tar -C inputs .
+          sha256sum desktop-inputs.tar > desktop-inputs.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lt7-windows-hosted-inputs
+          path: |
+            desktop-inputs.tar
+            desktop-inputs.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  performance:
+    if: github.repository == 'dwijayuda/frt'
+    needs: inputs
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: windows-2022
+    timeout-minutes: 24
+    env:
+      FRT_BROWSER_NAME: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.LT7_HEAD }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: lt7-windows-hosted-inputs
+      - name: Verify the exact inputs and install the locked browser
+        run: |
+          test "$(git rev-parse HEAD)" = "$LT7_HEAD"
+          test "$(git rev-parse HEAD^{tree})" = "$LT7_TREE"
+          sha256sum -c desktop-inputs.sha256
+          mkdir -p inputs
+          tar -xf desktop-inputs.tar -C inputs
+          (cd inputs && sha256sum --quiet -c hosted-files.sha256)
+          cd worlds
+          npm ci
+          npx playwright install "$FRT_BROWSER_NAME"
+      - name: Run the inherited LT6 and LT7 protocol serially on Windows
+        working-directory: worlds/experiments/stage36g
+        run: |
+          mkdir -p evidence
+          cp ../../../inputs/*-source.txt ../../../inputs/hosted-files.sha256 evidence/
+          FRT_MEASURE_TARGET=lt6 FRT_MEASURE_ROOT=../../../inputs/lt6 node measure.mjs 2>&1 | tee evidence/lt6-performance.log
+          FRT_MEASURE_TARGET=lt7 FRT_MEASURE_ROOT=../../../inputs/lt7 node measure.mjs 2>&1 | tee evidence/lt7-performance.log
+          node lt7-performance-gate.mjs | tee evidence/windows-frame-gate.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: lt7-995498b1-windows-${{ matrix.browser }}-timing
+          path: worlds/experiments/stage36g/evidence
+          if-no-files-found: warn
