@@ -13,6 +13,10 @@ export function surface(width: number, height: number) {
 
 // One continuous sheet. Its independent decorative seed never touches the world.
 let sheet: HTMLCanvasElement | undefined;
+export function releasePaperCache() {
+  sheet = undefined;
+}
+
 function paper() {
   if (sheet) return sheet;
   const width = 960, height = 700;
