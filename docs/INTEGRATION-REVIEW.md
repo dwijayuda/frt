@@ -1,5 +1,45 @@
 # Integration review — research candidate
 
+## Autonomous program repository map
+
+Intake pins `main` at [`f6fb891c`](https://github.com/dwijayuda/frt/commit/f6fb891c3f09ba32a960593c7848707d01d1eb04). The table is a dated index of authoritative work and receipts. An open draft can carry an accepted or frozen checkpoint. Consult the linked decision and exact tree before changing scope. The earlier sections below preserve their original research checkpoints.
+
+| Track | Reusable evidence and next boundary |
+| --- | --- |
+| Core, SR and RC1 | The root Lean library, `simulations/`, `engine/` and the static lab carry the main foundation. Computational SR7 `f4bbee19` is [frozen with scoped product dispositions](https://github.com/dwijayuda/frt/pull/61#issuecomment-7583573751). RC1 `5659eae3` is [accepted for scoped consolidation](https://github.com/dwijayuda/frt/pull/68#issuecomment-7597280481). Use its [claim scope and question review](https://github.com/dwijayuda/frt/tree/5659eae3e88899ae7f35c98cce1753d8165105b2/docs/rc1). |
+| RA-01 | [The original PR41 export replay](https://github.com/dwijayuda/frt/actions/runs/48630828086/job/149453996964) passed six checkers. The final project-wide replay remains open. A [separate Nanoda backport experiment](https://github.com/dwijayuda/frt/actions/runs/48768495111/job/149926284930) stopped at the original positive control because the receipt found an axiom-printing error. Its negative and project-wide controls remain outstanding. |
+| Worlds and Living Town | Main includes Stage 7 Generations as opt-in. Living Town LT0–LT5 have scoped stage receipts. LT6 technical and review evidence remains on [#90](https://github.com/dwijayuda/frt/pull/90) and [#91](https://github.com/dwijayuda/frt/pull/91). [LT7](https://github.com/dwijayuda/frt/pull/92) and its [main integration](https://github.com/dwijayuda/frt/pull/93) share `59c20d06`. Current strict desktop timing exceeds the gate in both Linux browser runs. Physical-device and human assistive-technology qualification remain open. |
+| Explorable Chapters | Keep the [frozen E1 observer lesson](https://github.com/dwijayuda/frt/tree/d72975c) available as a bounded implementation. [E1R](https://github.com/dwijayuda/frt/pull/34) and the [minimalist feasibility candidate](https://github.com/dwijayuda/frt/pull/37) provide research, design and prototype evidence. Learner evaluation and production integration remain open. |
+| FTSJM and RCEC | [The FTSJM amendment](https://github.com/dwijayuda/frt/pull/76#issuecomment-7601444027) applies prospectively on its frozen track. #77 records the [bounded RCEC private review](https://github.com/dwijayuda/frt/pull/77#issuecomment-7609270744) and a [later technical checkpoint](https://github.com/dwijayuda/frt/pull/77#issuecomment-7645645328). The performed-audio WER gate and final pilot bundle are still open. Keep private evidence in its authorized location. |
+| FTVG | [VG0 bootstrap and isolated development CI](https://github.com/dwijayuda/frt/pull/79) have [positive and mixed routing controls](https://github.com/dwijayuda/frt/pull/79#issuecomment-7604450791). The technical checkpoint precedes adoption and any further scientific claims. |
+| Verification | [SR split CI](https://github.com/dwijayuda/frt/pull/46#issuecomment-7570067629) has branch-scoped evidence. [FTSJM CI1](https://github.com/dwijayuda/frt/pull/78#issuecomment-7603619681) has M3 execution evidence and [paused enforcement work](https://github.com/dwijayuda/frt/pull/78#issuecomment-7604613680). [Worlds CSS routing](https://github.com/dwijayuda/frt/pull/82) is advisory. [DEV-first](https://github.com/dwijayuda/frt/pull/84#issuecomment-7608565171) was accepted at `a1830913` for its scoped use. [#81](https://github.com/dwijayuda/frt/pull/81) is a separate proportionate-verification proposal. |
+
+### Research coverage
+
+- Use the [phenomena ontology](../research/PHENOMENA-ONTOLOGY.md) and [benchmark index](RELATIONSHIP-BENCHMARKS.md) as the canonical main-branch intake. At this pin, 298 of 332 phenomena are intake only. Of the 52 benchmark records, 28 are intake, 23 have restricted executable witnesses and one has a held-out sensor-proximity comparison for a single school. That comparison concerns contacts in its source archive.
+- Use the [research question registry](https://github.com/dwijayuda/frt/blob/fb997a6/docs/RESEARCH-QUESTION-REGISTRY.md) and the pinned [RC1 review of 123 claims](https://github.com/dwijayuda/frt/blob/5659eae3e88899ae7f35c98cce1753d8165105b2/docs/rc1/QUESTION-REVIEW.md) before adding parallel registers. The Living Town Atlas consumes pinned research sources for its own candidate. Track formal, executable, empirical and educational coverage independently.
+- Prioritize broad reusable explanations, including observational ambiguity, opportunity and authorization, commitment, repair, and separation. Link existing precise results to intake questions before adding model machinery. Keep human evidence, mathematical possibilities and ethical judgments identifiable in each explanation.
+
+### Dependencies and verification
+
+| Input or interface | Affected checks and products |
+| --- | --- |
+| Lean import graph, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | Lake build, executable examples and axiom audit. Lean fixture producers also feed Python and Worlds comparisons. Mathematical releases retain RA-01. |
+| Python simulations, archives and engine | Seeded archives and Python tests. `engine/__init__.py` imports `simulations.communication_release`. The Worlds AH04 fixture is generated by `simulations.worlds_fixture`. |
+| Worlds and static lab | Both have separate Node and browser dependencies. Worlds has its own runtime, build and tests, shared Lean/Python parity fixtures, and bundled lab assets. Changes to shared fixtures or delivered assets require their consumers' checks. |
+| Scientific and product registries | Sources for research review, benchmarks and downstream interpretation. Where a candidate bundles a registry or lab, verify the pinned source and generated output together. |
+| FTSJM/RCEC and FTVG | Track-specific proof, interchange or research gates use their own refs and workflows. FTSJM CI1 is an advisory candidate. FTVG’s mixed and main-facing fallback retains general CI. Shared tools, interfaces, workflows and unknown inputs retain broad verification. |
+
+The [main CI workflow](../.github/workflows/ci.yml) documents the current commands and cross-language joins. Root documentation, assurance policy and shared build inputs can change a gate even when a runtime path stays untouched. Determine applicability from the tested tree, governing policy, inputs and consumers. For historical receipts use the originally tested event and tree.
+
+### Efficiency baseline
+
+The documentation-only LT0 push and PR used 1,164 aggregate job-seconds, including 936 seconds in Worlds. The push’s two browser suites accounted for about 290 seconds and Playwright setup about 49 seconds. `npm ci` took under three seconds. Begin with local batching and avoid unrelated browser matrices during DEV. Preserve required qualification events and both browsers where applicable. [Baseline push](https://github.com/dwijayuda/frt/actions/runs/48699674247/job/149695801920) · [Baseline PR](https://github.com/dwijayuda/frt/actions/runs/48699719423)
+
+The scoped DEV-first pilot observed two intermediate snapshots with zero runs and successful ordinary final push and PR qualification totaling 1,227 job-seconds. Its estimate of 1,174 job-seconds avoided used historical push durations. FTVG measured 28 job-seconds for isolated controls and 1,279 for mixed controls on different trees. These values describe job elapsed time and controlled comparisons. Repository-wide savings, billing and reviewer usage have not been measured. [DEV-first record](https://github.com/dwijayuda/frt/pull/84#issuecomment-7608565171) · [FTVG record](https://github.com/dwijayuda/frt/pull/79#issuecomment-7604450791)
+
+## Earlier integration checkpoints
+
 Date: 2026-12-06. Scope: bring the cumulative formal research, simulator, manuscripts, local synthetic reasoning interface and static laboratory into the default branch without asserting empirical or clinical validity.
 
 ## Inputs and verified evidence
