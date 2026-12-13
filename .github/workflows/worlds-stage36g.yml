@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [experiment/worlds-stage36f-calendar-replay, main]
 
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

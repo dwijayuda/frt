@@ -32,3 +32,5 @@ Open **Town options → New town** to view the current model and date and choose
 The Canvas package now contains the game and its required assets and notices. Town options holds history, new towns and explicit branches. The public Canvas branch view shows branch identity and dates, without world-wide counts. The Research Desk destination, its new-tab shortcuts and the embedded Research and Evidence bundles have been removed from Canvas. The original tutorial chapters and research experiments remain in the independent Vite research edition and Playground. The analyst trace is available from the regular research view.
 
 Build from `worlds/experiments/stage36g` with the verified character derivatives and `FRT_CHARACTER_PNG=1 node build.mjs`. Serve `dist/hosted` for the hosted edition or open `dist/living-town.html` for the standalone edition. The release stager verifies the exact build fingerprints, Canvas entry and license notices before writing any staged output.
+
+Use the [AI review system](AI-REVIEW-SYSTEM.md), [master prompt](AI-MASTER-PROMPT.md) and [goal prompt](AI-GOAL-PROMPT.md) for the next milestone.
