@@ -8,6 +8,8 @@ export const inquirySettings = [
   { offer: 'community', label: 'Community', venue: 2 },
   { offer: 'recreation', label: 'Recreation', venue: 3 },
   { offer: 'square', label: 'Public Square', venue: 4 },
+  { offer: 'online', label: 'Online App', venue: 5 },
+  { offer: 'clear', label: 'Remove the setting offer', venue: null },
   { offer: 'unchanged', label: 'Keep the same setting', venue: null },
 ] as const;
 export type InquiryOffer = typeof inquirySettings[number]['offer'];
@@ -47,7 +49,7 @@ export function comparePublicMeetings({ world, resident, offer }: InquiryRequest
     while (copy.tick < until) advanceTownOwned(copy, capture);
     return publicFirstMeetings(history, resident, from, until);
   };
-  const alternate = setting.venue === null ? structuredClone(world) :
+  const alternate = setting.offer === 'unchanged' ? structuredClone(world) :
     intervene(world, { at: start, agent: resident, kind: 'opportunity', venue: setting.venue });
   return {
     from, until, window: until === requested ? 'complete' : 'truncated',

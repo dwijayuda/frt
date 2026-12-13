@@ -29,6 +29,12 @@ function meetingList(label: string, rows: readonly PublicMeeting[]) {
 const equalMeetings = ({ current, alternate }: InquiryResult) => current.length === alternate.length &&
   current.every(({ tick, text }, index) => tick === alternate[index].tick && text === alternate[index].text);
 
+function firstDifference({ current, alternate }: InquiryResult) {
+  const index = current.findIndex(({ tick, text }, i) => alternate[i]?.tick !== tick || alternate[i]?.text !== text);
+  if (index >= 0) return Math.min(current[index].tick, alternate[index]?.tick ?? Infinity);
+  return alternate[current.length]?.tick;
+}
+
 export function createMeetingInquiry(dialog: HTMLDialogElement, session: TownSession, restore: () => void) {
   const title = dialog.querySelector('h2')!;
   const description = dialog.querySelector('#meeting-description')!;
@@ -73,13 +79,25 @@ export function createMeetingInquiry(dialog: HTMLDialogElement, session: TownSes
         return;
       }
       const period = calendarClock(result.from) + ' through ' + calendarClock(result.until) + '.';
+      const differentAt = firstDifference(result);
       status.textContent = [
         period,
         result.window === 'truncated' ? 'This window ends at the replay limit.' : '',
-        equalMeetings(result) ? 'Both paths show the same public first meetings.' : '',
+        !result.current.length && !result.alternate.length ? 'Neither path recorded a public first meeting.' :
+          equalMeetings(result) ? 'Both paths show the same public first meetings.' :
+            differentAt !== undefined ? 'First difference · ' + calendarClock(differentAt) + '.' : '',
       ].filter(Boolean).join(' ');
+      const learn = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'What can we tell?';
+      const explanation = document.createElement('p');
+      explanation.textContent = 'The current path keeps its setting. In the copy, ' +
+        (choice.offer === 'unchanged' ? 'the setting is unchanged.' : choice.offer === 'clear' ? 'the offer is removed.' :
+          choice.label + ' is offered. The dated entries give the actual meeting places.') +
+        ' Repeat encounters need no first-meeting entry. A missing entry leaves contact and willingness uncertain.';
+      learn.append(summary, explanation);
       results.replaceChildren(meetingList('Current path', result.current),
-        meetingList(choice.venue === null ? 'Same setting' : choice.label + ' offered', result.alternate));
+        meetingList(choice.offer === 'unchanged' ? 'Same setting' : choice.offer === 'clear' ? 'Offer removed' : choice.label + ' offered', result.alternate), learn);
     });
   });
 
@@ -89,7 +107,7 @@ export function createMeetingInquiry(dialog: HTMLDialogElement, session: TownSes
       const resident = session.openInquiry();
       if (!resident) return;
       title.textContent = 'Who might ' + resident.name + ' meet?';
-      description.textContent = 'Paused at ' + calendarClock(resident.tick) +
+      description.textContent = 'Possible future · Public view. Paused at ' + calendarClock(resident.tick) +
         '. Compare public first meetings over the next six days. Residents choose their own activities.';
       submit.disabled = setting.disabled = false;
       setting.value = '';

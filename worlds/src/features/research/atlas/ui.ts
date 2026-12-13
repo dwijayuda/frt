@@ -47,12 +47,12 @@ const cellTable = (view: Perspective) =>
   view.possible.map(w => '<tr><th scope="row">' + w.id + '</th><td>' + yes(w.bits.Alex) +
     '</td><td>' + yes(w.bits.Mira) + '</td></tr>').join('') + '</tbody></table>';
 
-export function createAtlas() {
+export function createAtlas(embedded = false) {
   const initiation=createInitiation();
   const commitment=createCommitment();
   const growth=createGrowth();
   const places=createPlaces();
-  const journeys=createJourneys();
+  const journeys=createJourneys(embedded);
   let detail = '';
   let filter: AtlasFilter = {query: '', namespace: 'all', topic: '', availability: 'all'};
   let listPage = 0;
@@ -69,14 +69,14 @@ export function createAtlas() {
     prediction = transfer = ''; inspected = false;
   }
   function resetObservation() { prediction = transfer = ''; inspected = false; }
-  function open(next?: string) {
+  function open(next?: string, actor?:number) {
     detail = next ?? '';
     if (detail === 'c01') resetLesson();
     else if(isInitiation(detail))initiation.open(detail);
     else if(isCommitment(detail))commitment.open(detail);
     else if(isGrowth(detail))growth.open(detail);
     else if(detail===placeLessonId)places.open();
-    else if(detail===journeyId)journeys.open();
+    else if(detail===journeyId)journeys.open(actor);
   }
   function query(value: string) {
     filter = {...filter, query: value.slice(0,160)}; listPage = 0;

@@ -51,6 +51,7 @@ export const isTimePage = (page: string): page is TimePage => page === 'calendar
 export const timeTitles = { calendar: 'Town calendar', 'what-if': 'What-if replay', research: 'Research Desk' } as const;
 export const isNotebook = (page: Page): page is ResidentPage => page === 'residents' || page === 'perspective' || page === 'journal';
 export const hasOwnScope = (page: View['screen']) => page === 'perspective' || page === 'journal' || page === 'relationships';
+export const hasQuestions = (page: Page) => hasOwnScope(page) || page === 'events' || page === 'town';
 export type TownReplacement = Extract<Command, { type: 'model' }> | { type: 'restart' };
 export type Action =
   | { type: 'command'; command: Command }
@@ -73,6 +74,7 @@ export type Action =
   | { type: 'calendar-phase'; phase: number }
   | { type: 'calendar-stop'; stop?: PublicStop }
   | { type: 'study'; id: Study }
+  | { type: 'questions'; practice?: boolean }
   | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'new-town' | 'confirm-restart' | 'replace-town' | 'inquiry' };
 
 export type GuideState = Interaction & {
@@ -422,6 +424,17 @@ export function drawGuide(ink: Ink, w: number, height: number, viewport: number,
     residentCard(ink, resident, compact, view, image, add, inquiry);
     ribbonRows = eventRibbon(ink, ribbon, compact, view, state, w, add);
     list = ledgerCard(ink, ledger, compact, view, state, image, add);
+  }
+  if (hasQuestions(state.page)) {
+    const practice = state.page === 'perspective' && view.resident.age >= 18;
+    const available = Math.min(ledger.w, 570);
+    const width = practice ? (available - 8) / 2 : available;
+    const left = (w - available) / 2;
+    add({ id: 'related-questions', label: 'Related questions', bounds: rect(left, height - 58, width, 44),
+      disabled: view.loading, action: { type: 'questions' } });
+    if (practice) add({ id: 'resident-practice', label: 'Practice as ' + view.resident.name,
+      bounds: rect(left + width + 8, height - 58, width, 44), disabled: view.loading,
+      action: { type: 'questions', practice: true } });
   }
   const modalControls: Control<Action>[] = [];
   const modal = state.modal ? replayDialog(ink, w, viewport, scroll, view, state, image, control => {

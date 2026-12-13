@@ -68,17 +68,20 @@ function comparison(s:Journey){
 
 type Pending={kind:'restart'}|{kind:'replay';journey:Journey};
 
-export function createJourneys(){
+export function createJourneys(embedded=false){
   let s:Journey|undefined,scope:JourneyScope='resident',follow=false,transcript:Transcript|undefined;
   let pending:Pending|undefined,compare=false,recordsOpen=false;
   let record='',draft='',feedback='',problem='',chosen=0;
 
-  function open(){
+  let requestedActor=0;
+  function open(actor?:number){
+    if(actor!==undefined&&residentCast.some(p=>p.id===actor&&p.age>=18))requestedActor=actor;
+    if(embedded&&!s)chosen=requestedActor;
     scope='resident';record=draft=feedback=problem='';pending=undefined;recordsOpen=false;
   }
 
   function select(key:string,value:string){
-    if(key!=='lt6-actor'||s||transcript)return;
+    if(embedded||key!=='lt6-actor'||s||transcript)return;
     const id=Number(value);if(residentCast.some(p=>p.id===id&&p.age>=18))chosen=id;
   }
 
@@ -109,6 +112,7 @@ export function createJourneys(){
       draft=record='';follow=compare=false;
       if(next.kind==='restart'){
         s=undefined;scope='resident';recordsOpen=false;
+        if(embedded)chosen=requestedActor;
       }else if(scope==='analyst'){
         s=next.journey;chosen=s.actor;
         feedback='Opened the imported timeline prefix.';
@@ -164,11 +168,13 @@ export function createJourneys(){
     }
     if(!s){
       const p=residentCast[chosen];
-      return panel('Choose one fictional adult','<div class="lt6-resident">'+portrait(chosen,true)+'<div><h3>'+esc(p.name)+'</h3><p>'+
-        esc(p.occupation+' · Age '+p.age)+'</p></div></div><div class="atlas-field"><label for="lt6-actor">Resident</label>'+
+      const selector='<div class="atlas-field"><label for="lt6-actor">Resident</label>'+
         '<select id="lt6-actor" data-atlas-select="lt6-actor" data-focus="lt6-actor">'+
         residentCast.filter(p=>p.age>=18).map(p=>'<option value="'+p.id+'"'+(p.id===chosen?' selected':'')+'>'+esc(p.name+' · '+p.occupation)+'</option>').join('')+
-        '</select></div><p>You play this resident for up to '+JOURNEY_LIMIT+' intervals in a separate town. Other residents choose for themselves. The story may include refusal, separation and loss.</p>'+
+        '</select></div>';
+      return panel(embedded?'Practice as '+p.name:'Choose one fictional adult','<div class="lt6-resident">'+portrait(chosen,true)+'<div><h3>'+esc(p.name)+'</h3><p>'+
+        esc(p.occupation+' · Age '+p.age)+'</p></div></div>'+(embedded?'':selector)+
+        '<p>You play this resident for up to '+JOURNEY_LIMIT+' intervals in a separate town. Other residents choose for themselves. The story may include refusal, separation and loss.</p>'+
         buttons([button('start','Start my journey',false,undefined,true)]))+records();
     }
 

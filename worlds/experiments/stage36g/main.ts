@@ -10,7 +10,7 @@ import type { Point } from '../../src/riverside-paths.ts';
 import { releasePaperCache, surface } from '../stage36a/paper.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, hasOwnScope, hasResidentInquiry, isNotebook, isTimePage, modalText, replacementTitle, ribbonPage, timeTitles } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, hasOwnScope, hasQuestions, hasResidentInquiry, isNotebook, isTimePage, modalText, replacementTitle, ribbonPage, timeTitles } from './gallery.ts';
 import type { Action, GuideState, Page, TownReplacement } from './gallery.ts';
 import { letteringHeight, listWindow, releaseBorderBrushCache } from './kit.ts';
 import type { Control } from './kit.ts';
@@ -20,6 +20,7 @@ import { selectCalendar, shiftCalendar, timePageBounds, timeReading } from './ti
 import { openStudy } from './study-links.ts';
 import { createMeetingInquiry } from './meeting-inquiry.ts';
 import { createTownChooser } from './new-town.ts';
+import { createRelatedQuestions } from './related-questions.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
@@ -60,6 +61,12 @@ const townChooser = createTownChooser(root, choice => {
   nextFocus = 'new-town';
   semanticDirty = true;
   requestPaint();
+});
+let notesSource = '';
+let notesScroll = 0;
+const relatedQuestions = createRelatedQuestions(root, () => {
+  buttons.get(notesSource)?.focus({ preventScroll: true });
+  window.scrollTo(0, notesScroll);
 });
 let snapshot = session.view(false);
 let view = guideView(snapshot);
@@ -287,6 +294,7 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
 function syncLocation() {
   meetingInquiry.close(false);
   townChooser.close();
+  relatedQuestions.close(false);
   const value = location.hash.slice(1);
   const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
@@ -340,6 +348,23 @@ function activate(control: Control<Action>, semantic = false) {
   if (disposed || control.disabled || !semantic && (lost || !driver)) return;
   const action = control.action;
   switch (action.type) {
+    case 'questions': {
+      if (view.loading) break;
+      if (view.playing) session.dispatch({ type: 'play' });
+      notesSource = control.id;
+      notesScroll = window.scrollY;
+      const selectedRow = frame?.controls.find(item => item.id.startsWith('record-') && item.selected);
+      const row = local.page === 'journal' ? frame?.journalEntry : local.page === 'relationships' ?
+        view.relationships?.rows.find(row => row.kind === 'meeting') ?? view.relationships?.rows[0] :
+        local.page === 'events' ? view.rows.find(row => 'record-' + row.id === selectedRow?.id) : undefined;
+      const pilot = view.perspective?.pilot;
+      relatedQuestions.open({
+        date: view.date, row, project: pilot?.art === 'proof' || pilot?.art === 'print',
+        location: local.page === 'town' ? view.placeTitle || (view.district === 'campus' ? 'Hill Campus' : 'Riverside District') : undefined,
+        practice: local.page === 'perspective' && view.resident.age >= 18 ? { id: view.selected, name: view.resident.name } : undefined,
+      }, action.practice);
+      break;
+    }
     case 'new-town':
       if (view.present !== undefined || view.loading) break;
       if (view.playing) session.dispatch({ type: 'play' });
@@ -673,7 +698,7 @@ function resize() {
     isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, view.perspective) :
       isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) :
         guideBounds(w, hasResidentInquiry(local.page, view));
-  const h = Math.max(v, content.height);
+  const h = Math.max(v, content.height + (hasQuestions(local.page) ? 58 : 0));
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;
   logicalWidth = w;

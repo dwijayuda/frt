@@ -57,3 +57,10 @@ canvas { display: block; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-c
 .town-model-choice { margin-top: 1rem; }
 .town-model-choice label { display: block; margin-bottom: .3rem; font-weight: 700; }
 .town-model-choice select { width: 100%; }
+.town-notes { --paper: #fff9ec; --ink: #36271e; --muted: #665240; --line: #b5a385; }
+.town-notes :is(summary, input) { min-height: 44px; box-sizing: border-box; }
+.town-notes summary { cursor: pointer; padding-block: .6em; }
+.town-notes input[type=search], .town-notes textarea { width: 100%; font: inherit; max-width: 100%; box-sizing: border-box; }
+.notes-content :is(p, li) { overflow-wrap: anywhere; }
+.meeting-results > details { grid-column: 1 / -1; }
+.meeting-results summary { padding-block: .6em; cursor: pointer; }
