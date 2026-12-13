@@ -115,13 +115,14 @@ def scheduling(data):
     return {"accepted_pairs": accepted, "remaining": remaining}
 
 
-def response_claim(data):
+def response_claim(data, *, explain=False):
     fields(data, "sent", "reply_chosen", "evidence", "query")
     sent = flag(data["sent"])
     reply = flag(data["reply_chosen"])
     observation = enum(data["evidence"], "none", "delayed", "prompt")
     claim = enum(data["query"], "initialAttraction", "readiness", "inclination")
     candidates = []
+    witnesses = {}
     for attraction, friendliness, available, comfortable in product((False, True), repeat=4):
         inclination = attraction or friendliness
         ready = available and comfortable
@@ -130,10 +131,24 @@ def response_claim(data):
         else:
             predicted = "none"
         if predicted == observation:
-            candidates.append({"initialAttraction": attraction, "readiness": ready,
-                               "inclination": inclination}[claim])
-    return {"compatible_count": len(candidates), "verdict": classify(candidates),
-            "query": claim}
+            value = {"initialAttraction": attraction, "readiness": ready,
+                     "inclination": inclination}[claim]
+            candidates.append(value)
+            if explain and value not in witnesses:
+                witnesses[value] = {"claim_value": value, "state": {
+                    "initialAttraction": attraction, "friendliness": friendliness,
+                    "available": available, "comfortable": comfortable,
+                }}
+    result = {"compatible_count": len(candidates), "verdict": classify(candidates), "query": claim}
+    if explain:
+        result.update(model="finite_response", observed={"evidence": observation},
+                      conditions={"sent": sent, "reply_chosen": reply},
+                      witnesses=list(witnesses.values()))
+    return result
+
+
+def response_explanation(data):
+    return response_claim(data, explain=True)
 
 
 def analyze(request):
@@ -146,10 +161,11 @@ def analyze(request):
     if type(request["version"]) is not int or request["version"] != 1:
         raise RequestError("Only schema version 1 is supported")
     enum(request["mode"], "synthetic")
-    operation = enum(request["operation"], "graph", "provenance", "scheduling", "response_claim")
     dispatch = {
         "graph": graph, "provenance": provenance,
         "scheduling": scheduling, "response_claim": response_claim,
+        "response_explanation": response_explanation,
     }
+    operation = enum(request["operation"], *dispatch)
     return {"version": 1, "mode": "synthetic", "operation": operation,
             "result": dispatch[operation](request["data"])}
