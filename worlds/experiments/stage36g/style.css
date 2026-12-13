@@ -9,3 +9,47 @@ canvas { display: block; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-c
   position: fixed; inset: 12px 12px auto; width: fit-content; max-width: calc(100% - 42px);
   margin: auto; padding: .75rem; background: #fff9ec; border: 1px solid #957d61; border-radius: .75rem;
 }
+.meeting-inquiry {
+  box-sizing: border-box;
+  width: min(42rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  color: #36271e;
+  background: #fff9ec;
+  border: 1px solid #957d61;
+  border-radius: 1rem;
+  overscroll-behavior: contain;
+}
+.meeting-inquiry::backdrop { background: rgb(42 32 24 / .58); }
+.meeting-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; justify-content: space-between; }
+.meeting-heading h2, .meeting-results h3 {
+  margin: 0;
+  font: 400 clamp(1.45rem, 5vw, 2.35rem) / 1.15 'Instrument Serif', serif;
+}
+.meeting-inquiry button, .meeting-inquiry select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: 1px solid #856b4e;
+  border-radius: .5rem;
+  font: inherit;
+  color: inherit;
+  background: #faf1dc;
+}
+.meeting-inquiry button[type=submit] { background: #dfe4c4; }
+.meeting-inquiry button:disabled { opacity: .65; }
+.meeting-inquiry :focus-visible { outline: 2px solid #40542a; outline-offset: 2px; }
+.meeting-settings { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.meeting-settings label { width: 100%; font-weight: 700; }
+.meeting-status:empty { margin: 0; }
+.meeting-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem;
+}
+.meeting-results section { padding: .85rem; border: 1px solid #b5a385; border-radius: .55rem; background: #fffdf6; }
+.meeting-results h3 { font-size: 1.55rem; }
+.meeting-results ol { padding-inline-start: 1.25rem; margin-bottom: 0; }
+.meeting-results li + li { margin-top: .55rem; }
+.meeting-results li span { display: block; font-size: .87rem; font-weight: 700; }

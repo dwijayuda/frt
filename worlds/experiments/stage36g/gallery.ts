@@ -1,6 +1,7 @@
 import brand from '../stage36a/board-brand.webp?url';
 import flowers from '../stage36a/board-flowers.webp?url';
 import { SLOTS_PER_DAY } from '../../src/town-calendar.ts';
+import { CALENDAR_MODEL } from '../../src/town-model-registry.ts';
 import { rect } from '../town-presenter/contract.ts';
 import type { Command, JournalFilter, Rect, RelationshipScope } from '../town-presenter/contract.ts';
 import type { View, RecordRow } from '../town-presenter/projection.ts';
@@ -71,7 +72,7 @@ export type Action =
   | { type: 'calendar-phase'; phase: number }
   | { type: 'calendar-stop'; stop?: PublicStop }
   | { type: 'study'; id: Study }
-  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' };
+  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' | 'inquiry' };
 
 export type GuideState = Interaction & {
   page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
@@ -89,7 +90,10 @@ const command = (value: Command): Action => ({ type: 'command', command: value }
 const pageSize = (compact: boolean) => compact ? 3 : 4;
 export const ribbonPage = (width: number) => width <= 850 ? 2 : width < 1024 ? 3 : 5;
 
-export function guideBounds(width: number) {
+export const hasResidentInquiry = (page: Page, view: GuideView) =>
+  page === 'town' && view.model === CALENDAR_MODEL && view.present === undefined && view.resident.age >= 18;
+
+export function guideBounds(width: number, inquiry = false) {
   const compact = width <= 850;
   const margin = compact ? 9 : 18;
   const w = Math.min(width - margin * 2, 1490);
@@ -98,7 +102,7 @@ export function guideBounds(width: number) {
   const mapW = compact ? w : Math.round(w * .725) - 8;
   const mapH = compact ? Math.round((mapW - 8) * 2 / 3) : Math.max(336, Math.min(490, Math.round(mapW * .46)));
   const scene = rect(x, top, mapW, mapH + (compact ? 106 : 58));
-  const resident = compact ? rect(x, scene.y + scene.h + 9, w, 214) :
+  const resident = compact ? rect(x, scene.y + scene.h + 9, w, inquiry ? 266 : 214) :
     rect(x + mapW + 11, top, w - mapW - 11, scene.h);
   const ribbon = rect(x, resident.y + resident.h + 9, w, compact ? 94 : 66);
   const ledger = rect(x, ribbon.y + ribbon.h + 12, w, compact ? 514 : 370);
@@ -196,7 +200,7 @@ function sceneCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: 
   return map;
 }
 
-function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: Illustrations, add: Add) {
+function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, image: Illustrations, add: Add, inquiry: boolean) {
   panel(ink, b);
   const portrait = compact || b.w < 295 ? 78 : 112;
   const resident = view.resident;
@@ -213,6 +217,12 @@ function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, imag
   add({ id: 'open-resident', bounds: compact ? at(b, 8, b.h - 49, b.w - 16, 44) : at(b, 17 + actionW, b.h - 55, actionW, 44),
     label: 'Open ' + resident.name + '’s perspective', caption: 'Perspective', icon: compact || actionW > 118 ? 'residents' : undefined,
     action: { type: 'route', page: 'perspective' } });
+  const inquiryTop = b.h - (compact ? 101 : 107);
+  if (inquiry) {
+    const label = 'Who might ' + resident.name + ' meet?';
+    add({ id: 'meeting-inquiry', label, caption: label, tone: 'sage', disabled: view.loading,
+      bounds: at(b, 8, inquiryTop, b.w - 16, 44), action: { type: 'inquiry' } });
+  }
   lettering(ink, resident.name, at(b, portrait + 21, compact ? 12 : 14, b.w - portrait - (compact ? 76 : 29), 48),
     portrait < 100 ? 31 : 42, 'serif');
   lettering(ink, [resident.age, resident.role].filter(Boolean).join(' · '),
@@ -236,17 +246,18 @@ function residentCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, imag
   if (compact) return;
 
   const recentY = activity.y + activity.h + 11;
+  const rowH = b.h < 440 ? 42 : 47;
+  const count = Math.max(inquiry ? 0 : 1, Math.floor(((inquiry ? b.y + inquiryTop : follow.y) - recentY - 35) / rowH));
+  if (!count) return;
   emblem(ink, 'clock', b.x + 13, recentY, 21);
   lettering(ink, 'Recent events', rect(b.x + 42, recentY - 4, b.w - 52, 34), 26, 'serif');
-  const rowH = b.h < 440 ? 42 : 47;
-  const count = Math.max(1, Math.floor((follow.y - recentY - 35) / rowH));
   view.recent.slice(0, count).forEach((row, i) => {
     const y = recentY + 29 + i * rowH;
     divider(ink, b.x + 10, y, b.w - 20);
     emblem(ink, 'leaf', b.x + 13, y + 10, 13);
     lettering(ink, row.text, rect(b.x + 34, y + 6, b.w - 47, rowH - 7), 13);
   });
-  picture(ink, image(flowers), at(b, b.w - 122, b.h - 98, 120, 39), false);
+  if (!inquiry) picture(ink, image(flowers), at(b, b.w - 122, b.h - 98, 120, 39), false);
 }
 
 function eventRibbon(ink: Ink, b: Rect, compact: boolean, view: GuideView, local: GuideState, width: number, add: Add) {
@@ -368,7 +379,8 @@ export function modalText(view: GuideView, confirm = false) {
 
 export function drawGuide(ink: Ink, w: number, height: number, viewport: number, scroll: number,
   view: GuideView, state: GuideState, image: Illustrations, bodyHeight: number, relationshipRows: readonly number[]) {
-  const bounds = guideBounds(w);
+  const inquiry = hasResidentInquiry(state.page, view);
+  const bounds = guideBounds(w, inquiry);
   const { compact, resident, scene, ledger, ribbon } = bounds;
   const controls: Control<Action>[] = [];
   const add: Add = (control, paint = true) => {
@@ -391,7 +403,7 @@ export function drawGuide(ink: Ink, w: number, height: number, viewport: number,
     drawTimePage(ink, w, state.page, view, state, image, add);
   } else {
     map = sceneCard(ink, scene, compact, view, state, add);
-    residentCard(ink, resident, compact, view, image, add);
+    residentCard(ink, resident, compact, view, image, add, inquiry);
     ribbonRows = eventRibbon(ink, ribbon, compact, view, state, w, add);
     list = ledgerCard(ink, ledger, compact, view, state, image, add);
   }

@@ -27,6 +27,20 @@
       </section>
       <p class="announcement" role="status"></p>
     </div>
+    <dialog class="meeting-inquiry" aria-labelledby="meeting-question" aria-describedby="meeting-description">
+      <div class="meeting-heading">
+        <h2 id="meeting-question"></h2>
+        <button type="button" class="meeting-return">Return to town</button>
+      </div>
+      <p id="meeting-description"></p>
+      <form class="meeting-settings">
+        <label for="meeting-setting">Offer one setting</label>
+        <select id="meeting-setting" required autofocus></select>
+        <button type="submit">Compare meetings</button>
+      </form>
+      <p class="meeting-status" role="status"></p>
+      <div class="meeting-results"></div>
+    </dialog>
     <input type="file" aria-label="Open Calendar replay" accept="application/json,.json" hidden>
   </main>
   <script type="module" src="./main.ts"></script>

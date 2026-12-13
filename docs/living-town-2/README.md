@@ -1,5 +1,7 @@
 # Living Town 2.0 — LT0 review package
 
+The post-LT7 [research-through-play implementation notes](INQUIRY.md) cover the resident comparison and its review cases.
+
 2026-12-11 WIB · documentation/research candidate only. Owner authorized LT0 on separate branch from f6fb891c3f09ba32a960593c7848707d01d1eb04 (tree b5ef7102c39d1ada32c34a71cb1ef021facf227a). Proposed product: a living watercolor town, voluntary resident stories and reproducible relationship inquiry. Not a predictor, relationship advice engine, clinical instrument, or proof of human behavior.
 
 Read [catalog inventory](CATALOG.md), [theory and scenarios](THEORY.md), [play and art specification](PLAY-ART.md) and [stages and gates](GATES.md). Existing [Stage 8](../FRT-WORLDS-STAGED-DEVELOPMENT.md) remains a distinct release-review obligation. No gameplay or scientific source, tests, policy, lockfiles, Pages artifacts, default or accepted refs changed. No human study, paid tools, deployment or merger. Publication PR #75 changed head/base before its existing merge; LT0 does not retroactively accept that deviation. Preserve all historical failures.

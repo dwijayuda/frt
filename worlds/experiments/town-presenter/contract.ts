@@ -1,5 +1,6 @@
 import type { District } from '../../src/town-geography.ts';
 import type { FamilyPlan } from '../../src/town-families.ts';
+import type { InquiryOffer, InquiryReply } from '../../src/town-inquiry.ts';
 import type { View } from './projection.ts';
 
 export type Screen = 'town' | 'residents' | 'events' | 'perspective' | 'journal' | 'relationships' | 'replay' | 'calendar' | 'what-if' | 'research';
@@ -36,6 +37,9 @@ export type Command =
 export interface TownSession {
   dispatch(command: Command): void;
   view(animate: boolean, journal?: JournalRequest, relationship?: RelationshipRequest): View;
+  openInquiry(): { name: string; tick: number } | undefined;
+  compareInquiry(offer: InquiryOffer, reply: (result: InquiryReply) => void): void;
+  closeInquiry(): void;
   dispose(): void;
 }
 

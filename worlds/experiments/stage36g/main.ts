@@ -10,7 +10,7 @@ import type { Point } from '../../src/riverside-paths.ts';
 import { releasePaperCache, surface } from '../stage36a/paper.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, hasOwnScope, hasResidentInquiry, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
 import type { Action, GuideState, Page } from './gallery.ts';
 import { letteringHeight, listWindow, releaseBorderBrushCache } from './kit.ts';
 import type { Control } from './kit.ts';
@@ -18,6 +18,7 @@ import { notebookBounds } from './resident-pages.ts';
 import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
 import { selectCalendar, shiftCalendar, timePageBounds, timeReading } from './time-pages.ts';
 import { openStudy } from './study-links.ts';
+import { createMeetingInquiry } from './meeting-inquiry.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
@@ -45,6 +46,11 @@ const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '',
   relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false, time: selectCalendar(1), confirmRestart: false,
   focus: '', hover: '', pressed: '' };
 const session = createSession(update);
+let inquiryScroll = 0;
+const meetingInquiry = createMeetingInquiry(root.querySelector<HTMLDialogElement>('.meeting-inquiry')!, session, () => {
+  buttons.get('meeting-inquiry')?.focus({ preventScroll: true });
+  window.scrollTo(0, inquiryScroll);
+});
 let snapshot = session.view(false);
 let view = guideView(snapshot);
 let frame: ReturnType<typeof drawGuide> | undefined;
@@ -269,6 +275,7 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
 }
 
 function syncLocation() {
+  meetingInquiry.close(false);
   const value = location.hash.slice(1);
   const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
@@ -314,6 +321,10 @@ function activate(control: Control<Action>, semantic = false) {
   if (disposed || control.disabled || !semantic && (lost || !driver)) return;
   const action = control.action;
   switch (action.type) {
+    case 'inquiry':
+      inquiryScroll = window.scrollY;
+      meetingInquiry.open();
+      break;
     case 'route':
       if (local.modal) closeDialog();
       navigate(action.page, action.resident, action.focus);
@@ -630,7 +641,8 @@ function resize() {
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
     isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, view.perspective) :
-      isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) : guideBounds(w);
+      isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) :
+        guideBounds(w, hasResidentInquiry(local.page, view));
   const h = Math.max(v, content.height);
   const scale = Math.min(2, window.devicePixelRatio || 1);
   if (w === logicalWidth && h === logicalHeight && v === viewportHeight && dpr === scale) return;

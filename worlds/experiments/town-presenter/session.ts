@@ -10,6 +10,7 @@ import type { PublicInstitution } from '../../src/town-scene-registry.ts';
 import type { District } from '../../src/town-geography.ts';
 import HistoryWorker from '../../src/town-history-worker.ts?worker&inline';
 import type { HistoryReply } from '../../src/town-history-worker.ts';
+import type { InquiryOffer, InquiryReply, InquiryRequest } from '../../src/town-inquiry.ts';
 import { project } from './projection.ts';
 import { publicStops } from './contract.ts';
 import type { BranchName, Command, Operation, ReplayPanel, Screen, TownSession } from './contract.ts';
@@ -44,6 +45,50 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   let active: BranchName = 'original';
   let comparison: ReplayPanel['comparison'];
   let timer: number | undefined;
+  let inquiry: { world: Town; resident: number } | undefined;
+  let inquiryWorker: Worker | undefined;
+
+  function endInquiryWork() {
+    inquiryWorker?.terminate();
+    inquiryWorker = undefined;
+  }
+
+  function closeInquiry() {
+    endInquiryWork();
+    inquiry = undefined;
+  }
+
+  function openInquiry() {
+    if (inquiry || operation || present || screen !== 'town' || world.model !== CALENDAR_MODEL ||
+        !(world.people[selected]?.age >= 18)) return;
+    playing = false;
+    stopTimer();
+    inquiry = { world, resident: selected };
+    notify(false);
+    return { name: world.people[selected].name, tick: world.tick };
+  }
+
+  function compareInquiry(offer: InquiryOffer, reply: (result: InquiryReply) => void) {
+    if (!inquiry) return;
+    endInquiryWork();
+    try {
+      const running = new HistoryWorker();
+      inquiryWorker = running;
+      const finish = (data: InquiryReply) => {
+        if (running !== inquiryWorker) return;
+        endInquiryWork();
+        reply(data);
+      };
+      running.onmessage = ({ data }: MessageEvent<HistoryReply>) => finish(data.kind === 'inquiry' ?
+        { result: data.result } : { failed: true });
+      running.onerror = () => finish({ failed: true });
+      running.onmessageerror = () => finish({ failed: true });
+      running.postMessage({ kind: 'inquiry', ...inquiry, offer } satisfies { kind: 'inquiry' } & InquiryRequest);
+    } catch {
+      endInquiryWork();
+      reply({ failed: true });
+    }
+  }
 
   function stopTimer() {
     window.clearTimeout(timer);
@@ -239,6 +284,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   }
 
   function dispatch(command: Command) {
+    if (inquiry) return;
     let animate = false;
     if (present && ['play', 'step', 'import', 'export', 'advance', 'swap', 'compare', 'opportunity', 'restart', 'model'].includes(command.type)) return;
     if (operation && ['play', 'step', 'inspect', 'present', 'import', 'export', 'advance', 'fork', 'swap', 'compare', 'opportunity', 'restart', 'model'].includes(command.type)) return;
@@ -416,7 +462,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         alternate: active === 'alternate' ? live : alternate.world.tick } : undefined };
   };
   return {
-    dispatch,
+    dispatch, openInquiry, compareInquiry, closeInquiry,
     view: (animate, journal, relationship) => project(world, animate ? previous : undefined, history, {
       selected, district, following, playing, speed, screen, message, loading: operation !== undefined, present: present?.tick,
       replay: replayPanel(), institution, trace,
@@ -425,6 +471,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
       document.removeEventListener('visibilitychange', schedule);
       stopTimer();
       stopWork();
+      closeInquiry();
     },
   };
 }

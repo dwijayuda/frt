@@ -5,14 +5,18 @@ import {compareTownBranches} from './features/town/branches.ts';
 import type {BranchComparison} from './features/town/branches.ts';
 import type {Chronicle,RunTarget} from './town-chronicle.ts';
 import type {Town} from './town.ts';
+import {comparePublicMeetings} from './town-inquiry.ts';
+import type {InquiryRequest,InquiryResult} from './town-inquiry.ts';
 
-type Request={kind:'run';world:Town;target:RunTarget}|{kind:'load';source:string}|{kind:'compare';branches:[Town,Town]}|{kind:'ack'};
+type Request={kind:'run';world:Town;target:RunTarget}|{kind:'load';source:string}|{kind:'compare';branches:[Town,Town]}|
+  ({kind:'inquiry'}&InquiryRequest)|{kind:'ack'};
 export type HistoryReply=
  |{kind:'progress';tick:number}
  |{kind:'transfer'}
  |{kind:'chunk';history:Chronicle}
  |{kind:'done';world:Town;matched:boolean}
  |{kind:'comparison';result:BranchComparison}
+ |{kind:'inquiry';result:InquiryResult}
  |{kind:'error';message:string};
 
 let pending:{world:Town;drain:ReturnType<typeof drainChronicle>;matched?:boolean}|undefined;
@@ -37,6 +41,7 @@ self.onmessage=({data}:MessageEvent<Request>)=>{
     if(data.kind==='ack'){sendNext();return;}
     if(pending)throw Error('Archive operation already pending');
     if(data.kind==='compare'){send({kind:'comparison',result:compareTownBranches(data.branches,advanceTownOwned)});return;}
+    if(data.kind==='inquiry'){send({kind:'inquiry',result:comparePublicMeetings(data)});return;}
     const result=data.kind==='load'?loadChronicle(data.source):
       runChronicle(data.world,data.target,tick=>send({kind:'progress',tick}));
     pending={world:result.world,drain:drainChronicle(result.history),
