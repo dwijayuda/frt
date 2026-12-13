@@ -433,9 +433,17 @@ async function checkTimeTools(page, capture) {
   await click(page, 'replay');
   assert.equal(await download(page, () => click(page, 'save')), townRecord(birthday.world));
   await page.keyboard.press('Escape');
+  await click(page, 'return-town');
+  await waitPage(page, 'town');
+  await click(page, 'meeting-inquiry');
+  const inquiry = page.getByRole('dialog', { name: 'Who might Rina meet?' });
+  await inquiry.getByLabel('Offer one setting').selectOption('community');
+  await inquiry.getByRole('button', { name: 'Compare meetings' }).click();
+  await inquiry.getByRole('heading', { name: 'Community offered' }).waitFor();
+  await page.keyboard.press('Escape');
   await page.evaluate(() => { location.hash = '#research'; });
   await page.locator('.route-notice').waitFor();
-  await waitPage(page, 'what-if');
+  await waitPage(page, 'town');
   assert.equal((await probe(page)).tick, birthday.world.tick);
   const beforeReload = await page.evaluate(() => ({ started: window.workerLedger.started, stopped: window.workerLedger.stopped }));
   assert.ok(beforeReload.started >= 2);
