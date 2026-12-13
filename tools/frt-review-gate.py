@@ -17,6 +17,11 @@ ALL = {
 UI = {"canvas", "distribution"}
 RUNTIME = {"simulation-and-replay", "canvas", "research-browser"}
 IMMUTABLE_GATE = ALWAYS | {"release"}
+MODEL_INPUTS = {
+    "town.ts", "town-affect.ts", "town-agreements.ts", "town-autonomy.ts", "town-calendar.ts",
+    "town-chronicle.ts", "town-families.ts", "town-generations.ts", "town-geography.ts",
+    "town-life-trace.ts", "town-lifecycle.ts", "town-model-registry.ts", "town-schedule.ts",
+}
 
 
 def git(*args):
@@ -44,6 +49,8 @@ def checks_for(path):
         return UI
     if path.startswith("worlds/src/features/research/atlas/"):
         return {"formal-fixtures", *RUNTIME, "distribution"}
+    if path.startswith("worlds/src/") and path.removeprefix("worlds/src/") in MODEL_INPUTS:
+        return {"formal-fixtures", *RUNTIME}
     if path.startswith(("worlds/src/", "worlds/tests/")):
         return RUNTIME
     if path.startswith("playground/"):
