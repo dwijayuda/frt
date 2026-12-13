@@ -12,7 +12,7 @@ const pages = [
   ['town', 'town', 'FRT Worlds / Living Town'], ['residents', 'residents', 'Town residents'],
   ['perspective/0', 'perspective', 'Rina’s Perspective'], ['journal/0', 'journal', 'Rina’s Journal'],
   ['relationships/0', 'relationships', 'Relationships'], ['calendar', 'calendar', 'Town calendar'],
-  ['what-if', 'what-if', 'What-if replay'], ['research', 'research', 'Research Desk'],
+  ['what-if', 'what-if', 'Replay branches'],
 ];
 const sites = [
   ...widths.map(width => ({ width, height: 900, scenario: width === 320 ? '320-reflow' : 'width-' + width })),

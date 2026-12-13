@@ -229,7 +229,6 @@ function semanticControls(controls: Control[]) {
     relationships: 'Relationship records',
     calendar: 'Calendar',
     'what-if': 'What-if replay',
-    research: 'Research Desk',
   })[view.screen];
   summary.textContent = [
     view.date, view.present !== undefined ? 'Read-only history' : view.playing ? 'Live simulation' : 'Paused',

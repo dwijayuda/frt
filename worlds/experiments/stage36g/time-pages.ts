@@ -4,16 +4,14 @@ import { calendarClock } from '../../src/town-lighting.ts';
 import { venues } from '../../src/town.ts';
 import { publicStops, rect } from '../town-presenter/contract.ts';
 import type { Command, PublicStop, Rect } from '../town-presenter/contract.ts';
-import { controlPlate, divider, emblem, lettering, panel, picture } from './kit.ts';
+import { divider, emblem, lettering, panel, picture } from './kit.ts';
 import type { Illustrations } from './kit.ts';
 import type { Action, Add, GuideState, GuideView } from './gallery.ts';
-import { studyDestinations } from './study-links.ts';
 
 type Ink = CanvasRenderingContext2D;
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const phases = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const stopLabels = ['Target date', 'Public birthday', 'Public first meeting', 'Public relationship begins', 'Public relationship ends'];
-const measures = ['Relationships begun', 'Separations', 'Development gains'];
 const at = (b: Rect, x: number, y: number, w: number, h: number) => rect(b.x + x, b.y + y, w, h);
 const command = (command: Command): Action => ({ type: 'command', command });
 
@@ -36,12 +34,10 @@ export function shiftCalendar(selection: TimeSelection, by: number, limit: numbe
   return { ...selection, year, month, day: Math.min(selection.day, daysInMonth(year, month)) };
 }
 
-export function timePageBounds(width: number, page: 'calendar' | 'what-if' | 'research', advanced = false, trace = false) {
+export function timePageBounds(width: number, page: 'calendar' | 'what-if') {
   const compact = width <= 850;
   const w = Math.min(1110, width - (compact ? 18 : 36));
-  const h = page === 'calendar' ? compact ? 1082 : 641 : page === 'what-if' ? compact ? 1020 : 662 :
-    (compact ? 718 : 548) + (advanced ? 63 : 0) + 270 + (trace ? (compact ? 324 : 255) : 0) +
-    Math.max(0, Math.ceil(studyDestinations.length / (compact ? 1 : 2)) - (compact ? 9 : 5)) * 54;
+  const h = page === 'calendar' ? compact ? 1082 : 641 : compact ? 920 : 562;
   const sheet = rect((width - w) / 2, compact ? 69 : 82, w, h);
   return { compact, sheet, height: sheet.y + sheet.h + 12 };
 }
@@ -61,9 +57,7 @@ function headline(ink: Ink, b: Rect, compact: boolean, title: string, glyph: 'ev
 
 const tickFor = (time: TimeSelection) => { try { return calendarTick(time, time.phase); } catch { return undefined; } };
 
-export function timeReading(page: 'calendar' | 'what-if' | 'research', view: GuideView, time: TimeSelection) {
-  if (page === 'research') return view.researcher ? 'Researcher trace for ' + view.resident.name :
-    view.generations ? 'Generations · synthetic research model' : view.families ? 'Families · synthetic research model' : view.commitments ? 'Commitments · synthetic research model' : view.advanced ? 'Autonomous Life · synthetic research model' : 'Explore the Autonomous Life model and other research exercises.';
+export function timeReading(page: 'calendar' | 'what-if', view: GuideView, time: TimeSelection) {
   if (page === 'calendar') {
     const tick = tickFor(time);
     return [time.mode === 'inspect' ? 'Recorded history' : 'Advance Town',
@@ -72,12 +66,8 @@ export function timeReading(page: 'calendar' | 'what-if' | 'research', view: Gui
       view.message].filter(Boolean).join(' · ');
   }
   const replay = view.replay!;
-  const result = replay.comparison;
-  const counts = (branch: 'original' | 'alternate', values: readonly number[]) => branch + ' · ' +
-    measures.map((measure, i) => measure + ' ' + values[i]).join(', ');
-  return ['Seed ' + view.seed, 'Active ' + replay.active, 'Opportunity for ' + view.resident.name,
-    result ? ['Executed slots ' + result.from + '–' + result.until, counts('original', result.original),
-      counts('alternate', result.alternate)].join(' · ') : view.message].filter(Boolean).join(' · ');
+  return [view.date, replay.branches ? (replay.active === 'original' ? 'Original branch active' : 'Alternate branch active') : 'No alternate branch',
+    view.message].filter(Boolean).join(' · ');
 }
 
 function month(ink: Ink, b: Rect, time: TimeSelection, compact: boolean, limit: number, add: Add) {
@@ -159,7 +149,6 @@ function calendar(ink: Ink, b: Rect, view: GuideView, time: TimeSelection, compa
 function trajectory(ink: Ink, b: Rect, name: 'original' | 'alternate', view: GuideView, image: Illustrations) {
   const replay = view.replay!;
   const ticks = replay.branches?.[name];
-  const results = replay.comparison?.[name];
   panel(ink, b, name === 'original' ? 'sage' : 'apricot', 'page');
   lettering(ink, name === 'original' ? 'A · Original' : 'B · Alternate', at(b, 13, 8, b.w - 26, 37), 29, 'serif');
   if (replay.active === name) {
@@ -170,79 +159,47 @@ function trajectory(ink: Ink, b: Rect, name: 'original' | 'alternate', view: Gui
   lettering(ink, ticks === undefined ? name === 'original' ? view.date : 'Awaiting a fork' : calendarClock(ticks),
     at(b, 13, 46, b.w - 26, 23), 13, 'bold');
   picture(ink, image(view.plate), at(b, 11, 74, b.w - 22, 83));
-  if (results) {
-    for (const [i, label] of measures.entries()) {
-      const y = 170 + i * 24;
-      lettering(ink, label, at(b, 13, y, b.w - 62, 22), 14);
-      lettering(ink, String(results[i]), at(b, b.w - 51, y, 37, 22), 14, 'bold', undefined, true);
-    }
-  } else lettering(ink, replay.active === name ? 'Active trajectory' : ticks === undefined ? 'Branch to try a different opportunity.' : 'Saved trajectory',
+  lettering(ink, replay.active === name ? 'Active trajectory' : ticks === undefined ? 'Branch to try a different opportunity.' : 'Saved trajectory',
     at(b, 13, 171, b.w - 26, 62), 14);
 }
 
 function whatIf(ink: Ink, b: Rect, view: GuideView, compact: boolean, image: Illustrations, add: Add) {
   const replay = view.replay!;
   const w = compact ? b.w - 20 : (b.w - 30) / 2;
-  const y = compact ? 655 : 400;
+  const y = compact ? 545 : 333;
   const past = view.present !== undefined;
   const pairReady = !!replay.branches;
   lettering(ink, 'Seed ' + view.seed + (replay.branches ? ' · Forked at ' + calendarClock(replay.branches.fork) : ''),
     at(b, 12, 66, b.w - 24, 42), 14, 'bold');
-  trajectory(ink, at(b, 10, 122, w, 245), 'original', view, image);
-  trajectory(ink, at(b, compact ? 10 : 20 + w, compact ? 377 : 122, w, 245), 'alternate', view, image);
+  trajectory(ink, at(b, 10, 122, w, 202), 'original', view, image);
+  trajectory(ink, at(b, compact ? 10 : 20 + w, compact ? 333 : 122, w, 202), 'alternate', view, image);
   const width = (b.w - 25) / 2;
   entry(add, at(b, 10, y, width, 44), 'fork', past ? 'Branch from this date' : 'Fork current town', command({ type: 'fork' }),
     undefined, view.loading || pairReady && (!past || replay.active === 'original'), past ? 'Branch here' : 'Fork town');
   entry(add, at(b, 15 + width, y, width, 44), 'swap', 'Switch branch', command({ type: 'swap' }), undefined, !pairReady || view.loading || past);
-  add({ id: replay.operation === 'compare' ? 'cancel-comparison' : 'compare', bounds: at(b, 10, y + 50, b.w - 20, 44),
-    label: replay.operation === 'compare' ? 'Cancel comparison' : 'Compare next 24 slots', tone: 'sage',
-    action: command({ type: replay.operation === 'compare' ? 'cancel' : 'compare' }),
-    disabled: replay.operation !== 'compare' && (!pairReady || view.loading || past) });
-  const summary = replay.comparison ? 'Executed slots ' + replay.comparison.from + '–' + replay.comparison.until : view.message ||
-    (past ? 'Read-only history' : 'The comparison runs both trajectories from the same slot.');
-  lettering(ink, summary, at(b, 12, y + 104, b.w - 24, 40), 14, 'bold');
-  divider(ink, b.x + 12, b.y + y + 144, b.w - 24);
-  lettering(ink, 'Offer an opportunity to ' + view.resident.name, at(b, 12, y + 153, b.w - 24, 29), 24, 'serif');
+  const summary = view.message || (past ? 'Read-only history' : 'Use a branch for a lasting change.');
+  lettering(ink, summary, at(b, 12, y + 52, b.w - 24, 37), 14, 'bold');
+  divider(ink, b.x + 12, b.y + y + 88, b.w - 24);
+  lettering(ink, 'Offer an opportunity to ' + view.resident.name, at(b, 12, y + 92, b.w - 24, 29), 24, 'serif');
   const choices = [null, 2, 3, 4, 5];
   const cols = compact ? 2 : 5;
   const option = (b.w - 16) / cols;
   for (const [i, venue] of choices.entries()) {
     const label = venue === null ? 'Usual options' : venues[venue];
-    entry(add, at(b, 8 + (i % cols) * option, y + 188 + Math.floor(i / cols) * 49, option - 5, 44),
+    entry(add, at(b, 8 + (i % cols) * option, y + 127 + Math.floor(i / cols) * 49, option - 5, 44),
       'opportunity-' + (venue ?? 'usual'), 'Offer ' + label + ' to ' + view.resident.name, command({ type: 'opportunity', venue }),
       (replay.opportunity ?? null) === venue, replay.active !== 'alternate' || view.loading || past, label);
   }
 }
 
-function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: GuideState, add: Add) {
-  const linkTop = 70;
-  const cols = compact ? 1 : 2;
-  const w = (b.w - 20) / cols;
-  studyDestinations.forEach(({ id, title, icon }, i) => {
-    const bounds = at(b, 10 + (i % cols) * w, linkTop + Math.floor(i / cols) * 54, w - 6, 47);
-    const item = { id: 'study-' + id, bounds, label: title + ' · opens in a new tab', action: { type: 'study', id } } as const;
-    const lift = controlPlate(ink, item, state, 'panel');
-    const emblemPlate = at(bounds, 8, 6 + lift, 35, 35);
-    panel(ink, emblemPlate, ['sage', 'lilac', 'apricot'][i % 3] as 'sage' | 'lilac' | 'apricot');
-    emblem(ink, icon, emblemPlate.x + 6, emblemPlate.y + 5, 23);
-    lettering(ink, title, at(bounds, 52, 9 + lift, bounds.w - 91, 28), compact ? 22 : 24, 'serif');
-    lettering(ink, '↗', at(bounds, bounds.w - 33, 12 + lift, 24, 24), 16, 'bold', undefined, true);
-    add(item, false);
-  });
-
-}
-
-export function drawTimePage(ink: Ink, width: number, page: 'calendar' | 'what-if' | 'research', view: GuideView,
+export function drawTimePage(ink: Ink, width: number, page: 'calendar' | 'what-if', view: GuideView,
   state: GuideState, image: Illustrations, add: Add) {
-  const { sheet, compact } = timePageBounds(width, page, view.advanced, Boolean(view.researcher));
+  const { sheet, compact } = timePageBounds(width, page);
   if (page === 'calendar') {
     headline(ink, sheet, compact, 'Town calendar', 'events', image, add);
     calendar(ink, sheet, view, state.time, compact, add);
-  } else if (page === 'what-if') {
-    headline(ink, sheet, compact, 'What-if replay', 'replay', image, add);
-    whatIf(ink, sheet, view, compact, image, add);
   } else {
-    headline(ink, sheet, compact, 'Research Desk', 'journal', image, add);
-    research(ink, sheet, compact, view, state, add);
+    headline(ink, sheet, compact, 'Replay branches', 'replay', image, add);
+    whatIf(ink, sheet, view, compact, image, add);
   }
 }

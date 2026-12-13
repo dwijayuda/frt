@@ -3,18 +3,17 @@ import type { FamilyPlan } from '../../src/town-families.ts';
 import type { InquiryOffer, InquiryReply } from '../../src/town-inquiry.ts';
 import type { View } from './projection.ts';
 
-export type Screen = 'town' | 'residents' | 'events' | 'perspective' | 'journal' | 'relationships' | 'replay' | 'calendar' | 'what-if' | 'research';
+export type Screen = 'town' | 'residents' | 'events' | 'perspective' | 'journal' | 'relationships' | 'replay' | 'calendar' | 'what-if';
 export const publicStops = ['birthday', 'meeting', 'formation', 'separation'] as const;
 export type PublicStop = typeof publicStops[number];
 export type BranchName = 'original' | 'alternate';
-export type Operation = 'advance' | 'import' | 'compare';
+export type Operation = 'advance' | 'import';
 export type ReplayPanel = Readonly<{
   limit: number;
   operation?: Operation;
   progress?: number;
   active: BranchName;
   branches?: { original: number; alternate: number; fork: number };
-  comparison?: { from: number; until: number; original: readonly number[]; alternate: readonly number[] };
   opportunity?: number | null;
 }>;
 export type JournalFilter = 'all' | 'activity' | 'meeting' | 'arrival' | 'agreements' | 'family' | 'life';
@@ -33,7 +32,7 @@ export type Command =
   | { type: 'model'; variant: 'calendar' | 'autonomy' | 'agreements' | 'generations' }
   | { type: 'model'; variant: 'families'; familyPlan: FamilyPlan }
   | { type: 'export'; branch?: BranchName }
-  | { type: 'step' | 'play' | 'follow' | 'present' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
+  | { type: 'step' | 'play' | 'follow' | 'present' | 'cancel' | 'fork' | 'swap' | 'restart' | 'locate' };
 
 export interface TownSession {
   dispatch(command: Command): void;

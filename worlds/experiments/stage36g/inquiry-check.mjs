@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { CALENDAR_MODEL, GENERATIONS_MODEL, createTown, defaults, townRecord } from '../../src/town.ts';
 import { runChronicle } from '../../src/town-chronicle.ts';
@@ -9,7 +10,8 @@ import { activate, chooseTown, evidenceFrame, openTown, serveBundles } from './q
 
 const output = resolve(process.argv[2] ?? 'evidence/inquiry');
 await mkdir(output, { recursive: true });
-const server = await serveBundles({ baseline: '../../play', candidate: 'dist/hosted', standalone: 'dist' });
+const baseline = process.env.FRT_INQUIRY_BASELINE;
+const server = await serveBundles({ ...(baseline ? { baseline } : {}), candidate: 'dist/hosted', standalone: 'dist' });
 const cut51 = runChronicle(createTown({ ...defaults, seed: 73 }, CALENDAR_MODEL), { tick: 51 }).world;
 const button = (page, id) => page.locator('button[data-control="' + id + '"]');
 const inquiry = page => page.getByRole('dialog', { name: /^Who might / });
@@ -65,13 +67,15 @@ async function hosted(browser, engine, touch) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await openTown(page, server.url('baseline'));
-    await whatIf(page, touch);
-    await activate(page, 'fork', touch);
-    await activate(page, 'opportunity-2', touch);
-    await activate(page, 'compare', touch);
-    await page.waitForFunction(() => Boolean(window.fieldGuideEvidence().replay.comparison));
-    await capture(page, label + '-before');
+    if (baseline) {
+      await openTown(page, server.url('baseline'));
+      await whatIf(page, touch);
+      await activate(page, 'fork', touch);
+      await activate(page, 'opportunity-2', touch);
+      await activate(page, 'compare', touch);
+      await page.waitForFunction(() => Boolean(window.fieldGuideEvidence().replay.comparison));
+      await capture(page, label + '-before');
+    }
 
     await openTown(page, server.url('candidate'));
     assert.equal((await evidenceFrame(page)).model, CALENDAR_MODEL);
@@ -201,7 +205,9 @@ async function standalone(browser, engine) {
     const page = await context.newPage();
     const traffic = [];
     page.on('request', request => { if (/^https?:/.test(request.url())) traffic.push(request.url()); });
-    const url = server.url('standalone') + 'living-town.html';
+    const loopback = process.env.FRT_OFFLINE_LOOPBACK === '1';
+    const url = loopback ? server.url('standalone') + 'living-town.html' : pathToFileURL(resolve('dist/living-town.html')).href;
+    if (!loopback) await context.setOffline(true);
     await openTown(page, url);
     await context.setOffline(true);
     await activate(page, 'meeting-inquiry', true);
@@ -219,7 +225,7 @@ async function standalone(browser, engine) {
     await activate(page, 'meeting-inquiry', true);
     await compare(page, 'unchanged', true);
     assert.match(await windowStatus(page).textContent(), /same public first meetings/);
-    assert.deepEqual(traffic, [url]);
+    assert.deepEqual(traffic, loopback ? [url] : []);
     console.log(engine + ' standalone inquiry passed with no follow-up HTTP requests');
   } finally {
     await context.close();

@@ -11,14 +11,13 @@ import { drawNotebook } from './resident-pages.ts';
 import { drawRelationships } from './relationship-pages.ts';
 import { drawTimePage } from './time-pages.ts';
 import type { TimeSelection } from './time-pages.ts';
-import type { Study } from './study-links.ts';
 import type { PublicStop } from '../town-presenter/contract.ts';
 import { portraitPin } from './pilot-art.ts';
 
 export type GuideView = Readonly<Pick<View,
   'district' | 'tick' | 'day' | 'date' | 'present' | 'playing' | 'speed' | 'plate' | 'loading' | 'message' | 'replay' | 'seed' |
   'following' | 'followContext' | 'light' | 'selected' | 'screen' | 'perspective' | 'journal' | 'roster' | 'relationships' |
-  'model' | 'generations' | 'families' | 'commitments' | 'advanced' | 'placeTitle' | 'researcher'>> & {
+  'model' | 'generations' | 'families' | 'commitments' | 'advanced' | 'placeTitle'>> & {
     readonly rows: readonly Readonly<RecordRow>[];
     readonly ribbon: readonly Readonly<RecordRow>[];
     readonly recent: readonly Readonly<RecordRow>[];
@@ -38,17 +37,17 @@ export function guideView(snapshot: View): GuideView {
   return {
     district, tick, day, date, present, playing, speed, plate, loading, message, following, followContext, light,
     rows, ribbon, recent, selected, screen, perspective, journal, roster, relationships, replay, seed,
-    model: snapshot.model, generations: snapshot.generations, families: snapshot.families, commitments: snapshot.commitments, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle, researcher: snapshot.researcher,
+    model: snapshot.model, generations: snapshot.generations, families: snapshot.families, commitments: snapshot.commitments, advanced: snapshot.advanced, placeTitle: snapshot.placeTitle,
     resident: { name, age, role, activity, location, pin, portrait: resident.art.portrait,
       vignette: url && cell >= 0 ? { url, cell } : undefined },
   };
 }
 
 export type ResidentPage = 'residents' | 'perspective' | 'journal';
-export type TimePage = 'calendar' | 'what-if' | 'research';
+export type TimePage = 'calendar' | 'what-if';
 export type Page = 'town' | 'events' | ResidentPage | TimePage | 'relationships';
-export const isTimePage = (page: string): page is TimePage => page === 'calendar' || page === 'what-if' || page === 'research';
-export const timeTitles = { calendar: 'Town calendar', 'what-if': 'What-if replay', research: 'Research Desk' } as const;
+export const isTimePage = (page: string): page is TimePage => page === 'calendar' || page === 'what-if';
+export const timeTitles = { calendar: 'Town calendar', 'what-if': 'Replay branches' } as const;
 export const isNotebook = (page: Page): page is ResidentPage => page === 'residents' || page === 'perspective' || page === 'journal';
 export const hasOwnScope = (page: View['screen']) => page === 'perspective' || page === 'journal' || page === 'relationships';
 export const hasQuestions = (page: Page) => hasOwnScope(page) || page === 'events' || page === 'town';
@@ -73,7 +72,6 @@ export type Action =
   | { type: 'calendar-day'; day: number }
   | { type: 'calendar-phase'; phase: number }
   | { type: 'calendar-stop'; stop?: PublicStop }
-  | { type: 'study'; id: Study }
   | { type: 'questions'; practice?: boolean }
   | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'new-town' | 'confirm-restart' | 'replace-town' | 'inquiry' };
 
@@ -121,8 +119,7 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
     { id: 'events', label: 'Events', icon: 'events', w: 78 },
     { id: 'replay', label: 'Replay', icon: 'replay', w: 78 },
   ] as const;
-  const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : total >= 1090 ?
-    [...sections.slice(0, -1), { id: 'research', label: 'Research Desk', icon: 'journal', w: 146 } as const, sections.at(-1)!] : sections;
+  const shown = compact ? sections.filter(item => item.id !== 'town' && item.id !== 'events') : sections;
   let left = x + total - shown.reduce((w, item) => w + (compact ? 44 : item.w) + 5, -5);
   const shortBrand = compact || total < 900;
   picture(ink, image(brand), rect(x + 1, 9, compact ? 54 : 86, compact ? 50 : 60), false);
@@ -378,7 +375,7 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
     icon: short ? undefined : 'clock', tone: 'lilac', disabled: view.loading || (!history && view.day < 2),
     action: history ? command({ type: 'present' }) : command({ type: 'inspect', tick: Math.max(0, view.tick - SLOTS_PER_DAY) }) });
   add({ id: 'go-calendar', label: 'Town calendar', bounds: slot(3), caption: short ? 'Calendar' : undefined, action: { type: 'route', page: 'calendar' } });
-  add({ id: 'go-what-if', label: 'What-if replay', bounds: slot(4), caption: short ? 'What-if' : undefined, action: { type: 'route', page: 'what-if' } });
+  add({ id: 'go-what-if', label: 'Replay branches', bounds: slot(4), caption: short ? 'What-if' : undefined, action: { type: 'route', page: 'what-if' } });
   add({ id: 'new-town', label: 'New town', bounds: slot(5), disabled: history || view.loading, action: { type: 'new-town' } });
   add({ id: 'ask-restart', label: 'Restart Town', bounds: slot(6), caption: short ? 'Restart' : undefined, action: { type: 'confirm-restart' },
     disabled: history || view.loading });

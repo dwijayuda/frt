@@ -67,7 +67,7 @@ jobs:
           trap 'kill "$server"' EXIT
           url=http://127.0.0.1:4177/frt/worlds/play/
           curl --fail --silent --show-error --retry 3 --retry-connrefused "$url" -o /dev/null
-          node scripts/smoke-canvas-release.mjs "$url"
+          node scripts/smoke-canvas-release.mjs "$url" "$RUNNER_TEMP/site/frt/worlds/play/canvas-release.json"
       - name: Commit only the publication directory to a review branch
         run: |
           set -euo pipefail

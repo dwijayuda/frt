@@ -17,7 +17,6 @@ import type { Control } from './kit.ts';
 import { notebookBounds } from './resident-pages.ts';
 import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
 import { selectCalendar, shiftCalendar, timePageBounds, timeReading } from './time-pages.ts';
-import { openStudy } from './study-links.ts';
 import { createMeetingInquiry } from './meeting-inquiry.ts';
 import { createTownChooser } from './new-town.ts';
 import { createRelatedQuestions } from './related-questions.ts';
@@ -64,6 +63,7 @@ const townChooser = createTownChooser(root, choice => {
 });
 let notesSource = '';
 let notesScroll = 0;
+let noticeTimer: number | undefined;
 const relatedQuestions = createRelatedQuestions(root, () => {
   buttons.get(notesSource)?.focus({ preventScroll: true });
   window.scrollTo(0, notesScroll);
@@ -142,9 +142,6 @@ function update(animate: boolean) {
     const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.control : undefined;
     if (local.page === 'calendar' && (focused === 'calendar-submit' || focused === 'cancel-advance')) {
       nextFocus = busy === 'advance' ? 'cancel-advance' : '@heading';
-    }
-    if (local.page === 'what-if' && (focused === 'compare' || focused === 'cancel-comparison')) {
-      nextFocus = busy === 'compare' ? 'cancel-comparison' : 'compare';
     }
   }
   if (next.district !== snapshot.district) {
@@ -291,15 +288,24 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
   requestPaint();
 }
 
-function syncLocation() {
-  meetingInquiry.close(false);
-  townChooser.close();
-  relatedQuestions.close(false);
+function syncLocation(initial = false) {
   const value = location.hash.slice(1);
   const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
-  const page: Page = match && resident !== undefined && resident < snapshot.population ? match[1] as Page :
-    value === 'residents' || value === 'events' || isTimePage(value) ? value : 'town';
+  const page: Page | undefined = match && resident !== undefined && resident < snapshot.population ? match[1] as Page :
+    value === 'residents' || value === 'events' || isTimePage(value) ? value : value === '' || value === 'town' ? 'town' : undefined;
+  if (!page) {
+    const notice = root.querySelector<HTMLElement>('.route-notice')!;
+    notice.textContent = initial ? 'This town page has moved. Try Town options or a resident’s notebook.' :
+      'This town page is unavailable. Your current view is still open.';
+    notice.hidden = false;
+    window.clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => { notice.hidden = true; }, 7000);
+    return;
+  }
+  meetingInquiry.close(false);
+  townChooser.close();
+  relatedQuestions.close(false);
   if (local.modal) closeDialog();
   const focus = page === 'residents' && isNotebook(local.page) ? 'resident-' + snapshot.selected :
     page === 'perspective' && local.page === 'journal' ? 'open-journal' :
@@ -420,9 +426,6 @@ function activate(control: Control<Action>, semantic = false) {
     case 'calendar-stop':
       local.time.stop = action.stop;
       break;
-    case 'study':
-      openStudy(action.id);
-      break;
     case 'zoom':
       local.zoomed = !local.zoomed;
       pan = [0, 0];
@@ -535,6 +538,8 @@ function reconcile(parent: HTMLElement, items: readonly Control<Action>[]) {
     if (control.id === 'zoom') element.setAttribute('aria-description', local.zoomed && !view.following ?
       'Use the arrow keys to pan. On a touch screen drag sideways or use the vertical pan buttons.' :
       'Shows a closer view of the district.');
+    if (control.id === 'follow') element.setAttribute('aria-description', 'Follow the resident when their location is public.');
+    if (control.id === 'step') element.setAttribute('aria-description', 'Advance one slot and review any new public records.');
     element.onclick = () => activate(control, true);
   });
 }
@@ -582,7 +587,7 @@ function syncSemantics() {
     view.present === undefined ? '' : 'Historical record'].filter(Boolean).join(' · ');
   }
   perspectiveDetails.replaceChildren();
-  if (view.perspective || view.researcher) {
+  if (view.perspective) {
     const goals = view.perspective?.goals;
     const aspiration = view.perspective?.aspiration;
     const family = view.perspective?.family;
@@ -602,8 +607,7 @@ function syncSemantics() {
           child.transition?.label ?? '',
           `${child.learning} school · ${child.play} play · ${child.visits} clinic sessions`] :
           family.pending ? [] : ['Independent household · no child care responsibilities'])] : []),
-      ...(view.perspective?.memories ?? []).map(memory => [memory.name, memory.impression, memory.context, memory.date].filter(Boolean).join(' · ')),
-      ...(view.researcher ? [view.researcher.goal, view.researcher.activity, view.researcher.budget, view.researcher.truth, ...view.researcher.choices] : [])];
+      ...(view.perspective?.memories ?? []).map(memory => [memory.name, memory.impression, memory.context, memory.date].filter(Boolean).join(' · '))];
     for (const line of lines.filter(Boolean)) {
       const p = document.createElement('p');
       p.textContent = line;
@@ -696,7 +700,7 @@ function resize() {
   }
   const content = local.page === 'relationships' ? relationshipBounds(w, relationshipRows, local.networkList) :
     isNotebook(local.page) ? notebookBounds(w, local.page, view.roster.length, bodyHeight, view.advanced, view.perspective) :
-      isTimePage(local.page) ? timePageBounds(w, local.page, view.advanced, Boolean(view.researcher)) :
+      isTimePage(local.page) ? timePageBounds(w, local.page) :
         guideBounds(w, hasResidentInquiry(local.page, view));
   const h = Math.max(v, content.height + (hasQuestions(local.page) ? 58 : 0));
   const scale = Math.min(2, window.devicePixelRatio || 1);
@@ -874,8 +878,8 @@ canvas.addEventListener('contextrestored', () => {
   setGraphics(true, '');
 });
 window.addEventListener('resize', requestPaint);
-window.addEventListener('popstate', syncLocation);
-window.addEventListener('hashchange', syncLocation);
+window.addEventListener('popstate', () => syncLocation());
+window.addEventListener('hashchange', () => syncLocation());
 window.addEventListener('scroll', () => { if (local.modal) requestPaint(); }, { passive: true });
 document.addEventListener('visibilitychange', requestPaint);
 reducedMotion.addEventListener('change', () => update(false));
@@ -920,7 +924,7 @@ Object.defineProperty(window, 'fieldGuideEvidence', { value: () => ({
   sceneCache: sceneCacheEvidence(),
 }) });
 
-syncLocation();
+syncLocation(true);
 resize();
 try {
   await Promise.all([

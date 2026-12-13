@@ -1,6 +1,8 @@
 # FRT Worlds
 
-Fieldwork opens into Living Town, a running simulation of 32 fictional adults. Click a resident or open **Residents** to see their activity. Use **Pause** to read and **Next moment** to advance one slot. **Research Desk** gives access to replays, experiments, the Guided tutorial, and Library After Hours. See the [player and operator guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md).
+The [Canvas Living Town](../docs/living-town-2/INQUIRY.md) opens into Calendar with 32 fictional adults. Choose a resident to ask who they might meet, or use **Town options** to manage replays and start a town. Notebooks contain related questions and separate resident practice.
+
+The regular Vite **Fieldwork research edition** provides the Research Desk, the original Guided tutorial, Library After Hours and the research simulators. The instructions below for those tools apply to that edition. See the [research edition guide](../docs/FRT-TOWN.md) and [research record](../research/AUTONOMOUS-TOWN.md).
 
 ## Play online
 

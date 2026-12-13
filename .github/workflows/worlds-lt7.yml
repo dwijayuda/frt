@@ -48,12 +48,11 @@ jobs:
         run: |
           node verify.mjs 2>&1 | tee evidence/verify.log
           jq -r '.[] | "::notice::LT7 "+.browserName+" Canvas verification "+.status+", hosted "+(.hostedBytes|tostring)+" bytes, cold decoded "+(.coldBytes|tostring)+" bytes"' evidence/verification.json
-      - name: Verify hosted and offline Research Desk in both browser engines
+      - name: Verify hosted and offline inquiry and practice in both browser engines
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: worlds/experiments/stage36g
         run: |
-          node atlas-check.mjs 2>&1 | tee evidence/atlas.log
-          grep -E '^(LT1_COMPANION_SIZE|LT6_COMPANION_PASS)' evidence/atlas.log | sed 's/^/::notice::/'
+          node inquiry-check.mjs 2>&1 | tee evidence/inquiry.log
       - name: Qualify responsive layout and browser accessibility
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: worlds/experiments/stage36g
@@ -70,7 +69,6 @@ jobs:
           path: |
             worlds/experiments/stage36g/dist
             worlds/experiments/stage36g/evidence
-            worlds/test-results/atlas-companion
             worlds/.generated/character-png/manifest.json
           if-no-files-found: error
 

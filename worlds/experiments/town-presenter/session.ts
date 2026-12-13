@@ -15,9 +15,8 @@ import { project } from './projection.ts';
 import { publicStops } from './contract.ts';
 import type { BranchName, Command, Operation, ReplayPanel, Screen, TownSession } from './contract.ts';
 
-type Work = { kind: 'load'; source: string } | { kind: 'run'; world: Town; target: RunTarget } |
-  { kind: 'compare'; branches: [Town, Town] };
-type Result = Extract<HistoryReply, { kind: 'done' | 'comparison' }>;
+type Work = { kind: 'load'; source: string } | { kind: 'run'; world: Town; target: RunTarget };
+type Result = Extract<HistoryReply, { kind: 'done' }>;
 
 export function createSession(notify: (animate: boolean) => void): TownSession {
   const start = createTown({ ...defaults, seed: 73 }, CALENDAR_MODEL);
@@ -30,7 +29,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   let selected = 0;
   let district: District = 'riverside';
   let institution: PublicInstitution | undefined;
-  let trace = false;
   let following = false;
   let playing = false;
   let speed: 1 | 2 | 4 = 1;
@@ -43,7 +41,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   let alternate: { world: Town; history: Chronicle } | undefined;
   let fork: number | undefined;
   let active: BranchName = 'original';
-  let comparison: ReplayPanel['comparison'];
   let timer: number | undefined;
   let inquiry: { world: Town; resident: number } | undefined;
   let inquiryWorker: Worker | undefined;
@@ -115,7 +112,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
     }
     previous = world;
     world = advanceChronicle(world, history);
-    comparison = undefined;
     reconcileScene();
     return true;
   }
@@ -150,8 +146,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
     following = false;
     district = 'riverside';
     institution = undefined;
-    trace = false;
-    alternate = comparison = undefined;
+    alternate = undefined;
     fork = undefined;
     active = 'original';
     message = 'Replayed the imported town.';
@@ -202,7 +197,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
             running.postMessage({ kind: 'ack' });
             break;
           case 'done':
-          case 'comparison':
             commit(data, archive);
             finish(generation);
             break;
@@ -252,7 +246,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         }
         appendChronicle(history, archive, start.tick, result.world.tick);
         world = result.world;
-        previous = comparison = undefined;
+        previous = undefined;
         reconcileScene();
         message = result.matched ? 'Stopped at a public event · ' + calendarClock(world.tick) :
           'Reached ' + calendarClock(world.tick) + (stop ? ' · No matching public event.' : '');
@@ -262,32 +256,11 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
     }
   }
 
-  function paired() {
-    if (!alternate) return;
-    const branches: [Town, Town] = active === 'original' ? [world, alternate.world] : [alternate.world, world];
-    comparison = undefined;
-    const generation = begin('compare', 'Running the two trajectories…');
-    try {
-      runWorker(generation, { kind: 'compare', branches }, result => {
-        if (result.kind !== 'comparison') throw Error('Invalid comparison response');
-        if (result.result.kind === 'ended') {
-          message = 'Both trajectories have reached the comparison limit.';
-          return;
-        }
-        const { from, until, counts } = result.result;
-        comparison = { from, until, original: counts[0], alternate: counts[1] };
-        message = 'Comparison complete.';
-      });
-    } catch (error) {
-      finish(generation, String(error));
-    }
-  }
-
   function dispatch(command: Command) {
     if (inquiry) return;
     let animate = false;
-    if (present && ['play', 'step', 'import', 'export', 'advance', 'swap', 'compare', 'opportunity', 'restart', 'model'].includes(command.type)) return;
-    if (operation && ['play', 'step', 'inspect', 'present', 'import', 'export', 'advance', 'fork', 'swap', 'compare', 'opportunity', 'restart', 'model'].includes(command.type)) return;
+    if (present && ['play', 'step', 'import', 'export', 'advance', 'swap', 'opportunity', 'restart', 'model'].includes(command.type)) return;
+    if (operation && ['play', 'step', 'inspect', 'present', 'import', 'export', 'advance', 'fork', 'swap', 'opportunity', 'restart', 'model'].includes(command.type)) return;
     switch (command.type) {
       case 'screen':
         if (command.resident !== undefined) {
@@ -295,7 +268,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
           if (command.resident !== selected) following = false;
           selected = command.resident;
         }
-        if (command.screen !== 'research') trace = false;
         screen = command.screen;
         reconcileScene();
         break;
@@ -325,10 +297,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         }
         break;
       }
-      case 'trace':
-        if (screen !== 'research' || !world.plans) return;
-        trace = !trace;
-        break;
       case 'model': {
         const model = ({ calendar: CALENDAR_MODEL, autonomy: AUTONOMY_MODEL, agreements: AGREEMENT_MODEL, families: FAMILY_MODEL, generations: GENERATIONS_MODEL } as const)[command.variant];
         const fresh = createTown({ ...defaults, seed: world.config.seed,
@@ -355,7 +323,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
       case 'restart':
         world = createTown(world.config, world.model);
         history = newChronicle(world);
-        previous = alternate = comparison = undefined;
+        previous = alternate = undefined;
         active = 'original';
         fork = undefined;
         playing = true;
@@ -392,7 +360,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         if (!alternate) alternate = { world: live, history };
         history = forkChronicle(history, world.tick);
         fork = world.tick;
-        present = previous = comparison = undefined;
+        present = previous = undefined;
         active = 'alternate';
         playing = false;
         reconcileScene();
@@ -418,7 +386,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         try {
           world = intervene(world, { at: world.tick, agent: selected, kind: 'opportunity', venue: command.venue });
           recordChronicleChange(history, world);
-          comparison = undefined;
           playing = false;
           schedule();
           message = 'Recorded an opportunity for ' + world.people[selected].name + '.';
@@ -426,15 +393,12 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
           message = String(error);
         }
         break;
-      case 'compare':
-        paired();
-        return;
       case 'import':
         void load(command.file);
         return;
       case 'cancel':
         if (!operation) return;
-        message = (operation === 'import' ? 'Import' : operation === 'compare' ? 'Comparison' : 'Advance') +
+        message = (operation === 'import' ? 'Import' : 'Advance') +
           ' cancelled. The town is unchanged.';
         stopWork();
         break;
@@ -456,7 +420,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
   document.addEventListener('visibilitychange', schedule);
   const replayPanel = (): ReplayPanel => {
     const live = (present ?? world).tick;
-    return { limit: townLimit(world.model), operation, progress, active, comparison,
+    return { limit: townLimit(world.model), operation, progress, active,
       opportunity: screen === 'what-if' ? world.opportunities[selected] : undefined,
       branches: alternate && fork !== undefined ? { fork,
         original: active === 'original' ? live : alternate.world.tick,
@@ -466,7 +430,7 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
     dispatch, openInquiry, compareInquiry, closeInquiry,
     view: (animate, journal, relationship) => project(world, animate ? previous : undefined, history, {
       selected, district, following, playing, speed, screen, message, loading: operation !== undefined, present: present?.tick,
-      replay: replayPanel(), institution, trace,
+      replay: replayPanel(), institution,
     }, journal, relationship),
     dispose() {
       document.removeEventListener('visibilitychange', schedule);

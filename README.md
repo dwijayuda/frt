@@ -85,7 +85,7 @@ The integrated research candidate includes the verified static ten-experiment la
 
 ## FRT Worlds
 
-[FRT Worlds](worlds/README.md) turns the research into playable worlds with public observations, private perspectives, seeded branches, voluntary coordination and calibrated comparisons. Start with the autonomous town in [Fieldwork](docs/FRT-TOWN.md), then explore the [scenario registry](docs/FRT-WORLDS-SCENARIOS.md) and [verification guide](docs/FRT-WORLDS-VERIFICATION.md). The existing evidence experiments are available from the Research Lab.
+[FRT Worlds](worlds/README.md) turns the research into playable worlds with public observations, private perspectives, seeded branches, voluntary coordination and calibrated comparisons. [Canvas Living Town](docs/living-town-2/INQUIRY.md) puts questions beside resident and event records. The independent [Fieldwork research edition](docs/FRT-TOWN.md) and [Evidence Laboratory](playground/README.md) contain the research simulators. See the [scenario registry](docs/FRT-WORLDS-SCENARIOS.md) and [verification guide](docs/FRT-WORLDS-VERIFICATION.md).
 
 ### Play the Living World
 

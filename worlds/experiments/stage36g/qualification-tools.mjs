@@ -37,9 +37,21 @@ export async function openTown(page, url) {
 }
 
 export async function activate(page, id, touch = false) {
-  const target = await page.waitForFunction(id => window.fieldGuideEvidence?.().controls.find(control => control.id === id && !control.disabled), id);
-  const { bounds: { x, y, w, h } } = await target.jsonValue();
-  await target.dispose();
+  const paint = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await paint();
+  await page.waitForFunction(id => window.fieldGuideEvidence?.().controls.some(control => control.id === id && !control.disabled), id);
+  const bounds = () => page.evaluate(id => window.fieldGuideEvidence().controls.find(control => control.id === id).bounds, id);
+  let { x, y, w, h } = await bounds();
+  const scrolled = await page.evaluate(y => {
+    const position = document.querySelector('canvas').getBoundingClientRect().top + y;
+    if (position >= 0 && position < innerHeight) return false;
+    window.scrollBy(0, position - innerHeight / 2);
+    return true;
+  }, y + h / 2);
+  if (scrolled) {
+    await paint();
+    ({ x, y, w, h } = await bounds());
+  }
   const canvas = page.locator('canvas');
   const options = { position: { x: x + w / 2, y: y + h / 2 } };
   if (touch) await canvas.tap(options);

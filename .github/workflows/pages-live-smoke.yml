@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Wait for Pages to serve the committed preview
         id: preview
         run: |
@@ -63,7 +64,14 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox
-          node scripts/smoke-canvas-release.mjs "$FRT_PAGES_TEST_URL" play/canvas-release.json
+          if jq -e '.format == "town-inquiry"' play/canvas-release.json >/dev/null; then
+            node scripts/smoke-canvas-release.mjs "$FRT_PAGES_TEST_URL" play/canvas-release.json
+          else
+            # Keep the published LT7 rehearsal pinned until an inquiry build is published.
+            test "$(cat play/source-commit.txt)" = 59c20d06238d264364aaa824e1e49def63009bc1
+            git show 59c20d06238d264364aaa824e1e49def63009bc1:worlds/scripts/smoke-canvas-release.mjs > scripts/.published-lt7-smoke.mjs
+            node scripts/.published-lt7-smoke.mjs "$FRT_PAGES_TEST_URL" play/canvas-release.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

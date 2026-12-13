@@ -18,7 +18,6 @@ import merrow from '../../art/characters/generations/merrow.webp?url';
 import grownSol from '../../art/characters/generations/grown-sol.webp?url';
 import grownBea from '../../art/characters/generations/grown-bea.webp?url';
 import grownAri from '../../art/characters/generations/grown-ari.webp?url';
-import { courseTrace } from '../../src/town-life-trace.ts';
 import { childAge } from '../../src/town-families.ts';
 import { actorArt } from '../../src/town-art.ts';
 import { profileFor } from '../../src/town-cast.ts';
@@ -59,7 +58,7 @@ type ViewState = Readonly<{
   selected: number; district: District; following: boolean; playing: boolean;
   speed: 1 | 2 | 4; screen: Screen; message: string; loading: boolean; present?: number;
   replay?: ReplayPanel;
-  institution?: PublicInstitution; trace?: boolean;
+  institution?: PublicInstitution;
 }>;
 
 function visibleStages(world: Town, district: District, institution?: PublicInstitution) {
@@ -244,20 +243,6 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
         impression: undefined, context: undefined,
       })),
   } : undefined;
-  const trace = world.life ? courseTrace(world.life, selected) : undefined;
-  const researcher = screen === 'research' && state.trace && plan ? {
-    goal: ownGoals[plan.aspiration], activity: person.activity,
-    budget: `Energy ${person.energy} / 10 · funds ${person.money} / 16 · ${plan.progress} goal sessions`,
-    choices: trace ? [
-      'Remembered proposal · ' + (trace.proposed ?? 'none'),
-      'Current shared action · ' + (trace.result ?? 'unavailable'),
-      trace.independent ? 'Editing and layout remain available for independent work.' : 'Independent editing and layout not yet recorded.',
-    ] : queryChronicle(history, { view: 'researcher', person: selected, until: world.tick, limit: 10,
-      kindPrefix: world.agreements ? 'agreement-' : undefined })
-      .filter(({ event }) => event.private).slice(0, 3).map(({ event }) => `Day ${calendarAt(event.tick).dayIndex + 1} · ${event.text}`),
-    // Ground truth is exposed only in this explicitly selected synthetic research view.
-    truth: `Communication ${person.quality.communication} · reliability ${person.quality.reliability} · preference code ${person.value}`,
-  } : undefined;
   const roster = screen === 'residents' ? world.people.map(p => ({ id: p.id, name: p.name, age: p.age,
     role: profileFor(world.model, p.id)?.occupation ?? '', portrait: art(p.id).portrait })) : [];
   const recent = screen === 'town' ? queryChronicle(history, { view: 'observer', person: selected, limit: 3, until: world.tick }) : [];
@@ -277,7 +262,7 @@ export function project(world: Town, previous: Town | undefined, history: Chroni
     }
   }
   return {
-    ...state, model: world.model, generations: Boolean(world.life), families: Boolean(world.families), commitments: Boolean(world.agreements), advanced: Boolean(world.plans), researcher, tick: world.tick, population: world.people.length, connected: Boolean(geography),
+    ...state, model: world.model, generations: Boolean(world.life), families: Boolean(world.families), commitments: Boolean(world.agreements), advanced: Boolean(world.plans), tick: world.tick, population: world.people.length, connected: Boolean(geography),
     date: calendarClock(world.tick), day: clock.dayIndex + 1, weekday: clock.weekdayName.slice(0, 3),
     light: daylightAt(world.tick),
     plate: institution ? roomPictures[institution] : district === 'campus' ? campus : riverside,

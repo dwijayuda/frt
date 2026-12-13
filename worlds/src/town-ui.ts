@@ -17,6 +17,7 @@ import HistoryWorker from './town-history-worker.ts?worker&inline';
 import type {HistoryReply} from './town-history-worker.ts';
 import {advanceChronicle,appendChronicle,captureIn,loadChronicle,inspectChronicle,forkChronicle,queryChronicle,recordChronicleChange} from './town-chronicle.ts';
 import {occurrences} from './town-schedule.ts';
+import {courseTrace} from './town-life-trace.ts';
 import type {ArchiveQuery,Chronicle} from './town-chronicle.ts';
 import './town.css';
 import './town-art.css';
@@ -278,7 +279,12 @@ function residentMetrics(world: Town, p: Agent) {
 function metrics(root: HTMLElement) {
   const panel = by(root, '[data-town-metrics]');
   if (!research) { panel.textContent = 'Enable researcher view to compare synthetic pursuits and opportunities.'; return; }
-  panel.innerHTML = (selected === undefined ? '' : residentMetrics(world, world.people[selected])) + '<p>Directed comparisons by trait. “Above” means the other resident has a higher trait value. The exposure column describes eligible matched encounters; formation counts both directions.</p>' +
+  const course = section === 'research' && selected !== undefined && world.life ?
+    courseTrace(world.life, selected) : undefined;
+  const lifeTrace = course ? '<h4>Generations analyst trace</h4><p>Remembered proposal · ' +
+    escape(course.proposed ?? 'none') + ' · Current shared action · ' + escape(course.result ?? 'unavailable') +
+    ' · Independent editing and layout · ' + (course.independent ? 'available' : 'unrecorded') + '</p>' : '';
+  panel.innerHTML = lifeTrace + (selected === undefined ? '' : residentMetrics(world, world.people[selected])) + '<p>Directed comparisons by trait. “Above” means the other resident has a higher trait value. The exposure column describes eligible matched encounters; formation counts both directions.</p>' +
     '<table><thead><tr><th>Trait</th><th>Exposure</th><th>Pursuit</th><th>Formation</th></tr></thead><tbody>' +
     traits.map(t => '<tr><th scope="row">' + t + '</th><td>' + distribution(world.exposure[t]) + '</td><td>' +
       distribution(world.pursuit[t]) + '</td><td>' + distribution(world.formation[t]) + '</td></tr>').join('') + '</tbody></table>';

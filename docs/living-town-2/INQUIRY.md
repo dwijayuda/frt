@@ -19,6 +19,16 @@ Run `cd worlds && node --experimental-strip-types --test tests/town-inquiry.test
 
 ## Starting another town
 
-Starting a different model or restarting the current seed opens a confirmation. Keep the current town, export a replay, or confirm replacement. With an existing fork, the original and alternate can be exported directly from the confirmation, without changing the active branch. The current town is paused while deciding.
+Open **Town options → New town** to view the current model and date and choose a new model. Calendar is the default. Families uses one starting household-plan selector, with Independent selected initially. Review replacement before confirming. When a fork exists, export either branch directly from the confirmation. Each export reconstructs one fictional timeline. The current town stays paused while deciding.
 
-The research tools, catalog, and existing player routes are available during review. The contextual mappings, lessons, Life Journeys integration and release packaging depend on the full design handoff.
+## Notes and practice
+
+**Related questions** reads the selected event or notebook context. First meetings explain what an encounter establishes, and Rina’s workshop notes distinguish learned skill from shared permission. The optional search keeps all 455 reference entries. Only the 31 entries with reviewed mappings launch one of the eleven bounded examples.
+
+**Practice as…** opens the guarded Life Journeys adapter in the same window. Practice starts in its own seed 73 Autonomous Life timeline on 28 February 2028, and displays the date of the town you will return to. Closing practice suspends it in memory. Starting another resident’s practice requires explicit replacement of the suspended journey. Full reconstructive practice replay uses explicit analyst access.
+
+## Retirement and distribution
+
+The Canvas package now contains the game and its required assets and notices. Town options holds history, new towns and explicit branches. The public Canvas branch view shows branch identity and dates, without world-wide counts. The Research Desk destination, its new-tab shortcuts and the embedded Research and Evidence bundles have been removed from Canvas. The original tutorial chapters and research experiments remain in the independent Vite research edition and Playground. The analyst trace is available from the regular research view.
+
+Build from `worlds/experiments/stage36g` with the verified character derivatives and `FRT_CHARACTER_PNG=1 node build.mjs`. Serve `dist/hosted` for the hosted edition or open `dist/living-town.html` for the standalone edition. The release stager verifies the exact build fingerprints, Canvas entry and license notices before writing any staged output.

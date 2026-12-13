@@ -64,3 +64,9 @@ canvas { display: block; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-c
 .notes-content :is(p, li) { overflow-wrap: anywhere; }
 .meeting-results > details { grid-column: 1 / -1; }
 .meeting-results summary { padding-block: .6em; cursor: pointer; }
+
+.route-notice {
+  position: fixed; inset: auto 1rem 1rem; margin: auto; width: fit-content;
+  max-width: calc(100% - 4rem); padding: .7rem 1rem; border-radius: .55rem;
+  border: 1px solid #957d61; background: #fff9ec;
+}

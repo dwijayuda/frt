@@ -47,15 +47,14 @@ const cellTable = (view: Perspective) =>
   view.possible.map(w => '<tr><th scope="row">' + w.id + '</th><td>' + yes(w.bits.Alex) +
     '</td><td>' + yes(w.bits.Mira) + '</td></tr>').join('') + '</tbody></table>';
 
-export function createAtlas(embedded = false) {
+export function createPractice(embedded = false) {
   const initiation=createInitiation();
   const commitment=createCommitment();
   const growth=createGrowth();
   const places=createPlaces();
   const journeys=createJourneys(embedded);
   let detail = '';
-  let filter: AtlasFilter = {query: '', namespace: 'all', topic: '', availability: 'all'};
-  let listPage = 0;
+  const returnLink = () => embedded ? '' : link('#atlas','Back to Relationship Atlas');
   let mode: 'resident' | 'analyst' = 'resident';
   let agent: Agent = 'Alex';
   let own = true;
@@ -78,18 +77,9 @@ export function createAtlas(embedded = false) {
     else if(detail===placeLessonId)places.open();
     else if(detail===journeyId)journeys.open(actor);
   }
-  function query(value: string) {
-    filter = {...filter, query: value.slice(0,160)}; listPage = 0;
-  }
   function select(key: string, value: string) {
     if(detail===journeyId){journeys.select(key,value);return;}
-    if (!detail) {
-      if (key === 'namespace' && (value === 'all' || value === 'PHE' || value === 'RQ')) filter = {...filter, namespace:value};
-      else if (key === 'topic' && (value === '' || topics.includes(value))) filter = {...filter, topic:value};
-      else if (key === 'availability' && (value === 'all' || value === 'lesson' || value === 'research')) filter = {...filter, availability:value};
-      else return;
-      listPage = 0;
-    } else if (detail === 'c01') {
+    if (detail === 'c01') {
       if (mode === 'resident' && key === 'agent' && agents.some(a => a === value)) { agent = value as Agent; resetObservation(); }
       else if (mode === 'resident' && key === 'own' && (value === 'yes' || value === 'no')) { own = value === 'yes'; resetObservation(); }
       else if (mode === 'analyst' && key === 'world' && /^[012]$/.test(value)) { world = Number(value) as World; transfer = ''; }
@@ -101,11 +91,7 @@ export function createAtlas(embedded = false) {
     if(isGrowth(detail)){if(value.startsWith('lt4:'))growth.command(value.slice(4));return;}
     if(detail===placeLessonId){if(value.startsWith('lt5:'))places.command(value.slice(4));return;}
     if(detail===journeyId){if(value.startsWith('lt6:'))journeys.command(value.slice(4));return;}
-    if (!detail) {
-      if (value === 'next' && (listPage+1)*PAGE_SIZE < searchAtlas(filter).length) listPage++;
-      if (value === 'prev') listPage = Math.max(0, listPage-1);
-      if (value === 'clear') { filter = {query:'', namespace:'all',topic:'',availability:'all'}; listPage = 0; }
-    } else if (detail === 'c01') {
+    if (detail === 'c01') {
       if (value === 'reset' || value === 'resident') resetLesson();
       else if (value === 'analyst') { resetLesson(); mode = 'analyst'; }
       else if (mode === 'resident' && value === 'inspect') inspected = true;
@@ -114,6 +100,84 @@ export function createAtlas(embedded = false) {
     }
   }
 
+  function lesson() {
+    const view = mode === 'resident' ? project(agent,own) : undefined;
+    const resident = view && '<section class="panel atlas-detail"><h2>1. Your own observation</h2><p>Select a fictional resident and the one bit available to that resident. No actual history is selected or inferred in this view.</p>' +
+      '<div class="atlas-filters">' + choose('agent','Resident',agents.map(a=>option(a,a,agent)).join(''),agent) +
+      choose('own','Own attraction',option('yes','Attracted',own?'yes':'no')+option('no','Not attracted',own?'yes':'no'),own?'yes':'no') + '</div>' +
+      '<h3>2. Predict (optional)</h3><p>What does this record establish about mutual attraction?</p><div class="atlas-actions">' +
+      button('predict:mutual','Mutual',prediction==='mutual',inspected) + button('predict:not-mutual','Not mutual',prediction==='not-mutual',inspected) +
+      button('predict:undetermined','Undetermined',prediction==='undetermined',inspected) + '</div>' +
+      button('inspect','Inspect compatible histories',undefined) +
+      (inspected ? '<section class="atlas-result" aria-label="Observation result"><h3>3. Inspect and compare</h3>' +
+        cellTable(view) + '<p role="status">' + (prediction ? (prediction===knowledge(view) ? 'Prediction matches the model. ' : 'Compare the compatible histories. ') : '') +
+        knowledgeText(view) + '</p><p>These are possible valuations, not probabilities. The selected resident’s own bit is the same in every displayed history.</p></section>' : '') + '</section>';
+    const truth = mode === 'analyst' ? analyst(world) : undefined;
+    const analystPanel = truth && '<section class="panel atlas-detail" data-atlas-analyst><h2>Analyst view — fictional ground truth</h2><p>You explicitly select an actual history in this separate finite demonstration. This is not a resident’s knowledge.</p>' +
+      choose('world','Actual history',worlds.map(w=>option(String(w),'History '+w,String(world))).join(''),String(world)) +
+      '<p data-atlas-truth>Actual history ' + truth.h + ': Alex attracted — ' + yes(truth.bits.Alex) + '; Mira attracted — ' + yes(truth.bits.Mira) +
+      '; mutual — ' + yes(truth.mutual) + '.</p>' + truth.views.map(v => '<section class="atlas-result"><h3>' + v.agent +
+      '’s compatible histories</h3>' + cellTable(v) + '<p>' + knowledgeText(v) + '</p></section>').join('') + '</section>';
+    const transferPanel = (inspected || mode==='analyst') ? '<section class="panel atlas-detail"><h2>4. Transfer question</h2>' +
+      '<p>If Alex observes that Alex is not attracted, can mutual attraction be true in this three-history model?</p><div class="atlas-actions">' +
+      button('transfer:yes','Yes',transfer==='yes') + button('transfer:no','No',transfer==='no') + '</div>' +
+      (transfer ? '<p role="status">' + (transfer==='no'?'Correct. ':'Reconsider the own-attraction bit. ') +
+      'Only history 2 is compatible with Alex’s false bit; mutual attraction is false there.</p>' : '') + '</section>' : '';
+    return main('Hidden mutuality', 'C01 · Exact finite observation model. A relationship question can have multiple compatible answers.',
+      '<p>' + returnLink() + '</p><section class="panel atlas-detail"><h2>Choose the information scope</h2>' +
+      '<div class="atlas-actions">' + button('resident','Resident observation',mode==='resident') +
+      button('analyst','Open analyst ground truth',mode==='analyst') + button('reset','Reset lesson') + '</div>' +
+      '<p class="atlas-note">Changing scope resets the lesson. No Town resident, clock, relationship, replay or permission is modified.</p></section>' +
+      (resident || analystPanel || '') + transferPanel +
+      '<section class="panel atlas-detail"><h2>Why?</h2><p>In the stipulated T03 model there are exactly three admissible histories: (true,true), (true,false), (false,true). A person knows only their own bit. Knowledge of mutuality requires mutual attraction in every compatible history. The neither-attracted history is excluded by this particular example, not by a claim about human life.</p>' +
+      '<p>No disclosure event, causal attraction mechanism, probability distribution or empirical claim is part of C01. This is a possibility witness, not a real-person inference tool. Inspect the pinned <a href="' + c01Sources.theorem +
+      '">Lean theorem</a>, <a href="' + c01Sources.model + '">E1 model</a> and <a href="' + c01Sources.fixture +
+      '">independent fixture</a>. New runtime qualification remains subject to the LT1 gate.</p></section>');
+  }
+  function render() {
+    if (detail === 'c01') return lesson();
+    if(isInitiation(detail))return main(initiationInfo[detail].title,initiationInfo[detail].intro,'<p>'+returnLink()+'</p>'+initiation.render());
+    if(isCommitment(detail))return main(commitmentInfo[detail].title,commitmentInfo[detail].intro,'<p>'+returnLink()+'</p>'+commitment.render());
+    if(isGrowth(detail))return main(growthInfo[detail].title,growthInfo[detail].intro,'<p>'+returnLink()+'</p>'+growth.render());
+    if(detail===placeLessonId)return main(placeInfo[detail].title,placeInfo[detail].intro,'<p>'+returnLink()+'</p>'+places.render());
+    if(detail===journeyId)return main('Life Journeys','Follow one resident’s daily life and keep a journal of what happens.','<p>'+link('#town','Return to Living Town')+' · '+returnLink()+'</p>'+journeys.render(),'Living Town');
+    throw Error('Unknown practice example');
+  }
+  function importRecord(source:string){if(detail!==journeyId)throw Error('Open Life Journeys first');journeys.importRecord(source);}
+  return {open,select,command,importRecord,render};
+}
+
+export function createAtlas() {
+  const practice = createPractice();
+  let detail = '';
+  let filter: AtlasFilter = {query: '', namespace: 'all', topic: '', availability: 'all'};
+  let listPage = 0;
+  const isPractice = () => detail === 'c01' || isInitiation(detail) || isCommitment(detail) ||
+    isGrowth(detail) || detail === placeLessonId || detail === journeyId;
+  function open(next?: string) {
+    detail = next ?? '';
+    if (isPractice()) practice.open(detail);
+  }
+  function query(value: string) {
+    filter = {...filter, query: value.slice(0,160)};
+    listPage = 0;
+  }
+  function select(key: string, value: string) {
+    if (isPractice()) { practice.select(key, value); return; }
+    if (detail) return;
+    if (key === 'namespace' && (value === 'all' || value === 'PHE' || value === 'RQ')) filter = {...filter, namespace:value};
+    else if (key === 'topic' && (value === '' || topics.includes(value))) filter = {...filter, topic:value};
+    else if (key === 'availability' && (value === 'all' || value === 'lesson' || value === 'research')) filter = {...filter, availability:value};
+    else return;
+    listPage = 0;
+  }
+  function command(value: string) {
+    if (isPractice()) { practice.command(value); return; }
+    if (detail) return;
+    if (value === 'next' && (listPage+1)*PAGE_SIZE < searchAtlas(filter).length) listPage++;
+    if (value === 'prev') listPage = Math.max(0, listPage-1);
+    if (value === 'clear') { filter = {query:'', namespace:'all',topic:'',availability:'all'}; listPage = 0; }
+  }
   function browse() {
     const found = searchAtlas(filter);
     const pages = Math.max(1,Math.ceil(found.length/PAGE_SIZE));
@@ -158,52 +222,16 @@ export function createAtlas(embedded = false) {
       '<p>No qualified executable scenario is provided for this entry. A related source result is not automatic runtime correspondence.</p>') + '</section>');
   }
 
-  function lesson() {
-    const view = mode === 'resident' ? project(agent,own) : undefined;
-    const resident = view && '<section class="panel atlas-detail"><h2>1. Your own observation</h2><p>Select a fictional resident and the one bit available to that resident. No actual history is selected or inferred in this view.</p>' +
-      '<div class="atlas-filters">' + choose('agent','Resident',agents.map(a=>option(a,a,agent)).join(''),agent) +
-      choose('own','Own attraction',option('yes','Attracted',own?'yes':'no')+option('no','Not attracted',own?'yes':'no'),own?'yes':'no') + '</div>' +
-      '<h3>2. Predict (optional)</h3><p>What does this record establish about mutual attraction?</p><div class="atlas-actions">' +
-      button('predict:mutual','Mutual',prediction==='mutual',inspected) + button('predict:not-mutual','Not mutual',prediction==='not-mutual',inspected) +
-      button('predict:undetermined','Undetermined',prediction==='undetermined',inspected) + '</div>' +
-      button('inspect','Inspect compatible histories',undefined) +
-      (inspected ? '<section class="atlas-result" aria-label="Observation result"><h3>3. Inspect and compare</h3>' +
-        cellTable(view) + '<p role="status">' + (prediction ? (prediction===knowledge(view) ? 'Prediction matches the model. ' : 'Compare the compatible histories. ') : '') +
-        knowledgeText(view) + '</p><p>These are possible valuations, not probabilities. The selected resident’s own bit is the same in every displayed history.</p></section>' : '') + '</section>';
-    const truth = mode === 'analyst' ? analyst(world) : undefined;
-    const analystPanel = truth && '<section class="panel atlas-detail" data-atlas-analyst><h2>Analyst view — fictional ground truth</h2><p>You explicitly select an actual history in this separate finite demonstration. This is not a resident’s knowledge.</p>' +
-      choose('world','Actual history',worlds.map(w=>option(String(w),'History '+w,String(world))).join(''),String(world)) +
-      '<p data-atlas-truth>Actual history ' + truth.h + ': Alex attracted — ' + yes(truth.bits.Alex) + '; Mira attracted — ' + yes(truth.bits.Mira) +
-      '; mutual — ' + yes(truth.mutual) + '.</p>' + truth.views.map(v => '<section class="atlas-result"><h3>' + v.agent +
-      '’s compatible histories</h3>' + cellTable(v) + '<p>' + knowledgeText(v) + '</p></section>').join('') + '</section>';
-    const transferPanel = (inspected || mode==='analyst') ? '<section class="panel atlas-detail"><h2>4. Transfer question</h2>' +
-      '<p>If Alex observes that Alex is not attracted, can mutual attraction be true in this three-history model?</p><div class="atlas-actions">' +
-      button('transfer:yes','Yes',transfer==='yes') + button('transfer:no','No',transfer==='no') + '</div>' +
-      (transfer ? '<p role="status">' + (transfer==='no'?'Correct. ':'Reconsider the own-attraction bit. ') +
-      'Only history 2 is compatible with Alex’s false bit; mutual attraction is false there.</p>' : '') + '</section>' : '';
-    return main('Hidden mutuality', 'C01 · Exact finite observation model. A relationship question can have multiple compatible answers.',
-      '<p>' + link('#atlas','Back to Relationship Atlas') + '</p><section class="panel atlas-detail"><h2>Choose the information scope</h2>' +
-      '<div class="atlas-actions">' + button('resident','Resident observation',mode==='resident') +
-      button('analyst','Open analyst ground truth',mode==='analyst') + button('reset','Reset lesson') + '</div>' +
-      '<p class="atlas-note">Changing scope resets the lesson. No Town resident, clock, relationship, replay or permission is modified.</p></section>' +
-      (resident || analystPanel || '') + transferPanel +
-      '<section class="panel atlas-detail"><h2>Why?</h2><p>In the stipulated T03 model there are exactly three admissible histories: (true,true), (true,false), (false,true). A person knows only their own bit. Knowledge of mutuality requires mutual attraction in every compatible history. The neither-attracted history is excluded by this particular example, not by a claim about human life.</p>' +
-      '<p>No disclosure event, causal attraction mechanism, probability distribution or empirical claim is part of C01. This is a possibility witness, not a real-person inference tool. Inspect the pinned <a href="' + c01Sources.theorem +
-      '">Lean theorem</a>, <a href="' + c01Sources.model + '">E1 model</a> and <a href="' + c01Sources.fixture +
-      '">independent fixture</a>. New runtime qualification remains subject to the LT1 gate.</p></section>');
-  }
   function render() {
-    if (detail === 'c01') return lesson();
-    if(isInitiation(detail))return main(initiationInfo[detail].title,initiationInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+initiation.render());
-    if(isCommitment(detail))return main(commitmentInfo[detail].title,commitmentInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+commitment.render());
-    if(isGrowth(detail))return main(growthInfo[detail].title,growthInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+growth.render());
-    if(detail===placeLessonId)return main(placeInfo[detail].title,placeInfo[detail].intro,'<p>'+link('#atlas','Back to Relationship Atlas')+'</p>'+places.render());
-    if(detail===journeyId)return main('Life Journeys','Follow one resident’s daily life and keep a journal of what happens.','<p>'+link('#town','Return to Living Town')+' · '+link('#atlas','Back to Relationship Atlas')+'</p>'+journeys.render(),'Living Town');
     if (!detail) return browse();
+    if (isPractice()) return practice.render();
     const entry = entryFor(detail);
     return entry ? entryPage(entry) : main('Question not found','This identifier is not in the pinned catalog.',
       '<section class="panel"><p>No scenario is launched for an unknown identifier.</p><p>' + link('#atlas','Back to Relationship Atlas') + '</p></section>');
   }
-  function importRecord(source:string){if(detail!==journeyId)throw Error('Open Life Journeys first');journeys.importRecord(source);}
+  function importRecord(source: string) {
+    if (detail !== journeyId) throw Error('Open Life Journeys first');
+    practice.importRecord(source);
+  }
   return {open,query,select,command,importRecord,render};
 }

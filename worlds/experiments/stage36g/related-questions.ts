@@ -1,5 +1,5 @@
 import { catalog, lessonFor, searchAtlas, sourceLinks } from '../../src/features/research/atlas/catalog.ts';
-import { createAtlas } from '../../src/features/research/atlas/ui.ts';
+import { createPractice } from '../../src/features/research/atlas/ui.ts';
 import { journeyId } from '../../src/features/research/atlas/lt6-model.ts';
 import { calendarAt } from '../../src/town-calendar.ts';
 import { escape as esc } from '../../src/shared/markup.ts';
@@ -58,7 +58,7 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
   const content = dialog.querySelector<HTMLElement>('.notes-content')!;
   const back = dialog.querySelector<HTMLButtonElement>('.return-to-record')!;
   let context: QuestionContext;
-  let atlas: ReturnType<typeof createAtlas> | undefined;
+  let atlas: ReturnType<typeof createPractice> | undefined;
 
   function close(returnFocus = true) {
     if (!dialog.open) return;
@@ -86,7 +86,7 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
   function openExample(id: string) {
     const lesson = lessonFor(id);
     if (!lesson) return;
-    atlas ??= createAtlas(true);
+    atlas ??= createPractice(true);
     atlas.open(lesson);
     title.textContent = 'Practice example';
     date.textContent = 'This example has its own fictional records. Town remains at ' + context.date + '.';
@@ -146,7 +146,7 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
     open(next: QuestionContext, practice = false) {
       context = next;
       if (practice && next.practice) {
-        atlas ??= createAtlas(true);
+        atlas ??= createPractice(true);
         atlas.open(journeyId, next.practice.id);
         title.textContent = 'Resident practice';
         const start = calendarAt(1).date;
@@ -159,6 +159,8 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
         date.textContent = next.row ? 'Recorded here · ' + next.row.date : [next.location ?? 'Town', next.date].join(' · ');
         const suggestion = situation(next);
         content.innerHTML = (next.row ? '<p>' + esc(next.row.text) + '</p>' : '') +
+          (next.location ? '<details><summary>How to observe the town</summary>' +
+            '<p>Follow a resident to see their public location. Use Next moment to advance one slot and read the new event records. A first-meeting record tells you who met and where.</p></details>' : '') +
           (suggestion ? '<details><summary>What can we tell?</summary><h3>' + esc(suggestion[1]) + '</h3><p>' +
           esc(suggestion[2]) + '</p><button type="button" data-example="' + suggestion[0] + '">Try a practice example</button></details>' : '') +
           '<details><summary>Search reference notes</summary><label for="notes-query">Search questions</label>' +

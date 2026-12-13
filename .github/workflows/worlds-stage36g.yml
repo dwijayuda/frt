@@ -1,14 +1,16 @@
 name: Worlds Canvas qualification
 on:
   pull_request:
-    branches: [experiment/worlds-stage36f-calendar-replay]
+    branches: [experiment/worlds-stage36f-calendar-replay, main]
 
 permissions:
   contents: read
 
 jobs:
   canvas-qualification:
-    if: github.head_ref == 'experiment/worlds-stage36g-qualification'
+    if: github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.base_ref == 'experiment/worlds-stage36f-calendar-replay' && github.head_ref == 'experiment/worlds-stage36g-qualification') ||
+       (github.base_ref == 'main' && github.head_ref == 'feature/living-town-inquiry'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -36,9 +38,15 @@ jobs:
         run: |
           ../../node_modules/.bin/tsc -p tsconfig.json
           node build.mjs
-      - name: Verify hosted and offline calendar, branches and research navigation in Chromium and Firefox
+      - name: Verify hosted and offline calendar and branches in Chromium and Firefox
         working-directory: worlds/experiments/stage36g
         run: node verify.mjs
+      - name: Verify inquiry, separate practice and town replacement in both engines
+        working-directory: worlds/experiments/stage36g
+        run: node inquiry-check.mjs
+      - name: Verify Generations regression in both engines
+        working-directory: worlds/experiments/stage7
+        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage7
       - name: Qualify responsive layout and browser accessibility
         working-directory: worlds/experiments/stage36g
         run: node qualify-layout.mjs

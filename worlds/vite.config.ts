@@ -68,20 +68,26 @@ export const presentationAssets = [
   },
 ];
 
-export default defineConfig({
-  base: './',
-  plugins: [...presentationAssets, {
-    name: 'include-frt-evidence-lab',
-    generateBundle() {
-      for (const file of publicFiles) {
-        this.emitFile({type: 'asset', fileName: 'evidence/' + file, source: readFileSync(legacy + file)});
-      }
+export const presentationLicenses = {
+    name: 'frt-presentation-licenses',
+    generateBundle(this: { emitFile: (asset: {type: 'asset'; fileName: string; source: Buffer}) => void }) {
       for (const file of ['LICENSE', 'LICENSE-CC-BY-4.0', 'LICENSING.md']) {
         this.emitFile({type: 'asset', fileName: file, source: readFileSync(new URL('../' + file, import.meta.url))});
       }
       for (const font of ['dm-sans', 'instrument-serif']) {
         this.emitFile({type: 'asset', fileName: font + '-OFL.txt', source:
           readFileSync(new URL('./node_modules/@fontsource/' + font + '/LICENSE', import.meta.url))});
+      }
+    },
+};
+
+export default defineConfig({
+  base: './',
+  plugins: [...presentationAssets, presentationLicenses, {
+    name: 'include-frt-evidence-lab',
+    generateBundle() {
+      for (const file of publicFiles) {
+        this.emitFile({type: 'asset', fileName: 'evidence/' + file, source: readFileSync(legacy + file)});
       }
     },
     configureServer(server) {

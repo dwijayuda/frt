@@ -11,7 +11,6 @@ import { queryChronicle, runChronicle } from '../../src/town-chronicle.ts';
 import { CALENDAR_LIMIT, calendarTick } from '../../src/town-calendar.ts';
 import { calendarClock } from '../../src/town-lighting.ts';
 import { drainChronicle } from '../../src/town-history-transfer.ts';
-import { compareTownBranches } from '../../src/features/town/branches.ts';
 import { townObserverScene } from '../../src/town-scene-registry.ts';
 import { riversideStaging } from '../../src/riverside-staging.ts';
 import { CAST_ART_VERSION, castAppearance, castArtFilename, profileFor } from '../../src/town-cast.ts';
@@ -157,7 +156,7 @@ async function waitPage(page, expected) {
     const view = window.fieldGuideEvidence();
     const heading = expected === 'residents' ? 'Town residents' : expected === 'perspective' ? view.resident + '’s Perspective' :
       expected === 'journal' ? view.resident + '’s Journal' : {
-        relationships: 'Relationships', calendar: 'Town calendar', 'what-if': 'What-if replay', research: 'Research Desk',
+        relationships: 'Relationships', calendar: 'Town calendar', 'what-if': 'Replay branches',
       }[expected] ?? 'FRT Worlds / Living Town';
     return view.page === expected && document.querySelector('.view-heading')?.textContent === heading;
   }, expected);
@@ -423,12 +422,7 @@ async function checkTimeTools(page, capture) {
   await openTool(page, 'go-what-if', 'what-if');
   await click(page, 'opportunity-2');
   const changed = intervene(initial.world, { at: 42, agent: 0, kind: 'opportunity', venue: 2 });
-  await click(page, 'compare');
-  const result = compareTownBranches([birthday.world, changed]);
-  assert.equal(result.kind, 'executed');
-  const expected = { from: result.from, until: result.until, original: result.counts[0], alternate: result.counts[1] };
-  await page.waitForFunction(() => document.querySelector('.summary').textContent.includes('Executed slots '));
-  assert.deepEqual((await probe(page)).replay.comparison, expected);
+  assert.ok(!(await probe(page)).controls.some(control => control.id === 'compare'));
   await page.waitForLoadState('networkidle');
   await capture('what-if');
   await click(page, 'replay');
@@ -439,24 +433,16 @@ async function checkTimeTools(page, capture) {
   await click(page, 'replay');
   assert.equal(await download(page, () => click(page, 'save')), townRecord(birthday.world));
   await page.keyboard.press('Escape');
-  await openTool(page, 'go-research', 'research');
-  await capture('research');
-  await page.goBack();
+  await page.evaluate(() => { location.hash = '#research'; });
+  await page.locator('.route-notice').waitFor();
   await waitPage(page, 'what-if');
-  await page.goForward();
-  await waitPage(page, 'research');
-  const [study] = await Promise.all([page.context().waitForEvent('page', { timeout: 12_000 }), click(page, 'study-lab')]);
-  await study.locator('h1').filter({ hasText: /Research Lab/ }).waitFor({ state: 'visible', timeout: 12_000 });
-  assert.match(study.url(), /\/research\/index\.html#lab$/);
-  await study.close();
-  const [evidence] = await Promise.all([page.context().waitForEvent('page', { timeout: 12_000 }), click(page, 'study-evidence')]);
-  await evidence.getByRole('heading', { name: /FRT Playground/ }).first().waitFor({ state: 'visible', timeout: 12_000 });
-  await evidence.close();
+  assert.equal((await probe(page)).tick, birthday.world.tick);
   const beforeReload = await page.evaluate(() => ({ started: window.workerLedger.started, stopped: window.workerLedger.stopped }));
   assert.ok(beforeReload.started >= 2);
   assert.equal(beforeReload.started, beforeReload.stopped);
   await page.reload();
-  await waitPage(page, 'research');
+  await waitPage(page, 'town');
+  await page.locator('.route-notice').waitFor();
   await openTool(page, 'go-calendar', 'calendar');
   for (let i = 0; i < 5; i++) await click(page, 'next-year');
   await click(page, 'date-28');
@@ -485,7 +471,7 @@ async function checkTimeTools(page, capture) {
   const lifecycle = await page.evaluate(() => ({ started: window.workerLedger.started, stopped: window.workerLedger.stopped }));
   assert.equal(lifecycle.started, 2);
   assert.equal(lifecycle.started, lifecycle.stopped);
-  return { birthday: birthday.world.tick, comparison: expected, horizon: { tick: CALENDAR_LIMIT, elapsed, ...sizes,
+  return { birthday: birthday.world.tick, horizon: { tick: CALENDAR_LIMIT, elapsed, ...sizes,
     chunks: audit.chunks.length, worldSHA256: audit.state }, lifecycle, preservedResearch: true };
 }
 
@@ -747,16 +733,14 @@ try {
       await phone.screenshot({ path: resolve(evidence, browserName + '-relationships-phone.png'), fullPage: true });
       await openTool(phone, 'go-calendar', 'calendar');
       await phone.screenshot({ path: resolve(evidence, browserName + '-calendar-phone.png'), fullPage: true });
-      await openTool(phone, 'go-research', 'research');
-      const [offlineStudy] = await Promise.all([offline.waitForEvent('page', { timeout: 12_000 }), click(phone, 'study-lab')]);
-      await offlineStudy.locator('h1').filter({ hasText: /Research Lab/ }).waitFor({ state: 'visible', timeout: 12_000 });
-      assert.ok(offlineStudy.url().startsWith('blob:'));
-      await offlineStudy.close();
-      const [offlineEvidence] = await Promise.all([offline.waitForEvent('page', { timeout: 12_000 }), click(phone, 'study-evidence')]);
-      await offlineEvidence.getByRole('heading', { name: /FRT Playground/ }).first().waitFor({ state: 'visible', timeout: 12_000 });
-      await offlineEvidence.locator('#lab-select').selectOption('anchor-lab');
-      await offlineEvidence.waitForURL(/#anchor-lab$/);
-      await offlineEvidence.close();
+      await click(phone, 'return-town');
+      await click(phone, 'meeting-inquiry');
+      const inquiry = phone.getByRole('dialog', { name: 'Who might Rina meet?' });
+      await inquiry.getByLabel('Offer one setting').selectOption('community');
+      await inquiry.getByRole('button', { name: 'Compare meetings' }).tap();
+      await inquiry.getByRole('heading', { name: 'Community offered' }).waitFor();
+      assert.equal(offline.pages().length, 1);
+      await phone.keyboard.press('Escape');
       const older = runChronicle(createTown({ ...defaults, seed: 73, castArtVersion: CAST_ART_VERSION }, CALENDAR_MODEL), { tick: 1 });
       await click(phone, 'replay');
       await phone.locator('input[type=file]').setInputFiles(upload(older.world));
