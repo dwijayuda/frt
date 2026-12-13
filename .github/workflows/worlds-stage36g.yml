@@ -1,19 +1,20 @@
-name: Worlds Canvas qualification diagnostics
+name: Worlds Firefox Generations diagnosis
 on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
-  exact-candidate:
+  firefox-generations:
     if: github.repository == 'dwijayuda/frt' && github.ref == 'refs/heads/diagnostics/living-town-canvas-82298a3'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 12
     defaults:
       run:
-        working-directory: worlds
         shell: bash
+        working-directory: worlds
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -22,81 +23,41 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Install pinned tools
+      - name: Install the pinned Firefox engine
         run: |
           npm ci
-          npx playwright install --with-deps chromium firefox
-          python3 -m venv "$RUNNER_TEMP/frt-image-tools"
-          "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
-          "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
-      - name: Build the exact candidate and record digests
-        id: build
+          npx playwright install --with-deps firefox
+      - name: Reuse the exact qualification build
         working-directory: worlds/experiments/stage36g
         env:
-          FRT_CHARACTER_PNG: '1'
+          GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git rev-parse HEAD)" = 82298a34edb5687a82b6b29837f25777ee94a31f
           test "$(git rev-parse 'HEAD^{tree}')" = 494d0ba04be9ba77b80220b4f80e8471a4ccba66
-          ../../node_modules/.bin/tsc -p tsconfig.json
-          node build.mjs
-          mkdir -p evidence
-          git rev-parse HEAD HEAD^{tree} > evidence/build-source.txt
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/build-sha256.txt
-          head -n 2 evidence/build-source.txt | while IFS= read -r digest; do
-            echo "::notice title=Exact tested candidate::$digest"
-          done
-      - name: Diagnose Generations independently in Chromium and Firefox
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16654434992/zip" > "$RUNNER_TEMP/canvas.zip"
+          echo "2e50b7df80f3c53df825843206394be91a62e7bd1a4fbe22fa58d4ddc0949ee0  $RUNNER_TEMP/canvas.zip" | sha256sum -c -
+          test "$(unzip -p "$RUNNER_TEMP/canvas.zip" evidence/build-source.txt)" = "$(git rev-parse HEAD 'HEAD^{tree}')"
+          mkdir -p evidence/firefox-diagnosis
+          unzip -p "$RUNNER_TEMP/canvas.zip" evidence/build-sha256.txt > evidence/firefox-diagnosis/build-sha256.txt
+          unzip -q "$RUNNER_TEMP/canvas.zip" 'dist/*'
+          sha256sum -c --quiet evidence/firefox-diagnosis/build-sha256.txt
+          git rev-parse HEAD 'HEAD^{tree}' > evidence/firefox-diagnosis/build-source.txt
+          echo "::notice title=Exact build::Verified artifact 16654434992 and every build SHA-256 against source 82298a3"
+      - name: Run the unchanged Firefox Generations assertions with crash logs
         working-directory: worlds/experiments/stage7
         run: |
-          status=0
-          evidence=../stage36g/evidence
-          for engine in chromium firefox; do
-            log="$evidence/generations-$engine.log"
-            if FRT_BROWSER_NAME="$engine" node browser.mjs ../stage36g/dist "$evidence/stage7-$engine" 2>&1 | tee "$log"; then
-              echo "::notice title=Generations $engine::Passed"
-            else
-              status=1
-              output=$(tail -40 "$log" | jq -sR .)
-              echo "::error title=Generations $engine::${output//%/%25}"
-            fi
-          done
-          exit "$status"
-      - name: Verify layout and accessibility independently in Chromium and Firefox
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        working-directory: worlds/experiments/stage36g
-        run: |
-          status=0
-          for engine in chromium firefox; do
-            log="evidence/layout-$engine.log"
-            if FRT_BROWSER_NAME="$engine" node qualify-layout.mjs 2>&1 | tee "$log"; then
-              echo "::notice title=Layout and accessibility $engine::Passed"
-            else
-              status=1
-              output=$(tail -40 "$log" | jq -sR .)
-              echo "::error title=Layout and accessibility $engine::${output//%/%25}"
-            fi
-          done
-          exit "$status"
-      - name: Measure repeated and sustained playback and enforce the existing thresholds
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        working-directory: worlds/experiments/stage36g
-        run: |
-          status=0
-          for engine in chromium firefox; do
-            log="evidence/playback-$engine.log"
-            if ! FRT_BROWSER_NAME="$engine" node measure.mjs 2>&1 | tee "$log"; then
-              status=1
-              output=$(tail -35 "$log" | jq -sR .)
-              echo "::error title=Playback measurement $engine::${output//%/%25}"
-              continue
-            fi
-            FRT_BROWSER_NAME="$engine" node lt7-performance-gate.mjs candidate | tee "evidence/canvas-performance-$engine.json" || status=1
-          done
-          exit "$status"
+          output=../stage36g/evidence/firefox-diagnosis
+          log="$output/generations.log"
+          if FRT_BROWSER_NAME=firefox DEBUG=pw:browser node browser.mjs ../stage36g/dist "$output" 2>&1 | tee "$log"; then
+            echo "::notice title=Firefox Generations::Passed every desktop, emulated phone and offline case."
+          else
+            details=$(tail -65 "$log" | jq -sR .)
+            echo "::error title=Firefox Generations::${details//%/%25}"
+            exit 1
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frt-canvas-qualification-diagnostics
-          path: worlds/experiments/stage36g/evidence
-          if-no-files-found: error
+          name: firefox-generations-exact-82298a3
+          path: worlds/experiments/stage36g/evidence/firefox-diagnosis
+          if-no-files-found: ignore
