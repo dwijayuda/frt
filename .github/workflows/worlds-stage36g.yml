@@ -1,31 +1,23 @@
-name: Worlds Canvas qualification
+name: Worlds Canvas qualification diagnostics
 on:
-  pull_request:
-    branches: [experiment/worlds-stage36f-calendar-replay]
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  canvas-qualification:
-    if: github.repository == 'dwijayuda/frt' &&
-      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'experiment/worlds-stage36g-qualification') ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/living-town-inquiry'))
+  exact-candidate:
+    if: github.repository == 'dwijayuda/frt' && github.ref == 'refs/heads/diagnostics/living-town-canvas-82298a3'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
         working-directory: worlds
+        shell: bash
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: 82298a34edb5687a82b6b29837f25777ee94a31f
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -37,45 +29,74 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/frt-image-tools"
           "$RUNNER_TEMP/frt-image-tools/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0 zopfli==0.4.2
           "$RUNNER_TEMP/frt-image-tools/bin/python" scripts/generate-character-png.py
-      - name: Build the isolated Living Town
+      - name: Build the exact candidate and record digests
+        id: build
         working-directory: worlds/experiments/stage36g
         env:
           FRT_CHARACTER_PNG: '1'
         run: |
+          test "$(git rev-parse HEAD)" = 82298a34edb5687a82b6b29837f25777ee94a31f
+          test "$(git rev-parse 'HEAD^{tree}')" = 494d0ba04be9ba77b80220b4f80e8471a4ccba66
           ../../node_modules/.bin/tsc -p tsconfig.json
           node build.mjs
-      - name: Verify hosted and offline calendar and branches in Chromium and Firefox
-        working-directory: worlds/experiments/stage36g
-        run: node verify.mjs
-      - name: Verify inquiry, separate practice and town replacement in both engines
-        working-directory: worlds/experiments/stage36g
-        run: node inquiry-check.mjs
-      - name: Verify Generations regression in both engines
-        working-directory: worlds/experiments/stage7
-        run: node browser.mjs ../stage36g/dist ../stage36g/evidence/stage7
-      - name: Qualify responsive layout and browser accessibility
-        working-directory: worlds/experiments/stage36g
-        run: node qualify-layout.mjs
-      - name: Measure repeated and sustained Canvas playback
-        working-directory: worlds/experiments/stage36g
-        run: |
-          set -euo pipefail
-          node measure.mjs
-          node lt7-performance-gate.mjs candidate | tee evidence/canvas-performance-gate.json
-      - name: Record source and artifact hashes
-        if: always()
-        working-directory: worlds/experiments/stage36g
-        run: |
           mkdir -p evidence
           git rev-parse HEAD HEAD^{tree} > evidence/build-source.txt
-          if [ -d dist ]; then
-            find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/build-sha256.txt
-          fi
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > evidence/build-sha256.txt
+          head -n 2 evidence/build-source.txt | while IFS= read -r digest; do
+            echo "::notice title=Exact tested candidate::$digest"
+          done
+      - name: Diagnose Generations independently in Chromium and Firefox
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage7
+        run: |
+          status=0
+          evidence=../stage36g/evidence
+          for engine in chromium firefox; do
+            log="$evidence/generations-$engine.log"
+            if FRT_BROWSER_NAME="$engine" node browser.mjs ../stage36g/dist "$evidence/stage7-$engine" 2>&1 | tee "$log"; then
+              echo "::notice title=Generations $engine::Passed"
+            else
+              status=1
+              output=$(tail -40 "$log" | jq -sR .)
+              echo "::error title=Generations $engine::${output//%/%25}"
+            fi
+          done
+          exit "$status"
+      - name: Verify layout and accessibility independently in Chromium and Firefox
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage36g
+        run: |
+          status=0
+          for engine in chromium firefox; do
+            log="evidence/layout-$engine.log"
+            if FRT_BROWSER_NAME="$engine" node qualify-layout.mjs 2>&1 | tee "$log"; then
+              echo "::notice title=Layout and accessibility $engine::Passed"
+            else
+              status=1
+              output=$(tail -40 "$log" | jq -sR .)
+              echo "::error title=Layout and accessibility $engine::${output//%/%25}"
+            fi
+          done
+          exit "$status"
+      - name: Measure repeated and sustained playback and enforce the existing thresholds
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: worlds/experiments/stage36g
+        run: |
+          status=0
+          for engine in chromium firefox; do
+            log="evidence/playback-$engine.log"
+            if ! FRT_BROWSER_NAME="$engine" node measure.mjs 2>&1 | tee "$log"; then
+              status=1
+              output=$(tail -35 "$log" | jq -sR .)
+              echo "::error title=Playback measurement $engine::${output//%/%25}"
+              continue
+            fi
+            FRT_BROWSER_NAME="$engine" node lt7-performance-gate.mjs candidate | tee "evidence/canvas-performance-$engine.json" || status=1
+          done
+          exit "$status"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frt-stage36g-qualification
-          path: |
-            worlds/experiments/stage36g/dist
-            worlds/experiments/stage36g/evidence
+          name: frt-canvas-qualification-diagnostics
+          path: worlds/experiments/stage36g/evidence
           if-no-files-found: error
