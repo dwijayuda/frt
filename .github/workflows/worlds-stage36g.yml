@@ -1,20 +1,22 @@
 name: Worlds Canvas qualification
 on:
   pull_request:
-    branches: [experiment/worlds-stage36f-calendar-replay, main]
+    branches: [experiment/worlds-stage36f-calendar-replay]
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   canvas-qualification:
-    if: github.event.pull_request.head.repo.full_name == github.repository &&
-      ((github.base_ref == 'experiment/worlds-stage36f-calendar-replay' && github.head_ref == 'experiment/worlds-stage36g-qualification') ||
-       (github.base_ref == 'main' && github.head_ref == 'feature/living-town-inquiry'))
+    if: github.repository == 'dwijayuda/frt' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+        github.head_ref == 'experiment/worlds-stage36g-qualification') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/living-town-inquiry'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -23,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -56,7 +58,10 @@ jobs:
         run: node qualify-layout.mjs
       - name: Measure repeated and sustained Canvas playback
         working-directory: worlds/experiments/stage36g
-        run: node measure.mjs
+        run: |
+          set -euo pipefail
+          node measure.mjs
+          node lt7-performance-gate.mjs candidate | tee evidence/canvas-performance-gate.json
       - name: Record source and artifact hashes
         if: always()
         working-directory: worlds/experiments/stage36g

@@ -7,7 +7,8 @@ const tests = [
   { layout: 'phone-emulation', p95Ms: 33.3 },
 ];
 const browsers = (process.env.FRT_BROWSER_NAME ?? 'chromium,firefox').split(',');
-const editions = ['lt6', 'lt7'];
+const editions = process.argv.length > 2 ? process.argv.slice(2) : ['lt6', 'lt7'];
+const candidate = editions.at(-1);
 const results = [];
 for (const edition of editions) {
   const [, ...trials] = (await readFile('evidence/performance-' + edition + '-' + browsers.join('-') + '.ndjson', 'utf8'))
@@ -27,5 +28,5 @@ for (const edition of editions) {
   }
 }
 console.log(JSON.stringify(results, null, 2));
-for (const result of results) console.error('::notice::LT7 timing ' + JSON.stringify(result));
-if (results.some(row => row.edition === 'lt7' && !row.passed)) process.exitCode = 1;
+for (const result of results) console.error('::notice::Living Town timing ' + JSON.stringify(result));
+if (results.some(row => row.edition === candidate && !row.passed)) process.exitCode = 1;

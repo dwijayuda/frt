@@ -57,12 +57,15 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
   const date = dialog.querySelector('.notes-date')!;
   const content = dialog.querySelector<HTMLElement>('.notes-content')!;
   const back = dialog.querySelector<HTMLButtonElement>('.return-to-record')!;
-  let context: QuestionContext;
+  let context: QuestionContext | undefined;
   let atlas: ReturnType<typeof createPractice> | undefined;
 
   function close(returnFocus = true) {
     if (!dialog.open) return;
     dialog.close();
+    context = undefined;
+    date.textContent = '';
+    title.textContent = 'Related questions';
     content.replaceChildren();
     if (returnFocus) restore();
   }
@@ -85,7 +88,7 @@ export function createRelatedQuestions(root: HTMLElement, restore: () => void) {
 
   function openExample(id: string) {
     const lesson = lessonFor(id);
-    if (!lesson) return;
+    if (!lesson || !context) return;
     atlas ??= createPractice(true);
     atlas.open(lesson);
     title.textContent = 'Practice example';

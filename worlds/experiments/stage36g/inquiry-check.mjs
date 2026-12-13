@@ -172,6 +172,7 @@ async function hosted(browser, engine, touch) {
     await example.getByRole('button', { name: 'Inspect compatible histories' }).click();
     await example.getByRole('table').waitFor();
     await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('.town-notes .notes-date').textContent === '');
     await activate(page, 'resident-practice', touch);
     const practice = page.getByRole('dialog', { name: 'Resident practice' });
     await practice.getByRole('heading', { name: 'Practice as Rina' }).waitFor();
