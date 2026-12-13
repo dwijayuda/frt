@@ -1,0 +1,104 @@
+name: Stage owner-approved LT7 Pages build 59c20d0
+on:
+  push:
+    branches: [release/worlds/lt7-pages-59c20d0]
+    paths: ['.github/workflows/lt7-pages-approved-release.yml']
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+
+env:
+  SOURCE: 59c20d06238d264364aaa824e1e49def63009bc1
+  SOURCE_TREE: 723b4445bf869250544df36bf3b00c2ad564cbc2
+  MAIN_MERGE: 6dcd68d19350a78583d217bba4a73da4d926fec5
+  QUALIFICATION_RUN: '48944305991'
+  ARTIFACT: '16603907702'
+  ARCHIVE_SHA: 446f8492d1c7777d22598e9fa45aec6ea0fe5f083bbece25662ae0f78b2bc06d
+
+jobs:
+  stage:
+    if: github.repository == 'dwijayuda/frt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+      - name: Verify exact source, owner exception, and the official hosted artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/main)" = "$MAIN_MERGE"
+          test "$(git rev-parse "$MAIN_MERGE^{tree}")" = "$SOURCE_TREE"
+          git merge-base --is-ancestor "$SOURCE" "$MAIN_MERGE"
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/pulls/93" |
+            jq -e --arg source "$SOURCE" --arg merge "$MAIN_MERGE" '
+              .merged and .base.ref == "main" and .head.sha == $source and
+              .merge_commit_sha == $merge and (.body | contains("## Owner release authorization"))
+            ' >/dev/null
+          gh api "$repo/actions/runs/$QUALIFICATION_RUN" |
+            jq -e --arg source "$SOURCE" '
+              .head_sha == $source and .path == ".github/workflows/worlds-lt7.yml"
+              and .status == "completed" and .conclusion == "failure" and .run_attempt == 1
+            ' >/dev/null
+          gh api "$repo/actions/runs/$QUALIFICATION_RUN/attempts/1/jobs" |
+            jq -e '
+              [.jobs[] | {key:.name,value:.conclusion}] | from_entries |
+              . == {"qualify":"success","performance (chromium)":"failure","performance (firefox)":"failure"}
+            ' >/dev/null
+          gh api "$repo/actions/artifacts/$ARTIFACT" |
+            jq -e --arg sha "$SOURCE" --arg run "$QUALIFICATION_RUN" --arg digest "sha256:$ARCHIVE_SHA" '
+              .expired == false and .name == "frt-lt7-playable-and-qualification" and .digest == $digest
+              and .workflow_run.head_sha == $sha and (.workflow_run.id | tostring) == $run
+            ' >/dev/null
+          archive="$RUNNER_TEMP/lt7.zip"
+          gh api "$repo/actions/artifacts/$ARTIFACT/zip" > "$archive"
+          python3 worlds/scripts/stage-canvas-release.py "$archive" "$ARCHIVE_SHA" "$SOURCE" "$SOURCE_TREE" \
+            "$RUNNER_TEMP/site/frt/worlds/play" --artifact-prefix experiments/stage36g/
+          mkdir -p "$RUNNER_TEMP/site/worlds"
+          ln -s "$RUNNER_TEMP/site/frt/worlds/play" "$RUNNER_TEMP/site/worlds/play"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check both Pages routes without deploying
+        working-directory: worlds
+        run: |
+          set -euo pipefail
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          python3 -m http.server 4177 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          manifest="$RUNNER_TEMP/site/frt/worlds/play/canvas-release.json"
+          for path in frt/worlds/play worlds/play; do
+            url="http://127.0.0.1:4177/$path/"
+            curl -fsS --retry 3 --retry-connrefused "$url" -o /dev/null
+            node scripts/smoke-canvas-release.mjs "$url" "$manifest"
+          done
+      - name: Commit only worlds/play on a Pages review branch
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse FETCH_HEAD)" = "$MAIN_MERGE"
+          git checkout --detach "$MAIN_MERGE"
+          branch="preview/lt7-pages-59c20d0-$GITHUB_RUN_ID"
+          git rm -qr -- worlds/play
+          mkdir -p worlds/play
+          cp -a "$RUNNER_TEMP/site/frt/worlds/play/." worlds/play/
+          git add -f -- worlds/play
+          git diff --cached --name-only | python3 -c 'import sys; names = sys.stdin.read().splitlines(); assert names and all(p.startswith("worlds/play/") for p in names)'
+          (
+            cd worlds/play
+            test "$(cat source-commit.txt)" = "$SOURCE"
+            jq -r '.files | to_entries[] | "\(.value)  \(.key)"' canvas-release.json | sha256sum --check --quiet
+          )
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage owner-approved LT7 artifact $SOURCE"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "::notice::Staged $branch at $(git rev-parse HEAD)"
