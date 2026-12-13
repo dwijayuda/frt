@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { AGREEMENT_MODEL, CALENDAR_MODEL, advanceTownOwned, createTown, defaults, townRecord } from '../../src/town.ts';
 import { browsers, launch, upload } from '../stage36a/evidence.mjs';
-import { activate, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
+import { activate, chooseTown, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
 
 const bundle = resolve(process.argv[2] ?? '../stage36g/dist');
 const output = resolve(process.argv[3] ?? '../stage36g/evidence/stage5');
@@ -56,8 +56,7 @@ async function save(page, touch) {
 async function openCandidate(page, touch) {
   await ready(page);
   await model(page, CALENDAR_MODEL);
-  await route(page, 'research');
-  await activate(page, 'commitments-start', touch);
+  await chooseTown(page, 'agreements', touch);
   await activate(page, 'replace-town', touch);
   await model(page, AGREEMENT_MODEL);
   await shown(page, 'town');

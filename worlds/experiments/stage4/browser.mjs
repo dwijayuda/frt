@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { advanceTownOwned, AUTONOMY_MODEL, CALENDAR_MODEL, createTown, defaults, replayTown, townRecord } from '../../src/town.ts';
 import { browsers, launch, upload } from '../stage36a/evidence.mjs';
-import { activate, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
+import { activate, chooseTown, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
 
 const bundle = resolve(process.argv[2] ?? '../stage36g/dist');
 const output = resolve(process.argv[3] ?? '../stage36g/evidence/stage4');
@@ -85,9 +85,7 @@ try {
         await page.goto(url);
         await ready(page);
         await model(page, CALENDAR_MODEL);
-        await page.evaluate(() => { location.hash = '#research'; });
-        await shown(page, 'research');
-        await activate(page, 'model-start', phone);
+        await chooseTown(page, 'autonomy', phone);
         await activate(page, 'replace-town', phone);
         await model(page, AUTONOMY_MODEL);
         await shown(page, 'town');

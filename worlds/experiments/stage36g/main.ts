@@ -19,6 +19,7 @@ import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
 import { selectCalendar, shiftCalendar, timePageBounds, timeReading } from './time-pages.ts';
 import { openStudy } from './study-links.ts';
 import { createMeetingInquiry } from './meeting-inquiry.ts';
+import { createTownChooser } from './new-town.ts';
 
 const root = document.querySelector<HTMLElement>('#guide')!;
 const canvas = root.querySelector('canvas')!;
@@ -50,6 +51,15 @@ let inquiryScroll = 0;
 const meetingInquiry = createMeetingInquiry(root.querySelector<HTMLDialogElement>('.meeting-inquiry')!, session, () => {
   buttons.get('meeting-inquiry')?.focus({ preventScroll: true });
   window.scrollTo(0, inquiryScroll);
+});
+const townChooser = createTownChooser(root, choice => {
+  confirmReplacement(choice);
+  semanticDirty = true;
+  requestPaint();
+}, () => {
+  nextFocus = 'new-town';
+  semanticDirty = true;
+  requestPaint();
 });
 let snapshot = session.view(false);
 let view = guideView(snapshot);
@@ -276,6 +286,7 @@ function navigate(page: Page, resident?: number, focus?: string, record = true) 
 
 function syncLocation() {
   meetingInquiry.close(false);
+  townChooser.close();
   const value = location.hash.slice(1);
   const match = /^(journal|perspective|relationships)\/([0-9]{1,2})$/.exec(value);
   const resident = match ? Number(match[2]) : undefined;
@@ -329,6 +340,12 @@ function activate(control: Control<Action>, semantic = false) {
   if (disposed || control.disabled || !semantic && (lost || !driver)) return;
   const action = control.action;
   switch (action.type) {
+    case 'new-town':
+      if (view.present !== undefined || view.loading) break;
+      if (view.playing) session.dispatch({ type: 'play' });
+      townChooser.open(view.date, view.generations ? 'Generations' : view.families ? 'Families' :
+        view.commitments ? 'Commitments' : view.advanced ? 'Autonomous Life' : 'Calendar', Boolean(view.replay?.branches));
+      break;
     case 'inquiry':
       inquiryScroll = window.scrollY;
       meetingInquiry.open();
@@ -568,7 +585,7 @@ function syncSemantics() {
       perspectiveDetails.append(p);
     }
   }
-  dialog.querySelector('h2')!.textContent = local.replacement ? replacementTitle(local.replacement) : 'Replay & history';
+  dialog.querySelector('h2')!.textContent = local.replacement ? replacementTitle(local.replacement) : 'Town options';
   dialogSummary.textContent = modalText(view, local.replacement);
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
   const selected = frame.controls.find(control => control.id.startsWith('record-') && control.selected);
@@ -773,6 +790,7 @@ root.addEventListener('focusin', event => {
 });
 root.addEventListener('focusout', () => { local.focus = ''; requestPaint(); });
 document.addEventListener('keydown', event => {
+  if (root.querySelector('dialog[open]')) return;
   if (!local.modal) {
     if (local.focus !== 'zoom' || !local.zoomed || view.following) return;
     const shifts: Record<string, Point> = { ArrowLeft: [-50, 0], ArrowRight: [50, 0], ArrowUp: [0, -50], ArrowDown: [0, 50] };

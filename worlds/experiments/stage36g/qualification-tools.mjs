@@ -49,3 +49,14 @@ export async function activate(page, id, touch = false) {
 export function percentile(numbers, p) {
   return numbers.toSorted((a, b) => a - b)[Math.max(0, Math.ceil(numbers.length * p) - 1)] ?? null;
 }
+
+export async function chooseTown(page, variant, touch = false, familyPlan) {
+  await activate(page, 'replay', touch);
+  await activate(page, 'new-town', touch);
+  const dialog = page.getByRole('dialog', { name: 'New town' });
+  await dialog.getByLabel('Model', { exact: true }).selectOption(variant);
+  if (familyPlan) await dialog.getByLabel('Starting household plan').selectOption(familyPlan);
+  const review = dialog.getByRole('button', { name: 'Review replacement' });
+  if (touch) await review.tap();
+  else await review.click();
+}

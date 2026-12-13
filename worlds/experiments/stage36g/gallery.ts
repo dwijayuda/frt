@@ -73,7 +73,7 @@ export type Action =
   | { type: 'calendar-phase'; phase: number }
   | { type: 'calendar-stop'; stop?: PublicStop }
   | { type: 'study'; id: Study }
-  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' | 'replace-town' | 'inquiry' };
+  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'new-town' | 'confirm-restart' | 'replace-town' | 'inquiry' };
 
 export type GuideState = Interaction & {
   page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
@@ -133,7 +133,7 @@ function header(ink: Ink, scene: Rect, total: number, local: GuideState, compact
   for (const item of shown) {
     const itemW = compact ? 44 : item.w;
     add({ id: item.id, bounds: rect(left, compact ? 12 : 18, itemW, 44),
-      label: item.id === 'replay' ? 'Replay & history' : item.label, caption: compact ? '' : item.label, icon: item.icon,
+      label: item.id === 'replay' ? 'Town options' : item.label, caption: compact ? '' : item.label, icon: item.icon,
       selected: item.id === 'replay' ? undefined : local.page === item.id || (item.id === 'residents' && isNotebook(local.page)),
       action: item.id === 'replay' ? { type: 'replay' } : { type: 'route', page: item.id } });
     left += itemW + 5;
@@ -344,7 +344,7 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
   const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, replacement ? branches ? 264 : 216 : short ? 216 : 310);
   if (!short) picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
   emblem(ink, 'replay', b.x + 13, b.y + (short ? 10 : 18), short ? 20 : 25);
-  lettering(ink, replacement ? replacementTitle(replacement) : 'Replay & history', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
+  lettering(ink, replacement ? replacementTitle(replacement) : 'Town options', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
   const description = short && !view.message ? view.present === undefined ? 'Open, save, or revisit a replay.' :
     'Recorded history is read-only.' : modalText(view, replacement);
   lettering(ink, description, at(b, 14, short ? 38 : 59, b.w - 28, short ? 32 : 60), short ? 12 : 14);
@@ -377,7 +377,7 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
     action: history ? command({ type: 'present' }) : command({ type: 'inspect', tick: Math.max(0, view.tick - SLOTS_PER_DAY) }) });
   add({ id: 'go-calendar', label: 'Town calendar', bounds: slot(3), caption: short ? 'Calendar' : undefined, action: { type: 'route', page: 'calendar' } });
   add({ id: 'go-what-if', label: 'What-if replay', bounds: slot(4), caption: short ? 'What-if' : undefined, action: { type: 'route', page: 'what-if' } });
-  add({ id: 'go-research', label: 'Research Desk', bounds: slot(5), caption: short ? 'Research' : undefined, action: { type: 'route', page: 'research' } });
+  add({ id: 'new-town', label: 'New town', bounds: slot(5), disabled: history || view.loading, action: { type: 'new-town' } });
   add({ id: 'ask-restart', label: 'Restart Town', bounds: slot(6), caption: short ? 'Restart' : undefined, action: { type: 'confirm-restart' },
     disabled: history || view.loading });
   const canCancel = view.replay?.operation === 'import';
@@ -387,9 +387,9 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
 }
 
 export function modalText(view: GuideView, replacement?: TownReplacement) {
-  return replacement ? view.replay?.branches ? 'Replacing this town discards both replay branches. You can export either one here.' :
-    'Replacing this town discards the current replay. You can export it here.' : view.message || (view.present === undefined ?
-    'Open or save a Calendar replay, or read the town at an earlier moment.' :
+  return replacement ? view.replay?.branches ? 'Replacement discards both branches. Each export reconstructs one fictional timeline.' :
+    'Replacement discards the current run. An export can reconstruct the fictional timeline.' : view.message || (view.present === undefined ?
+    'Open or export a replay, read history, or start another town.' :
     'Reading the historical record. Playback and replay files are paused here.');
 }
 

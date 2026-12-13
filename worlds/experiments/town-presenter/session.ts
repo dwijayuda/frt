@@ -330,7 +330,6 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         trace = !trace;
         break;
       case 'model': {
-        if (screen !== 'research') return;
         const model = ({ calendar: CALENDAR_MODEL, autonomy: AUTONOMY_MODEL, agreements: AGREEMENT_MODEL, families: FAMILY_MODEL, generations: GENERATIONS_MODEL } as const)[command.variant];
         const fresh = createTown({ ...defaults, seed: world.config.seed,
           ...(command.variant === 'families' ? { familyPlan: command.familyPlan } : {}) }, model);

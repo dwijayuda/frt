@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { CALENDAR_MODEL, GENERATIONS_MODEL, createTown, defaults, townRecord } from '../../src/town.ts';
 import { runChronicle } from '../../src/town-chronicle.ts';
 import { browsers, launch, upload } from '../stage36a/evidence.mjs';
-import { activate, evidenceFrame, openTown, serveBundles } from './qualification-tools.mjs';
+import { activate, chooseTown, evidenceFrame, openTown, serveBundles } from './qualification-tools.mjs';
 
 const output = resolve(process.argv[2] ?? 'evidence/inquiry');
 await mkdir(output, { recursive: true });
@@ -38,10 +38,7 @@ async function save(page, touch) {
 }
 
 async function requestGenerations(page, touch) {
-  await activate(page, 'replay', touch);
-  await activate(page, 'go-research', touch);
-  await waitPage(page, 'research');
-  await activate(page, 'generations-start', touch);
+  await chooseTown(page, 'generations', touch);
   await page.getByRole('dialog', { name: 'Start Generations town' }).waitFor();
   assert.equal((await evidenceFrame(page)).model, CALENDAR_MODEL);
 }

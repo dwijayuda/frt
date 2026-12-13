@@ -215,32 +215,7 @@ function whatIf(ink: Ink, b: Rect, view: GuideView, compact: boolean, image: Ill
 }
 
 function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: GuideState, add: Add) {
-  lettering(ink, view.generations ? 'Generations · work, journeys and family histories' : view.families ? 'Families · households and caregiving' : view.commitments ? 'Commitments · agreements and civil choices' : view.advanced ? 'Autonomous Life · synthetic model' : 'Autonomous Life · goals and partial knowledge', at(b, 13, 63, b.w - 26, 36), 15, 'bold');
-  entry(add, at(b, 10, 106, b.w - 20, 44), 'model-start',
-    view.advanced ? 'Start a new Calendar & Life History playthrough' : 'Start a new Autonomous Life playthrough',
-    command({ type: 'model', variant: view.advanced ? 'calendar' : 'autonomy' }), false, view.loading || view.present !== undefined,
-    view.advanced ? 'Start new Calendar town' : 'Start new Autonomous Life town');
-  if (view.advanced) entry(add, at(b, 10, 160, b.w - 20, 44), 'research-trace',
-    view.researcher ? 'Close researcher trace' : 'Open researcher trace for ' + view.resident.name,
-    command({ type: 'trace' }), Boolean(view.researcher), false, view.researcher ? 'Close researcher trace' : 'Researcher trace · ' + view.resident.name);
-  const commitmentsTop = view.advanced ? 214 : 160;
-  entry(add, at(b, 10, commitmentsTop, b.w - 20, 44), 'commitments-start',
-    view.commitments && !view.families ? 'Start new Autonomous Life town' : 'Start new Commitments town',
-    command({ type: 'model', variant: view.commitments && !view.families ? 'autonomy' : 'agreements' }),
-    false, view.loading || view.present !== undefined);
-  const familyOptions = [
-    ['independent', 'Start Families town'],
-    ['adoption', 'Start Families with an adoption plan'],
-    ['birth', 'Start Families with a birth plan'],
-  ] as const;
-  for (const [i, [familyPlan, label]] of familyOptions.entries()) {
-    entry(add, at(b, 10, commitmentsTop + 54 * (i + 1), b.w - 20, 44), 'families-' + familyPlan, label,
-      command({ type: 'model', variant: 'families', familyPlan }), false, view.loading || view.present !== undefined);
-  }
-  entry(add, at(b, 10, commitmentsTop + 216, b.w - 20, 44), 'generations-start', 'Start Generations town',
-    command({ type: 'model', variant: 'generations' }), false, view.loading || view.present !== undefined);
-  const traceHeight = view.researcher ? (compact ? 324 : 255) : 0;
-  const linkTop = view.advanced ? 490 + traceHeight : 436;
+  const linkTop = 70;
   const cols = compact ? 1 : 2;
   const w = (b.w - 20) / cols;
   studyDestinations.forEach(({ id, title, icon }, i) => {
@@ -254,18 +229,7 @@ function research(ink: Ink, b: Rect, compact: boolean, view: GuideView, state: G
     lettering(ink, '↗', at(bounds, bounds.w - 33, 12 + lift, 24, 24), 16, 'bold', undefined, true);
     add(item, false);
   });
-  const footer = linkTop + Math.ceil(studyDestinations.length / cols) * 54;
-  entry(add, at(b, 10, footer, Math.min(b.w - 20, 200), 44), 'desk-compare', 'What-if replay',
-    { type: 'route', page: 'what-if' });
-  if (view.researcher) {
-    const card = at(b, 10, 490, b.w - 20, compact ? 310 : 245);
-    panel(ink, card, 'lilac', 'page');
-    lettering(ink, view.resident.name + ' · Researcher trace', at(card, 12, 8, card.w - 24, 41), 26, 'serif');
-    const lines = [view.researcher.goal, view.researcher.activity, view.researcher.budget,
-      'Model quantities · ' + view.researcher.truth, ...view.researcher.choices];
-    for (const [i, line] of lines.entries()) lettering(ink, line,
-      at(card, 12, 51 + i * (compact ? 35 : 26), card.w - 24, compact ? 33 : 25), 13, i === 0 ? 'bold' : 'body');
-  }
+
 }
 
 export function drawTimePage(ink: Ink, width: number, page: 'calendar' | 'what-if' | 'research', view: GuideView,

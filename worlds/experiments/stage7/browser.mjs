@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { CALENDAR_MODEL, GENERATIONS_MODEL, advanceTownOwned, createTown, defaults, townRecord } from '../../src/town.ts';
 import { browsers, launch, upload } from '../stage36a/evidence.mjs';
-import { activate, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
+import { activate, chooseTown, evidenceFrame, serveBundles } from '../stage36g/qualification-tools.mjs';
 
 const bundle=resolve(process.argv[2]??'../stage36g/dist');
 const output=resolve(process.argv[3]??'../stage36g/evidence/stage7');
@@ -33,8 +33,7 @@ async function go(page,name,id) {
 }
 async function start(page,touch) {
   await ready(page,CALENDAR_MODEL);
-  await go(page,'research');
-  await activate(page,'generations-start',touch);
+  await chooseTown(page, 'generations', touch);
   await activate(page,'replace-town',touch);
   await ready(page,GENERATIONS_MODEL);
   await shown(page,'town');
