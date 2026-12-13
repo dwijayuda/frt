@@ -702,7 +702,9 @@ try {
       assert.equal(await download(phone, () => click(phone, 'save')), townRecord(initial.world));
       await phone.keyboard.press('Escape');
       await phone.getByRole('dialog').waitFor({ state: 'hidden' });
-      await phone.locator('canvas').dispatchEvent('contextlost');
+      const restoreAllowed = await phone.locator('canvas').evaluate(canvas =>
+        canvas.dispatchEvent(new Event('contextlost', { cancelable: true })));
+      assert.equal(restoreAllowed, true, 'Canvas 2D can restore only when context loss is not canceled');
       assert.equal((await probe(phone)).lost, true);
       await domButton(phone, 'open-calendar').focus();
       assert.equal(await phone.evaluate(() => document.activeElement.dataset.control), 'open-calendar');
@@ -711,9 +713,13 @@ try {
       await domButton(phone, 'return-town').focus();
       await phone.keyboard.press('Enter');
       await waitPage(phone, 'town');
-      await phone.locator('canvas').dispatchEvent('contextrestored');
-      assert.equal((await probe(phone)).tick, 42);
-      assert.equal((await probe(phone)).lost, false);
+      assert.ok((await probe(phone)).sceneCache.bytes > 0);
+      const restored = await phone.locator('canvas').evaluate(canvas => {
+        canvas.dispatchEvent(new Event('contextrestored'));
+        const { tick, lost, sceneCache } = window.fieldGuideEvidence();
+        return { tick, lost, sceneCacheBytes: sceneCache.bytes };
+      });
+      assert.deepEqual(restored, { tick: 42, lost: false, sceneCacheBytes: 0 });
       await phone.setViewportSize({ width: 320, height: 890 });
       await phone.waitForFunction(() => parseFloat(document.querySelector('canvas').style.width) === 320);
       for (const id of ['residents', 'resident-0', 'open-journal']) {

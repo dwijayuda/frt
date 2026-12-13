@@ -1,4 +1,7 @@
 /** Presentation-only map presets. Venue indices retain their original model meanings. */
+export const displayedActivity = (person: Readonly<{ activity: string }>, ownsPerspective = false) =>
+  !ownsPerspective && person.activity === 'Attending an appointment' ? 'Spending personal time' : person.activity;
+
 export const mapStyles = ['diagram', 'riverside', 'campus'] as const;
 export type MapStyle = typeof mapStyles[number];
 export const mapStyleLabels: Record<MapStyle, string> = {

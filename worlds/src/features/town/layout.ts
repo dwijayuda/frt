@@ -175,6 +175,8 @@ export function townLayout(mapStyle: MapStyle) {
       <div data-town-results></div>
       </section>
       <nav class="town-research-library" aria-label="FRT worlds and models">
+        <a href="#atlas/life-journeys" data-route>Life Journeys</a>
+        <a href="#atlas" data-route>Relationship Atlas</a>
         <a href="#social" data-route>Guided tutorial</a><a href="#library" data-route>Library After Hours</a>
         <a href="#living" data-route>Living World</a><a href="#journey/signal" data-route>Model Journey</a>
         <a href="#sandbox" data-route>Sandbox</a><a href="#parallel" data-route>Parallel Worlds</a>

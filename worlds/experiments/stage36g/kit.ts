@@ -25,6 +25,10 @@ const slice = 16;
 const tileWidth = 80, tileHeight = 56, tileScale = 2;
 const brushes = new Map<string, HTMLCanvasElement>();
 
+export function releaseBorderBrushCache() {
+  brushes.clear();
+}
+
 function borderBrush(shape: Shape, tone: Wash) {
   const key = shape + ':' + tone;
   let brush = brushes.get(key);

@@ -32,6 +32,10 @@ root.addEventListener('click', event => {
     go(link.hash);
   }
 });
+document.querySelector('.skip')?.addEventListener('click', event => {
+  event.preventDefault();
+  root.querySelector<HTMLElement>('#workspace')?.focus();
+});
 window.addEventListener('hashchange', () => route());
 window.addEventListener('pagehide', event => { if (!event.persisted) controller.leave(); });
 route(false);

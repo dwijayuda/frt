@@ -7,12 +7,12 @@ import { openRenderer } from '../stage36a/native.ts';
 import type { Renderer } from '../stage36a/render.ts';
 import { actorPosition, boundedPan, cameraTransform, centerPan, drawScene, pickActor, releaseSceneCache, sceneCacheEvidence } from '../stage36a/scene.ts';
 import type { Point } from '../../src/riverside-paths.ts';
-import { surface } from '../stage36a/paper.ts';
+import { releasePaperCache, surface } from '../stage36a/paper.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
 import { drawGuide, guideBounds, guideView, hasOwnScope, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
 import type { Action, GuideState, Page } from './gallery.ts';
-import { letteringHeight, listWindow } from './kit.ts';
+import { letteringHeight, listWindow, releaseBorderBrushCache } from './kit.ts';
 import type { Control } from './kit.ts';
 import { notebookBounds } from './resident-pages.ts';
 import { graphPageSize, relationshipBounds } from './relationship-pages.ts';
@@ -790,13 +790,18 @@ function setGraphics(available: boolean, message: string) {
   semanticDirty = true;
   requestPaint();
 }
-canvas.addEventListener('contextlost', event => {
-  event.preventDefault();
+canvas.addEventListener('contextlost', () => {
+  // Canvas 2D restores itself unless the contextlost event is canceled.
   lost = true;
   if (view.playing) session.dispatch({ type: 'play' });
   setGraphics(false, 'Graphics interrupted. Waiting for Living Town to recover.');
 });
 canvas.addEventListener('contextrestored', () => {
+  // The visible context can recover after the cached backing stores have been lost.
+  releaseSceneCache();
+  releasePaperCache();
+  releaseBorderBrushCache();
+  if (brush) brush = surface(brush.width, brush.height);
   lost = false;
   setGraphics(true, '');
 });

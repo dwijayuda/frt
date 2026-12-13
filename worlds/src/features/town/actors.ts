@@ -11,7 +11,7 @@ import {paintedEntries, paintedRoute} from '../../painted-walkways.ts';
 import {campusStaging} from '../../campus-staging.ts';
 import {leaveRiverside, placeRiverside} from '../../riverside-motion.ts';
 import {riversideStaging, riversideWaiting} from '../../riverside-staging.ts';
-import {venuePositions} from '../../town-presentation.ts';
+import {displayedActivity,venuePositions} from '../../town-presentation.ts';
 import type {MapStyle} from '../../town-presentation.ts';
 
 type ActorCamera = Readonly<{
@@ -25,9 +25,6 @@ type ActorCamera = Readonly<{
 }>;
 
 const by = <T extends HTMLElement = HTMLElement>(target: HTMLElement, selector: string) => target.querySelector<T>(selector)!;
-export const displayedActivity = (person:Agent,ownsPerspective=false) =>
-  !ownsPerspective&&person.activity==='Attending an appointment'?'Spending personal time':person.activity;
-
 function arrangeMapControls(root:HTMLElement, compact:boolean){
   const viewport=by(root,'.town-map-viewport'),key=by(root,'.town-map-key');
   const summary=by(root,'[data-town-connected-summary]');
