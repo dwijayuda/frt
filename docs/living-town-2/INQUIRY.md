@@ -17,4 +17,8 @@ Calendar seed 73 gives the following review cases. These are examples of the cur
 
 Run `cd worlds && node --experimental-strip-types --test tests/town-inquiry.test.mjs` for the executable cases. With the optimized Canvas build available, run `node inquiry-check.mjs` from `worlds/experiments/stage36g` for the desktop, 320 px touch, accessibility, replay and standalone checks. The comparison and equivalent-history checks inspect the public UI and check for HTTP traffic. The simulation itself runs inside the local worker.
 
-The research tools, catalog, and existing player routes are available during this first review slice. The contextual mappings, lessons, Life Journeys integration and release packaging depend on the full design handoff.
+## Starting another town
+
+Starting a different model or restarting the current seed opens a confirmation. Keep the current town, export a replay, or confirm replacement. With an existing fork, the original and alternate can be exported directly from the confirmation, without changing the active branch. The current town is paused while deciding.
+
+The research tools, catalog, and existing player routes are available during review. The contextual mappings, lessons, Life Journeys integration and release packaging depend on the full design handoff.

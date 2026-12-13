@@ -32,7 +32,8 @@ export type Command =
   | { type: 'import'; file: File }
   | { type: 'model'; variant: 'calendar' | 'autonomy' | 'agreements' | 'generations' }
   | { type: 'model'; variant: 'families'; familyPlan: FamilyPlan }
-  | { type: 'step' | 'play' | 'follow' | 'present' | 'export' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
+  | { type: 'export'; branch?: BranchName }
+  | { type: 'step' | 'play' | 'follow' | 'present' | 'cancel' | 'fork' | 'swap' | 'compare' | 'restart' | 'locate' | 'trace' };
 
 export interface TownSession {
   dispatch(command: Command): void;

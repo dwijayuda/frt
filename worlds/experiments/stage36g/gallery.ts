@@ -51,6 +51,7 @@ export const isTimePage = (page: string): page is TimePage => page === 'calendar
 export const timeTitles = { calendar: 'Town calendar', 'what-if': 'What-if replay', research: 'Research Desk' } as const;
 export const isNotebook = (page: Page): page is ResidentPage => page === 'residents' || page === 'perspective' || page === 'journal';
 export const hasOwnScope = (page: View['screen']) => page === 'perspective' || page === 'journal' || page === 'relationships';
+export type TownReplacement = Extract<Command, { type: 'model' }> | { type: 'restart' };
 export type Action =
   | { type: 'command'; command: Command }
   | { type: 'route'; page: Page; resident?: number; focus?: string }
@@ -72,7 +73,7 @@ export type Action =
   | { type: 'calendar-phase'; phase: number }
   | { type: 'calendar-stop'; stop?: PublicStop }
   | { type: 'study'; id: Study }
-  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' | 'inquiry' };
+  | { type: 'zoom' | 'replay' | 'close' | 'browse' | 'locate' | 'confirm-restart' | 'replace-town' | 'inquiry' };
 
 export type GuideState = Interaction & {
   page: Page; offset: number; ribbonOffset: number; entry: string; modal: boolean; zoomed: boolean;
@@ -80,7 +81,7 @@ export type GuideState = Interaction & {
   relationshipScope: RelationshipScope; relationshipOther?: number; relationshipPage: number;
   networkOffset: number; networkList: boolean;
   time: TimeSelection;
-  confirmRestart: boolean;
+  replacement?: TownReplacement;
 };
 type Ink = CanvasRenderingContext2D;
 export type Add = (control: Control<Action>, paint?: boolean) => void;
@@ -332,22 +333,36 @@ function ledgerCard(ink: Ink, b: Rect, compact: boolean, view: GuideView, local:
   return at(b, 10, iTop, iWidth, compact ? 175 : 235);
 }
 
+export const replacementTitle = (replacement: TownReplacement) => replacement.type === 'restart' ? 'Restart Town' :
+  'Start ' + ({ calendar: 'Calendar', autonomy: 'Autonomous Life', agreements: 'Commitments',
+    families: 'Families', generations: 'Generations' })[replacement.variant] + ' town';
+
 function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, view: GuideView, state: GuideState, image: Illustrations, add: Add) {
-  const short = viewport < 320 && !state.confirmRestart;
-  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, state.confirmRestart ? 212 : short ? 216 : 310);
+  const { replacement } = state;
+  const branches = view.replay?.branches;
+  const short = viewport < 320 && !replacement;
+  const b = dialogPanel(ink, rect(0, scroll, w, viewport), 464, replacement ? branches ? 264 : 216 : short ? 216 : 310);
   if (!short) picture(ink, image(flowers), at(b, b.w - 107, 4, 99, 48), false);
   emblem(ink, 'replay', b.x + 13, b.y + (short ? 10 : 18), short ? 20 : 25);
-  lettering(ink, state.confirmRestart ? 'Restart Town' : 'Replay & history', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
+  lettering(ink, replacement ? replacementTitle(replacement) : 'Replay & history', at(b, short ? 38 : 45, short ? 3 : 10, b.w - 58, 45), short ? 28 : 33, 'serif');
   const description = short && !view.message ? view.present === undefined ? 'Open, save, or revisit a replay.' :
-    'Recorded history is read-only.' : modalText(view, state.confirmRestart);
+    'Recorded history is read-only.' : modalText(view, replacement);
   lettering(ink, description, at(b, 14, short ? 38 : 59, b.w - 28, short ? 32 : 60), short ? 12 : 14);
   const cols = short ? 3 : 2;
   const column = (b.w - 24 - (cols - 1) * 6) / cols;
   const slot = (i: number) => at(b, 12 + (i % cols) * (column + 6), (short ? 71 : 112) + Math.floor(i / cols) * 48, column, 44);
-  if (state.confirmRestart) {
-    add({ id: 'restart-same-seed', label: 'Restart from same seed', bounds: at(b, 12, 112, b.w - 24, 44),
-      action: command({ type: 'restart' }), tone: 'apricot' });
-    add({ id: 'close', label: 'Keep current town', bounds: at(b, 12, 162, b.w - 24, 44), action: { type: 'close' } });
+  if (replacement) {
+    const replace = replacement.type === 'restart' ? 'Restart from same seed' : 'Replace with new town';
+    const actionsY = branches ? 208 : 160;
+    add({ id: 'close', label: 'Keep current town', bounds: at(b, 12, actionsY, column, 44), action: { type: 'close' } });
+    add({ id: replacement.type === 'restart' ? 'restart-same-seed' : 'replace-town', label: replace,
+      bounds: at(b, 18 + column, actionsY, column, 44), action: { type: 'replace-town' }, tone: 'apricot' });
+    const exports = branches ? ([['original', 'Export original replay'], ['alternate', 'Export alternate replay']] as const) :
+      ([[undefined, 'Export current replay']] as const);
+    for (const [index, [branch, label]] of exports.entries()) {
+      add({ id: 'export-before-replace-' + (branch ?? 'current'), label,
+        bounds: at(b, 12, 112 + index * 48, b.w - 24, 44), action: command({ type: 'export', branch }) });
+    }
     return b;
   }
   add({ id: 'load', label: view.loading ? 'Importing replay' : 'Open replay',
@@ -371,8 +386,9 @@ function replayDialog(ink: Ink, w: number, viewport: number, scroll: number, vie
   return b;
 }
 
-export function modalText(view: GuideView, confirm = false) {
-  return confirm ? 'The current run and its alternate will be replaced. Export either replay first to keep it.' : view.message || (view.present === undefined ?
+export function modalText(view: GuideView, replacement?: TownReplacement) {
+  return replacement ? view.replay?.branches ? 'Replacing this town discards both replay branches. You can export either one here.' :
+    'Replacing this town discards the current replay. You can export it here.' : view.message || (view.present === undefined ?
     'Open or save a Calendar replay, or read the town at an earlier moment.' :
     'Reading the historical record. Playback and replay files are paused here.');
 }

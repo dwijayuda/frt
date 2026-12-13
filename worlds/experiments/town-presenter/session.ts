@@ -440,10 +440,12 @@ export function createSession(notify: (animate: boolean) => void): TownSession {
         stopWork();
         break;
       case 'export': {
-        const url = URL.createObjectURL(new Blob([townRecord(world)], { type: 'application/json' }));
+        const chosen = command.branch === undefined || command.branch === active ? world : alternate?.world;
+        if (!chosen) return;
+        const url = URL.createObjectURL(new Blob([townRecord(chosen)], { type: 'application/json' }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'frt-town.json';
+        link.download = command.branch ? 'frt-town-' + command.branch + '.json' : 'frt-town.json';
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         return;

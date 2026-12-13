@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { CALENDAR_MODEL, createTown, defaults, townRecord } from '../../src/town.ts';
+import { CALENDAR_MODEL, GENERATIONS_MODEL, createTown, defaults, townRecord } from '../../src/town.ts';
 import { runChronicle } from '../../src/town-chronicle.ts';
 import { browsers, launch, upload } from '../stage36a/evidence.mjs';
 import { activate, evidenceFrame, openTown, serveBundles } from './qualification-tools.mjs';
@@ -25,12 +25,25 @@ async function whatIf(page, touch) {
   await waitPage(page, 'what-if');
 }
 
+async function exportRecord(page, id, touch) {
+  const [download] = await Promise.all([page.waitForEvent('download'), activate(page, id, touch)]);
+  return readFile(await download.path(), 'utf8');
+}
+
 async function save(page, touch) {
   await activate(page, 'replay', touch);
-  const [download] = await Promise.all([page.waitForEvent('download'), activate(page, 'save', touch)]);
-  const data = await readFile(await download.path(), 'utf8');
+  const data = await exportRecord(page, 'save', touch);
   await page.keyboard.press('Escape');
   return data;
+}
+
+async function requestGenerations(page, touch) {
+  await activate(page, 'replay', touch);
+  await activate(page, 'go-research', touch);
+  await waitPage(page, 'research');
+  await activate(page, 'generations-start', touch);
+  await page.getByRole('dialog', { name: 'Start Generations town' }).waitFor();
+  assert.equal((await evidenceFrame(page)).model, CALENDAR_MODEL);
 }
 
 async function compare(page, setting, touch) {
@@ -127,6 +140,14 @@ async function hosted(browser, engine, touch) {
     await page.keyboard.press('Escape');
     page.off('request', onRequest);
 
+    await requestGenerations(page, touch);
+    assert.equal(await exportRecord(page, 'export-before-replace-original', touch), originalBefore);
+    assert.equal(await exportRecord(page, 'export-before-replace-alternate', touch), alternateBefore);
+    await activate(page, 'close', touch);
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    assert.equal((await evidenceFrame(page)).replay.active, 'alternate');
+    assert.equal(await save(page, touch), alternateBefore);
+
     await activate(page, 'replay', touch);
     await page.locator('input[type=file]').setInputFiles(upload(cut51));
     await page.waitForFunction(() => window.fieldGuideEvidence()?.tick === 51);
@@ -139,6 +160,12 @@ async function hosted(browser, engine, touch) {
     assert.equal((await evidenceFrame(page)).tick, 51);
     await page.keyboard.press('Escape');
     assert.equal(await save(page, touch), townRecord(cut51));
+    await requestGenerations(page, touch);
+    assert.equal(await exportRecord(page, 'export-before-replace-current', touch), townRecord(cut51));
+    await activate(page, 'replace-town', touch);
+    await page.waitForFunction(model => window.fieldGuideEvidence()?.model === model, GENERATIONS_MODEL);
+    await waitPage(page, 'town');
+    assert.equal((await evidenceFrame(page)).replay.branches, undefined);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

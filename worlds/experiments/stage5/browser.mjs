@@ -58,6 +58,7 @@ async function openCandidate(page, touch) {
   await model(page, CALENDAR_MODEL);
   await route(page, 'research');
   await activate(page, 'commitments-start', touch);
+  await activate(page, 'replace-town', touch);
   await model(page, AGREEMENT_MODEL);
   await shown(page, 'town');
 }

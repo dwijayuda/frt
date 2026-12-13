@@ -88,6 +88,7 @@ try {
         await page.evaluate(() => { location.hash = '#research'; });
         await shown(page, 'research');
         await activate(page, 'model-start', phone);
+        await activate(page, 'replace-town', phone);
         await model(page, AUTONOMY_MODEL);
         await shown(page, 'town');
         assert.ok(!requests.some(path => /(?:clinic-reception|civic-room|commons-room)-v1/.test(path)));

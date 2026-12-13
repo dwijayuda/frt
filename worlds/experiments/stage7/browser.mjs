@@ -35,6 +35,7 @@ async function start(page,touch) {
   await ready(page,CALENDAR_MODEL);
   await go(page,'research');
   await activate(page,'generations-start',touch);
+  await activate(page,'replace-town',touch);
   await ready(page,GENERATIONS_MODEL);
   await shown(page,'town');
 }
@@ -191,7 +192,9 @@ try {
           await page.setViewportSize({width,height:900});
           await page.waitForFunction(width=>document.documentElement.scrollWidth===width,width);
         }
-        await page.setViewportSize(phone?{width:390,height:900}:{width:1440,height:900});
+        const restoredWidth=phone?390:1440;
+        await page.setViewportSize({width:restoredWidth,height:900});
+        await page.waitForFunction(width=>parseFloat(document.querySelector('canvas').style.width)===width,restoredWidth);
         await characterPilot(page,phone,label,adultWorld);
         assert.deepEqual(errors,[]);
         const sceneLoads=await page.evaluate(pattern=>performance.getEntriesByType('resource')

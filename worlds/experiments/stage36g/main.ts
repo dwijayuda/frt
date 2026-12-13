@@ -10,8 +10,8 @@ import type { Point } from '../../src/riverside-paths.ts';
 import { releasePaperCache, surface } from '../stage36a/paper.ts';
 import { inside } from '../town-presenter/contract.ts';
 import { createSession } from '../town-presenter/session.ts';
-import { drawGuide, guideBounds, guideView, hasOwnScope, hasResidentInquiry, isNotebook, isTimePage, modalText, ribbonPage, timeTitles } from './gallery.ts';
-import type { Action, GuideState, Page } from './gallery.ts';
+import { drawGuide, guideBounds, guideView, hasOwnScope, hasResidentInquiry, isNotebook, isTimePage, modalText, replacementTitle, ribbonPage, timeTitles } from './gallery.ts';
+import type { Action, GuideState, Page, TownReplacement } from './gallery.ts';
 import { letteringHeight, listWindow, releaseBorderBrushCache } from './kit.ts';
 import type { Control } from './kit.ts';
 import { notebookBounds } from './resident-pages.ts';
@@ -43,7 +43,7 @@ const images = new Map<string, HTMLImageElement>();
 const buttons = new Map<string, HTMLButtonElement>();
 const local: GuideState = { page: 'town', offset: 0, ribbonOffset: 0, entry: '', modal: false, zoomed: false,
   journalFilter: 'all', journalPage: 1, journalEntry: '',
-  relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false, time: selectCalendar(1), confirmRestart: false,
+  relationshipScope: 'public', relationshipPage: 1, networkOffset: 0, networkList: false, time: selectCalendar(1),
   focus: '', hover: '', pressed: '' };
 const session = createSession(update);
 let inquiryScroll = 0;
@@ -317,6 +317,14 @@ function controls() {
   return local.modal ? frame.modalControls : frame.controls;
 }
 
+function confirmReplacement(replacement: TownReplacement, source?: string) {
+  if (view.playing) session.dispatch({ type: 'play' });
+  if (source) restoreFocus = source;
+  local.modal = true;
+  local.replacement = replacement;
+  nextFocus = 'close';
+}
+
 function activate(control: Control<Action>, semantic = false) {
   if (disposed || control.disabled || !semantic && (lost || !driver)) return;
   const action = control.action;
@@ -330,19 +338,24 @@ function activate(control: Control<Action>, semantic = false) {
       navigate(action.page, action.resident, action.focus);
       break;
     case 'command':
+      if (action.command.type === 'model') {
+        confirmReplacement(action.command, control.id);
+        break;
+      }
       session.dispatch(action.command);
       if (action.command.type === 'inspect' || action.command.type === 'present') {
         pan = [0, 0];
         if (local.modal) closeDialog();
       }
-      if (action.command.type === 'restart' || action.command.type === 'model') {
-        closeDialog();
-        navigate('town', undefined, 'replay');
-      }
       break;
     case 'confirm-restart':
-      local.confirmRestart = true;
-      nextFocus = 'close';
+      confirmReplacement({ type: 'restart' });
+      break;
+    case 'replace-town':
+      if (!local.replacement) break;
+      session.dispatch(local.replacement);
+      closeDialog();
+      navigate('town', undefined, 'replay');
       break;
     case 'locate':
       navigate('town', undefined, 'open-resident');
@@ -455,7 +468,7 @@ function activate(control: Control<Action>, semantic = false) {
 function closeDialog() {
   if (view.replay?.operation === 'import') session.dispatch({ type: 'cancel' });
   local.modal = false;
-  local.confirmRestart = false;
+  local.replacement = undefined;
   nextFocus = restoreFocus;
   restoreFocus = '';
   semanticDirty = true;
@@ -555,8 +568,8 @@ function syncSemantics() {
       perspectiveDetails.append(p);
     }
   }
-  dialog.querySelector('h2')!.textContent = local.confirmRestart ? 'Restart Town' : 'Replay & history';
-  dialogSummary.textContent = modalText(view, local.confirmRestart);
+  dialog.querySelector('h2')!.textContent = local.replacement ? replacementTitle(local.replacement) : 'Replay & history';
+  dialogSummary.textContent = modalText(view, local.replacement);
   if (announcement.textContent !== view.message) announcement.textContent = view.message;
   const selected = frame.controls.find(control => control.id.startsWith('record-') && control.selected);
   const row = frame.journalEntry ?? view.rows.find(record => 'record-' + record.id === selected?.id);
