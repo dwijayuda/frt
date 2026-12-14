@@ -1,4 +1,5 @@
-"""Synthetic sharp bounds for physical separation after removing barriers."""
+"""Synthetic sharp bounds for physical separation after opening access."""
+from collections.abc import Iterable
 from typing import NamedTuple
 
 
@@ -8,11 +9,29 @@ class Observation(NamedTuple):
     moved: bool
 
 
-def additional_moves_bounds(observations: list[Observation]) -> tuple[int, int]:
+class SelectiveOpening(NamedTuple):
+    observed: Observation
+    feasible_left_after: bool
+    feasible_right_after: bool
+
+
+def selective_additional_moves_bounds(openings: Iterable[SelectiveOpening]) -> tuple[int, int]:
+    """Exact cohort range with fixed intent and no constraints linking records."""
+    upper = 0
+    for observation, left_after, right_after in openings:
+        left_before, right_before, moved = observation
+        if moved and not (left_before or right_before):
+            raise ValueError("A recorded move requires at least one feasible participant")
+        if (left_before and not left_after) or (right_before and not right_after):
+            raise ValueError("An opening must retain existing feasibility")
+        newly_feasible = (left_after and not left_before) or (right_after and not right_before)
+        upper += not moved and newly_feasible
+    return 0, upper
+
+
+def additional_moves_bounds(observations: Iterable[Observation]) -> tuple[int, int]:
     """Return the exact range under fixed intentions and no cross-pair capacity."""
-    if any(o.moved and not (o.feasible_left or o.feasible_right) for o in observations):
-        raise ValueError("A recorded move requires at least one feasible participant")
-    return 0, sum(not o.moved and not (o.feasible_left and o.feasible_right) for o in observations)
+    return selective_additional_moves_bounds(SelectiveOpening(o, True, True) for o in observations)
 
 
 def synthetic_study() -> dict:

@@ -81,6 +81,106 @@ theorem sharp_additions (observations : List Observation) (n : Nat) :
             (record_iff o true).mpr ⟨headValid, fun _ => cap⟩
           simpa [Nat.add_comm] using CompatibleAdditions.cons oneFits (ih n ⟨tailValid, tailBound⟩)
 
+/-- An intervention can retain or open feasibility independently for the
+    two participants. Intention is the same in the two regimes. -/
+structure SelectiveOpening where
+  observed : Observation
+  feasibleLeftAfter : Bool
+  feasibleRightAfter : Bool
+
+def SelectiveOpening.valid (o : SelectiveOpening) : Bool :=
+  o.observed.valid && (!o.observed.feasibleLeft || o.feasibleLeftAfter) &&
+    (!o.observed.feasibleRight || o.feasibleRightAfter)
+
+def SelectiveOpening.canAddMove (o : SelectiveOpening) : Bool :=
+  !o.observed.moved &&
+    ((o.feasibleLeftAfter && !o.observed.feasibleLeft) ||
+      (o.feasibleRightAfter && !o.observed.feasibleRight))
+
+def SelectiveOpening.explainedBy (o : SelectiveOpening) (left right added : Bool) : Prop :=
+  o.valid = true ∧
+    ((left && o.observed.feasibleLeft) || (right && o.observed.feasibleRight)) = o.observed.moved ∧
+    (((left && o.feasibleLeftAfter) || (right && o.feasibleRightAfter)) && !o.observed.moved) = added
+
+/-- A selective opening can create an additional move exactly when the
+    record shows no move and at least one blocked participant gains access. -/
+theorem selective_record_iff (o : SelectiveOpening) (added : Bool) :
+    (∃ left right, o.explainedBy left right added) ↔
+      o.valid = true ∧ (added = true → o.canAddMove = true) := by
+  obtain ⟨⟨l, r, moved⟩, nextL, nextR⟩ := o
+  cases l <;> cases r <;> cases moved <;> cases nextL <;> cases nextR <;> cases added <;>
+    simp [Bool.exists_bool, SelectiveOpening.explainedBy, SelectiveOpening.valid,
+      SelectiveOpening.canAddMove, Observation.valid]
+
+inductive CompatibleSelectiveAdditions : List SelectiveOpening → Nat → Prop
+  | empty : CompatibleSelectiveAdditions [] 0
+  | cons {o rest n added} :
+      (∃ left right, o.explainedBy left right added) →
+      CompatibleSelectiveAdditions rest n →
+      CompatibleSelectiveAdditions (o :: rest) (added.toNat + n)
+
+-- The previous bound needs only the per-record compatibility of the extra
+-- move bit. This representative preserves those possibilities, not the
+-- original participant intentions or access masks.
+private def boundRecord (o : SelectiveOpening) : Observation :=
+  if o.valid then ⟨true, !o.canAddMove, false⟩ else ⟨false, false, true⟩
+
+private theorem boundRecord_valid (o : SelectiveOpening) :
+    (boundRecord o).valid = o.valid := by
+  cases h : o.valid <;> simp [boundRecord, Observation.valid, h]
+
+private theorem boundRecord_cap (o : SelectiveOpening) (valid : o.valid = true) :
+    (boundRecord o).canAddMove = o.canAddMove := by
+  simp [boundRecord, Observation.canAddMove, valid]
+
+private theorem boundRecord_explained (o : SelectiveOpening) (added : Bool) :
+    (∃ left right, o.explainedBy left right added) ↔
+      (∃ left right, (boundRecord o).explainedBy left right added) := by
+  rw [selective_record_iff, record_iff, boundRecord_valid]
+  constructor
+  · intro ⟨valid, cap⟩
+    exact ⟨valid, fun h => (boundRecord_cap o valid).trans (cap h)⟩
+  · intro ⟨valid, cap⟩
+    exact ⟨valid, fun h => (boundRecord_cap o valid).symm.trans (cap h)⟩
+
+private theorem selective_additions_map (plans : List SelectiveOpening) (n : Nat) :
+    CompatibleSelectiveAdditions plans n ↔ CompatibleAdditions (plans.map boundRecord) n := by
+  constructor
+  · intro h
+    induction h with
+    | empty => exact .empty
+    | @cons o rest n added head tail ih =>
+      exact .cons ((boundRecord_explained o added).mp head) ih
+  · induction plans generalizing n with
+    | nil =>
+      intro h
+      cases h
+      exact .empty
+    | cons o rest ih =>
+      intro h
+      cases h with
+      | cons head tail => exact .cons ((boundRecord_explained o _).mpr head) (ih _ tail)
+
+private theorem selective_cap_map (plans : List SelectiveOpening)
+    (valid : ∀ o ∈ plans, o.valid = true) :
+    additionCap (plans.map boundRecord) = (plans.map fun o => o.canAddMove.toNat).sum := by
+  induction plans with
+  | nil => rfl
+  | cons o rest ih =>
+    obtain ⟨headValid, tailValid⟩ := List.forall_mem_cons.mp valid
+    simp [additionCap, boundRecord_cap o headValid, ih tailValid]
+
+/-- Every integer up to the number of eligible records is attained. The
+    collection model places no constraints linking one record to another. -/
+theorem sharp_selective_additions (plans : List SelectiveOpening) (n : Nat) :
+    CompatibleSelectiveAdditions plans n ↔
+      (∀ o ∈ plans, o.valid = true) ∧ n ≤ (plans.map fun o => o.canAddMove.toNat).sum := by
+  rw [selective_additions_map, sharp_additions]
+  have valid_iff : (∀ o ∈ plans.map boundRecord, o.valid = true) ↔ (∀ o ∈ plans, o.valid = true) := by
+    simp [boundRecord_valid]
+  rw [valid_iff]
+  exact and_congr_right fun valid => by rw [selective_cap_map plans valid]
+
 open RelationshipEpisodes
 
 /-- The current authorization's closure and the success of a requested

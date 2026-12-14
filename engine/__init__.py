@@ -4,6 +4,8 @@ from itertools import product
 from simulations.communication_release import (
     classify, mass_from_flags, origin_flags, schedule, visible_links,
 )
+from simulations.commitment_interaction import interaction_witnesses
+from simulations.persistence_exit import Observation, SelectiveOpening, selective_additional_moves_bounds
 
 
 class RequestError(ValueError):
@@ -151,6 +153,60 @@ def response_explanation(data):
     return response_claim(data, explain=True)
 
 
+def relocation_bounds(data):
+    """Bound the number of pairs moving under a selective access change."""
+    fields(data, "pairs")
+    openings = []
+    for row in items(data["pairs"]):
+        fields(row, "feasible_left", "feasible_right", "moved", "feasible_left_after", "feasible_right_after")
+        observation = Observation(flag(row["feasible_left"]), flag(row["feasible_right"]), flag(row["moved"]))
+        openings.append(SelectiveOpening(observation, flag(row["feasible_left_after"]),
+                                         flag(row["feasible_right_after"])))
+    result = {
+        "pair_count": len(openings),
+        "observed_moves": sum(opening.observed.moved for opening in openings),
+        "conditions": ["fixed_intentions", "access_only_opens", "no_cross_record_constraints"],
+    }
+    try:
+        lower, upper = selective_additional_moves_bounds(openings)
+    except ValueError as error:
+        return dict(result, verdict="inconsistent", additional_moves=None, moves_after=None, reason=str(error))
+    observed = result["observed_moves"]
+    return dict(result, verdict="conditional", additional_moves=[lower, upper],
+                moves_after=[observed + lower, observed + upper])
+
+
+def commitment_interaction(data):
+    """Explain a signed difference of differences in compatible synthetic records."""
+    fields(data, "records")
+    names = ("baseline", "access_only", "option_only", "both")
+    records = []
+    for row in items(data["records"]):
+        fields(row, *names)
+        records.append(tuple(None if row[name] is None else flag(row[name]) for name in names))
+    result = {
+        "conditions": ["access_retained", "separate_access_and_intent", "both_required",
+                       "no_cross_record_constraints"],
+        "record_count": len(records),
+    }
+    witnesses = interaction_witnesses(records)
+    if witnesses is None:
+        return dict(result, verdict="inconsistent", interaction_counts=None, direction=None, witnesses=None)
+    lower, upper = witnesses
+    lo = sum(world.interaction() for world in lower)
+    hi = sum(world.interaction() for world in upper)
+    direction = "underdetermined"
+    if lo > 0:
+        direction = "positive"
+    elif hi < 0:
+        direction = "negative"
+    elif lo == hi == 0:
+        direction = "zero"
+    return dict(result, verdict="conditional", interaction_counts=[lo, hi], direction=direction,
+                witnesses={"lower": [world._asdict() for world in lower],
+                           "upper": [world._asdict() for world in upper]})
+
+
 def analyze(request):
     """Analyze one typed request and return a conditional, JSON-compatible result.
 
@@ -165,6 +221,8 @@ def analyze(request):
         "graph": graph, "provenance": provenance,
         "scheduling": scheduling, "response_claim": response_claim,
         "response_explanation": response_explanation,
+        "relocation_bounds": relocation_bounds,
+        "commitment_interaction": commitment_interaction,
     }
     operation = enum(request["operation"], *dispatch)
     return {"version": 1, "mode": "synthetic", "operation": operation,
