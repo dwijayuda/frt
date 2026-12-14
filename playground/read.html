@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>FRT Reading Library</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="encyclopedia.css">
+  <script src="vendor/markdown-it-14.3.2.min.js" defer></script>
+  <script type="module" src="reader.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#reader-main">Skip to reading</a>
+  <header class="topbar">
+    <div class="topbar-inner encyclopedia-top">
+      <a class="brand" href="./">Formal Relationship Theory</a>
+      <nav class="encyclopedia-nav" aria-label="FRT resources">
+        <a href="encyclopedia.html">Encyclopedia</a>
+        <a href="read.html">Book</a>
+        <a href="./">Evidence Laboratory</a>
+      </nav>
+    </div>
+  </header>
+  <main class="encyclopedia reader" id="reader-main" tabindex="-1">
+    <p id="reader-status" role="status">Loading the document…</p>
+    <noscript><p>Open the <a href="../docs/BOOK.md">Book source</a>.</p></noscript>
+    <article id="reader-content"></article>
+    <p><a id="reader-source" hidden>View Markdown source</a></p>
+  </main>
+</body>
+</html>

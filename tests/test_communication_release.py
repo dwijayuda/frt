@@ -34,12 +34,30 @@ class CommunicationReleaseTest(unittest.TestCase):
                  "query": "initialAttraction"}
         result = analyze(request("response_claim", claim))["result"]
         self.assertEqual((result["verdict"], result["compatible_count"]), ("ambiguous", 9))
+        explanation = analyze(request("response_explanation", claim))["result"]
+        self.assertEqual({field: explanation[field] for field in result}, result)
+        self.assertEqual(explanation["observed"], {"evidence": "delayed"})
+        self.assertEqual(explanation["conditions"], {"sent": True, "reply_chosen": True})
+        self.assertEqual({row["claim_value"] for row in explanation["witnesses"]}, {False, True})
+        self.assertEqual(len(explanation["witnesses"]), 2)
+        for row in explanation["witnesses"]:
+            state = row["state"]
+            self.assertEqual(state["initialAttraction"], row["claim_value"])
+            self.assertTrue(state["initialAttraction"] or state["friendliness"])
+            self.assertFalse(state["available"] and state["comfortable"])
         claim["reply_chosen"] = False
         self.assertEqual(analyze(request("response_claim", claim))["result"]["verdict"], "inconsistent")
+        self.assertEqual(analyze(request("response_explanation", claim))["result"]["witnesses"], [])
         claim.update(reply_chosen=True, query="inclination")
         self.assertEqual(analyze(request("response_claim", claim))["result"]["verdict"], "supported")
+        witnesses = analyze(request("response_explanation", claim))["result"]["witnesses"]
+        self.assertEqual([row["claim_value"] for row in witnesses], [True])
         claim.update(query="readiness")
         self.assertEqual(analyze(request("response_claim", claim))["result"]["verdict"], "excluded")
+        witnesses = analyze(request("response_explanation", claim))["result"]["witnesses"]
+        self.assertEqual([row["claim_value"] for row in witnesses], [False])
+        with self.assertRaises(RequestError):
+            analyze(request("response_explanation", dict(claim, message="private")))
         source = {"roster": [0], "copies": [
             {"source": 0, "channel": "text", "bit": True},
             {"source": 0, "channel": "inPerson", "bit": False},

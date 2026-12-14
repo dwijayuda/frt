@@ -66,6 +66,8 @@ jobs:
           export FRT_COMMUNICATION_RELEASE_FIXTURES
           FRT_PERSISTENCE_FIXTURES="$(lake env lean --run tests/Persistence.lean)"
           export FRT_PERSISTENCE_FIXTURES
+          FRT_COMMITMENT_INTERACTION_FIXTURES="$(lake env lean --run tests/CommitmentInteraction.lean)"
+          export FRT_COMMITMENT_INTERACTION_FIXTURES
           FRT_CONCERN_FIXTURES="$(lake env lean --run tests/Concern.lean)"
           export FRT_CONCERN_FIXTURES
           FRT_CONCERN_RECORD_ERROR_FIXTURES="$(lake env lean --run tests/ConcernRecordError.lean)"
