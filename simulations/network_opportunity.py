@@ -1,4 +1,6 @@
 """Finite friendship-opportunity graphs, not a prediction of human decisions."""
+import argparse
+import json
 from itertools import combinations
 
 
@@ -66,21 +68,43 @@ def bridge_example():
 
     Shows possible opportunity expansion, not a recommendation or forecast.
     """
-    nodes=range(6)
-    groups=({0,1,2},{3,4,5})
-    initial={edge(a,b) for g in groups for a,b in combinations(g,2)}
-    approvals={(a,b) for a in nodes for b in nodes if a!=b}
-    worlds=[]
-    for bridge in (False,True):
-        ties=initial
-        history=[ties]
-        for t in range(3):
-            context=({2,3},) if bridge and t==0 else ()
-            ties=step(nodes,ties,context,approvals)
-            history.append(ties)
-        worlds.append([sum(len(e&groups[0])==1 for e in ties) for ties in history])
-    return worlds
+    comparisons = bridge_counterfactuals()
+    return [comparisons[name]["ties"] for name in ("separateMutual", "sharedMutual")]
+
+
+def bridge_counterfactuals():
+    """Compare cross-group opportunities and ties under specified current approvals."""
+    nodes = range(6)
+    groups = ({0, 1, 2}, {3, 4, 5})
+    initial = {edge(a, b) for group in groups for a, b in combinations(group, 2)}
+    cross_pairs = {edge(a, b) for a in groups[0] for b in groups[1]}
+    mutual = {(a, b) for a in nodes for b in nodes if a != b}
+    one_sided = mutual - {(b, a) for a in groups[0] for b in groups[1]}
+    cases = {
+        "separateMutual": (False, [mutual] * 3),
+        "separateOneSided": (False, [one_sided] * 3),
+        "sharedOneSided": (True, [one_sided] * 3),
+        "sharedMutual": (True, [mutual] * 3),
+        "sharedFirstRoundMutual": (True, [mutual, one_sided, one_sided]),
+    }
+    comparisons = {}
+    for name, (shared, approvals_by_round) in cases.items():
+        ties = initial
+        counts = {"opportunities": [], "ties": [0]}
+        for round_index, approvals in enumerate(approvals_by_round):
+            contexts = ({2, 3},) if shared and round_index == 0 else ()
+            eligible = opportunities(nodes, ties, contexts)
+            counts["opportunities"].append(len(eligible & cross_pairs))
+            ties = step(nodes, ties, contexts, approvals)
+            counts["ties"].append(len(ties & cross_pairs))
+        comparisons[name] = counts
+    return comparisons
 
 
 if __name__=="__main__":
-    print("cross-group ties without / with one shared focus:",bridge_example())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--counterfactuals", action="store_true", help="print the RB56 records as JSON")
+    if parser.parse_args().counterfactuals:
+        print(json.dumps(bridge_counterfactuals(), indent=2))
+    else:
+        print("cross-group ties without / with one shared focus:", bridge_example())

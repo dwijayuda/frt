@@ -16,6 +16,8 @@ Suppose Jo and Sam separate and later say they are together again. They might ha
 
 An apology is an act, forgiveness can be understood as a change in the hurt person's motivations, and trust concerns expectations about what will happen next. Each can change on a different timetable. Research by McCullough and colleagues studied a motivational account of forgiveness and its relations to empathy and conciliatory behavior. It supplies one psychological account. A decision about trust still needs evidence relevant to the specific expectation, and both people retain control over whether interaction resumes. [McCullough, Worthington and Rachal (1997)](https://doi.org/10.1037/0022-3514.73.2.321)
 
+A missed promise can also have several explanations. Learn how to compare accounts of responsibility and repair while preserving the present boundary. [Promises, repair and boundaries](PROMISES-REPAIR-AND-BOUNDARIES.md)
+
 FRT's episode model gives a precise example of that last distinction. At closing, the model ends the current episode and clears its grants. A later authorized proposal creates a fresh episode with both approval bits unset. Two fresh approvals are required for formation, and the guarded transition checks both current contact permissions. A stale event cannot restore a closed episode. These are rules for the declared authorization system. Their application depends on authentic and voluntary inputs. The ledger does not establish trust repair or measure either person's wellbeing. [Episode model and finite comparison](../research/RELATIONSHIP-EPISODES.md) · [Lean statements](../FRT/Research/RelationshipEpisodes.lean)
 
 ## Relief and grief can coexist

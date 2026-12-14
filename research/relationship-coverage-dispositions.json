@@ -10,7 +10,7 @@
     "A bounded result can support a scoped explanation or an uncertainty result. Material gaps require independent assessment and cannot be closed by a nearby result.",
     "All assessment assignments are pending. During reconciliation, bind each subject to explicit held-out checks, a separate independent evidence review, or both. Keep private item contents outside the development branch.",
     "Sources without an explicit revision resolve at scope_revision. Pinned reader chapters are educational supplements. Their reviews cover source accuracy and the scope of their explanations. Learner comprehension needs separate evidence.",
-    "This public revision incorporates the reviewed attraction, commitment and selective access evidence. Required subjects, material gaps and pending assignments retain their previous dispositions. First-run assignments and scores belong to the original frozen evaluation record."
+    "This public revision incorporates attraction, commitment and selective access evidence, plus scoped reader chapters on repair, family care, network opportunities, customary expectations, post-separation arrangements and conflict support. Required subjects, material gaps and pending assignments retain their previous dispositions. Held-out assignments and scores belong to their frozen evaluation records."
   ],
   "sources": {
     "ontology": "research/PHENOMENA-REGISTRY.json",
@@ -60,6 +60,50 @@
     "selectiveRelocation": {
       "path": "research/PERSISTENCE-AND-EXIT.md#pe03-selective-opening",
       "revision": "7fb9a6ef17c04224edc866920feddd2d00b1c9d2"
+    },
+    "repairChapter": {
+      "path": "docs/PROMISES-REPAIR-AND-BOUNDARIES.md",
+      "revision": "71915e0fc0e3c8854673b307cb05fe0306808fe4"
+    },
+    "careChoiceChapter": {
+      "path": "docs/CARE-CHOICE-AND-COMPETING-DUTIES.md",
+      "revision": "cfbea18be174bcbdda28833d288c28704e8142d9"
+    },
+    "careScheduling": {
+      "path": "research/FAMILY-CARE-SCHEDULING.md",
+      "revision": "44773137b517bde29279137c896d1fb328eebe4f"
+    },
+    "networkChapter": {
+      "path": "docs/WHEN-TWO-GROUPS-STAY-APART.md",
+      "revision": "55f093ad45a23bc9ce392f875b0b999e9e643f29"
+    },
+    "networkCounterfactual": {
+      "path": "research/NETWORK-OPPORTUNITY.md#rb56-separate-access-and-approval",
+      "revision": "55f093ad45a23bc9ce392f875b0b999e9e643f29"
+    },
+    "customsChapter": {
+      "path": "docs/CUSTOMS-AND-PERSONAL-BOUNDARIES.md",
+      "revision": "d45445a1faea7c024369e6bd7b60870ce9a8ad76"
+    },
+    "customsPriorities": {
+      "path": "research/PLURAL-AGENCY.md#rb57-memorial-custom-and-current-permission",
+      "revision": "0aaf3405c44baabc8013be898bf413ce86cd8afb"
+    },
+    "separationChapter": {
+      "path": "docs/AFTER-SEPARATION-CONTACT-AND-SUPPORT.md",
+      "revision": "6e0914828a0daaf3b8bd969eb25ff49fa8f13e2d"
+    },
+    "separationComparison": {
+      "path": "research/ENDOGENOUS-DYNAMICS.md#separation-example-for-rb39",
+      "revision": "15d140f94093ba95965f1870900df1fdbc1e22d4"
+    },
+    "conflictChapter": {
+      "path": "docs/WHEN-JOINT-CONVERSATION-PAUSES.md",
+      "revision": "64eeaece654f6aed5219dfae6fa7931c8936a0f8"
+    },
+    "conflictSupport": {
+      "path": "research/ENDOGENOUS-DYNAMICS.md#support-appointments-in-rb42",
+      "revision": "4731c8a38f5a111648a2d1284a64658bd7c3b7dd"
     }
   },
   "families": {
@@ -603,11 +647,13 @@
         "subject": "Disagreement",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["plural"],
+          "conceptual": ["plural","conflictChapter"],
           "formal": ["plural"],
-          "computation": ["plural"]
+          "computation": ["plural","conflictSupport"],
+          "empirical": ["conflictChapter"],
+          "educational": ["conflictChapter"]
         },
-        "boundary": "Known facts can coexist with rival ethical orderings or independently legitimate practical priorities.",
+        "boundary": "Known facts can coexist with rival priorities. A randomized study of eligible couples measured reported satisfaction after a voluntary online relationship program versus a waitlist.",
         "remaining": "A choice or conflict label does not settle moral authority, hidden motive or the cause of a disagreement.",
         "assessment": null
       },
@@ -639,10 +685,11 @@
         "subject": "Controlling conduct",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["consent","plural"],
-          "formal": ["consent"]
+          "conceptual": ["consent","plural","repairChapter","conflictChapter"],
+          "formal": ["consent"],
+          "educational": ["repairChapter","conflictChapter"]
         },
-        "boundary": "The protocol distinguishes apparent compliance from genuine permission under stipulated voluntary inputs.",
+        "boundary": "The protocol relies on voluntary inputs. The reader comparison separates disagreement from threats and reported restrictions, and keeps a private support offer separate from a paused joint discussion.",
         "remaining": "Controls over someone's options, threats and coercion cannot be ruled out by accepted ledger events or continued contact.",
         "assessment": null
       },
@@ -678,8 +725,12 @@
         "id": "violence",
         "subject": "Violence",
         "disposition": "material_gap_open",
-        "evidence": {},
-        "boundary": "The ontology provides intake anchors for harms. Existing permissions and toy conflicts supply no violence-detection evidence.",
+        "evidence": {
+          "conceptual": ["conflictChapter"],
+          "empirical": ["conflictChapter"],
+          "educational": ["conflictChapter"]
+        },
+        "boundary": "The cited health-care guidance addresses disclosures and support. An active-comparator study among women reporting recent intimate partner violence measured symptoms, with no reliable overall difference in symptom changes between tool versions.",
         "remaining": "Observed or reported threats and violence are distinct from model states; risk, safety and support evidence need qualified context-sensitive assessment.",
         "assessment": null,
         "intake_leads": ["ontology"]
@@ -691,10 +742,11 @@
         "subject": "Broken promises",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["relational","plural"],
-          "formal": ["relational"]
+          "conceptual": ["relational","plural","repairChapter"],
+          "formal": ["relational"],
+          "educational": ["repairChapter"]
         },
-        "boundary": "A declared plan, changed endorsement and current permission can diverge in a specified model.",
+        "boundary": "A declared plan, changed endorsement and current permission can diverge. A worked example with a clear deadline compares inability, different priorities and mistaken renegotiation.",
         "remaining": "The reason for and moral significance of an actual breach need the promise, circumstances and applicable duties.",
         "assessment": null
       },
@@ -713,9 +765,11 @@
         "subject": "Trust violations",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["communication","emotional"]
+          "conceptual": ["communication","emotional","repairChapter"],
+          "empirical": ["repairChapter"],
+          "educational": ["repairChapter"]
         },
-        "boundary": "A toy model separates defined trust state from conflict, repair and renewed formation.",
+        "boundary": "A modeled trust state is distinct from conflict, repair and renewed formation. The chapter reviews a laboratory comparison about response to repeated trustworthy conduct and prior deception.",
         "remaining": "Actual trust expectations, a specific violation and whether restoration occurred need independent evidence.",
         "assessment": null,
         "intake_leads": ["town"]
@@ -725,9 +779,10 @@
         "subject": "Accountability",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["plural","lovePractice"]
+          "conceptual": ["plural","lovePractice","repairChapter"],
+          "educational": ["repairChapter"]
         },
-        "boundary": "The companions distinguish moral evaluation, responsible action and knowing consequences.",
+        "boundary": "The companions distinguish moral evaluation, responsible action and knowing consequences. The chapter separates an acknowledgment, an observable remedy and evidence of later reliability while preserving contact boundaries.",
         "remaining": "A statement, apology or model action can be recorded without showing accountability, restitution or changed behavior.",
         "assessment": null
       },
@@ -766,13 +821,13 @@
         "subject": "Breakup",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["episodes","persistence"],
+          "conceptual": ["episodes","persistence","separationChapter"],
           "formal": ["episodes","persistence"],
-          "computation": ["episodes","town"],
-          "empirical": ["emotional"],
-          "educational": ["readerChapter"]
+          "computation": ["episodes","town","separationComparison"],
+          "empirical": ["emotional","separationChapter"],
+          "educational": ["readerChapter","separationChapter"]
         },
-        "boundary": "Modeled episode ending is unilateral and separate from physical relocation. Observational studies measure varied emotional outcomes after separation.",
+        "boundary": "Modeled episode ending is unilateral and separate from physical relocation. The observational studies cover reported emotions after dating breakup and in-person contact during marital separation.",
         "remaining": "Recorded closure does not identify motive, legal status or post-separation safety or welfare.",
         "assessment": null
       },
@@ -808,7 +863,7 @@
         "evidence": {
           "conceptual": ["emotional"],
           "empirical": ["emotional"],
-          "educational": ["readerChapter"]
+          "educational": ["readerChapter","repairChapter","separationChapter"]
         },
         "boundary": "The research audit separates sadness and longing after breakup from other reactions and discusses heterogeneity.",
         "remaining": "The simulation's recovery timer is not grief, and separation studies cannot be generalized to bereavement or an individual trajectory.",
@@ -843,12 +898,12 @@
         "subject": "Support",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["care","emotional"],
+          "conceptual": ["care","emotional","separationChapter"],
           "formal": ["projects"],
-          "computation": ["care"],
-          "educational": ["care"]
+          "computation": ["care","separationComparison"],
+          "educational": ["care","separationChapter"]
         },
-        "boundary": "The voluntary scheduler illustrates bounded assistance without automatic permission or repayment. The affect audit distinguishes support from romance.",
+        "boundary": "The voluntary scheduler illustrates bounded assistance. RB39 separately varies task load and contact in a fictional arrangement. It leaves actual delivery and benefits of support open.",
         "remaining": "Availability, uptake and quality of real support after separation need direct evidence with separate safety outcomes.",
         "assessment": null
       },
@@ -880,8 +935,11 @@
         "id": "kinship",
         "subject": "Kinship",
         "disposition": "material_gap_open",
-        "evidence": {},
-        "boundary": "The ontology distinguishes kinship from adult romantic and independent friendship ties.",
+        "evidence": {
+          "conceptual": ["careChoiceChapter"],
+          "educational": ["careChoiceChapter"]
+        },
+        "boundary": "A fictional adult kinship case distinguishes earlier commitments, current willingness, feasible arrangements and completed help.",
         "remaining": "Role-specific duties, mutual dependence and actual outcomes need evidence matched to the kinship context.",
         "assessment": null,
         "intake_leads": ["ontology"]
@@ -890,8 +948,11 @@
         "id": "parent-child-care",
         "subject": "Parent–child care",
         "disposition": "material_gap_open",
-        "evidence": {},
-        "boundary": "Adult voluntary task scenarios illustrate a resource and permission boundary only adjacent to care.",
+        "evidence": {
+          "conceptual": ["careChoiceChapter"],
+          "educational": ["careChoiceChapter"]
+        },
+        "boundary": "A fictional pickup case applies treaty principles about child views and best interests alongside continued adult responsibility. The case supplies no developmental outcome evidence.",
         "remaining": "Child agency, parental authority and dependency require development-specific evidence and normative analysis.",
         "assessment": null,
         "intake_leads": ["ontology","care"]
@@ -900,9 +961,13 @@
         "id": "intergenerational-ties",
         "subject": "Intergenerational ties",
         "disposition": "material_gap_open",
-        "evidence": {},
-        "boundary": "Family and intergenerational subjects have ontology anchors and separate role assumptions.",
-        "remaining": "The adult dyadic example supplies no evidence on intergenerational obligations, decisions or relationship trajectories.",
+        "evidence": {
+          "conceptual": ["careChoiceChapter"],
+          "empirical": ["careChoiceChapter"],
+          "educational": ["careChoiceChapter"]
+        },
+        "boundary": "Sampled parent and adult-child reports can disagree about support, and some older mothers distinguish among adult children in expected future care.",
+        "remaining": "Actual provision, causal effects, and generalization across obligations, populations and relationship trajectories require separately matched evidence.",
         "assessment": null,
         "intake_leads": ["ontology"]
       },
@@ -921,12 +986,12 @@
         "subject": "Plural commitments",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["plural","projects"],
+          "conceptual": ["plural","projects","careChoiceChapter"],
           "formal": ["plural","projects"],
-          "computation": ["plural","projects"],
-          "educational": ["care"]
+          "computation": ["plural","projects","careScheduling"],
+          "educational": ["care","careChoiceChapter"]
         },
-        "boundary": "Individually attainable tasks can conflict when they share resources. Two actions may require consent or time from the same person.",
+        "boundary": "Individually attainable tasks can conflict over shared resources. RB55 shows how current agreement for a separately feasible backup can make both planned tasks fit.",
         "remaining": "Real obligations and priorities need independent ethical and factual grounds.",
         "assessment": null
       },
@@ -935,9 +1000,10 @@
         "subject": "Continued responsibilities after exit",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["episodes","rc1"],
+          "conceptual": ["episodes","rc1","careChoiceChapter"],
           "formal": ["episodes","rc1"],
-          "computation": ["episodes"]
+          "computation": ["episodes"],
+          "educational": ["careChoiceChapter","separationChapter"]
         },
         "boundary": "The ledger distinguishes closure from independently scoped permission. RC1 G05 preserves independent-role state in specified transitions with a fixed catalog, trusted actor and current slot.",
         "remaining": "What duties actually survive and can be exercised depends on the institution, role and continued permission.",
@@ -950,12 +1016,13 @@
         "subject": "Social exposure",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["network","markets"],
+          "conceptual": ["network","markets","networkChapter"],
           "formal": ["network","markets"],
-          "computation": ["network","town"],
-          "empirical": ["contacts"]
+          "computation": ["network","town","networkCounterfactual"],
+          "empirical": ["contacts","networkChapter"],
+          "educational": ["networkChapter"]
         },
-        "boundary": "Venue and partition constraints alter modeled opportunities. In one school archive, exposure-related predictors address sensor proximity.",
+        "boundary": "Venue and partition constraints alter modeled opportunities. The school archive measures sensor proximity. In one university, affiliations, mutual contacts and similarity were associated with the formation of ties measured by reciprocal email.",
         "remaining": "Proximity is a measurement target distinct from acquaintance, interest, selected participation and welfare.",
         "assessment": null
       },
@@ -966,7 +1033,8 @@
         "evidence": {
           "conceptual": ["network"],
           "formal": ["network"],
-          "computation": ["network"]
+          "computation": ["network","networkCounterfactual"],
+          "educational": ["networkChapter"]
         },
         "boundary": "Specified activity access can restrict structural opportunity even with willingness.",
         "remaining": "Institutional or interpersonal gatekeepers, justifications and their causal impact require independent evidence.",
@@ -993,7 +1061,8 @@
         "evidence": {
           "conceptual": ["relational"],
           "formal": ["relational"],
-          "computation": ["relational"]
+          "computation": ["relational"],
+          "educational": ["networkChapter"]
         },
         "boundary": "Restricted synchronous single-source copying illustrates agreement via a common ancestor and persistent separation without one.",
         "remaining": "Copying is a stipulated mechanism, not evidence of peer conformity, shared truth or welfare.",
@@ -1007,10 +1076,10 @@
           "conceptual": ["communication"],
           "formal": ["communication"],
           "computation": ["communication"],
-          "empirical": ["communication"],
-          "educational": ["lab"]
+          "empirical": ["communication","networkChapter"],
+          "educational": ["lab","networkChapter"]
         },
-        "boundary": "Audience-specific presentation, channel differences and mirrors have different evidential implications in stated models and comparison studies.",
+        "boundary": "Audience-specific presentation, channel differences and mirrors have different evidential implications in stated models. A randomized platform study identifies an effect of a potential mutual-follower cue on reciprocal follows in its setting.",
         "remaining": "Platform ranking, visibility, norms and cross-platform identity require separate data and consent.",
         "assessment": null
       },
@@ -1031,10 +1100,11 @@
         "evidence": {
           "conceptual": ["network"],
           "formal": ["network"],
-          "computation": ["network","town"],
-          "empirical": ["contacts"]
+          "computation": ["network","town","networkCounterfactual"],
+          "empirical": ["contacts"],
+          "educational": ["networkChapter"]
         },
-        "boundary": "Fixed group restrictions can prevent modeled cross-group opportunities. School contact data challenge a hard class-only prediction rule in that setting.",
+        "boundary": "Fixed group restrictions can prevent modeled cross-group opportunities. RB56 compares synthetic tie histories under distinct access and approval conditions. School contact data challenge a hard class-only prediction rule in that setting.",
         "remaining": "Observed group assortativity does not by itself reveal personal choice, group norms or broader institutional effects.",
         "assessment": null
       },
@@ -1055,10 +1125,11 @@
         "subject": "Cultural variation",
         "disposition": "material_gap_open",
         "evidence": {
-          "conceptual": ["love","communication"],
-          "empirical": ["love","communication"]
+          "conceptual": ["love","communication","customsChapter"],
+          "empirical": ["love","communication","customsChapter"],
+          "educational": ["customsChapter"]
         },
-        "boundary": "The research reviews context-specific measures and identifies cultural measurement-invariance problems. It does not establish one cross-cultural scale.",
+        "boundary": "The sources identify cross-cultural measurement problems. One vignette study compares judgments about helping and its regulation in school and college samples in New Haven and Mysore.",
         "remaining": "Translations, context fit and invariance require testing in each population before causal or comparative generalization.",
         "assessment": null
       },
@@ -1078,11 +1149,12 @@
         "subject": "Moral authority",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["plural","lovePractice"],
+          "conceptual": ["plural","lovePractice","customsChapter"],
           "formal": ["plural"],
-          "computation": ["plural"]
+          "computation": ["plural","customsPriorities"],
+          "educational": ["customsChapter"]
         },
-        "boundary": "Different explicitly stated moral orderings can yield incompatible judgments under shared observations.",
+        "boundary": "Different stated moral orderings can yield incompatible judgments under shared observations. RB57 compares reasons on a menu supplied independently of the customary priorities.",
         "remaining": "Authority and enforceable duty require independent normative justification; a formal possibility or outcome does not supply it.",
         "assessment": null
       },
@@ -1117,11 +1189,12 @@
         "subject": "Plural values",
         "disposition": "bounded_evidence_available",
         "evidence": {
-          "conceptual": ["plural","lovePractice"],
+          "conceptual": ["plural","lovePractice","customsChapter"],
           "formal": ["plural"],
-          "computation": ["plural"]
+          "computation": ["plural","customsPriorities"],
+          "educational": ["customsChapter"]
         },
-        "boundary": "Factual agreement can coexist with incompatible value orderings and decisions among available actions.",
+        "boundary": "Factual agreement can coexist with incompatible value orderings. RB57 compares a change in cited priorities with a change in eligibility while the comparisons are held fixed.",
         "remaining": "A baseline can compare judgments under explicit premises without ranking ways of life or settling disputes about the premises.",
         "assessment": null
       },

@@ -14,6 +14,10 @@ Rusbult, Martz and Agnew assessed satisfaction, quality of alternatives, investm
 
 A prospective comparison could measure reported dedication and satisfaction at baseline, separately log eligibility and uptake of an offer, and follow later residence and relationship status as distinct outcomes. Check whether an offer also changes perceived commitment, expectations or intentions. Without such checks, a difference between people who took up an offer and those who did not may reflect several mechanisms.
 
+## When access and willingness both matter
+
+In a fictional case, someone moves when a usable option and a change in how attractive moving seems occur together. They stay in the baseline and when only the option's attractiveness changes. Two explanations fit. They may already want to move and be waiting for access. Or they may need the option to become more appealing as well as feasible. The untested condition is access alone. A move in that condition supports the first explanation under the stated model. Continued residence there supports the second. In real studies, check whether the access offer itself changes willingness and whether existing plans predict who receives it. [PE04 and the empirical comparison](../research/COMMITMENT-INTERACTION.md)
+
 ## A selective housing offer
 
 Consider three fictional pairs over the same window. In the first pair nobody relocated and both options remain unavailable. In the second pair nobody relocated, one person already had an available option, and the offer opens an option for the other. In the third pair a move already occurred and access remains the same. The model holds each person's willingness fixed across the two regimes and imposes no shared capacity or constraints linking the pairs' intentions. It therefore permits one or two pairs to move after this offer. Opening every option instead would permit one, two or three pairs to move. Both ranges count pairs with at least one move.

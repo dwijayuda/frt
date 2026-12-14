@@ -9,7 +9,7 @@ from pathlib import Path
 
 from engine import RequestError, analyze
 from simulations.communication_release import (
-    expected_brier, mass_from_flags, origin_flags, results, schedule, visible_links,
+    expected_brier, mass_from_flags, origin_flags, results, schedule, support_comparison, visible_links,
 )
 
 
@@ -18,6 +18,12 @@ def request(operation, data):
 
 
 class CommunicationReleaseTest(unittest.TestCase):
+    def test_support_comparison_registry(self):
+        path = Path(__file__).resolve().parents[1] / "research" / "relationship-benchmarks.json"
+        records = json.loads(path.read_text(encoding="utf-8"))["benchmarks"]
+        benchmark = next(row for row in records if row["id"] == "RB42")
+        self.assertEqual(support_comparison(), benchmark["supportComparison"])
+
     def test_annotated_synthetic_archive(self):
         annotations = json.loads(Path("research/communication-annotation-fixtures.json")
                                  .read_text(encoding="utf-8"))
@@ -128,3 +134,10 @@ class CommunicationReleaseTest(unittest.TestCase):
             actual = schedule([offers[i] for i in row["order"]],
                               [not row["leave"], True, True, True], grants, [1] * 4)
             self.assertEqual(actual, (row["accepted"], row["remaining"]))
+        catalog_path = Path(__file__).resolve().parents[1] / "research" / "relationship-benchmarks.json"
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        care_cases = next(row["expected"]["cases"] for row in catalog["benchmarks"] if row["id"] == "RB55")
+        configurations = {(tuple(case["order"]), case["leave"], case["withdraw"]) for case in care_cases}
+        self.assertEqual((len(care_cases), len(configurations)), (4, 4))
+        for case in care_cases:
+            self.assertIn(case, fixture["scheduling"])

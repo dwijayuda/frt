@@ -53,6 +53,23 @@ Switching example A=[[0,2],[0,0]], B=[[0,0],[2,0]]; each applied twice sends any
 
 Prior task-specific refusal models deliberately stutter the task state. Real refusal may change private beliefs, feelings or goals. Separate local reaction from execution of the proposed joint transition. Lean refusalStep keeps the joint-action component invariant on denial, while allowing arbitrary local state updates; a Boolean witness changes a local bit. This abstract product is not a replacement for scoped authorization, and does not grant permission, imply an actual emotional reaction, or assert that all shared real-world states remain unchanged after refusal. Future integration must distinguish public refusal event, autonomous reaction, and joint-action effect in the existing kernel.
 
+## Support appointments in RB42
+
+The [reader comparison](../docs/WHEN-JOINT-CONVERSATION-PAUSES.md#compare-the-two-permissions) combines two separate examples. ED04's `refusal_joint_invariant` keeps the rejected joint transition from executing, and `refusal_can_transform_local` supplies a witness of local change. The appointment comparison separately reuses the CI06 scheduler. It accepts an offer only with both current grants and a time credit from each participant. The synthetic model supplies the authenticated current grants and time constraints beforehand.
+
+Cora is 0, the other participant in the discussion is 1, and the support worker is 2. The offers in window 0 are `(0,1,0)` and `(0,2,0)`. The first record omits Cora's support grant. The other records omit her joint grant. They vary her support grant or the support worker's available credit. The two offers use distinct grant keys. The outcomes concern allowed synthetic appointments under these conditions. Neither ED04 nor the scheduler represents actual danger, confidentiality, clinical triage or effects on health.
+
+```sh
+python -m \
+  simulations.communication_release \
+  --support &&
+python -m unittest discover \
+  -s tests \
+  -p test_communication_release.py
+```
+
+This command verifies the executable RB42 records. Set `FRT_COMMUNICATION_RELEASE_FIXTURES` from the [Lean exporter](../tests/CommunicationRelease.lean) to additionally run the existing Lean/Python correspondence test.
+
 ## Reproduction
 
 python -m simulations.endogenous_dynamics

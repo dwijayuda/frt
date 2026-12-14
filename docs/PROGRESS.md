@@ -179,6 +179,14 @@ ED05 exact-head CI passed at 94f4c62 (47676785742). EN01–EN02 add exact cumula
 
 EN03 adds arbitrary time-varying network partition invariance and a bridge experiment with independently supplied approvals, removal and blocked opportunities. See [network opportunity](../research/NETWORK-OPPORTUNITY.md). Corrected EN01 two-sided tail count at ebc6edf; latest CI pending.
 
+RB56 holds the initial EN03 network fixed and varies a one-round shared activity and current cross-group approvals. The five histories show how the same visible ties can conceal different structural conditions or agreement records. The reader chapter distinguishes formation, selection and social influence. [Network reader comparison](WHEN-TWO-GROUPS-STAY-APART.md) · [RB56 reproduction](../research/NETWORK-OPPORTUNITY.md#rb56-separate-access-and-approval)
+
+RB57 uses PA01–PA02 to distinguish changing the reasons under consideration from changing the available options. The reader chapter applies the comparison to a fictional family memorial and distinguishes reports of customary practice, reported expectations and permission to tell a personal story. [Customs and personal boundaries](CUSTOMS-AND-PERSONAL-BOUNDARIES.md) · [RB57 reproduction](../research/PLURAL-AGENCY.md#rb57-memorial-custom-and-current-permission)
+
+The separation comparison reuses RB39 to distinguish contact effects from shared causes of contact and distress. Changing only the handover channel or practical task load separates the two stipulated models. Changing both leaves them observationally equivalent. The reader chapter separates the remaining task, role-specific agreement and reported experience. [Contact and practical support after separation](AFTER-SEPARATION-CONTACT-AND-SUPPORT.md)
+
+RB42 adds an appointment comparison using the existing scheduler. A refused joint discussion may coexist with a separately authorized private appointment. Time and permission can independently limit the available plan. The reader chapter identifies the populations, comparators and outcome limits of two intervention trials. [When a joint conversation pauses](WHEN-JOINT-CONVERSATION-PAUSES.md) · [RB42 reproduction](../research/ENDOGENOUS-DYNAMICS.md#support-appointments-in-rb42)
+
 The v0.4 checkpoint db4e3c4 passed the [pull-request suite](https://github.com/dwijayuda/frt/actions/runs/47677639234) and [push suite](https://github.com/dwijayuda/frt/actions/runs/47677634788). These supersede the pending verification entries immediately above. CI covers Lean construction and audits, executable reference tests, the static lab and Worlds. It gives no empirical validation or blanket cross-language correspondence.
 
 ## Autonomous town
@@ -196,6 +204,10 @@ The PE01–PE02 commit 86f667c passed all jobs in [PR #6 CI](https://github.com/
 PE03 adds sharp synthetic bounds for selective access under fixed intent. A reader chapter distinguishes directed attraction from compatibility and commitment from persistence, then compares a selective offer with universal access. RB53 records that executable comparison. [PE03](../research/PERSISTENCE-AND-EXIT.md#pe03-selective-opening) · [Reader chapter](ATTRACTION-COMMITMENT-AND-CHOICE.md)
 
 PE04 separates two mechanisms for the same move record and identifies the missing condition that would distinguish them in the synthetic model. RB54 exercises the signed count bound and the returned witnesses. The accompanying research note distinguishes observed relationship stability from reported breakup expectations and specifies separate tests of access, willingness, selection and reporting. [PE04 and empirical comparison](../research/COMMITMENT-INTERACTION.md)
+
+The care chapter compares family reports of help and distinguishes accepted tasks, earlier commitments and continuing adult responsibilities. RB55 replays four existing scheduling fixtures with competing tasks, a voluntary backup and a participant leaving the window. The comparison covers allocations under specified permissions. Delivery, care quality and outcomes in actual families require separate evidence. [Care, choice and competing duties](CARE-CHOICE-AND-COMPETING-DUTIES.md) · [RB55 reproduction](../research/FAMILY-CARE-SCHEDULING.md)
+
+The Book’s repair chapter compares alternative explanations for a missed promise, distinguishes apology from observed follow-through, and shows how current boundaries constrain a repair. It links the RB24 intake question to a worked comparison and distinguishes experimental trust recovery from perceived risk and health-care guidance. [Promises, repair and boundaries](PROMISES-REPAIR-AND-BOUNDARIES.md)
 
 Fieldwork v3 integrates the guarded ED05 ledger for formation, closure and fresh episodes. It rechecks local willingness after bids and allows closure on slots without maintenance. The original two replay versions retain their mechanics. The [episode study](../research/AUTONOMOUS-TOWN.md#episode-renewal-comparison-in-v3) records matched-seed outcomes and the [guard research](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks) records formal scope, transition parity and empirical limits.
 

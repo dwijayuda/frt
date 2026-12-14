@@ -246,7 +246,8 @@
       "id": "RB24",
       "name": "Identical behavior emerges from different underlying motives",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/PROMISES-REPAIR-AND-BOUNDARIES.md#the-same-record-fits-different-explanations",
+      "scope": "A fictional missed deadline and later apology leave rival explanations open. The comparison identifies evidence that could distinguish inability, a different priority, and a mistaken belief about renegotiation. A current request for distance constrains the options for repair.",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -516,7 +517,8 @@
       "id": "RB39",
       "name": "Endogenous exposure hides influence versus common cause",
       "status": "restricted executable benchmark",
-      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "reference": "docs/AFTER-SEPARATION-CONTACT-AND-SUPPORT.md#compare-contact-and-practical-support",
+      "scope": "Two synthetic mechanisms agree on the ordinary exposure and outcome record. The separation example varies current in-person contact and task load independently. It supplies no estimates of individual distress, safety, or the effect of a real arrangement.",
       "initialConditions": {
         "readiness": [
           true,
@@ -525,6 +527,24 @@
         ]
       },
       "expected": "identical ordinary traces, different hypothetical outcome",
+      "separationComparison": {
+        "ordinary": {
+          "taskLoad": [false, true], "directContact": [false, true],
+          "outcomeWithContactEffect": [false, true], "outcomeWithCommonCause": [false, true]
+        },
+        "channelOnly": {
+          "taskLoad": [false, true], "directContact": [false, false],
+          "outcomeWithContactEffect": [false, false], "outcomeWithCommonCause": [false, true]
+        },
+        "supportOnly": {
+          "taskLoad": [false, false], "directContact": [false, true],
+          "outcomeWithContactEffect": [false, true], "outcomeWithCommonCause": [false, false]
+        },
+        "channelAndSupport": {
+          "taskLoad": [false, false], "directContact": [false, false],
+          "outcomeWithContactEffect": [false, false], "outcomeWithCommonCause": [false, false]
+        }
+      },
       "empiricalValidation": false,
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
@@ -580,7 +600,8 @@
       "id": "RB42",
       "name": "Denied joint action permits autonomous local reaction",
       "status": "restricted executable benchmark",
-      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "reference": "docs/WHEN-JOINT-CONVERSATION-PAUSES.md#compare-the-two-permissions",
+      "scope": "The refusal model leaves autonomous local reaction possible. The separate appointment comparison uses specific current grants and time credits. These synthetic results leave coercion, safety, actual help and health outcomes to separate assessment.",
       "initialConditions": {
         "local": false,
         "joint": false,
@@ -590,6 +611,12 @@
         true,
         false
       ],
+      "supportComparison": {
+        "jointOnly": {"accepted": [[0, 1]], "remaining": [0, 0, 1]},
+        "supportOnly": {"accepted": [[0, 2]], "remaining": [0, 1, 0]},
+        "supportDeclined": {"accepted": [], "remaining": [1, 1, 1]},
+        "supportUnavailable": {"accepted": [], "remaining": [1, 1, 0]}
+      },
       "empiricalValidation": false,
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
@@ -857,6 +884,66 @@
       "formal": ["FRT.Continuation.CommitmentInteraction.difference_of_differences", "FRT.Continuation.CommitmentInteraction.sharp_cohort_bounds"],
       "implementation": "engine/__init__.py",
       "test": "tests/test_commitment_interaction.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB55",
+      "name": "A voluntary backup can make a ride and an earlier commitment jointly feasible",
+      "status": "restricted executable benchmark",
+      "scope": "Synthetic voluntary scheduling among four adults. Accepted plans describe feasible tasks under current grants and time limits. Delivery, care quality and ethical priority remain outside the model.",
+      "reference": "docs/CARE-CHOICE-AND-COMPETING-DUTIES.md#a-backup-changes-the-available-plan",
+      "baseline": "Try the pickup first while the backup's grant is withdrawn",
+      "assumptions": ["Four fictional adults", "One window and one credit per adult", "Current grants from both participants", "Fixed queue for each variant"],
+      "expected": {
+        "cases": [
+          {"order": [0, 1, 2], "leave": false, "withdraw": true, "accepted": [[0, 1]], "remaining": [0, 0, 1, 1]},
+          {"order": [2, 0, 1], "leave": false, "withdraw": true, "accepted": [[1, 3]], "remaining": [1, 0, 1, 0]},
+          {"order": [2, 0, 1], "leave": false, "withdraw": false, "accepted": [[1, 3], [0, 2]], "remaining": [0, 0, 0, 0]},
+          {"order": [2, 0, 1], "leave": true, "withdraw": false, "accepted": [[1, 3]], "remaining": [1, 0, 1, 0]}
+        ]
+      },
+      "formal": ["FRT.Continuation.Scheduling.order_can_change_throughput", "FRT.Continuation.Scheduling.one_side_is_not_enough"],
+      "implementation": "engine/__init__.py",
+      "test": "tests/test_communication_release.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB56",
+      "name": "The same tie record can conceal different opportunities and approvals",
+      "status": "restricted executable benchmark",
+      "scope": "A synthetic six-adult network with supplied current approvals. The comparison tracks eligible new cross-group pairs and existing ties. Actual encounters, friendship, belonging and social influence require separate evidence.",
+      "reference": "docs/WHEN-TWO-GROUPS-STAY-APART.md#give-the-same-two-groups-one-shared-activity",
+      "baseline": "Two fixed groups have no shared activity and no initial cross-group ties",
+      "assumptions": ["Fixed initial cliques", "One optional shared activity in round one", "Mutual current approval for each new tie", "No removal or additional blocking in these cases"],
+      "expected": {
+        "separateMutual": {"opportunities": [0, 0, 0], "ties": [0, 0, 0, 0]},
+        "separateOneSided": {"opportunities": [0, 0, 0], "ties": [0, 0, 0, 0]},
+        "sharedOneSided": {"opportunities": [1, 0, 0], "ties": [0, 0, 0, 0]},
+        "sharedMutual": {"opportunities": [1, 4, 4], "ties": [0, 1, 5, 9]},
+        "sharedFirstRoundMutual": {"opportunities": [1, 4, 4], "ties": [0, 1, 1, 1]}
+      },
+      "formal": ["FRT.Continuation.NetworkOpportunity.no_cross_partition_history", "FRT.Continuation.NetworkOpportunity.no_cross_opportunity_history"],
+      "implementation": "simulations/network_opportunity.py",
+      "test": "tests/test_network_opportunity.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB57",
+      "name": "Customary reasons and current permission can change different parts of a decision",
+      "status": "restricted executable benchmark",
+      "scope": "A fictional memorial with stated priorities and an independently supplied menu. The diagnostic identifies conflicts and retained options. It leaves the validity of the priorities and the final choice to separate evidence.",
+      "reference": "docs/CUSTOMS-AND-PERSONAL-BOUNDARIES.md#compare-reasons-and-current-permission",
+      "baseline": "All three comparisons are considered while the personal story is currently authorized",
+      "assumptions": ["Three stipulated options", "Current permission for the personal story is supplied separately", "Strict qualitative comparisons are held fixed in the withdrawal case"],
+      "expected": {
+        "continuityAndAcknowledgement": {"preserves_all": true, "retained": ["share-story"]},
+        "discretionAndAcknowledgement": {"preserves_all": true, "retained": ["general-thanks"]},
+        "allPriorities": {"preserves_all": false, "retained": ["share-story", "general-thanks", "postpone"]},
+        "storyPermissionWithdrawn": {"preserves_all": true, "retained": ["general-thanks"]}
+      },
+      "formal": ["FRT.Continuation.PluralAgency.preservesAll_iff_no_cycle", "FRT.Continuation.PluralAgency.retained_exists"],
+      "implementation": "simulations/plural_agency.py",
+      "test": "tests/test_plural_agency.py",
       "empiricalValidation": false
     }
   ]
