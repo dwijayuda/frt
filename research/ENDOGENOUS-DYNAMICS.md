@@ -20,6 +20,21 @@ Existing FRT already models arbitrary histories, counterfactuals, stochastic rec
 
 Let U_t be readiness, ordinary voluntary exposure A_t=U_t. Influence model Y_t=A_t; selection model Y_t=U_t. For every finite readiness sequence, including correlated/history-dependent sequences, observed (A,Y) traces coincide. Under hypothetical A=false,U=true, predictions differ. This is perfect confounding/lack of overlap by construction; does not establish nonidentification under all designs. A hypothetical intervention does not authorize forcing contact; voluntary opportunities or consented observations require their own causal design.
 
+## Separation example for RB39
+
+In the [reader comparison](../docs/AFTER-SEPARATION-CONTACT-AND-SUPPORT.md#compare-contact-and-practical-support), the abstract input U denotes high practical load for one person. A denotes an in-person meeting and Y a record of higher distress. The ordinary trace observes a quiet week with both inputs false and a demanding week with both true. The outcome law is either Y=A or Y=U as in ED01.
+
+The quiet week's inputs stay fixed. Three hypothetical arrangements set one or both of the demanding week's inputs to false. Setting only A to false leaves Y true under the common-cause model. Setting only U to false while holding A true leaves Y true under the contact-effect model. Setting both to false gives the same observed outcome in both models. These are comparisons of stipulated inputs. Actual task completion, eligibility, agreement, time dynamics and a person's emotional experience remain separate questions. The historical RB39 fixture and proof retain their original scope.
+
+```sh
+python -m \
+  simulations.endogenous_dynamics \
+  --separation &&
+python -m unittest discover \
+  -s tests \
+  -p test_endogenous_dynamics.py
+```
+
 ## ED02 — sharp finite-cohort causal bounds
 
 For a well-defined binary exposure and binary outcome with consistency, assume a fixed cohort and no unspecified interference/treatment versions. Potential outcomes may depend on latent readiness; no ignorability, randomization, monotone effects or positivity assumed. Observed cell counts n00,n01,n10,n11 encode exposure then outcome. Missing potential outcomes can create benefit in cells 00/11 and harm in 01/10. Every integer effect count d in [-(n01+n10), n00+n11] is attainable by allocating missing outcomes within those cells; divide by positive cohort size for average effect. Lean formalizes the sharp count characterization, not a causal identification claim without consistency.
