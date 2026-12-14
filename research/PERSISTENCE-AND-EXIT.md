@@ -23,12 +23,6 @@ If opening access changes intentions, an observed mover can choose to stay or an
 
 The Lean transition uses the ED05 episode ledger. An authenticated voluntary action from either participant can close a live episode even if a requested physical move fails for lack of resources. This composes a normative state transition with a separate physical outcome. The proof covers the model event boundary for an existing live episode. The autonomous town still uses a separate partnership lifecycle and has no physical co-residence state.
 
-## PE03. Selective opening
-
-For each pair, supply before and after feasibility bits. Each formerly feasible option must remain feasible. Keep both intentions fixed across the two regimes. Among the pairs with no observed move, an additional move is possible exactly when the intervention opens at least one formerly unavailable option. A newly available option may belong to a person who did or did not want to move. All other records add zero moves. At least one person must have been feasible in every pair with an observed move.
-
-Under these assumptions and with no links between the records' intent assignments, every integer from zero through the number of nonmoving pairs with newly available access is attainable. Add the observed count to these endpoints to obtain the post-offer count of pairs with a move. This compares plans that retain or open access. Intent changes, cancellations of access, common capacity limits and repeated observations with linked intentions require other assumptions. [Lean statements](../FRT/Research/PersistenceExit.lean) · [Worked comparison](../docs/ATTRACTION-COMMITMENT-AND-CHOICE.md#a-selective-housing-offer) · [RB53](../docs/RELATIONSHIP-BENCHMARKS.md)
-
 ## Literature and empirical discriminator
 
 Rhoades, Stanley and Markman studied 1,184 adults in unmarried relationships, distinguishing dedication, perceived constraints, material constraints and feeling trapped. Their prospective relationship stability endpoint and survey measures concern a broader construct than the binary opportunity-to-relocate variable used here. A longitudinal study of 120 cohabiting couples over eight months further examined dedication and constraints during cohabitation. These studies motivate separate measurement. Neither establishes binary feasibility, fixed intent under changed resources, or independent feasibility across pairs. [Rhoades et al. (2010)](https://pubmed.ncbi.nlm.nih.gov/20954764/), [Rhoades et al. (2012)](https://doi.org/10.1177/0192513X11420940).

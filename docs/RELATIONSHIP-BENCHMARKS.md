@@ -2,7 +2,7 @@
 
 The [held-out evaluation scope and rubric](RELATIONSHIP-EVALUATION.md) uses these examples as development and intake material. Its evaluation prompts are kept separately.
 
-The [machine-readable index](../research/relationship-benchmarks.json) covers intake, formal countermodels, executable synthetic comparisons and one empirical contact prediction task. RB29–RB46 were checked at the [v0.4 baseline](https://github.com/dwijayuda/frt/actions/runs/47677634788). RB47–RB49 and RB51–RB54 are restricted formal and synthetic results. RB50 reports held-out prediction in one archive. Intake entries still need coverage review and formal scenario specifications.
+The [machine-readable index](../research/relationship-benchmarks.json) covers intake, formal countermodels, executable synthetic comparisons and one empirical contact prediction task. RB29–RB46 were checked at the [v0.4 baseline](https://github.com/dwijayuda/frt/actions/runs/47677634788). RB47–RB49 and RB51–RB52 are restricted formal and synthetic results. RB50 reports held-out prediction in one archive. Intake entries still need coverage review and formal scenario specifications.
 
 | ID | Scenario | Status |
 |---|---|---|
@@ -14,15 +14,15 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers in
 | RB06 | Aspirational pursuit differs from realized pairing | intake; verify existing coverage |
 | RB07 | Popularity emerges through social influence | intake; verify existing coverage |
 | RB08 | The same message produces different interpretations | intake; verify existing coverage |
-| RB09 | [Attraction and compatibility diverge](ATTRACTION-COMMITMENT-AND-CHOICE.md#attraction-and-compatibility) | intake; verify existing coverage |
-| RB10 | Someone loves a partner but wants to leave | intake with [scoped exit and permission evidence](STAYING-LEAVING-AND-RENEWAL.md#caring-and-the-ability-to-leave) |
-| RB11 | Someone remains despite dissatisfaction | intake with [scoped evidence on persistence and constraints](STAYING-LEAVING-AND-RENEWAL.md#caring-and-the-ability-to-leave) |
+| RB09 | Attraction and compatibility diverge | intake; verify existing coverage |
+| RB10 | Someone loves a partner but wants to leave | intake; verify existing coverage |
+| RB11 | Someone remains despite dissatisfaction | intake; verify existing coverage |
 | RB12 | Someone leaves a satisfying relationship because of external circumstances | intake; verify existing coverage |
 | RB13 | Two people grow closer during hardship | intake; verify existing coverage |
 | RB14 | Individual success coincides with relational deterioration | intake; verify existing coverage |
 | RB15 | Reciprocal insecurity produces an emotional feedback loop | intake; verify existing coverage |
-| RB16 | A relationship cycles through separation and reconciliation | intake with a [scoped renewal witness and qualitative context](STAYING-LEAVING-AND-RENEWAL.md#a-reunion-leaves-other-questions-open) |
-| RB17 | Breakup produces relief for one agent and grief for another | intake with [individual emotional trajectories as context](STAYING-LEAVING-AND-RENEWAL.md#relief-and-grief-can-coexist) |
+| RB16 | A relationship cycles through separation and reconciliation | intake; verify existing coverage |
+| RB17 | Breakup produces relief for one agent and grief for another | intake; verify existing coverage |
 | RB18 | An agent chooses singlehood despite available alternatives | intake; verify existing coverage |
 | RB19 | Family opposition changes relationship decisions | intake; verify existing coverage |
 | RB20 | Online visibility changes matching outcomes | intake; verify existing coverage |
@@ -58,8 +58,6 @@ The [machine-readable index](../research/relationship-benchmarks.json) covers in
 | RB50 | Forecasting next-day school sensor proximity | held-out empirical comparison |
 | RB51 | Fresh authorization after an earlier Fieldwork relationship ends | restricted executable benchmark |
 | RB52 | Hidden events cannot evict already visible history from the audience's display | restricted executable benchmark |
-| RB53 | A selective offer and universal access permit different relocation counts | restricted executable benchmark |
-| RB54 | The same partial move record admits both prior willingness and an option-induced change | restricted executable benchmark |
 
 ## RB01 Mutual attraction without shared knowledge
 
