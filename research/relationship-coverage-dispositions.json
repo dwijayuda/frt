@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope_revision": "46592e86be9ecffa6cadbc6988d5762773276d0b",
+  "scope_revision": "b722a4c7878c11f7f8dc3e04daa6fa13f7566083",
   "scope_document": "docs/RELATIONSHIP-EVALUATION.md",
   "state": "prefreeze_inventory",
   "decision": "open",
@@ -51,59 +51,59 @@
     },
     "readerChapter": {
       "path": "docs/STAYING-LEAVING-AND-RENEWAL.md",
-      "revision": "6c3e46f5f4a14d1304945fa8bddcad58f30eb19b"
+      "revision": "111a17242d66b40f7cf70c6c6ae9910f6f2ea26d"
     },
     "choiceChapter": {
       "path": "docs/ATTRACTION-COMMITMENT-AND-CHOICE.md",
-      "revision": "7fb9a6ef17c04224edc866920feddd2d00b1c9d2"
+      "revision": "111a17242d66b40f7cf70c6c6ae9910f6f2ea26d"
     },
     "selectiveRelocation": {
       "path": "research/PERSISTENCE-AND-EXIT.md#pe03-selective-opening",
-      "revision": "7fb9a6ef17c04224edc866920feddd2d00b1c9d2"
+      "revision": "111a17242d66b40f7cf70c6c6ae9910f6f2ea26d"
     },
     "repairChapter": {
       "path": "docs/PROMISES-REPAIR-AND-BOUNDARIES.md",
-      "revision": "71915e0fc0e3c8854673b307cb05fe0306808fe4"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "careChoiceChapter": {
       "path": "docs/CARE-CHOICE-AND-COMPETING-DUTIES.md",
-      "revision": "cfbea18be174bcbdda28833d288c28704e8142d9"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "careScheduling": {
       "path": "research/FAMILY-CARE-SCHEDULING.md",
-      "revision": "44773137b517bde29279137c896d1fb328eebe4f"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "networkChapter": {
       "path": "docs/WHEN-TWO-GROUPS-STAY-APART.md",
-      "revision": "55f093ad45a23bc9ce392f875b0b999e9e643f29"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "networkCounterfactual": {
       "path": "research/NETWORK-OPPORTUNITY.md#rb56-separate-access-and-approval",
-      "revision": "55f093ad45a23bc9ce392f875b0b999e9e643f29"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "customsChapter": {
       "path": "docs/CUSTOMS-AND-PERSONAL-BOUNDARIES.md",
-      "revision": "d45445a1faea7c024369e6bd7b60870ce9a8ad76"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "customsPriorities": {
       "path": "research/PLURAL-AGENCY.md#rb57-memorial-custom-and-current-permission",
-      "revision": "0aaf3405c44baabc8013be898bf413ce86cd8afb"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "separationChapter": {
       "path": "docs/AFTER-SEPARATION-CONTACT-AND-SUPPORT.md",
-      "revision": "6e0914828a0daaf3b8bd969eb25ff49fa8f13e2d"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "separationComparison": {
       "path": "research/ENDOGENOUS-DYNAMICS.md#separation-example-for-rb39",
-      "revision": "15d140f94093ba95965f1870900df1fdbc1e22d4"
+      "revision": "111a17242d66b40f7cf70c6c6ae9910f6f2ea26d"
     },
     "conflictChapter": {
       "path": "docs/WHEN-JOINT-CONVERSATION-PAUSES.md",
-      "revision": "64eeaece654f6aed5219dfae6fa7931c8936a0f8"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     },
     "conflictSupport": {
       "path": "research/ENDOGENOUS-DYNAMICS.md#support-appointments-in-rb42",
-      "revision": "4731c8a38f5a111648a2d1284a64658bd7c3b7dd"
+      "revision": "1ea7938745d29e484156018350474612c6ac5e8f"
     }
   },
   "families": {
