@@ -5,7 +5,17 @@
       "id": "RB01",
       "name": "Two people secretly love each other",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "FRT/Examples/Epistemic.lean",
+      "scope": "In the three-history model, mutual attraction occurs while neither person knows it is mutual. Love, deliberate secrecy and how often this occurs remain open in this benchmark.",
+      "assumptions": [
+        "Both people observe only their own Boolean attraction",
+        "The three declared histories exhaust the admissible alternatives"
+      ],
+      "formal": [
+        "FRT.Examples.mutual_attraction_without_knowledge",
+        "FRT.Examples.attraction_not_identifiable"
+      ],
+      "test": "tests/Core.lean",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -23,7 +33,17 @@
       "id": "RB03",
       "name": "Two compatible agents never meet",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "research/NETWORK-OPPORTUNITY.md",
+      "scope": "EN03 shows that cross-group opportunities and ties remain absent under its fixed partition premises, even if both people approve a tie. Compatibility and actual encounters remain open in this benchmark. RB46 records the restricted computational comparison.",
+      "assumptions": [
+        "Initial ties and contextual opportunities at each round stay within fixed groups",
+        "A new tie requires contextual or two-step opportunity and both directed approvals"
+      ],
+      "formal": [
+        "FRT.Continuation.NetworkOpportunity.no_cross_opportunity_history",
+        "FRT.Continuation.NetworkOpportunity.no_cross_partition_history"
+      ],
+      "test": "tests/test_network_opportunity.py",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -77,7 +97,8 @@
       "id": "RB09",
       "name": "Attraction and compatibility diverge",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/ATTRACTION-COMMITMENT-AND-CHOICE.md#attraction-and-compatibility",
+      "scope": "Immediate directed romantic desire and compatibility on a specified shared goal require different outcomes and evidence.",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -86,7 +107,11 @@
       "id": "RB10",
       "name": "Someone loves a partner but wants to leave",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/STAYING-LEAVING-AND-RENEWAL.md",
+      "scope": "The model separates voluntary episode closure from feasible physical relocation. It does not model love or predict who will want to leave.",
+      "assumptions": ["A modeled participant supplies an authenticated voluntary close event for the current live episode"],
+      "formal": ["FRT.Continuation.PersistenceExit.live_episode_closes_without_resources"],
+      "test": "tests/test_persistence_exit.py",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -95,7 +120,11 @@
       "id": "RB11",
       "name": "Someone remains despite dissatisfaction",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/STAYING-LEAVING-AND-RENEWAL.md",
+      "scope": "Identical nonmoving records can be compatible with different relocation intentions. Relationship satisfaction, actual motive and welfare remain open in this model.",
+      "assumptions": ["An actor only moves when both intent and feasibility hold", "Intent is fixed for the hypothetical feasibility comparison"],
+      "formal": ["FRT.Continuation.PersistenceExit.record_iff", "FRT.Continuation.PersistenceExit.sharp_additions"],
+      "test": "tests/test_persistence_exit.py",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -140,7 +169,11 @@
       "id": "RB16",
       "name": "A relationship cycles through separation and reconciliation",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/STAYING-LEAVING-AND-RENEWAL.md",
+      "scope": "A finite modeled example ends one episode and forms a second only after fresh grants. It does not explain actual cycling, trust or outcomes after renewal.",
+      "assumptions": ["Events are authentic and voluntary", "Formation checks both current contact permissions and episode-specific grants"],
+      "formal": ["FRT.Continuation.RelationshipEpisodes.renewed_requires_fresh", "FRT.Continuation.RelationshipEpisodes.fresh_mutual_renewal", "FRT.Continuation.RelationshipEpisodes.guarded_formation_requires_both_scopes"],
+      "test": "tests/test_relationship_episodes.py",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -149,7 +182,8 @@
       "id": "RB17",
       "name": "Breakup produces relief for one agent and grief for another",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/STAYING-LEAVING-AND-RENEWAL.md",
+      "scope": "An individual diary study distinguishes changes in separate emotions after a breakup. The example of divergent emotions between two former partners is illustrative and is not a validated dyadic result.",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -212,7 +246,8 @@
       "id": "RB24",
       "name": "Identical behavior emerges from different underlying motives",
       "status": "intake; verify existing coverage",
-      "reference": null,
+      "reference": "docs/PROMISES-REPAIR-AND-BOUNDARIES.md#the-same-record-fits-different-explanations",
+      "scope": "A fictional missed deadline and later apology leave rival explanations open. The comparison identifies evidence that could distinguish inability, a different priority, and a mistaken belief about renegotiation. A current request for distance constrains the options for repair.",
       "initialConditions": null,
       "expectedContrast": null,
       "empiricalValidation": false
@@ -482,7 +517,8 @@
       "id": "RB39",
       "name": "Endogenous exposure hides influence versus common cause",
       "status": "restricted executable benchmark",
-      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "reference": "docs/AFTER-SEPARATION-CONTACT-AND-SUPPORT.md#compare-contact-and-practical-support",
+      "scope": "Two synthetic mechanisms agree on the ordinary exposure and outcome record. The separation example varies current in-person contact and task load independently. It supplies no estimates of individual distress, safety, or the effect of a real arrangement.",
       "initialConditions": {
         "readiness": [
           true,
@@ -491,6 +527,24 @@
         ]
       },
       "expected": "identical ordinary traces, different hypothetical outcome",
+      "separationComparison": {
+        "ordinary": {
+          "taskLoad": [false, true], "directContact": [false, true],
+          "outcomeWithContactEffect": [false, true], "outcomeWithCommonCause": [false, true]
+        },
+        "channelOnly": {
+          "taskLoad": [false, true], "directContact": [false, false],
+          "outcomeWithContactEffect": [false, false], "outcomeWithCommonCause": [false, true]
+        },
+        "supportOnly": {
+          "taskLoad": [false, false], "directContact": [false, true],
+          "outcomeWithContactEffect": [false, true], "outcomeWithCommonCause": [false, false]
+        },
+        "channelAndSupport": {
+          "taskLoad": [false, false], "directContact": [false, false],
+          "outcomeWithContactEffect": [false, false], "outcomeWithCommonCause": [false, false]
+        }
+      },
       "empiricalValidation": false,
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
@@ -546,7 +600,8 @@
       "id": "RB42",
       "name": "Denied joint action permits autonomous local reaction",
       "status": "restricted executable benchmark",
-      "reference": "research/ENDOGENOUS-DYNAMICS.md",
+      "reference": "docs/WHEN-JOINT-CONVERSATION-PAUSES.md#compare-the-two-permissions",
+      "scope": "The refusal model leaves autonomous local reaction possible. The separate appointment comparison uses specific current grants and time credits. These synthetic results leave coercion, safety, actual help and health outcomes to separate assessment.",
       "initialConditions": {
         "local": false,
         "joint": false,
@@ -556,6 +611,12 @@
         true,
         false
       ],
+      "supportComparison": {
+        "jointOnly": {"accepted": [[0, 1]], "remaining": [0, 0, 1]},
+        "supportOnly": {"accepted": [[0, 2]], "remaining": [0, 1, 0]},
+        "supportDeclined": {"accepted": [], "remaining": [1, 1, 1]},
+        "supportUnavailable": {"accepted": [], "remaining": [1, 1, 0]}
+      },
       "empiricalValidation": false,
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
@@ -797,6 +858,92 @@
       ],
       "implementation": "worlds/src/town.ts",
       "test": "worlds/tests/town.test.mjs",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB53",
+      "name": "A selective offer and universal access permit different relocation counts",
+      "status": "restricted executable benchmark",
+      "reference": "docs/ATTRACTION-COMMITMENT-AND-CHOICE.md#a-selective-housing-offer",
+      "baseline": "Open both options for every pair with the same observed records and fixed intentions",
+      "assumptions": ["Fixed intentions", "No loss of access", "Observed moves require feasibility", "No shared capacity or linked intent assignments"],
+      "expected": {"pairs": 3, "observedMoves": 1, "afterOffer": [1, 2], "afterUniversalOpening": [1, 3]},
+      "formal": ["FRT.Continuation.PersistenceExit.selective_record_iff", "FRT.Continuation.PersistenceExit.sharp_selective_additions"],
+      "implementation": "engine/__init__.py",
+      "test": "tests/test_persistence_exit.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB54",
+      "name": "The same partial move record admits both prior willingness and an option-induced change",
+      "status": "restricted executable benchmark",
+      "reference": "research/COMMITMENT-INTERACTION.md#a-worked-comparison",
+      "baseline": "Leave the access-only outcome missing in the first synthetic record",
+      "assumptions": ["Access can be retained or opened", "The separate option change affects willingness only", "Both access and willingness are required for a move", "No cross-record restrictions"],
+      "expected": {"firstInteraction": [0, 1], "secondInteraction": [-1, -1], "cohortInteraction": [-1, 0]},
+      "formal": ["FRT.Continuation.CommitmentInteraction.difference_of_differences", "FRT.Continuation.CommitmentInteraction.sharp_cohort_bounds"],
+      "implementation": "engine/__init__.py",
+      "test": "tests/test_commitment_interaction.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB55",
+      "name": "A voluntary backup can make a ride and an earlier commitment jointly feasible",
+      "status": "restricted executable benchmark",
+      "scope": "Synthetic voluntary scheduling among four adults. Accepted plans describe feasible tasks under current grants and time limits. Delivery, care quality and ethical priority remain outside the model.",
+      "reference": "docs/CARE-CHOICE-AND-COMPETING-DUTIES.md#a-backup-changes-the-available-plan",
+      "baseline": "Try the pickup first while the backup's grant is withdrawn",
+      "assumptions": ["Four fictional adults", "One window and one credit per adult", "Current grants from both participants", "Fixed queue for each variant"],
+      "expected": {
+        "cases": [
+          {"order": [0, 1, 2], "leave": false, "withdraw": true, "accepted": [[0, 1]], "remaining": [0, 0, 1, 1]},
+          {"order": [2, 0, 1], "leave": false, "withdraw": true, "accepted": [[1, 3]], "remaining": [1, 0, 1, 0]},
+          {"order": [2, 0, 1], "leave": false, "withdraw": false, "accepted": [[1, 3], [0, 2]], "remaining": [0, 0, 0, 0]},
+          {"order": [2, 0, 1], "leave": true, "withdraw": false, "accepted": [[1, 3]], "remaining": [1, 0, 1, 0]}
+        ]
+      },
+      "formal": ["FRT.Continuation.Scheduling.order_can_change_throughput", "FRT.Continuation.Scheduling.one_side_is_not_enough"],
+      "implementation": "engine/__init__.py",
+      "test": "tests/test_communication_release.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB56",
+      "name": "The same tie record can conceal different opportunities and approvals",
+      "status": "restricted executable benchmark",
+      "scope": "A synthetic six-adult network with supplied current approvals. The comparison tracks eligible new cross-group pairs and existing ties. Actual encounters, friendship, belonging and social influence require separate evidence.",
+      "reference": "docs/WHEN-TWO-GROUPS-STAY-APART.md#give-the-same-two-groups-one-shared-activity",
+      "baseline": "Two fixed groups have no shared activity and no initial cross-group ties",
+      "assumptions": ["Fixed initial cliques", "One optional shared activity in round one", "Mutual current approval for each new tie", "No removal or additional blocking in these cases"],
+      "expected": {
+        "separateMutual": {"opportunities": [0, 0, 0], "ties": [0, 0, 0, 0]},
+        "separateOneSided": {"opportunities": [0, 0, 0], "ties": [0, 0, 0, 0]},
+        "sharedOneSided": {"opportunities": [1, 0, 0], "ties": [0, 0, 0, 0]},
+        "sharedMutual": {"opportunities": [1, 4, 4], "ties": [0, 1, 5, 9]},
+        "sharedFirstRoundMutual": {"opportunities": [1, 4, 4], "ties": [0, 1, 1, 1]}
+      },
+      "formal": ["FRT.Continuation.NetworkOpportunity.no_cross_partition_history", "FRT.Continuation.NetworkOpportunity.no_cross_opportunity_history"],
+      "implementation": "simulations/network_opportunity.py",
+      "test": "tests/test_network_opportunity.py",
+      "empiricalValidation": false
+    },
+    {
+      "id": "RB57",
+      "name": "Customary reasons and current permission can change different parts of a decision",
+      "status": "restricted executable benchmark",
+      "scope": "A fictional memorial with stated priorities and an independently supplied menu. The diagnostic identifies conflicts and retained options. It leaves the validity of the priorities and the final choice to separate evidence.",
+      "reference": "docs/CUSTOMS-AND-PERSONAL-BOUNDARIES.md#compare-reasons-and-current-permission",
+      "baseline": "All three comparisons are considered while the personal story is currently authorized",
+      "assumptions": ["Three stipulated options", "Current permission for the personal story is supplied separately", "Strict qualitative comparisons are held fixed in the withdrawal case"],
+      "expected": {
+        "continuityAndAcknowledgement": {"preserves_all": true, "retained": ["share-story"]},
+        "discretionAndAcknowledgement": {"preserves_all": true, "retained": ["general-thanks"]},
+        "allPriorities": {"preserves_all": false, "retained": ["share-story", "general-thanks", "postpone"]},
+        "storyPermissionWithdrawn": {"preserves_all": true, "retained": ["general-thanks"]}
+      },
+      "formal": ["FRT.Continuation.PluralAgency.preservesAll_iff_no_cycle", "FRT.Continuation.PluralAgency.retained_exists"],
+      "implementation": "simulations/plural_agency.py",
+      "test": "tests/test_plural_agency.py",
       "empiricalValidation": false
     }
   ]

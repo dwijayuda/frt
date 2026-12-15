@@ -22,3 +22,20 @@ python -m unittest discover -s tests -p test_network_opportunity.py
 Four focused tests cover exact bridge counts, no unilateral creation, blocking/removal, exhaustive small partition configurations and invalid inputs. Lean theorem abstracts arbitrary directed relations; Python is a symmetric finite special case with no correspondence proof. Need multiplex edge types, heterogeneous timing/availability, endogenous participation in foci, degree/capacity constraints, observation/permission layers and calibrated longitudinal datasets. The two-clique experiment is a possibility demonstration, not a normative suggestion to expand any person's social network.
 
 EN04 adds a [held-out empirical contact benchmark](TEMPORAL-CONTACT-BASELINES.md). The class-only hard-boundary baseline would exclude 852 of 4,237 recorded one-window positive pair-days in one school's two held-out days. The records identify proximity within the sensor window. They do not establish the tie or approval assumptions of EN03.
+
+## RB56. Separate access and approval
+
+RB56 uses the same two cliques, with participants 0–2 and 3–5, and the same synchronous transition as RB46. The only optional shared context contains 2 and 3 in the first round. All within-group approvals are supplied. The mutual profile supplies both directed approvals for each cross-group pair. The one-sided profile supplies only the direction from the first group to the second. The final scenario uses the mutual profile in round one and the one-sided profile thereafter. There are no added blocks or deletions in these comparisons. A modeled tie creates additional two-step opportunities starting in the following round. It supplies no permission for another tie or action.
+
+The reproducible JSON records count eligible new cross-group pairs immediately before each of three transitions and existing cross-group ties at the initial state and after every transition. An unchanged tie record can therefore conceal an added opportunity. The fourth and fifth cases also share all information through round one and differ afterwards. The no-shared rows use the setting of the conditional partition theorem. The five numerical trajectories are Python results for the declared configurations.
+
+```sh
+python -m \
+  simulations.network_opportunity \
+  --counterfactuals
+python -m unittest discover \
+  -s tests \
+  -p test_network_opportunity.py
+```
+
+The test compares every record with the shared registry used by the Encyclopedia. See the [reader comparison](../docs/WHEN-TWO-GROUPS-STAY-APART.md#give-the-same-two-groups-one-shared-activity) and [benchmark index](../docs/RELATIONSHIP-BENCHMARKS.md).

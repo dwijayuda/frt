@@ -23,6 +23,20 @@ For a fixed history and menu, each considered view contributes its stated pairwi
 
 **PA03. Knowing under an account and across accounts.** Hold the considered interpretations fixed across admissible factual histories. Give the agent the same factual record in each interpretation. The cross-account claim requires a nonempty set of interpretations and knowledge of that claim under each. As in the base model, factivity also requires an admissible actual history. With factual completeness, a claim known under one account can still fail across accounts. In the finite witness, a person treats a stranger's good as mattering in itself, with no prior relationship. The record fully exposes the two relevant facts. One task predicate requires concern and the other also requires shared history. The latter can deny the classification even with all the stipulated facts known. These schematic tests isolate the role of shared history and make no attribution of an exact definition to any author. The theorem assumes a product of facts and interpretations. If the available interpretations depend on factual histories, apply the general FRT observation-fiber semantics to their joint admissibility relation.
 
+## RB57. Memorial custom and current permission
+
+This comparison reuses the PA01–PA02 diagnostic. The initial menu is `share-story`, `general-thanks`, and `postpone`. The continuity comparison places the story ahead of thanks. The acknowledgement comparison places thanks ahead of postponing. The discretion comparison places postponing ahead of the story. The first two records each include acknowledgement and a different additional comparison. The third includes all three comparisons. The fourth uses the same inputs as the third except that current permission for the personal story has been withdrawn, so the supplied menu omits it.
+
+Here a retained option has no strictly one-way incoming chain. A cycle can retain several options. The fixture tests the diagnostic with a supplied permission state. It executes no authorization events and supplies no ranking of traditions, account of moral authority, or claim about behaviour in real memorials. See the [worked reader comparison](../docs/CUSTOMS-AND-PERSONAL-BOUNDARIES.md#compare-reasons-and-current-permission).
+
+```sh
+python -m simulations.plural_agency \
+  --memorial &&
+python -m unittest discover \
+  -s tests \
+  -p test_plural_agency.py
+```
+
 ## Adversarial evaluation and practical scope
 
 The priority rule gives any included strict assertion enough force to enter a chain. Repeated attestations add no edges, but one poorly supported judgment can induce a new cycle and expand the retained set. Weighting agents, revising precedences, discharging an obligation, or distinguishing exceptional cases would be different rules. A reason involving an infeasible act can matter in real deliberation. The declared rule discards the act as a bridge, so judgments about available substitutes must enter as their own comparisons. Excluding an option can also change how evaluators assess the remaining options. The fixture deliberately freezes those assessments, then varies the menu alone.
@@ -52,11 +66,15 @@ The empirical designs use voluntary tasks or vignettes with explicit measures an
 ## Verification
 
 ```sh
-lake build
-lake env lean tests/Audit.lean
-lake env lean --run tests/PluralAgency.lean
-python -m unittest discover -s tests -p 'test_plural_agency.py'
-python -m simulations.plural_agency
+lake build &&
+lake env lean tests/Audit.lean &&
+lake env lean --run \
+  tests/PluralAgency.lean &&
+python -m unittest discover \
+  -s tests \
+  -p test_plural_agency.py &&
+python -m \
+  simulations.plural_agency
 ```
 
 The Lean examples check a cycle with no direct reversal, the actual guarded refusal, a resulting strict extension and disagreement under a complete factual record. Python tests evaluate all 512 directed priority graphs on three labeled actions, including self-edges, across all eight possible menus. They compare extension existence by enumerating strict transitive orders and compare retained actions by enumerating simple paths between distinct endpoints. The Python procedure is an independently tested finite reference. The proof covers the abstract relations and claims no executable correspondence for the Python code.

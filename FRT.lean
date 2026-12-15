@@ -79,6 +79,7 @@ import FRT.Research.EndogenousDynamics
 
 import FRT.Research.RelationshipEpisodes
 import FRT.Research.PersistenceExit
+import FRT.Research.CommitmentInteraction
 
 import FRT.Research.PopularityDynamics
 

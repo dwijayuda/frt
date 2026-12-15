@@ -163,9 +163,15 @@ AW01 preserves observations of an unseen target during a slot. AW02 gives equal 
 
 [`signed_change_iff`, `candidate_change_iff`, `bounded_drift_iff`](../FRT/Research/Multidimensional.lean) give sharp signed changes over two nonempty integer intervals, connect them to MA02's verified candidates, and cover a supplied additive drift budget. The Python analysis is cross-checked against a finite Lean example and an independent small-grid oracle. No participant data or cross-language theorem is supplied.
 
-## PE01–PE02. Constrained physical relocation
+## PE01–PE03. Constrained physical relocation
 
 [`sharp_additions`, `live_episode_closes_without_resources`](../FRT/Research/PersistenceExit.lean) give the exact finite integer set of added physical moves under fixed intent and prove unilateral episode closure without the resources needed for a separate physical move. Python reproduces finite Lean fixtures and exhaustively checks small cases. See the [research note](../research/PERSISTENCE-AND-EXIT.md) for scope and empirical constraints.
+
+[`selective_record_iff`, `sharp_selective_additions`](../FRT/Research/PersistenceExit.lean) cover selective access that retains every existing option. The upper bound counts nonmoving pairs with at least one newly feasible option. Every integer between zero and that bound has a fixed-intent witness. [PE03](../research/PERSISTENCE-AND-EXIT.md#pe03-selective-opening)
+
+## PE04. Signed access and option interaction
+
+[`difference_of_differences`, `possible_iff`, `sharp_cohort_bounds`](../FRT/Research/CommitmentInteraction.lean) factor the signed contrast for a separable action rule, characterize compatible latent assignments for a partial record, and give the exact finite integer set for a cohort without cross-record restrictions. All observed outcomes match at each endpoint witness. [PE04](../research/COMMITMENT-INTERACTION.md)
 
 ED05 integration: [`guarded_formation_requires_both_scopes`, `blocked_formation_cancels`, `guarded_close_without_contact`, `stale_guarded_events`](../FRT/Research/RelationshipEpisodes.lean) connect fresh episode approval and current romantic-contact scope in FRT's authorization kernel. Closure of a pending attempt on denial precludes replay of its earlier grants. The finite comparison samples the executable TypeScript ledger, while separate tests exercise town scheduling and replay. [Scope and reproduction](../research/RELATIONSHIP-EPISODES.md#fieldwork-integration-and-runtime-checks).
 

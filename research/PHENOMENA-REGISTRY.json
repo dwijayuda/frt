@@ -392,14 +392,15 @@
       "domains": [
         "K"
       ],
-      "coverageScope": "EN03 verifies a conditional partition invariant for structural opportunities. RB50 evaluates next-day recorded proximity in one school. Feasible alternatives and friendship dynamics remain open.",
+      "coverageScope": "EN03 verifies a conditional partition invariant. RB56 separates an available introduction from a new tie under supplied approvals. RB50 evaluates next-day recorded proximity in one school. Feasible alternatives and friendship dynamics remain open.",
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
         "run": "https://github.com/dwijayuda/frt/actions/runs/47677634788"
       },
       "benchmarks": [
         "RB46",
-        "RB50"
+        "RB50",
+        "RB56"
       ]
     },
     {
@@ -7473,7 +7474,7 @@
         "empiricallyOperationalized": null,
         "empiricallyValidated": null
       },
-      "coverageScope": "EN03 preserves isolation under within-partition initial ties and contextual opportunities, irrespective of the supplied approvals. It does not identify the cause of observed segregation.",
+      "coverageScope": "EN03 preserves isolation under within-partition initial ties and contextual opportunities, irrespective of supplied approvals. RB56 exhibits identical tie histories with different opportunities. The cause of observed segregation remains open.",
       "status": "restricted partition mechanism verified",
       "baselineVerification": {
         "commit": "db4e3c42d9361fa41bcdace7803a4087132cc6bc",
@@ -7481,7 +7482,8 @@
       },
       "benchmarks": [
         "RB46",
-        "RB50"
+        "RB50",
+        "RB56"
       ]
     },
     {

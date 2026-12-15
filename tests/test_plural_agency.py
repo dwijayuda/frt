@@ -1,7 +1,9 @@
+import json
 from itertools import combinations, pairwise, permutations, product
+from pathlib import Path
 import unittest
 
-from simulations.plural_agency import diagnose, library_scenarios
+from simulations.plural_agency import diagnose, library_scenarios, memorial_scenarios
 
 
 def subsets(items):
@@ -57,3 +59,9 @@ class PluralAgencyTests(unittest.TestCase):
         self.assertEqual(diagnose(["a", "b"], judgments), {
             "preserves_all": True, "retained": ["a", "b"],
         })
+
+    def test_memorial_benchmark_registry(self):
+        path = Path(__file__).resolve().parents[1] / "research" / "relationship-benchmarks.json"
+        catalog = json.loads(path.read_text(encoding="utf-8"))["benchmarks"]
+        expected = next(row["expected"] for row in catalog if row["id"] == "RB57")
+        self.assertEqual(memorial_scenarios(), expected)

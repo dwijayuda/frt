@@ -33,6 +33,15 @@
 - Include public training venues in Fieldwork's encounter scheduler, retain v1 replay and experiment semantics, and reproduce the matched-seed v1–v2 comparison.
 - Verify sharp signed change and additive calibration-drift bounds for repeated anchored tradeoff blocks. Record the empirical dataset access and mechanism-identification limits.
 - Prove and cross-check sharp bounds for physical moves after removing feasibility barriers under fixed intent. Compose the episode ledger's unilateral revocation with a separate relocation outcome.
+- Prove sharp bounds for selective access under fixed intent and expose them in the synthetic reasoning interface. Add a reader chapter and an executable comparison with universal access.
+- Add signed interaction bounds and witnesses for separate access and intention changes, with a worked comparison and empirical evidence requirements.
+- Connect the Book reading guide and the Playground encyclopedia to the shared phenomenon and benchmark registries.
+- Add a worked comparison of missed promises, accountability, trust repair and current contact boundaries.
+- Add a reader chapter and a reproducible comparison of competing family-care commitments, voluntary backup plans and continuing adult responsibilities.
+- Add a reader chapter and a reproducible network comparison of shared opportunities, current approval and different tie histories.
+- Add a reader chapter and reproducible comparisons of customary expectations, stated priorities and current permission.
+- Apply the existing RB39 contact comparison to authorized handovers and practical support after separation.
+- Add a reader comparison of paused joint conversations, private support and the settings covered by two intervention trials.
 - Add a reproducible time-held-out empirical benchmark for recorded contact in a public SocioPatterns archive and compare five opportunity-prediction baselines.
 - Add fresh Fieldwork episodes guarded by current contact permission and formation grants, preserve v1/v2 replay, reevaluate willingness after bids, and make closure independent of maintenance timing.
 - Add a resident perspective with cached impressions and addressed events, and retain public history independently of hidden events.

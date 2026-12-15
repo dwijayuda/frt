@@ -1,0 +1,113 @@
+.encyclopedia-top {
+  flex-wrap: wrap;
+}
+
+.encyclopedia-nav,
+.entry-pages {
+  margin: 0;
+}
+
+.encyclopedia {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(1.2rem, 5vw, 4rem);
+}
+
+.encyclopedia h1 {
+  max-width: 22ch;
+}
+
+.entry-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-block: 2rem 1rem;
+}
+
+.entry-controls input,
+.entry-controls select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: .3rem;
+  padding: .4rem .6rem;
+  border: 1px solid #82978f;
+  border-radius: 5px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.entry-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.entry-list li {
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+
+.entry-list h2 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+}
+
+.entry-id {
+  color: var(--muted);
+  margin-block: 0 .5rem;
+}
+
+.entry-list details {
+  margin-top: .8rem;
+  padding-top: .6rem;
+}
+
+.entry-list dl {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: .25rem .7rem;
+}
+
+.entry-list dd {
+  margin: 0;
+}
+
+.entry-pages button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.entry-legend {
+  max-width: 68ch;
+}
+
+.reader {
+  max-width: 60rem;
+}
+
+.reader article {
+  overflow-wrap: anywhere;
+}
+
+.reader h2,
+.reader h3 {
+  margin-top: 1.6rem;
+}
+
+.reader table,
+.reader pre {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.reader img {
+  max-width: 100%;
+}

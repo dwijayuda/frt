@@ -114,12 +114,37 @@ def results(annotations):
     }
 
 
+def support_comparison():
+    """Compare separate joint-conversation and support scopes in one window."""
+    joint = (0, 1, 0)
+    support = (0, 2, 0)
+    offers = [joint, support]
+    grants = {(person, *offer) for offer in offers for person in offer[:2]}
+    joint_paused = grants - {(0, *joint)}
+    cases = (
+        ("jointOnly", grants - {(0, *support)}, [1, 1, 1]),
+        ("supportOnly", joint_paused, [1, 1, 1]),
+        ("supportDeclined", joint_paused - {(0, *support)}, [1, 1, 1]),
+        ("supportUnavailable", joint_paused, [1, 1, 0]),
+    )
+    comparison = {}
+    for name, case_grants, credits in cases:
+        accepted, remaining = schedule(offers, [True, True, True], case_grants, credits)
+        comparison[name] = {"accepted": accepted, "remaining": remaining}
+    return comparison
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", type=Path, help="compare output with a committed archive")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", type=Path, help="compare output with a committed archive")
+    mode.add_argument("--support", action="store_true", help="print the RB42 appointment comparison")
     parser.add_argument("--annotations", type=Path,
                         default=Path("research/communication-annotation-fixtures.json"))
     args = parser.parse_args()
+    if args.support:
+        print(json.dumps(support_comparison(), indent=2, sort_keys=True))
+        return
     source = json.loads(args.annotations.read_text(encoding="utf-8"))
     output = json.dumps(results(source), indent=2, sort_keys=True) + "\n"
     if args.check:

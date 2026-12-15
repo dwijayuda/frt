@@ -1,4 +1,6 @@
 """Synthetic causal bounds and time-varying feedback experiments."""
+import argparse
+import json
 from fractions import Fraction
 
 
@@ -20,6 +22,31 @@ def contact_trace(readiness, mechanism, contact=None):
     if mechanism not in ("influence","selection"):
         raise ValueError("unknown mechanism")
     return tuple(zip(a, a if mechanism == "influence" else u))
+
+
+def separation_comparison():
+    """Apply ED01 to a fictional comparison of handover arrangements."""
+    ordinary = (False, True)
+    reduced = (False, False)
+    arrangements = (
+        ("ordinary", ordinary, ordinary),
+        ("channelOnly", ordinary, reduced),
+        ("supportOnly", reduced, ordinary),
+        ("channelAndSupport", reduced, reduced),
+    )
+    return {
+        name: {
+            "taskLoad": list(task_load),
+            "directContact": list(contact),
+            "outcomeWithContactEffect": [
+                outcome for _, outcome in contact_trace(task_load, "influence", contact)
+            ],
+            "outcomeWithCommonCause": [
+                outcome for _, outcome in contact_trace(task_load, "selection", contact)
+            ],
+        }
+        for name, task_load, contact in arrangements
+    }
 
 
 def _pair(values):
@@ -89,6 +116,11 @@ def switching_witness(rounds=6, clip=None):
 
 
 if __name__ == "__main__":
-    print("effect bounds",effect_bounds(40,10,10,40))
-    print("switching",switching_witness())
-    print("bounded switching",switching_witness(6,10))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--separation", action="store_true", help="print the RB39 separation comparison")
+    if parser.parse_args().separation:
+        print(json.dumps(separation_comparison(), indent=2))
+    else:
+        print("effect bounds", effect_bounds(40,10,10,40))
+        print("switching", switching_witness())
+        print("bounded switching", switching_witness(6,10))
