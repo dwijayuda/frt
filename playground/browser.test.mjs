@@ -149,3 +149,68 @@ test("question-first navigation, anchor lab and focused accessibility", async ()
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 });
+
+test("the encyclopedia searches the shared registries and retains evidence limits", async () => {
+  const browser = await chromium.launch({executablePath});
+  try {
+    const context = await browser.newContext({viewport: {width: 375, height: 812}});
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(url);
+    await page.getByRole("link", {name: "Encyclopedia", exact: true}).click();
+    const search = page.getByLabel("Search terms, questions or IDs");
+    const category = page.getByLabel("Browse by category");
+    const status = page.getByRole("status");
+    await page.getByText(/Showing 1–24 of \d+ entries/).waitFor();
+    await page.getByRole("button", {name: "Next"}).click();
+    assert.match(await status.innerText(), /Showing 25–48/);
+    assert.equal(await page.locator("#entry-list h2").first().evaluate(node => node === document.activeElement), true);
+
+    await search.fill("Attraction-aversion ambivalence");
+    assert.equal(await page.getByRole("heading", {name: "Ambivalence", exact: true}).count(), 1);
+    await page.getByText("Evidence and scope", {exact: true}).click();
+    assert.match(await page.locator("#entry-list").innerText(), /Empirical validation\s+No/);
+
+    await category.selectOption("questions");
+    assert.match(await status.innerText(), /No entries match/);
+    await search.fill("rb53");
+    await page.getByRole("heading", {name: /selective offer and universal access/}).waitFor();
+    await page.getByText("Evidence and scope", {exact: true}).click();
+    assert.match(await page.locator("#entry-list").innerText(), /restricted executable benchmark/);
+    const source = page.getByRole("link", {name: "Open repository source"});
+    assert.match(await source.getAttribute("href"), /ATTRACTION-COMMITMENT-AND-CHOICE\.md#a-selective-housing-offer$/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const report = await new AxeBuilder({page})
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    assert.deepEqual(report.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
+    assert.deepEqual(errors, []);
+
+    await source.click();
+    const housing = page.getByRole("heading", {name: "A selective housing offer"});
+    await housing.waitFor();
+    assert.equal(await housing.evaluate(node => node === document.activeElement), true);
+    assert.equal(await page.getByRole("link", {name: "View Markdown source"}).isVisible(), true);
+    await page.getByRole("link", {name: "Book", exact: true}).click();
+    await page.getByRole("heading", {name: "Reading Formal Relationship Theory"}).waitFor();
+    await page.getByRole("link", {name: "Staying, leaving and getting back together"}).click();
+    await page.getByRole("heading", {name: "Staying, leaving and getting back together"}).waitFor();
+    const readerReport = await new AxeBuilder({page})
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    assert.deepEqual(readerReport.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
+    assert.deepEqual(errors, []);
+
+    await page.goto(new URL("read.html?path=README.md", url).href);
+    await page.getByText(/Could not load this document/).waitFor();
+    assert.equal(await page.getByRole("link", {name: "View Markdown source"}).isVisible(), false);
+
+    await page.getByRole("link", {name: "Encyclopedia", exact: true}).click();
+    await page.route("**/research/PHENOMENA-REGISTRY.json", route => route.abort());
+    await page.reload();
+    await page.getByText(/Could not load the research registries/).waitFor();
+    assert.equal(await search.isDisabled(), true);
+    assert.equal(await page.getByRole("link", {name: "question register"}).isVisible(), true);
+  } finally {
+    await browser.close();
+  }
+});

@@ -187,7 +187,12 @@ run_cmd do
 #print axioms FRT.AutonomousTown.capBeforeFilterHidesVisible
 
 #print axioms FRT.Continuation.PersistenceExit.sharp_additions
+#print axioms FRT.Continuation.PersistenceExit.selective_record_iff
+#print axioms FRT.Continuation.PersistenceExit.sharp_selective_additions
 #print axioms FRT.Continuation.PersistenceExit.live_episode_closes_without_resources
+#print axioms FRT.Continuation.CommitmentInteraction.difference_of_differences
+#print axioms FRT.Continuation.CommitmentInteraction.possible_iff
+#print axioms FRT.Continuation.CommitmentInteraction.sharp_cohort_bounds
 #print axioms FRT.Continuation.RelationshipEpisodes.guarded_formation_requires_both_scopes
 #print axioms FRT.Continuation.RelationshipEpisodes.guarded_close_without_contact
 #print axioms FRT.Continuation.RelationshipEpisodes.blocked_formation_cancels

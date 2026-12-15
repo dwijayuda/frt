@@ -1,11 +1,20 @@
+import json
 import unittest
 from itertools import combinations, product
-from simulations.network_opportunity import edge, opportunities, step, bridge_example
+from pathlib import Path
+
+from simulations.network_opportunity import bridge_counterfactuals, bridge_example, edge, opportunities, step
 
 
 class NetworkOpportunityTest(unittest.TestCase):
     def test_bridge(self):
         self.assertEqual(bridge_example(),[[0,0,0,0],[0,1,5,9]])
+
+    def test_bridge_counterfactual_registry(self):
+        path = Path(__file__).resolve().parents[1] / "research" / "relationship-benchmarks.json"
+        benchmarks = json.loads(path.read_text(encoding="utf-8"))["benchmarks"]
+        expected = next(row["expected"] for row in benchmarks if row["id"] == "RB56")
+        self.assertEqual(bridge_counterfactuals(), expected)
 
     def test_no_approval_no_formation(self):
         ties={edge(0,1),edge(1,2)}

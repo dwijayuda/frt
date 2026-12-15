@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Search Formal Relationship Theory terms and worked questions, with links to the evidence and its scope.">
+  <title>FRT Relationship Encyclopedia</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="encyclopedia.css">
+  <script type="module" src="encyclopedia.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#entries">Skip to the encyclopedia</a>
+  <header class="topbar">
+    <div class="topbar-inner encyclopedia-top">
+      <a class="brand" href="./">Formal Relationship Theory</a>
+      <nav class="encyclopedia-nav" aria-label="FRT resources">
+        <a href="./">Evidence Laboratory</a>
+        <a href="read.html">Book</a>
+        <a href="read.html?path=docs%2FDATA-SOURCES.md">Sources and data</a>
+      </nav>
+    </div>
+  </header>
+  <main class="encyclopedia" id="entries" tabindex="-1">
+    <h1>Relationship Encyclopedia</h1>
+    <p>Search relationship terms and worked questions. Open an entry for its evidence and limits.</p>
+    <details class="entry-legend">
+      <summary>What the evidence labels mean</summary>
+      <p>Recorded means the registry marks evidence for that category at the stated scope. No means it explicitly marks that category as unsupported. Unassessed means the registry gives no determination. An intake entry identifies a question for review.</p>
+    </details>
+    <div class="entry-controls">
+      <label for="entry-search">Search terms, questions or IDs
+        <input id="entry-search" type="search" maxlength="160" autocomplete="off" disabled>
+      </label>
+      <label for="entry-domain">Browse by category
+        <select id="entry-domain" disabled>
+          <option value="">All categories</option>
+          <option value="questions">Worked and intake questions</option>
+          <optgroup label="Phenomenon domains" id="entry-domains"></optgroup>
+        </select>
+      </label>
+    </div>
+    <p id="entry-status" role="status">Loading the research registries…</p>
+    <noscript>
+      <p>Enable JavaScript to search or open the <a href="../research/PHENOMENA-REGISTRY.json">phenomenon registry</a> and the <a href="../docs/RELATIONSHIP-BENCHMARKS.md">question register</a>.</p>
+    </noscript>
+    <ul class="entry-list" id="entry-list" role="list" aria-label="Encyclopedia entries"></ul>
+    <nav class="entry-pages" aria-label="Encyclopedia pages" hidden>
+      <button type="button" class="secondary" id="entry-prev">Previous</button>
+      <button type="button" class="secondary" id="entry-next">Next</button>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 """Finite reference experiment for qualitative priority conflicts."""
 
+import argparse
 import json
 
 
@@ -39,5 +40,23 @@ def library_scenarios():
     }
 
 
+def memorial_scenarios():
+    """Compare stated priorities and the eligible menu in a fictional memorial."""
+    actions = ("share-story", "general-thanks", "postpone")
+    continuity = ("share-story", "general-thanks")
+    acknowledgement = ("general-thanks", "postpone")
+    discretion = ("postpone", "share-story")
+    all_priorities = (continuity, acknowledgement, discretion)
+    return {
+        "continuityAndAcknowledgement": diagnose(actions, (continuity, acknowledgement)),
+        "discretionAndAcknowledgement": diagnose(actions, (discretion, acknowledgement)),
+        "allPriorities": diagnose(actions, all_priorities),
+        "storyPermissionWithdrawn": diagnose(actions[1:], all_priorities),
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps(library_scenarios(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--memorial", action="store_true", help="print the RB57 comparison")
+    args = parser.parse_args()
+    print(json.dumps(memorial_scenarios() if args.memorial else library_scenarios(), indent=2))
