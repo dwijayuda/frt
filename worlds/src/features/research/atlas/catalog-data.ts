@@ -1,5 +1,5 @@
 // Generated from the pinned source registries. Do not promote source coverage to LT coverage.
-// PHE source: 8d204bf007ca1c259e34d6904eedcf499ad669cc at 9e068c8aca0def4f59b8166c764c0d7058e538ab (unchanged from LT0 base).
+// PHE source: ed8f15b5c7f4adbe93ef74b62c863ece94207b3e at 0f2ddcba29b322a20449c0d143e6f20f54f5d038.
 // RQ sources: d4ca906d37210753059c804f4712a3c435c504cc, b7ce324a33a0d1753d2025b72d771f963759424c at fb997a619d006b0065d5dabd9f22839e78e931ed.
 export type AtlasEntry = Readonly<{id: string; title: string; topics: readonly string[]; aliases: readonly string[]; status: string; summary: string; scope: string; flags: string; source: 'phenomena' | 'questions' | 'extension'}>;
 // Lossless compact snapshot: common strings share dictionary indices; unique text stays inline.
@@ -22,7 +22,7 @@ const packed: readonly PackedEntry[] = [
   ["PHE:H01","Breadcrumbing",[18],[],30,"Intermittent relational signals without sustained progression",31,1,0],
   ["PHE:I01","Practical exit feasibility",[19],[],30,"Ability to exercise withdrawal safely in the environment",31,1,0],
   ["PHE:J01","Reconciliation",[14],[],38,"Fresh mutually accepted relationship episode after dissolution","A fresh synthetic episode may follow separation only after a new encounter and new choices by both participants. The simulation does not measure actual reconciliation or welfare.",39,0],
-  ["PHE:K01","Opportunity restriction",[10],[],"restricted opportunity and partition model verified","Context limits who can encounter whom and when","EN03 verifies a conditional partition invariant for structural opportunities. RB50 evaluates next-day recorded proximity in one school. Feasible alternatives and friendship dynamics remain open.",26,0],
+  ["PHE:K01","Opportunity restriction",[10],[],"restricted opportunity and partition model verified","Context limits who can encounter whom and when","EN03 verifies a conditional partition invariant. RB56 separates an available introduction from a new tie under supplied approvals. RB50 evaluates next-day recorded proximity in one school. Feasible alternatives and friendship dynamics remain open.",26,0],
   ["PHE:L01","Friendship",[16],[],30,"Persistent nonromantic social tie",31,1,0],
   ["PHE:A03","First impressions",[11],[],2,"",3,1,0],
   ["PHE:A04","Physical attractiveness",[11],[],2,"",3,1,0],
@@ -314,7 +314,7 @@ const packed: readonly PackedEntry[] = [
   ["PHE:K24","Parenthood",[10],[],2,"",3,1,0],
   ["PHE:K25","Life-stage mismatch",[10],[],2,"",3,1,0],
   ["PHE:K26","Algorithmic visibility",[10],[],40,"",41,26,0],
-  ["PHE:K27","Network segregation",[10],[],"restricted partition mechanism verified","","EN03 preserves isolation under within-partition initial ties and contextual opportunities, irrespective of the supplied approvals. It does not identify the cause of observed segregation.",26,0],
+  ["PHE:K27","Network segregation",[10],[],"restricted partition mechanism verified","","EN03 preserves isolation under within-partition initial ties and contextual opportunities, irrespective of supplied approvals. RB56 exhibits identical tie histories with different opportunities. The cause of observed segregation remains open.",26,0],
   ["PHE:K28","Institutional constraints",[10],[],2,"",3,1,0],
   ["PHE:K29","Exogenous life events",[10],[],2,"",3,1,0],
   ["PHE:L02","Casual friendship",[16],[],2,"",3,1,0],
