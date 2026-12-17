@@ -198,3 +198,7 @@ AW04: [`retainFor_exact`, `capBeforeFilterHidesVisible`](../FRT/Research/Autonom
 ## PC01–PC06. Portable skills and changing projects
 
 [`canPrepare_iff`, `canPrepare_alternative_methods`, `runnable_after_exit_iff`, `runnable_after_revoke_iff`, `runnable_of_more_skills`, `fits_iff`, `canPrepare_permitted_routes`](../FRT/Research/PortableCapability.lean) characterize affordable preparation for alternative projects, the effect of withdrawal on permission, preservation of routes under added skills, and the coverage assumption on finite catalog checking. PC06 combines preparation and later permission scenarios. [Research note and countermodels](../research/PORTABLE-CAPABILITY.md)
+
+## Vocal music and nasheed
+
+[VM T1–T22](../projects/ftvm/README.md#proof-inventory) separates manuscript proofs from 20 Lean declarations in FRT.Vocal. The imports cover carrier budgets, integer shifts, two-pair scheduling and repair, evidence refinement, permission, finite path search and source policies. The [worked study](../projects/ftvm/Satmaka.md) distinguishes nominal feasibility from robustness.

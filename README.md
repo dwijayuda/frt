@@ -30,6 +30,8 @@ See [verification](docs/VERIFICATION.md) for PowerShell equivalents and the scop
 
 ## Read the project
 
+- [Formal theory of vocal-only music and nasheed](projects/ftvm/README.md) with an executable Arabic duet study.
+
 - [Product vision and definition of completion](docs/product-vision.md)
 
 - [Formal specification](docs/SPECIFICATION.md), [assumptions](docs/ASSUMPTIONS.md) and [theorem registry](docs/THEOREMS.md)
