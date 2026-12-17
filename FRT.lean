@@ -84,3 +84,6 @@ import FRT.Research.PopularityDynamics
 
 import FRT.Research.NetworkOpportunity
 import FRT.Research.AutonomousTown
+import FRT.Vocal.Core
+import FRT.Vocal.Search
+import FRT.Vocal.Production

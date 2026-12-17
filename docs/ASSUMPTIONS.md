@@ -127,3 +127,7 @@ LT01–LT03 use selected memory addresses, admitted two-project label feedback, 
 AG01–AG05 use a fixed opportunity schedule, a deterministic guarded protocol, and a state update that depends on the performed act without its provenance. Changing the controller holds fixed the guard and state transition. AG04–AG05 additionally give the controller access to the original policy and decidable action equality. The counterexample applies within the specified proposal channel. The full audit presupposes reliable access to proposals and replacements. [Research note](../research/AGENCY-INTERVENTION.md)
 
 PC01–PC06 use individually offered, reliably acquired and retained skills, additive nonnegative practice costs, and explicit later project and permission scenarios. Routes require all declared skills and the authorization of their participants. One preparation can serve mutually exclusive later scenarios. It confers no authority to override a current grant and conveys no ranking of endorsed ends. Count one cost per skill by using a duplicate-free catalog. PC05 also requires a catalog covering every missing required skill. [Research note](../research/PORTABLE-CAPABILITY.md)
+
+## Vocal-only performance study
+
+[VM A1–A10](../projects/ftvm/Foundations.md#2-global-assumptions-and-their-failure-modes) scope alignment, clocks, state sufficiency, tuning, live cast, source history and listener inference. The Arabic study uses arbitrary half-second ticks and a two-tick recovery rule. No physiological, theological or listener-response finding follows.

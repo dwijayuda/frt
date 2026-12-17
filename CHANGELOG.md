@@ -1,5 +1,9 @@
 # Changelog
 
+## Vocal-only theory research
+
+- Added a [bounded theory and Satmaka Arabic study](projects/ftvm/README.md), Lean proofs and an executable duet score.
+
 ## Stage 7 candidate
 
 - Added the opt-in Generations model with regional rail journeys, career transitions, portable skills, elder care, and long-horizon family history.
